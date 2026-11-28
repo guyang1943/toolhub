@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>让 AI 读你自己的资料（本机检索，不上传） · 教程 · ToolHub</title>
+  <meta name="description" content="一份 200 页的 PDF 别整本塞进上下文——先切块、建索引，只把命中的几段交给模型。" />
+  <meta name="theme-color" content="#f4f1eb" />
+  <meta name="color-scheme" content="light dark" />
+  <!-- 首帧前定主题：避免深色模式下加载时先闪一下白屏。
+       这里是**唯一**不能走 store 的地方：store 是 ES module，要等下载解析完才执行，
+       而这段必须在 CSS 画出第一帧之前同步跑完，否则防闪白就没意义了。
+       代价是要自己兼容两种存量格式——v3.22 起存 JSON（"dark"），之前是裸字符串（dark）。
+       少兼容任何一种，对应那批用户升级当天都会看到一次白闪。 -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('toolhub:theme');
+        if (t) {
+          try {
+            t = JSON.parse(t);
+          } catch (e) {
+            /* 裸字符串（v3.22 之前的存量）：保持原值，下面照常判断 */
+          }
+        }
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#0f1219' : '#2563eb');
+      } catch (e) {}
+    })();
+  </script>
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://toolhub.bot.cd/guides/ai-local-rag/" />
+  <link rel="canonical" href="https://toolhub.bot.cd/guides/ai-local-rag/" />
+  <meta property="og:title" content="让 AI 读你自己的资料（本机检索，不上传） · 教程 · ToolHub" />
+  <meta property="og:description" content="一份 200 页的 PDF 别整本塞进上下文——先切块、建索引，只把命中的几段交给模型。" />
+  <meta property="og:image" content="https://toolhub.bot.cd/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ToolHub · 本地执行的开源在线工具" />
+  <meta name="twitter:description" content="精选 144 个开源工具，本地执行保护隐私，打开网页就能用。" />
+  <meta name="twitter:image" content="/assets/og.png" />
+  <link rel="apple-touch-icon" href="/assets/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext y='72' x='50' font-size='58' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E2%9A%99%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%232563eb'/%3E%3Ctext y='360' x='256' font-size='300' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E2%9A%99%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+
+
+
+
+
+
+
+
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"HowTo","name":"让 AI 读你自己的资料（本机检索，不上传）","description":"一份 200 页的 PDF 别整本塞进上下文——先切块、建索引，只把命中的几段交给模型。","totalTime":"PT45M","dateModified":"2026-11-28","supply":[{"@type":"HowToSupply","name":"装好 Ollama，并且拉了一个对话模型（7B 的 Q4 就够，见「按你的机器选一个能跑的模型」）。"},{"@type":"HowToSupply","name":"文件本身是可搜索的 PDF 或纯文本：扫描件得先做文字识别，否则检索到的是一堆乱码。"},{"@type":"HowToSupply","name":"会用一个命令行工具或脚本处理文本（不会写也行，下面的步骤只用最基础的命令）。"},{"@type":"HowToSupply","name":"对「它答不出来」有心理准备：检索没命中时，正确的行为是拒答，而不是编。"}],"step":[{"@type":"HowToStep","position":1,"name":"先确认文件里的字是「真的字」","text":"把 PDF 用浏览器打开，试着选中一段文字复制出来。\n\n- 能选中、复制出来是正常文字：可以继续。\n- 选不中、复制出来是空白或乱码：这是扫描件，里面只有图片。先去站内看「扫描 PDF 变成可搜索」那篇教程，做一遍文字识别。\n\n这一步不能跳。扫描件直接切块，切出来的是一堆识别错的字，后面每一步都在错误的地基上。\n\n成功标志：你能从 PDF 里复制出一段完整的话。"},{"@type":"HowToStep","position":2,"name":"切块：按标题切，一块 300–800 字","text":"切块是整件事里最影响效果的一步，比选哪个模型重要得多。三条规则：\n\n1. 按结构切，不按字符数硬切。合同按「第几条」、手册按小节、论文按段落。硬切会把一句话劈成两半，两半都不完整。\n2. 一块 300–800 字。太短丢上下文（「上述金额」指谁？），太长检索容易命中一堆无关内容。\n3. 每块都带上出处：文件名 + 页码或条款号。没有出处的块，模型引用不了，你也没法核对。\n\n站内的 pdfjs 工具可以帮你确认页数与文字层是否正常；切块本身用文本编辑器或一段几十行的脚本就够，不需要引入向量数据库。"},{"@type":"HowToStep","position":3,"name":"先上最笨的检索：关键词就够用","text":"很多人第一反应是装一个向量数据库。先别。\n\n「找某几条规定」这类任务，关键词检索（谁出现得多、谁更稀有）命中率就已经很高，而且完全可解释：你能看到它为什么选中这一段。\n\n做法：把每块文本存成一行，检索时按查询里的词逐块打分（出现次数 × 词的稀有度），取前 3–5 块。\n\n什么时候该升级到语义检索：用户问法和原文用词差很远时（问「赔多少」而原文写「违约金的计算方法」）。那是向量检索擅长的场景。\n\n成功标志：你拿三个真实问题试，前 3 块里至少有一次包含答案。"},{"@type":"HowToStep","position":4,"name":"要语义检索时，用本机的 embedding 模型","text":"语义检索的核心是把每块文本变成一个向量，再按向量距离找相近的。模型很小，本机跑毫无压力：\n\n```text\nollama pull nomic-embed-text\nollama pull bge-m3\n```\n\n两个都能用：nomic-embed-text 体积小、英文强；bge-m3 中文表现更稳，体积也大一些。选一个，把所有块跑一遍，把向量存进一个文件（一个数组就够）。\n\n注意顺序：先切块，再算向量。改了切块规则就要重算全部向量，否则新旧块混在一起，检索结果会莫名其妙。"},{"@type":"HowToStep","position":5,"name":"组装提示词：只放命中段落，并要求给出处","text":"提示词的结构固定成四段，不要自由发挥：\n\n```text\n你是资料问答助手。只根据下面的资料回答，不要使用资料以外的知识。\n资料：\n[1] 第 12 页 / 第 3.2 条：……（命中的段落原文）\n[2] 第 27 页 / 第 5.1 条：……\n问题：违约金怎么计算？\n要求：每条结论后面标出处编号，例如 [1]。资料里没有的，直接回答「资料中没有提到」。\n```\n\n三个细节：段落要带编号与页码；「不要使用资料以外的知识」必须写；拒答的说法要给定原句，否则模型会自己发明一种委婉的说法，你就分不清它是没找到还是在编。"},{"@type":"HowToStep","position":6,"name":"验证它没有编：三个有、一个没有","text":"测试集不用大，四个问题就够：\n\n1. 三个只有原文里才有的细节（具体金额、某个日期、某条例外）。答对且给出正确出处，说明检索和引用都通了。\n2. 一个原文里明确没有的问题。它必须回答「资料中没有提到」。如果它开始解释「一般来说……」，说明拒答规则没生效，回去改提示词。\n\n每次都看它引用的段落是不是真的支持那句结论——引用对不上，比答错更危险，因为它看起来更可信。"},{"@type":"HowToStep","position":7,"name":"把「不知道」写进流程，而不是靠模型自觉","text":"自动化的用法里，拒答必须是一个明确的分支，不是一句希望：\n\n- 检索分数低于阈值：不要调用模型，直接回「没有找到相关内容」，并附上它搜过的词。\n- 模型回答里没有出现任何出处编号：判为无效回答，不要展示给用户。\n- 出处编号指向的段落里没有答案：整条丢弃。\n\n这三条比换更大的模型有效得多。检索系统的可信度不是「答对多少」，是「不知道的时候会不会硬答」。"},{"@type":"HowToStep","position":8,"name":"什么时候这件事不值得做","text":"诚实地说，下面这些情况直接整篇给模型更快：\n\n- 文档少于 20 页，且只问一两次：切块建索引的时间比直接问还长。\n- 需要跨十几份文档做归纳推理：本地小模型撑不住，检索也会把线索切碎。\n- 文档天天变：每次都要重算索引，维护成本比收益高。\n\nRAG 适合的是「一份相对固定、又长到读不完、还要反复查同一批问题」的资料。不符合这个形状，就别上。"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://toolhub.bot.cd/"},{"@type":"ListItem","position":2,"name":"教程","item":"https://toolhub.bot.cd/guides/"},{"@type":"ListItem","position":3,"name":"让 AI 读你自己的资料（本机检索，不上传）","item":"https://toolhub.bot.cd/guides/ai-local-rag/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"一定要用向量检索吗？","acceptedAnswer":{"@type":"Answer","text":"不一定。找具体条款、找数字、找人名这类任务，关键词检索又快又准。只有在问法和原文用词差很远时，语义检索才明显更好。"}},{"@type":"Question","name":"本机跑得动吗？","acceptedAnswer":{"@type":"Answer","text":"embedding 模型很小（几百 MB 级），切块和算向量都很快。慢的是最后生成那一步，7B 的 Q4 在 16GB 内存上可用。"}},{"@type":"Question","name":"能不能直接上传给网页版 AI？","acceptedAnswer":{"@type":"Answer","text":"可以，但那是把整份文件交给对方。合同、病历、客户名单这类内容，本机跑一遍更稳妥——慢一点，但不出去。"}}]}]}</script>
+</head>
+<body data-view="page">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <header class="site-header">
+    <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
+    <nav class="main-nav" id="main-nav" aria-label="主导航">
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
+      <a href="/workflows/" data-nav="workflows" data-zh="工作流" data-en="Workflows">工作流</a>
+      <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+    </nav>
+    <input id="search" type="text" placeholder="搜索工具…" aria-label="搜索工具" role="searchbox" />
+    <div class="header-actions">
+      <button id="search-open" class="icon-btn" type="button" title="搜索全站（Ctrl/⌘ K）" aria-label="搜索全站（工具、资源、专题、测评、页面）">搜索</button>
+      <button id="lang-btn" class="icon-btn" title="Switch language" aria-label="切换语言 / Switch language">EN</button>
+      <button id="theme-btn" class="icon-btn" title="切换主题" aria-label="切换深色/浅色主题" data-zh-aria="切换深色/浅色主题" data-en-aria="Toggle light / dark theme">深色</button>
+      <a class="icon-btn" href="/about/" title="关于" aria-label="关于 ToolHub" data-zh-aria="关于 ToolHub" data-en-aria="About ToolHub">关于</a>
+      <a class="icon-btn" href="/submit/" title="投稿" aria-label="投稿：资源、工具、教程、测评" data-zh-aria="投稿：资源、工具、教程、测评" data-en-aria="Contribute: resources, tools, guides, reviews">投稿</a>
+    </div>
+  </header>
+
+  <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>让 AI 读你自己的资料（本机检索，不上传）</h1><p>一份 200 页的 PDF 别整本塞进上下文——先切块、建索引，只把命中的几段交给模型。</p><div class="crumb" style="margin-bottom:10px"><a href="/guides/">教程</a> / 让 AI 读你自己的资料（本机检索，不上传）</div><div class="guide-meta"><span>难度 <b>中等</b></span><span>约 <b>45</b> 分钟</span><span class="gm-risk gm-ok">风险 <b>低</b></span><span>最后核对 <b>2026-11-28</b></span></div><div class="res-intro">「把这份 200 页的合同发给 AI 问问」听起来最省事，实际上是最贵也最不准的做法：整本塞进上下文又慢又容易漏，还等于把整份文件交出去。正确做法是老办法——先检索、再回答：把文档切成小块，只把命中的几段交给模型，并要求它逐条给出处。这套东西叫检索增强（RAG），但不需要任何框架，一台机器就能跑完。</div><h2 class="res-group-title">为什么值得折腾</h2><ul><li>整本塞上下文，模型的注意力会摊薄：几百页里找一条约定，它经常答得似是而非。</li><li>只把命中的三段交给模型，token 少一个数量级，速度、成本、准确率三样都变好。</li><li>全程在本机：切块、建索引、检索、生成都不出设备。合同和病历这类东西才敢这么用。</li></ul><h2 class="res-group-title">开工前要有的</h2><ul><li>装好 Ollama，并且拉了一个对话模型（7B 的 Q4 就够，见「按你的机器选一个能跑的模型」）。</li><li>文件本身是可搜索的 PDF 或纯文本：扫描件得先做文字识别，否则检索到的是一堆乱码。</li><li>会用一个命令行工具或脚本处理文本（不会写也行，下面的步骤只用最基础的命令）。</li><li>对「它答不出来」有心理准备：检索没命中时，正确的行为是拒答，而不是编。</li></ul><h2 class="res-group-title">步骤</h2><ol class="guide-steps"><li><b>先确认文件里的字是「真的字」</b><p>把 PDF 用浏览器打开，试着选中一段文字复制出来。</p><ul><li>能选中、复制出来是正常文字：可以继续。</li><li>选不中、复制出来是空白或乱码：这是扫描件，里面只有图片。先去站内看「扫描 PDF 变成可搜索」那篇教程，做一遍文字识别。</li></ul><p>这一步不能跳。扫描件直接切块，切出来的是一堆识别错的字，后面每一步都在错误的地基上。</p><p>成功标志：你能从 PDF 里复制出一段完整的话。</p></li><li><b>切块：按标题切，一块 300–800 字</b><p>切块是整件事里最影响效果的一步，比选哪个模型重要得多。三条规则：</p><p>1. 按结构切，不按字符数硬切。合同按「第几条」、手册按小节、论文按段落。硬切会把一句话劈成两半，两半都不完整。
+2. 一块 300–800 字。太短丢上下文（「上述金额」指谁？），太长检索容易命中一堆无关内容。
+3. 每块都带上出处：文件名 + 页码或条款号。没有出处的块，模型引用不了，你也没法核对。</p><p>站内的 pdfjs 工具可以帮你确认页数与文字层是否正常；切块本身用文本编辑器或一段几十行的脚本就够，不需要引入向量数据库。</p></li><li><b>先上最笨的检索：关键词就够用</b><p>很多人第一反应是装一个向量数据库。先别。</p><p>「找某几条规定」这类任务，关键词检索（谁出现得多、谁更稀有）命中率就已经很高，而且完全可解释：你能看到它为什么选中这一段。</p><p>做法：把每块文本存成一行，检索时按查询里的词逐块打分（出现次数 × 词的稀有度），取前 3–5 块。</p><p>什么时候该升级到语义检索：用户问法和原文用词差很远时（问「赔多少」而原文写「违约金的计算方法」）。那是向量检索擅长的场景。</p><p>成功标志：你拿三个真实问题试，前 3 块里至少有一次包含答案。</p></li><li><b>要语义检索时，用本机的 embedding 模型</b><p>语义检索的核心是把每块文本变成一个向量，再按向量距离找相近的。模型很小，本机跑毫无压力：</p><pre><code>ollama pull nomic-embed-text
+ollama pull bge-m3</code></pre><p>两个都能用：nomic-embed-text 体积小、英文强；bge-m3 中文表现更稳，体积也大一些。选一个，把所有块跑一遍，把向量存进一个文件（一个数组就够）。</p><p>注意顺序：先切块，再算向量。改了切块规则就要重算全部向量，否则新旧块混在一起，检索结果会莫名其妙。</p></li><li><b>组装提示词：只放命中段落，并要求给出处</b><p>提示词的结构固定成四段，不要自由发挥：</p><pre><code>你是资料问答助手。只根据下面的资料回答，不要使用资料以外的知识。
+资料：
+[1] 第 12 页 / 第 3.2 条：……（命中的段落原文）
+[2] 第 27 页 / 第 5.1 条：……
+问题：违约金怎么计算？
+要求：每条结论后面标出处编号，例如 [1]。资料里没有的，直接回答「资料中没有提到」。</code></pre><p>三个细节：段落要带编号与页码；「不要使用资料以外的知识」必须写；拒答的说法要给定原句，否则模型会自己发明一种委婉的说法，你就分不清它是没找到还是在编。</p></li><li><b>验证它没有编：三个有、一个没有</b><p>测试集不用大，四个问题就够：</p><p>1. 三个只有原文里才有的细节（具体金额、某个日期、某条例外）。答对且给出正确出处，说明检索和引用都通了。
+2. 一个原文里明确没有的问题。它必须回答「资料中没有提到」。如果它开始解释「一般来说……」，说明拒答规则没生效，回去改提示词。</p><p>每次都看它引用的段落是不是真的支持那句结论——引用对不上，比答错更危险，因为它看起来更可信。</p></li><li><b>把「不知道」写进流程，而不是靠模型自觉</b><p>自动化的用法里，拒答必须是一个明确的分支，不是一句希望：</p><ul><li>检索分数低于阈值：不要调用模型，直接回「没有找到相关内容」，并附上它搜过的词。</li><li>模型回答里没有出现任何出处编号：判为无效回答，不要展示给用户。</li><li>出处编号指向的段落里没有答案：整条丢弃。</li></ul><p>这三条比换更大的模型有效得多。检索系统的可信度不是「答对多少」，是「不知道的时候会不会硬答」。</p></li><li><b>什么时候这件事不值得做</b><p>诚实地说，下面这些情况直接整篇给模型更快：</p><ul><li>文档少于 20 页，且只问一两次：切块建索引的时间比直接问还长。</li><li>需要跨十几份文档做归纳推理：本地小模型撑不住，检索也会把线索切碎。</li><li>文档天天变：每次都要重算索引，维护成本比收益高。</li></ul><p>RAG 适合的是「一份相对固定、又长到读不完、还要反复查同一批问题」的资料。不符合这个形状，就别上。</p></li></ol><h2 class="res-group-title">翻车了怎么办</h2><ul class="guide-fallback"><li>检索总是命不中：先看切块是不是太碎，再换关键词（用原文里的说法而不是你的说法），最后才考虑上向量检索。</li><li>模型答得很空泛：多半是命中段落里没有答案，它只好拿常识补。把检索块数从 5 降到 3、提高阈值试试。</li><li>中文切块切得乱七八糟：改成按段落切（空行分隔），不要按字数。中文没有空格，按字符数硬切最容易切坏。</li></ul><h2 class="res-group-title">容易踩的坑</h2><div class="res-item"><div class="res-item-head"><b>一上来就装向量数据库</b></div><div class="res-item-note">关键词检索能解决的问题，装一套向量库只是增加了维护面。先跑通「切块 → 检索 → 引用」这条链，再决定要不要升级检索方式。</div></div><div class="res-item"><div class="res-item-head"><b>块里没有出处</b></div><div class="res-item-note">没有页码或条款号的块，模型引用不了，你也没法核对。出处不是装饰，是这个系统能不能被信任的前提。</div></div><div class="res-item"><div class="res-item-head"><b>把「答得流畅」当成「答得对」</b></div><div class="res-item-note">小模型在资料不足时最容易编。判断标准只有一条：它的每个结论能不能在引用的段落里找到原句。</div></div><h2 class="res-group-title">这篇里用到的站内工具</h2><div class="related-row"><a class="related-chip" href="/tools/word-count/">字数统计 →</a><a class="related-chip" href="/tools/token-counter/">Token 估算 →</a></div><h2 class="res-group-title">参考链接</h2><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://docs.ollama.com" target="_blank" rel="noopener nofollow">Ollama 文档</a></div><div class="res-item-note">embedding 模型与 API 用法</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener nofollow">PDF.js</a></div><div class="res-item-note">浏览器里读 PDF，站内 pdfjs 工具基于它</div></div><h2 class="res-group-title">常见问题</h2><div class="res-item"><div class="res-item-head"><b>一定要用向量检索吗？</b></div><div class="res-item-note">不一定。找具体条款、找数字、找人名这类任务，关键词检索又快又准。只有在问法和原文用词差很远时，语义检索才明显更好。</div></div><div class="res-item"><div class="res-item-head"><b>本机跑得动吗？</b></div><div class="res-item-note">embedding 模型很小（几百 MB 级），切块和算向量都很快。慢的是最后生成那一步，7B 的 Q4 在 16GB 内存上可用。</div></div><div class="res-item"><div class="res-item-head"><b>能不能直接上传给网页版 AI？</b></div><div class="res-item-note">可以，但那是把整份文件交给对方。合同、病历、客户名单这类内容，本机跑一遍更稳妥——慢一点，但不出去。</div></div><div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div></div>
+    <!-- 首页 -->
+    <section id="view-home">
+      <div class="home-intro">
+      <div class="hero">
+        <h1 data-zh="能本地跑的，都在你电脑上跑" data-en="If it can run locally, it runs on your device">能本地跑的，都在你电脑上跑</h1>
+        <p data-zh="140 个工具，70 个断网也能用。要联网的，先告诉你会传什么。" data-en="140 tools, 70 of them work offline. When something needs the network, we tell you what gets sent.">140 个工具，70 个断网也能用。要联网的，先告诉你会传什么。</p>
+        <div class="hero-search-wrap">
+          <div class="hs-field">
+            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
+          </div>
+          <div class="hero-search-hint">
+            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
+            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="route-cards" id="route-cards"></div>
+      </div>
+
+
+      <div class="featured-section" id="featured-section" style="">
+        <div class="fc fc--tools">
+          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
+          <div class="featured-list" id="featured-grid"></div>
+        </div>
+        <div class="fc fc--guides">
+          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
+          <div class="guide-list" id="home-guides"></div>
+        </div>
+      </div>
+
+      <div class="res-preview" id="res-preview" style="">
+        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
+        <div class="res-preview-grid" id="res-preview-grid"></div>
+      </div>
+
+      <div class="task-row" id="task-row"></div>
+      <div class="chips" id="chips"></div>
+      <div class="filterbar" id="filterbar"></div>
+      <div class="recent-row" id="recent-row" style="display:none"></div>
+      <div class="grid" id="grid"></div>
+      <div class="pager" id="pager"></div>
+
+      <div class="trust-section">
+        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+        <div class="trust-strip">
+          <div class="ts-stat">
+            <b>0</b>
+            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
+          </div>
+          <div>
+            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
+            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
+          </div>
+          <div>
+            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
+            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
+          </div>
+          <div>
+            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
+            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
+          </div>
+        </div>
+        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+      </div>
+    </section>
+
+    <!-- 工具页 -->
+    <section id="view-tool" style="display:none">
+      <div class="crumb" id="crumb">← 返回工具列表</div>
+      <div id="tool-body"></div>
+    </section>
+
+    <!-- 静态内容页（关于 / 投稿） -->
+    <section id="view-page" style="display:none">
+      <div class="crumb" id="page-crumb">← 返回首页</div>
+      <div id="page-body"></div>
+    </section>
+  </main>
+
+  <div id="palette" role="dialog" aria-modal="true" aria-label="命令面板" aria-hidden="true">
+    <div class="pal-box">
+      <input id="palette-input" type="text" placeholder="搜索工具、资源、页面…" autocomplete="off" aria-label="搜索工具、资源、页面" />
+      <div id="palette-results"></div>
+      <div class="pal-foot">↑↓ 选择 · Enter 打开 · Esc 关闭</div>
+    </div>
+  </div>
+
+  <div id="kbd-help" role="dialog" aria-modal="true" aria-label="键盘快捷键" aria-hidden="true">
+    <div class="kbd-box">
+      <div class="kbd-head">
+        <b data-zh="键盘快捷键" data-en="Keyboard shortcuts">键盘快捷键</b>
+        <button type="button" class="kbd-close" id="kbd-close" aria-label="关闭快捷键帮助" data-zh-aria="关闭快捷键帮助" data-en-aria="Close shortcuts help">✕</button>
+      </div>
+      <table class="kbd-table">
+        <tbody>
+          <tr><td><kbd>/</kbd></td><td data-zh="聚焦搜索框" data-en="Focus the search box">聚焦搜索框</td></tr>
+          <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd></td><td data-zh="打开命令面板（搜索工具、资源、页面）" data-en="Open the command palette (tools, resources, pages)">打开命令面板（搜索工具、资源、页面）</td></tr>
+          <tr><td><kbd>j</kbd> / <kbd>k</kbd></td><td data-zh="在首页工具列表中向下 / 向上移动选中项" data-en="Move the selection down / up in the tool grid">在首页工具列表中向下 / 向上移动选中项</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td data-zh="打开当前选中的工具" data-en="Open the selected tool">打开当前选中的工具</td></tr>
+          <tr><td><kbd>g</kbd> <kbd>h</kbd></td><td data-zh="回到首页" data-en="Go back home">回到首页</td></tr>
+          <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td data-zh="在工具表单里运行（多行输入框内）" data-en="Run from inside a multi-line field">在工具表单里运行（多行输入框内）</td></tr>
+          <tr><td><kbd>t</kbd></td><td data-zh="切换浅色 / 深色主题" data-en="Toggle light / dark theme">切换浅色 / 深色主题</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td data-zh="关闭弹层、清空搜索、取消选中" data-en="Close overlays, clear search, drop selection">关闭弹层、清空搜索、取消选中</td></tr>
+          <tr><td><kbd>?</kbd></td><td data-zh="打开这个帮助面板" data-en="Open this help panel">打开这个帮助面板</td></tr>
+        </tbody>
+      </table>
+      <p class="kbd-note" data-zh="全部功能都能用键盘完成：搜索 → 进入工具 → 填参数 → 运行 → 复制结果。" data-en="Everything works from the keyboard: search → open a tool → fill in the form → run → copy the result.">全部功能都能用键盘完成：搜索 → 进入工具 → 填参数 → 运行 → 复制结果。</p>
+    </div>
+  </div>
+
+  <div id="cmp-bar" class="cmp-bar"></div>
+  <button id="to-top" class="to-top" title="回到顶部" aria-label="回到页面顶部">↑</button>
+
+  <footer>
+    <div>ToolHub · <span data-zh="开源项目工具化平台" data-en="open-source tools, made usable">开源项目工具化平台</span> · <span id="foot-count"></span></div>
+    <div class="foot-note" id="foot-note">
+      本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
+    </div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+  </footer>
+
+  <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，
+       首屏不再为少数工具背着 90KB 的解析成本（v2.9 D4） -->
+  <script>window.__GUIDE__="ai-local-rag";</script>
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>

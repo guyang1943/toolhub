@@ -25,6 +25,8 @@ import { matrixBody, validateMatrix, todayISO, MATRIX_LEAD } from '../assets/lib
 // v3.44：决策表与成本页。同样只有一份正文——静态页与 SPA 调同一个 whereBody() / costBody()。
 import { whereBody, WHERE_LEAD } from '../assets/lib/ai-where.js';
 import { costBody, COST_LEAD, validateCost } from '../assets/lib/ai-cost.js';
+// v3.45：AI 教程索引。它只排已有篇目，所以闸门是「每个 slug 都存在 + AI 分类一篇不漏」。
+import { howBody, howValidate, HOW_LEAD } from '../assets/lib/ai-how.js';
 // 教程正文的渲染：静态页与 SPA 共用同一段（v3.28）。围栏代码块两边都得变成 <pre><code>，
 // 否则同一段正文在「爬虫看到的」和「用户看到的」之间会悄悄长出两套样子。
 import { guideText } from '../assets/lib/guide-text.js';
@@ -162,6 +164,12 @@ const GUIDES = GUIDE_FILE.guides;
   const slugs = GUIDES.map((g) => g.slug);
   const dup = slugs.filter((s, i) => slugs.indexOf(s) !== i);
   if (dup.length) throw new Error(`指南 slug 重复：${dup.join('、')}`);
+  // v3.45：AI 教程索引引用的每一篇必须存在，且「AI 与效率」分类里的一篇都不能漏。
+  // 前者是死链（点进去 404），后者更隐蔽：漏一篇等于悄悄告诉读者「这条路只有这些」，
+  // 页面本身完全看不出来，只有断言看得见。
+  const how = howValidate(GUIDES);
+  if (how.missing.length) throw new Error(`/ai/how/ 引用了不存在的教程：${how.missing.join('、')}`);
+  if (how.uncovered.length) throw new Error(`「AI 与效率」分类有教程没进 /ai/how/：${how.uncovered.join('、')}`);
 }
 const changelog = JSON.parse(readFileSync(join(root, 'changelog.json'), 'utf8'));
 // 目录工具正文（人工撰写，每篇 ≥400 字）：与目录数据分离，改文案不用碰代码
@@ -643,6 +651,17 @@ const staticPages = [
     extraCss: '/assets/style.ai.css',
     pri: '0.6',
     content: costBody(),
+  },
+  {
+    // v3.45：教程索引。它不写新正文，只把已有的篇目按任务重排一遍——
+    // 所以「内容腐坏」的风险不是文案，是 slug 失效与篇目漏收（构建期两条闸门）。
+    path: 'ai/how',
+    title: 'AI 教程 · 按任务找，不按工具名 · ToolHub',
+    desc: HOW_LEAD,
+    h1: 'AI 教程：按任务找',
+    extraCss: '/assets/style.ai.css',
+    pri: '0.7',
+    content: howBody(GUIDES),
   },
   {
     path: 'about',

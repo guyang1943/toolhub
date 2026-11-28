@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>按你的机器选一个能跑的模型 · 教程 · ToolHub</title>
+  <meta name="description" content="别问「哪个模型最强」，先问「我这张卡放得下谁」。一条公式、三个参数、十分钟试跑。" />
+  <meta name="theme-color" content="#f4f1eb" />
+  <meta name="color-scheme" content="light dark" />
+  <!-- 首帧前定主题：避免深色模式下加载时先闪一下白屏。
+       这里是**唯一**不能走 store 的地方：store 是 ES module，要等下载解析完才执行，
+       而这段必须在 CSS 画出第一帧之前同步跑完，否则防闪白就没意义了。
+       代价是要自己兼容两种存量格式——v3.22 起存 JSON（"dark"），之前是裸字符串（dark）。
+       少兼容任何一种，对应那批用户升级当天都会看到一次白闪。 -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('toolhub:theme');
+        if (t) {
+          try {
+            t = JSON.parse(t);
+          } catch (e) {
+            /* 裸字符串（v3.22 之前的存量）：保持原值，下面照常判断 */
+          }
+        }
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#0f1219' : '#2563eb');
+      } catch (e) {}
+    })();
+  </script>
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://toolhub.bot.cd/guides/ai-model-pick/" />
+  <link rel="canonical" href="https://toolhub.bot.cd/guides/ai-model-pick/" />
+  <meta property="og:title" content="按你的机器选一个能跑的模型 · 教程 · ToolHub" />
+  <meta property="og:description" content="别问「哪个模型最强」，先问「我这张卡放得下谁」。一条公式、三个参数、十分钟试跑。" />
+  <meta property="og:image" content="https://toolhub.bot.cd/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ToolHub · 本地执行的开源在线工具" />
+  <meta name="twitter:description" content="精选 144 个开源工具，本地执行保护隐私，打开网页就能用。" />
+  <meta name="twitter:image" content="/assets/og.png" />
+  <link rel="apple-touch-icon" href="/assets/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext y='72' x='50' font-size='58' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E2%9A%99%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%232563eb'/%3E%3Ctext y='360' x='256' font-size='300' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E2%9A%99%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+
+
+
+
+
+
+
+
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"HowTo","name":"按你的机器选一个能跑的模型","description":"别问「哪个模型最强」，先问「我这张卡放得下谁」。一条公式、三个参数、十分钟试跑。","totalTime":"PT30M","dateModified":"2026-11-28","supply":[{"@type":"HowToSupply","name":"一台 8GB 内存起的机器（16GB 更稳），有独立显卡更好但不是必须。"},{"@type":"HowToSupply","name":"装好 Ollama（另一篇教程讲过，装完能在终端里敲 ollama --version）。"},{"@type":"HowToSupply","name":"留出 20GB 空闲磁盘：一个 7B 模型 4–5GB，试三个就十几 GB。"},{"@type":"HowToSupply","name":"知道去哪看内存占用：Windows 任务管理器、macOS 活动监视器、Linux 用 free -h 或 nvidia-smi。"}],"step":[{"@type":"HowToStep","position":1,"name":"先量机器，不要凭印象","text":"打开站内的 ai-hw-check（站内工具，不下载任何模型），它会读浏览器能报的三样东西：WebGPU 适配器信息、系统内存、CPU 核数。\n\n要记住的只有两个数：内存多少 GB、有没有独立显卡。浏览器拿不到显存总量，所以工具给的是区间——这一点它自己写明了，别把它当成显卡规格书。\n\n成功标志：你能一句话说清自己的机器，例如「16GB 内存，核显」或者「32GB 内存，8GB 显存的独显」。"},{"@type":"HowToStep","position":2,"name":"用一条公式估模型体积","text":"估算公式只有一行：\n\n```text\n权重体积 ≈ 参数量 × 量化位数 ÷ 8\n```\n\n按这个算：7B 的 Q4 约 3.9GB 权重，实际运行还要加上运行开销与上下文缓存，落到 4–5GB；14B 的 Q4 约 7.8GB，实际 9–10GB；32B 的 Q4 约 18GB，消费级显卡基本放不下。\n\n这不是精确值，但足够判断「装不装得下」——而装不下是最常见的失败，先排除它。"},{"@type":"HowToStep","position":3,"name":"认清量化档：Q4_K_M 是默认答案","text":"同一个模型有多个量化版本，位数越低体积越小、质量越差：\n\n- Q8：几乎无损，体积是 Q4 的两倍。内存宽裕、又要抠细节时用。\n- Q4_K_M：体积与质量平衡得最好的一档，绝大多数情况从这里开始。\n- Q4_0：比 Q4_K_M 略差一点，兼容性更广（老硬件上也跑得动）。\n- Q3 及以下：只在「跑起来比质量重要」时用。中文长句理解会明显退化，写代码时括号和缩进也更容易错。\n\n一个反直觉的点：从 Q8 降到 Q4_K_M，多数任务上肉眼几乎看不出差别；从 Q4 降到 Q3，问题会突然变多。拐点在 Q3，不在 Q4。"},{"@type":"HowToStep","position":4,"name":"上下文也要占内存","text":"模型的上下文窗口（能一次读多少 token）不是免费的：每加一段上下文，都要为它保存一份缓存（KV cache），这部分随上下文长度线性增长。\n\n实际影响：7B 模型开 32K 上下文，可能比开 4K 多吃 2GB 以上内存。所以「我的模型支持 128K」不等于「我能开 128K」。\n\n建议：先用 4K–8K。只有在真的处理长文时才往上调，并且调上去之后重新看一眼内存占用。"},{"@type":"HowToStep","position":5,"name":"拉两三个候选，用你的任务跑","text":"挑三个档位，别挑三个品牌：例如 3B 左右、7B 左右、14B 左右各一个。具体标签以模型库页面为准，别照抄半年前的文章：\n\n```text\nollama pull qwen2.5-coder:7b\nollama pull llama3.2:3b\nollama run qwen2.5-coder:7b\n```\n\n然后用同一段真实材料问同一个问题：一段你写过的邮件、一个真实报错的日志、一段要改的函数。不要用「介绍一下你自己」这种题——所有模型都答得漂亮，区分不出好坏。\n\n成功标志：你手里有两三份针对同一个真实问题的回答，能直接比较。"},{"@type":"HowToStep","position":6,"name":"量三个数，别只凭感觉","text":"感觉靠不住，记三个数就够了：\n\n1. 首字延迟：敲下回车到第一个字出来，几秒。超过 10 秒的交互基本没人愿意用。\n2. 生成速度：每秒多少字（token/s）。低于 5 就很难读，低于 2 基本不可用。\n3. 内存/显存占用：跑起来之后看任务管理器或 nvidia-smi，确认没在换页。\n\n记在一张纸上或一个表格里。三个模型跑完，谁该留下通常一眼就看出来了。"},{"@type":"HowToStep","position":7,"name":"什么时候别在本地凑合","text":"本地模型的边界要提前认，不然会浪费一个下午：\n\n- 要同时理解十几个文件的调用关系：上下文不够，硬塞会漏。\n- 需要连续调用工具（查库、跑测试、再改）：配置复杂，稳定性远不如云端。\n- 整篇长文档阅读：能塞进去，但注意力会分散，关键条款容易漏。\n\n判断标准不是「哪个更强」，是「这段内容能不能上传」。不能上传的，本机小模型慢慢做；能上传的，用云端；中间地带先本地试，不行再脱敏后上传。\n\n选型这一步真正要回答的问题只有一个：这台机器上，哪个模型能把你的活干到「可以接受」。"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://toolhub.bot.cd/"},{"@type":"ListItem","position":2,"name":"教程","item":"https://toolhub.bot.cd/guides/"},{"@type":"ListItem","position":3,"name":"按你的机器选一个能跑的模型","item":"https://toolhub.bot.cd/guides/ai-model-pick/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"没有独立显卡，集显能跑吗？","acceptedAnswer":{"@type":"Answer","text":"能跑 3B–7B 的 Q4，速度慢一些但可用。关键是内存要够（16GB 比较稳），并且接受首字延迟更长。跑之前先把浏览器标签关掉。"}},{"@type":"Question","name":"模型越大一定越准吗？","acceptedAnswer":{"@type":"Answer","text":"在同一个家族里大体如此，但跨家族不成立，而且「准」要按你的任务定义。14B 的 Q3 常常不如 7B 的 Q4——量化降得太狠，损失比参数增加带来的收益更大。"}},{"@type":"Question","name":"Q4 会不会明显变笨？","acceptedAnswer":{"@type":"Answer","text":"日常写作、摘要、改写基本看不出来；数学推理和多步逻辑会有一点。真觉得变笨了，先把上下文降下来再比较——很多时候是上下文太长，不是量化的问题。"}}]}]}</script>
+</head>
+<body data-view="page">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <header class="site-header">
+    <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
+    <nav class="main-nav" id="main-nav" aria-label="主导航">
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
+      <a href="/workflows/" data-nav="workflows" data-zh="工作流" data-en="Workflows">工作流</a>
+      <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+    </nav>
+    <input id="search" type="text" placeholder="搜索工具…" aria-label="搜索工具" role="searchbox" />
+    <div class="header-actions">
+      <button id="search-open" class="icon-btn" type="button" title="搜索全站（Ctrl/⌘ K）" aria-label="搜索全站（工具、资源、专题、测评、页面）">搜索</button>
+      <button id="lang-btn" class="icon-btn" title="Switch language" aria-label="切换语言 / Switch language">EN</button>
+      <button id="theme-btn" class="icon-btn" title="切换主题" aria-label="切换深色/浅色主题" data-zh-aria="切换深色/浅色主题" data-en-aria="Toggle light / dark theme">深色</button>
+      <a class="icon-btn" href="/about/" title="关于" aria-label="关于 ToolHub" data-zh-aria="关于 ToolHub" data-en-aria="About ToolHub">关于</a>
+      <a class="icon-btn" href="/submit/" title="投稿" aria-label="投稿：资源、工具、教程、测评" data-zh-aria="投稿：资源、工具、教程、测评" data-en-aria="Contribute: resources, tools, guides, reviews">投稿</a>
+    </div>
+  </header>
+
+  <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>按你的机器选一个能跑的模型</h1><p>别问「哪个模型最强」，先问「我这张卡放得下谁」。一条公式、三个参数、十分钟试跑。</p><div class="crumb" style="margin-bottom:10px"><a href="/guides/">教程</a> / 按你的机器选一个能跑的模型</div><div class="guide-meta"><span>难度 <b>入门</b></span><span>约 <b>30</b> 分钟</span><span class="gm-risk gm-ok">风险 <b>低</b></span><span>最后核对 <b>2026-11-28</b></span></div><div class="res-intro">本地模型的选型只有一个正确顺序：先量机器，再算体积，最后用你自己的任务试一遍。反过来——先看排行榜再买硬件——大概率会得到「下了一个跑不动的模型」或者「跑得动但答得比网页版还差」。这篇给一条估算公式、三个真正要取舍的参数，以及一个十分钟能做完的试跑流程。</div><h2 class="res-group-title">为什么值得折腾</h2><ul><li>榜单测的是别人的任务。数学、代码、多语言各有一张榜，没有一张榜在测你手里的那份合同或那段 SQL。</li><li>放不下就是放不下。模型参数再多，装不进内存就得换页，速度会掉到你不想打开它——这不是「慢一点」，是不可用。</li><li>同一台机器上，7B 的 Q4 通常比 14B 的 Q3 更值得用。量化掉得太多，中文表达和长句理解会先崩。</li></ul><h2 class="res-group-title">开工前要有的</h2><ul><li>一台 8GB 内存起的机器（16GB 更稳），有独立显卡更好但不是必须。</li><li>装好 Ollama（另一篇教程讲过，装完能在终端里敲 ollama --version）。</li><li>留出 20GB 空闲磁盘：一个 7B 模型 4–5GB，试三个就十几 GB。</li><li>知道去哪看内存占用：Windows 任务管理器、macOS 活动监视器、Linux 用 free -h 或 nvidia-smi。</li></ul><h2 class="res-group-title">步骤</h2><ol class="guide-steps"><li><b>先量机器，不要凭印象</b><p>打开站内的 ai-hw-check（站内工具，不下载任何模型），它会读浏览器能报的三样东西：WebGPU 适配器信息、系统内存、CPU 核数。</p><p>要记住的只有两个数：内存多少 GB、有没有独立显卡。浏览器拿不到显存总量，所以工具给的是区间——这一点它自己写明了，别把它当成显卡规格书。</p><p>成功标志：你能一句话说清自己的机器，例如「16GB 内存，核显」或者「32GB 内存，8GB 显存的独显」。</p></li><li><b>用一条公式估模型体积</b><p>估算公式只有一行：</p><pre><code>权重体积 ≈ 参数量 × 量化位数 ÷ 8</code></pre><p>按这个算：7B 的 Q4 约 3.9GB 权重，实际运行还要加上运行开销与上下文缓存，落到 4–5GB；14B 的 Q4 约 7.8GB，实际 9–10GB；32B 的 Q4 约 18GB，消费级显卡基本放不下。</p><p>这不是精确值，但足够判断「装不装得下」——而装不下是最常见的失败，先排除它。</p></li><li><b>认清量化档：Q4_K_M 是默认答案</b><p>同一个模型有多个量化版本，位数越低体积越小、质量越差：</p><ul><li>Q8：几乎无损，体积是 Q4 的两倍。内存宽裕、又要抠细节时用。</li><li>Q4_K_M：体积与质量平衡得最好的一档，绝大多数情况从这里开始。</li><li>Q4_0：比 Q4_K_M 略差一点，兼容性更广（老硬件上也跑得动）。</li><li>Q3 及以下：只在「跑起来比质量重要」时用。中文长句理解会明显退化，写代码时括号和缩进也更容易错。</li></ul><p>一个反直觉的点：从 Q8 降到 Q4_K_M，多数任务上肉眼几乎看不出差别；从 Q4 降到 Q3，问题会突然变多。拐点在 Q3，不在 Q4。</p></li><li><b>上下文也要占内存</b><p>模型的上下文窗口（能一次读多少 token）不是免费的：每加一段上下文，都要为它保存一份缓存（KV cache），这部分随上下文长度线性增长。</p><p>实际影响：7B 模型开 32K 上下文，可能比开 4K 多吃 2GB 以上内存。所以「我的模型支持 128K」不等于「我能开 128K」。</p><p>建议：先用 4K–8K。只有在真的处理长文时才往上调，并且调上去之后重新看一眼内存占用。</p></li><li><b>拉两三个候选，用你的任务跑</b><p>挑三个档位，别挑三个品牌：例如 3B 左右、7B 左右、14B 左右各一个。具体标签以模型库页面为准，别照抄半年前的文章：</p><pre><code>ollama pull qwen2.5-coder:7b
+ollama pull llama3.2:3b
+ollama run qwen2.5-coder:7b</code></pre><p>然后用同一段真实材料问同一个问题：一段你写过的邮件、一个真实报错的日志、一段要改的函数。不要用「介绍一下你自己」这种题——所有模型都答得漂亮，区分不出好坏。</p><p>成功标志：你手里有两三份针对同一个真实问题的回答，能直接比较。</p></li><li><b>量三个数，别只凭感觉</b><p>感觉靠不住，记三个数就够了：</p><p>1. 首字延迟：敲下回车到第一个字出来，几秒。超过 10 秒的交互基本没人愿意用。
+2. 生成速度：每秒多少字（token/s）。低于 5 就很难读，低于 2 基本不可用。
+3. 内存/显存占用：跑起来之后看任务管理器或 nvidia-smi，确认没在换页。</p><p>记在一张纸上或一个表格里。三个模型跑完，谁该留下通常一眼就看出来了。</p></li><li><b>什么时候别在本地凑合</b><p>本地模型的边界要提前认，不然会浪费一个下午：</p><ul><li>要同时理解十几个文件的调用关系：上下文不够，硬塞会漏。</li><li>需要连续调用工具（查库、跑测试、再改）：配置复杂，稳定性远不如云端。</li><li>整篇长文档阅读：能塞进去，但注意力会分散，关键条款容易漏。</li></ul><p>判断标准不是「哪个更强」，是「这段内容能不能上传」。不能上传的，本机小模型慢慢做；能上传的，用云端；中间地带先本地试，不行再脱敏后上传。</p><p>选型这一步真正要回答的问题只有一个：这台机器上，哪个模型能把你的活干到「可以接受」。</p></li></ol><h2 class="res-group-title">翻车了怎么办</h2><ul class="guide-fallback"><li>拉模型卡住或很慢：先看磁盘空间够不够，再换网络环境重试；国内拉取慢时可以换模型库里更小的标签先跑通流程。</li><li>跑起来但慢得离谱：优先降上下文（32K 改 4K），再降量化或换小一档参数，最后才考虑硬件。</li><li>启动就报显存不足：换更小的量化版本，或者把模型交给 CPU 跑（会慢，但能跑）。</li></ul><h2 class="res-group-title">容易踩的坑</h2><div class="res-item"><div class="res-item-head"><b>拿榜单代替自己的任务</b></div><div class="res-item-note">榜单是别人的任务、别人的机器、别人的提示词。它适合用来筛出候选，不适合用来做决定。决定只能由你那段真实材料做出来。</div></div><div class="res-item"><div class="res-item-head"><b>把「能加载」当成「能用」</b></div><div class="res-item-note">模型能加载但每次回答都要等半分钟，实际上等于没有。首字延迟和生成速度这两个数必须量，不能靠「应该还行」。</div></div><div class="res-item"><div class="res-item-head"><b>上下文开满当卖点</b></div><div class="res-item-note">上下文越长越吃内存、越容易分心。多数任务用 4K–8K 反而答得更准，因为无关内容少了。</div></div><h2 class="res-group-title">这篇里用到的站内工具</h2><div class="related-row"><a class="related-chip" href="/tools/ai-hw-check/">本机能跑多大模型 →</a><a class="related-chip" href="/tools/token-counter/">Token 估算 →</a></div><h2 class="res-group-title">参考链接</h2><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://ollama.com/library" target="_blank" rel="noopener nofollow">Ollama 模型库</a></div><div class="res-item-note">每个模型页面上有体积与量化标签，以这里为准</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://docs.ollama.com" target="_blank" rel="noopener nofollow">Ollama 文档</a></div><div class="res-item-note">安装、拉取、参数设置</div></div><h2 class="res-group-title">常见问题</h2><div class="res-item"><div class="res-item-head"><b>没有独立显卡，集显能跑吗？</b></div><div class="res-item-note">能跑 3B–7B 的 Q4，速度慢一些但可用。关键是内存要够（16GB 比较稳），并且接受首字延迟更长。跑之前先把浏览器标签关掉。</div></div><div class="res-item"><div class="res-item-head"><b>模型越大一定越准吗？</b></div><div class="res-item-note">在同一个家族里大体如此，但跨家族不成立，而且「准」要按你的任务定义。14B 的 Q3 常常不如 7B 的 Q4——量化降得太狠，损失比参数增加带来的收益更大。</div></div><div class="res-item"><div class="res-item-head"><b>Q4 会不会明显变笨？</b></div><div class="res-item-note">日常写作、摘要、改写基本看不出来；数学推理和多步逻辑会有一点。真觉得变笨了，先把上下文降下来再比较——很多时候是上下文太长，不是量化的问题。</div></div><div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div></div>
+    <!-- 首页 -->
+    <section id="view-home">
+      <div class="home-intro">
+      <div class="hero">
+        <h1 data-zh="能本地跑的，都在你电脑上跑" data-en="If it can run locally, it runs on your device">能本地跑的，都在你电脑上跑</h1>
+        <p data-zh="140 个工具，70 个断网也能用。要联网的，先告诉你会传什么。" data-en="140 tools, 70 of them work offline. When something needs the network, we tell you what gets sent.">140 个工具，70 个断网也能用。要联网的，先告诉你会传什么。</p>
+        <div class="hero-search-wrap">
+          <div class="hs-field">
+            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
+          </div>
+          <div class="hero-search-hint">
+            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
+            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="route-cards" id="route-cards"></div>
+      </div>
+
+
+      <div class="featured-section" id="featured-section" style="">
+        <div class="fc fc--tools">
+          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
+          <div class="featured-list" id="featured-grid"></div>
+        </div>
+        <div class="fc fc--guides">
+          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
+          <div class="guide-list" id="home-guides"></div>
+        </div>
+      </div>
+
+      <div class="res-preview" id="res-preview" style="">
+        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
+        <div class="res-preview-grid" id="res-preview-grid"></div>
+      </div>
+
+      <div class="task-row" id="task-row"></div>
+      <div class="chips" id="chips"></div>
+      <div class="filterbar" id="filterbar"></div>
+      <div class="recent-row" id="recent-row" style="display:none"></div>
+      <div class="grid" id="grid"></div>
+      <div class="pager" id="pager"></div>
+
+      <div class="trust-section">
+        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+        <div class="trust-strip">
+          <div class="ts-stat">
+            <b>0</b>
+            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
+          </div>
+          <div>
+            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
+            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
+          </div>
+          <div>
+            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
+            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
+          </div>
+          <div>
+            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
+            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
+          </div>
+        </div>
+        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+      </div>
+    </section>
+
+    <!-- 工具页 -->
+    <section id="view-tool" style="display:none">
+      <div class="crumb" id="crumb">← 返回工具列表</div>
+      <div id="tool-body"></div>
+    </section>
+
+    <!-- 静态内容页（关于 / 投稿） -->
+    <section id="view-page" style="display:none">
+      <div class="crumb" id="page-crumb">← 返回首页</div>
+      <div id="page-body"></div>
+    </section>
+  </main>
+
+  <div id="palette" role="dialog" aria-modal="true" aria-label="命令面板" aria-hidden="true">
+    <div class="pal-box">
+      <input id="palette-input" type="text" placeholder="搜索工具、资源、页面…" autocomplete="off" aria-label="搜索工具、资源、页面" />
+      <div id="palette-results"></div>
+      <div class="pal-foot">↑↓ 选择 · Enter 打开 · Esc 关闭</div>
+    </div>
+  </div>
+
+  <div id="kbd-help" role="dialog" aria-modal="true" aria-label="键盘快捷键" aria-hidden="true">
+    <div class="kbd-box">
+      <div class="kbd-head">
+        <b data-zh="键盘快捷键" data-en="Keyboard shortcuts">键盘快捷键</b>
+        <button type="button" class="kbd-close" id="kbd-close" aria-label="关闭快捷键帮助" data-zh-aria="关闭快捷键帮助" data-en-aria="Close shortcuts help">✕</button>
+      </div>
+      <table class="kbd-table">
+        <tbody>
+          <tr><td><kbd>/</kbd></td><td data-zh="聚焦搜索框" data-en="Focus the search box">聚焦搜索框</td></tr>
+          <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd></td><td data-zh="打开命令面板（搜索工具、资源、页面）" data-en="Open the command palette (tools, resources, pages)">打开命令面板（搜索工具、资源、页面）</td></tr>
+          <tr><td><kbd>j</kbd> / <kbd>k</kbd></td><td data-zh="在首页工具列表中向下 / 向上移动选中项" data-en="Move the selection down / up in the tool grid">在首页工具列表中向下 / 向上移动选中项</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td data-zh="打开当前选中的工具" data-en="Open the selected tool">打开当前选中的工具</td></tr>
+          <tr><td><kbd>g</kbd> <kbd>h</kbd></td><td data-zh="回到首页" data-en="Go back home">回到首页</td></tr>
+          <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td data-zh="在工具表单里运行（多行输入框内）" data-en="Run from inside a multi-line field">在工具表单里运行（多行输入框内）</td></tr>
+          <tr><td><kbd>t</kbd></td><td data-zh="切换浅色 / 深色主题" data-en="Toggle light / dark theme">切换浅色 / 深色主题</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td data-zh="关闭弹层、清空搜索、取消选中" data-en="Close overlays, clear search, drop selection">关闭弹层、清空搜索、取消选中</td></tr>
+          <tr><td><kbd>?</kbd></td><td data-zh="打开这个帮助面板" data-en="Open this help panel">打开这个帮助面板</td></tr>
+        </tbody>
+      </table>
+      <p class="kbd-note" data-zh="全部功能都能用键盘完成：搜索 → 进入工具 → 填参数 → 运行 → 复制结果。" data-en="Everything works from the keyboard: search → open a tool → fill in the form → run → copy the result.">全部功能都能用键盘完成：搜索 → 进入工具 → 填参数 → 运行 → 复制结果。</p>
+    </div>
+  </div>
+
+  <div id="cmp-bar" class="cmp-bar"></div>
+  <button id="to-top" class="to-top" title="回到顶部" aria-label="回到页面顶部">↑</button>
+
+  <footer>
+    <div>ToolHub · <span data-zh="开源项目工具化平台" data-en="open-source tools, made usable">开源项目工具化平台</span> · <span id="foot-count"></span></div>
+    <div class="foot-note" id="foot-note">
+      本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
+    </div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+  </footer>
+
+  <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，
+       首屏不再为少数工具背着 90KB 的解析成本（v2.9 D4） -->
+  <script>window.__GUIDE__="ai-model-pick";</script>
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>

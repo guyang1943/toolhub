@@ -528,6 +528,21 @@ await sleep(300);
   check('成本页有「恢复默认」出口', h.includes('id="c-reset"'));
 }
 
+// 9b3. v3.45：/ai/how/ 教程索引。这一页和 /ai/where/ 不同——它的正文不在 pages.js 里，
+// 而是「取 /guides/index.json → 按 HOW_GROUPS 重排」，所以异步链更长一步。
+// 篇目数不写死：直接问 ai-how.js 要，教程增减时这条断言跟着变，而不是红一次改一次。
+await go('/ai/how/');
+await waitFor(() => (document.getElementById('page-body').innerHTML || '').includes('how-rows'));
+{
+  const h = document.getElementById('page-body').innerHTML;
+  const mod = await import('/assets/lib/ai-how.js');
+  const slugs = mod.howSlugs();
+  check('/ai/how/ 页渲染', h.includes('AI 教程：按任务找') && h.includes('how-rows'), `#page-body ${h.length} 字符`);
+  check('索引行数等于篇目数', (h.match(/class="fl-row"/g) || []).length === slugs.length, `${(h.match(/class="fl-row"/g) || []).length} 行 / ${slugs.length} 篇`);
+  check('每篇都渲染成链接', slugs.every((s) => h.includes(`href="/guides/${s}/"`)), slugs.filter((s) => !h.includes(`href="/guides/${s}/"`)).join(',') || '全部就位');
+  check('分组标题都在', mod.HOW_GROUPS.every((g) => h.includes(g.title)), mod.HOW_GROUPS.filter((g) => !h.includes(g.title)).map((g) => g.title).join(',') || '全部就位');
+}
+
 // 9c. 命令面板：一句中文 → 「也许你要」+ 预填参数
 await go('/');
 searchEl.value = '';

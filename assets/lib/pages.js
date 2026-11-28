@@ -51,11 +51,11 @@ export function aiBody(tools) {
           <span class="dec-a">七项属性逐条查官方文档，每条标出处与核对日期；文档没说的留问号，不替厂商下结论。</span>
           <em>打开能力矩阵 →</em>
         </a>
-        <a class="dec-card" href="/guides/">
+        <a class="dec-card" href="/ai/how/">
           <span class="dec-q">问 04</span>
           <b>怎么一步步做完？</b>
-          <span class="dec-a">按「做完一件事」组织的教程，带前置条件、每步命令与踩过的坑，不按工具名排。</span>
-          <em>看教程 →</em>
+          <span class="dec-a">按任务排的教程：选型、读长文、写东西、写代码、花钱与素材。带前置条件与翻车回退。</span>
+          <em>按任务找 →</em>
         </a>
       </div>
 
@@ -176,6 +176,24 @@ export function makePages(reg, { analyticsOptedOut = () => false } = {}) {
       <h1>AI 要花多少钱</h1>
       <p class="lead">${COST_LEAD}</p>
       ${costBody()}
+    </div>`;
+  },
+  // v3.45：教程索引。正文与 /guides/ 共用同一份数据（/guides/index.json），
+  // 只是重新按任务分组——所以这里必须等数据到了再渲染，不能写死一份标题清单。
+  'ai-how': async () => {
+    const { howBody, HOW_LEAD } = await import('./ai-how.js');
+    let guides = [];
+    try {
+      const r = await fetch('/guides/index.json');
+      guides = r.ok ? (await r.json()).guides || [] : [];
+    } catch {
+      guides = [];
+    }
+    return `
+    <div class="page">
+      <h1>AI 教程：按任务找</h1>
+      <p class="lead">${HOW_LEAD}</p>
+      ${howBody(guides)}
     </div>`;
   },
   about: () => `

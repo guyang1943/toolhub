@@ -248,9 +248,8 @@ async function loadRegistry() {
   REGISTRY = {
     ...local,
     categories: [...new Set([...local.categories, ...dir.tools.map((t) => t.category)])],
-    // v3.25：目录工具保留真实运行位置（runsOn），卡片不能一律叫「在线直达」——
-    // Ollama 要装客户端、Dify 要自己部署，写成在线直达就是新的口径错误
-    // （v3.17 在详情页已经分开了，卡片一直没跟上）。
+    // 目录工具保留真实运行位置（runsOn）：Ollama 要装客户端、Dify 要自部署，
+    // 卡片一律写「在线直达」就是口径错误。
     tools: [...local.tools, ...dir.tools.map((t) => ({ ...t, runsOn: t.runtime, runtime: 'link' }))],
     counts: { local: local.tools.length, dir: dir.tools.length },
   };
@@ -517,9 +516,8 @@ function kbOpen() {
 }
 
 /* ---------- 站内搜索：权重评分 ---------- */
-// 匹配优先级：名称（前缀 > 包含）> 标签 > 别名（拼音全拼/首字母/英文关键词）> 描述
-// 别名词条由 scripts/gen-search-aliases.mjs 在构建期写入 tools.json / directory.json
-// v3.11：可搜索文本缓存到工具上（跟 LANG 走）。99 个工具时每次按键重算四次拼接太浪费。
+// 匹配优先级：名称（前缀 > 包含）> 标签 > 别名 > 描述。可搜索文本按 LANG 缓存在工具上（v3.11），
+// 否则每次按键都要重算四次字符串拼接；别名词条由 scripts/gen-search-aliases.mjs 构建期写入。
 function haystack(tool) {
   const c = tool.__hay;
   if (c && c.lang === LANG) return c;
@@ -1245,9 +1243,8 @@ async function loadArticles() {
   }
   return ARTICLES;
 }
-// v3.10：教程正文加厚后整份 articles.json 到 112 KB（gzip 44 KB），
-// 而单个工具页只用到自己那篇（raw 平均 1.2 KB）。所以构建期按 id 拆了单篇，
-// 这里按需取。取不到（老部署 / 新增工具还没文章）再退回整份。
+// 教程正文按 id 拆成单篇、这里按需取（整份 articles.json gzip 44 KB，单篇平均 1.2 KB）；
+// 取不到（老部署 / 新工具还没文章）就退回整份。
 const ARTICLE_CACHE = new Map();
 async function loadArticle(id) {
   if (!id) return null;
@@ -1485,9 +1482,8 @@ async function renderHome() {
   applyStaticText();
   setView('home');
   document.title = LANG === 'en' ? 'ToolHub · Local-first open-source tools' : SITE;
-  // v3.10：/?q=关键词 直接带出筛选结果。首页 SearchAction 的落地入口就是它，
-  // 所以这个参数必须真的生效——结构化数据里写一个抓不出内容的 URL，是会被判负的。
-  // 复用 input 事件的同一份筛选逻辑：填进两个框，末尾的 renderGrid 自然会读到。
+  // /?q= 直接带出筛选结果：首页 SearchAction 的落地入口，写进结构化数据的 URL 必须真能抓出内容。
+  // 不另写一份筛选，填进两个搜索框，renderGrid 自然读到。
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) {
     $('#search').value = q0;
@@ -1518,9 +1514,8 @@ async function renderHome() {
   renderCompareBar();
 }
 
-// 视图切换：三块只显示一块，同时把当前视图写到 body 上。
-// v3.4 需要它是因为首页要把头部搜索框收起来（首屏已经有 hero 大框），
-// 而工具页 / 内容页没有 hero 框，头部那个才是唯一入口 —— 判断依据就是 body[data-view]。
+// 视图切换：三块只显示一块，并把当前视图写到 body[data-view]——首页有 hero 大框要收起头部搜索框，
+// 工具页 / 内容页没有 hero，头部那个才是唯一入口，判断依据就是它。
 function setView(name) {
   document.body.dataset.view = name;
   ['home', 'tool', 'page'].forEach((v) => {
@@ -1655,6 +1650,7 @@ const PAGE_CSS = {
   'ai-matrix': '/assets/style.ai.css',
   'ai-where': '/assets/style.ai.css',
   'ai-cost': '/assets/style.ai.css',
+  'ai-how': '/assets/style.ai.css',
   batch: '/assets/style.batch.css',
   my: '/assets/style.my.css',
   offline: '/assets/style.offline.css',
@@ -1725,7 +1721,7 @@ function route() {
     return openCompare(ids ? ids.split(',').filter(Boolean) : null);
   }
   // v3.43–44：/ai/ 的子页先于下面那条单段路由判断（否则会被兜底成首页）
-  const aiSub = p.match(/^\/ai\/(matrix|where|cost)$/);
+  const aiSub = p.match(/^\/ai\/(matrix|where|cost|how)$/);
   if (aiSub) return openPage('ai-' + aiSub[1]);
   const page = p.match(/^\/(about|submit|feedback|privacy|batch|offline|my|workflows|ai)$/);
   if (page) return openPage(page[1]);

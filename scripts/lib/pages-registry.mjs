@@ -34,6 +34,9 @@ export const STATIC_PAGES = [
   // 进完整离线包的理由和能力矩阵一样——「断网时还能不能查这件事该在哪跑」正是它们的用处。
   { path: '/ai/where/', title: '这件事该在哪跑', offline: 'full', audit: true, smoke: true },
   { path: '/ai/cost/', title: 'AI 要花多少钱', offline: 'full', audit: true, smoke: true },
+  // v3.45：教程索引。它只排站内已有的篇目，正文与 /guides/ 同源（guides/index.json），
+  // 所以进离线包的代价只有本页 + 那份索引（索引本来就在包里）。
+  { path: '/ai/how/', title: 'AI 教程', offline: 'full', audit: true, smoke: true },
   { path: '/tools/', title: '全部工具', offline: 'full', audit: true, smoke: true },
   { path: '/categories/', title: '全部分类', offline: 'full', audit: true, smoke: true },
   { path: '/guides/', title: '教程总览', offline: 'full', audit: true, smoke: true },

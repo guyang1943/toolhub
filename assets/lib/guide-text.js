@@ -28,8 +28,50 @@ function paragraphs(text) {
     .split(/\n{2,}/)
     .map((s) => s.trim())
     .filter(Boolean)
-    .map((s) => `<p>${escapeHtml(s)}</p>`)
+    .map(blockToHtml)
     .join('');
+}
+
+/**
+ * v3.45：一个「块」可能是纯文字、纯列表，或「一句引导 + 列表」。
+ * 之前的实现把整块当一个 <p>，于是教程里最常见的那种写法——
+ *
+ *   - Q8：几乎无损
+ *   - Q4_K_M：平衡最好
+ *
+ * ——会被 HTML 折叠成一行，项目符号连成一串，读者得自己数到第几个才分得清。
+ * 30 篇教程里大半有列表，这个缺陷一直在，只是没人盯着截图看。
+ * 现在按行切：连续以「- 」开头的行合成一个 <ul>，其余照旧成段。
+ */
+function blockToHtml(block) {
+  const lines = block.split('\n');
+  const out = [];
+  let buf = [];
+  let list = [];
+  const flushText = () => {
+    const t = buf.join('\n').trim();
+    if (t) out.push(`<p>${escapeHtml(t)}</p>`);
+    buf = [];
+  };
+  const flushList = () => {
+    if (!list.length) return;
+    out.push('<ul>' + list.map((li) => `<li>${escapeHtml(li)}</li>`).join('') + '</ul>');
+    list = [];
+  };
+  for (const raw of lines) {
+    const line = raw.replace(/\s+$/, '');
+    const m = line.match(/^\s*[-*]\s+(.*)$/);
+    if (m) {
+      flushText();
+      list.push(m[1]);
+    } else {
+      flushList();
+      buf.push(line);
+    }
+  }
+  flushList();
+  flushText();
+  return out.join('');
 }
 
 export function guideText(raw) {

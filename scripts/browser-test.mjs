@@ -12,6 +12,8 @@ import { PYTHON, PYTHON_HINT } from './lib/python.mjs';
 // 键清单在浏览器侧那一份，Node 直接读同一份——不复制到测试里，
 // 否则「清单改了、测试还在断言旧键」会变成又一处漂移。
 import { KEYS } from '../assets/lib/store-keys.js';
+// 索引页的篇目数不写死：问 ai-how.js 要，教程增减时这条断言跟着变（与 SPA 测试同一份口径）。
+import { howSlugs } from '../assets/lib/ai-how.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 // 工具总数从数据推导，新增工具时不必再改测试
@@ -2149,6 +2151,28 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
     aiPageHtml.length + ' 字节'
   );
   check('AI 中心页仍能走到分类页', aiPageHtml.includes('/categories/ai/'));
+
+  // v3.45：教程索引这一页的危险不在样式，在「数据没到就渲染」——它是唯一先 fetch
+  // /guides/index.json 再画正文的 AI 子页。所以先在 /ai/ 上真点一次第四张卡（验入口），
+  // 再等行出来（验 fetch 链），最后点一行进教程（验跨页不空转）。
+  {
+    const clicked = await evaluate(
+      `(() => { const a = document.querySelector('#page-body a.dec-card[href="/ai/how/"]'); if (!a) return false; a.click(); return true; })()`
+    );
+    check('AI 中心第四卡能点进教程索引', clicked === true, clicked === true ? '/ai/how/' : '卡片没找到');
+    await waitText('#page-body', '按任务找', 8000);
+    const howHtml = await evaluate(`document.getElementById('page-body').innerHTML`);
+    const rows = (howHtml.match(/class="fl-row"/g) || []).length;
+    check('教程索引渲染出全部篇目', howHtml.includes('how-rows') && rows === howSlugs().length, rows + ' 行 / ' + howSlugs().length + ' 篇');
+    check('索引行是真的教程链接', howHtml.includes('href="/guides/ai-local-rag/"') && howHtml.includes('href="/guides/pdf-scan-searchable/"'));
+    check('索引页带三张参考页出口', ['/ai/where/', '/ai/cost/', '/ai/matrix/'].every((u) => howHtml.includes(`href="${u}"`)));
+    const pathAfter = await evaluate(
+      `(() => { const a = document.querySelector('#page-body a.fl-row[href="/guides/ai-local-rag/"]'); if (!a) return false; a.click(); return true; })()`
+    );
+    await waitText('#page-body', '读你自己的资料', 8000);
+    const gPath = await evaluate(`location.pathname`);
+    check('索引能点进教程正文', pathAfter === true && gPath === '/guides/ai-local-rag/', gPath);
+  }
 
   await goto('/privacy/');
   // v3.3：内容页模板改为按需加载（pages.js），#page-body 的渲染比静态正文晚一步。

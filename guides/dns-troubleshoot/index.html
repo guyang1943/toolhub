@@ -111,9 +111,7 @@ AAAA：域名 → IPv6 地址。有就配，没有不影响。
 CNAME：域名 → 另一个域名（别名）。解析时会继续追下去。注意：CNAME 不能和同名的其他记录共存，尤其是 MX 和 TXT。
 TXT：任意文本。现在主要用来做域名验证（搜索引擎、证书、邮件），SPF/DKIM/DMARC 也走它。</p><p>判断该用哪个：目标是 IP 就用 A，目标是另一个域名（比如 GitHub Pages 的 username.github.io）就用 CNAME。托管平台给的说明里通常会写明用哪个，照抄比推理快。</p></li><li><b>第三步：按「权威 → 公共 → 本机」的顺序问</b><p>这是整套方法的核心。先问权威服务器（数据的源头），再问公共 DNS（缓存），最后才问本机：</p><pre><code>dig @ns1.example-dns.com example.com A +short
 dig @1.1.1.1 example.com A +short
-dig example.com A +short</code></pre><p>三种结果的组合直接给出结论：</p><p>- 权威就错 → 记录写错了，回去改。缓存没问题，等也没用。
-- 权威对、公共错 → 还在缓存期，等 TTL 过期。
-- 公共对、本机错 → 只是本机缓存，换网络或清缓存即可，别人看到的是对的。</p><p>不加 @ 的 dig 问的是本机配置的解析器，这一步经常被当成「全世界的现状」，是误判的主要来源。</p></li><li><b>第四步：看 TTL，算清楚要等多久</b><p>TTL 是「这条记录允许被缓存多少秒」。改记录之前先看原来的 TTL：</p><pre><code>dig example.com A | grep -A1 &#39;ANSWER SECTION&#39;</code></pre><p>如果原来是 86400（一天），改完最坏情况要等一天。所以正确的做法是**提前降 TTL**：计划迁移前 24 小时把 TTL 改成 300，等旧缓存过期，再做变更，改完再调回去。</p><p>已经改了才发现 TTL 是一天？没有加速办法。所谓「DNS 加速刷新」的服务大多只是帮你问更多节点，改变不了别人家缓存里的旧值。</p></li><li><b>高频错误一：根域写 CNAME</b><p>example.com 这个裸域（根域）按规范不能有 CNAME，因为它必须同时承载 SOA 和 NS 记录。有些服务商允许你填，实际是内部做了转换（CNAME flattening），行为随服务商不同。</p><p>后果：邮件收不到（MX 被压制）、部分验证失败。如果托管商要求根域指向某个域名，优先看它是否提供 A 记录或 ALIAS/ANAME 这类方案。</p><p>判断方法：</p><pre><code>dig example.com CNAME +short
+dig example.com A +short</code></pre><p>三种结果的组合直接给出结论：</p><ul><li>权威就错 → 记录写错了，回去改。缓存没问题，等也没用。</li><li>权威对、公共错 → 还在缓存期，等 TTL 过期。</li><li>公共对、本机错 → 只是本机缓存，换网络或清缓存即可，别人看到的是对的。</li></ul><p>不加 @ 的 dig 问的是本机配置的解析器，这一步经常被当成「全世界的现状」，是误判的主要来源。</p></li><li><b>第四步：看 TTL，算清楚要等多久</b><p>TTL 是「这条记录允许被缓存多少秒」。改记录之前先看原来的 TTL：</p><pre><code>dig example.com A | grep -A1 &#39;ANSWER SECTION&#39;</code></pre><p>如果原来是 86400（一天），改完最坏情况要等一天。所以正确的做法是**提前降 TTL**：计划迁移前 24 小时把 TTL 改成 300，等旧缓存过期，再做变更，改完再调回去。</p><p>已经改了才发现 TTL 是一天？没有加速办法。所谓「DNS 加速刷新」的服务大多只是帮你问更多节点，改变不了别人家缓存里的旧值。</p></li><li><b>高频错误一：根域写 CNAME</b><p>example.com 这个裸域（根域）按规范不能有 CNAME，因为它必须同时承载 SOA 和 NS 记录。有些服务商允许你填，实际是内部做了转换（CNAME flattening），行为随服务商不同。</p><p>后果：邮件收不到（MX 被压制）、部分验证失败。如果托管商要求根域指向某个域名，优先看它是否提供 A 记录或 ALIAS/ANAME 这类方案。</p><p>判断方法：</p><pre><code>dig example.com CNAME +short
 dig example.com MX +short</code></pre><p>如果第一条有值、第二条为空，而你本来配了邮箱，那基本就是这个坑。</p></li><li><b>高频错误二：@ 和 www 只配了一个</b><p>@ 代表裸域，www 是子域，它们是两条独立的记录。托管平台给的说明里通常要求两条都配：</p><pre><code>A     @    185.199.108.153
 CNAME www  username.github.io</code></pre><p>只配 www 的结果是：用户在地址栏敲 example.com 打不开，而 www.example.com 正常；或者反过来，加上 HTTPS 之后其中一个报证书错误。</p><p>验证两条都通：</p><pre><code>dig +short example.com
 dig +short www.example.com</code></pre><p>两个都要有结果，且指向正确的地方。</p></li><li><b>高频错误三：邮件验证记录写坏格式</b><p>TXT 记录的值如果是 SPF，必须是一行、以 v=spf1 开头，且一个域名只能有一条 SPF（多条会一起失效）：</p><pre><code>v=spf1 include:_spf.example.com ~all</code></pre><p>DKIM 的公钥通常很长，粘贴时容易被换行或空格截断；DMARC 放在 _dmarc.example.com 这个子域上，不是根域。</p><p>验证：</p><pre><code>dig +short TXT example.com
@@ -146,7 +144,7 @@ dig +short TXT _dmarc.example.com</code></pre><p>TXT 的值在输出里会被引
           <div class="featured-list" id="featured-grid"></div>
         </div>
         <div class="fc fc--guides">
-          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 24 篇教程 →" data-en="All 16 guides →">全部 24 篇教程 →</a></div>
+          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
           <div class="guide-list" id="home-guides"></div>
         </div>
       </div>

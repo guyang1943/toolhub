@@ -1501,6 +1501,11 @@ check('折腾指南（v3.15）', () => {
       .filter(([, b]) => /^\s{4,}\S/m.test(b) && !b.includes('```'))
       .map(([i]) => i);
     assert(!unfenced.length, `${x.slug} 第 ${unfenced.join('/')} 步有缩进代码块但没加围栏（会被折叠成一段）`);
+    // v3.45：项目符号必须渲染成 <ul>。之前正文里「- xxx」只是一行普通文字，
+    // 被 HTML 折叠成一串，读者得自己数到第几个才分得清；30 篇里大半有列表，
+    // 这个缺陷一直存在，只是没人盯着截图看。断言按「有列表行就必须有 <ul>」钉住。
+    const hasListLine = x.steps.some((s) => /^\s*[-*]\s+\S/m.test(String(s.body || '').replace(/```[\s\S]*?```/g, '')));
+    if (hasListLine) assert(visible.includes('<ul><li>'), `${x.slug} 正文有项目符号，但页面上没有渲染成列表`);
     if (x.risk === 'high') assert(html.includes('guide-risk'), `${x.slug} 风险为 high 但没有风险提示块`);
     // riskNote 只给 high 用。构建只在 high 时渲染这个字段，mid/low 写了就是没人看得见的死数据
     // （cloudflare-free 这么躺了两个版本）。低/中风险的风险提示要写进 intro / prereqs / 步骤正文，
@@ -1803,9 +1808,11 @@ checkAsync('AI 能力矩阵（v3.43）', async () => {
   const aiHtml = readFileSync(join(root, 'ai', 'index.html'), 'utf8');
   assert(aiHtml.includes('/ai/matrix/'), '/ai/ 页没有指向能力矩阵的入口——建了页面没人走得进去');
   const appSrc = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
-  // v3.44 起路由收成一条子页通配（/ai/(matrix|where|cost)），所以这里核「被这条正则覆盖」，
-  // 而不是核某个字面路径——否则每加一个子页就要改一次断言，改着改着就没人改了。
-  assert(appSrc.includes('/^\\/ai\\/(matrix|where|cost)$/'), 'app.js 路由没接 /ai/matrix——直接访问会被兜底成首页');
+  // v3.44 起路由收成一条子页通配（/ai/(matrix|where|cost|how)），所以这里核「被这条正则覆盖」，
+  // 而不是核某个字面路径——每加一个子页就改一次断言，改着改着就没人改了（v3.45 就红了一次）。
+  // 解析出改写里的分支列表再判断，新增子页不会误伤旧断言。
+  const aiRoute = (appSrc.match(/const aiSub = p\.match\(\/\^\\\/ai\\\/\(([^)]+)\)\$\/\)/) || [])[1] || '';
+  assert(aiRoute.split('|').includes('matrix'), `app.js 路由没接 /ai/matrix（当前分支：${aiRoute || '无'}）——直接访问会被兜底成首页`);
   assert(appSrc.includes("openPage('ai-' + aiSub[1])"), 'app.js 的子页路由没有拼成 ai-<子页> 的页面名');
   assert(appSrc.includes("'ai-matrix': '/assets/style.ai.css'"), 'app.js 的 PAGE_CSS 没有 ai-matrix——SPA 进来会没样式');
   const pagesSrc = readFileSync(join(root, 'assets', 'lib', 'pages.js'), 'utf8');
@@ -1866,7 +1873,10 @@ checkAsync('AI 决策表（v3.44）', async () => {
   const aiHtml = readFileSync(join(root, 'ai', 'index.html'), 'utf8');
   assert(aiHtml.includes('/ai/where/'), '/ai/ 页没有指向决策表的入口——建了页面没人走得进去');
   const appSrc = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
-  assert(appSrc.includes('(matrix|where|cost)'), 'app.js 路由没接 /ai/where——直接访问会被兜底成首页');
+  assert(
+    ((appSrc.match(/const aiSub = p\.match\(\/\^\\\/ai\\\/\(([^)]+)\)\$\/\)/) || [])[1] || '').split('|').includes('where'),
+    'app.js 路由没接 /ai/where——直接访问会被兜底成首页'
+  );
   assert(appSrc.includes("'ai-where': '/assets/style.ai.css'"), 'app.js 的 PAGE_CSS 没有 ai-where——直达时没样式');
   const pagesSrc = readFileSync(join(root, 'assets', 'lib', 'pages.js'), 'utf8');
   assert(pagesSrc.includes("'ai-where': async"), 'pages.js 没有 ai-where 页面函数');
@@ -1947,6 +1957,71 @@ checkAsync('AI 成本页（v3.44）', async () => {
   assert(sw.includes('/ai/cost/'), '成本页没进离线包');
 
   return `${mod.PRESETS.length} 条默认单价 · 单次 $0.00060 / 每月 $6.00 对账通过 · 三条免责齐全`;
+});
+
+// ---------- v3.45：/ai/how/ 教程索引 ----------
+// 这一页没有新正文，全部内容都是「把已有篇目重新排一遍」。所以它会以两种方式腐坏：
+// ① 引用了不存在的 slug（死链，点进去 404）；② AI 分类里新增了一篇却没排进来
+//    （页面完全看不出来，读者以为这条路只有这些）。
+// 两条都在构建期拦，这里再核一遍产物——闸门管数据，这里管「渲染出来还在不在」。
+checkAsync('AI 教程索引（v3.45）', async () => {
+  const pagePath = join(root, 'ai', 'how', 'index.html');
+  assert(existsSync(pagePath), '/ai/how/ 没有产物——注册表加了页面，但 build-pages 没生成');
+  const html = readFileSync(pagePath, 'utf8');
+  const mod = await import(pathToFileURL(join(root, 'assets', 'lib', 'ai-how.js')).href);
+  const guides = read('content/guides.json').guides;
+
+  // 1) 数据规矩：slug 都在、AI 分类一篇不漏
+  const { missing, uncovered } = mod.howValidate(guides);
+  assert(!missing.length, `/ai/how/ 引用了不存在的教程：${missing.join('、')}`);
+  assert(!uncovered.length, `「AI 与效率」有教程没进 /ai/how/：${uncovered.join('、')}`);
+
+  // 2) 正文同源：页面的每个 h2 都来自 howBody()
+  const body = mod.howBody(guides);
+  const heads = [...body.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1]);
+  assert(heads.length >= 3, `howBody() 只产出 ${heads.length} 个小标题`);
+  for (const h of heads) assert(html.includes(h), `静态页缺少 howBody() 里的「${h}」——两份正文开始分叉了`);
+
+  // 3) 每一篇都要真的渲染成链接，且行数等于 slug 总数
+  const slugs = mod.howSlugs();
+  for (const s of slugs) assert(html.includes(`href="/guides/${s}/"`), `/ai/how/ 没有链到 ${s}——索引里写了、页面上没有等于没写`);
+  const rows = (html.match(/class="fl-row"/g) || []).length;
+  assert(rows === slugs.length, `页面上 ${rows} 行，索引数据 ${slugs.length} 篇——有篇目被渲染丢了`);
+  // 组标题与「什么时候看这组」的说明也得在
+  for (const g of mod.HOW_GROUPS) {
+    assert(html.includes(g.title), `缺分组「${g.title}」`);
+    assert(html.includes(g.when.slice(0, 12)), `分组「${g.title}」缺「什么时候看这组」的说明`);
+  }
+
+  // 4) 六篇新教程本身：步骤不能太少、必须有回退章节（内容质量的底线）
+  for (const s of ['ai-model-pick', 'ai-local-rag', 'ai-write-draft', 'ai-cost-control', 'ai-mcp-first', 'ai-team-gateway']) {
+    const g = guides.find((x) => x.slug === s);
+    assert(g, `新教程 ${s} 不在 guides.json 里`);
+    assert(g.steps.length >= 6, `${s} 只有 ${g.steps.length} 步——这类内容少于 6 步通常意味着漏了前置或验证`);
+    assert(g.fallback && g.fallback.length >= 2, `${s} 缺「翻车了怎么办」（至少 2 条）`);
+    assert(g.prereqs && g.prereqs.length >= 3, `${s} 缺前置条件`);
+  }
+
+  // 5) 接线：/ai/ 入口 / 路由 / 样式 / 页面函数 / 标题表 / 注册表 / sitemap / 离线包
+  const aiHtml = readFileSync(join(root, 'ai', 'index.html'), 'utf8');
+  assert(aiHtml.includes('/ai/how/'), '/ai/ 页的第四张卡没指向 /ai/how/——建了页面没人走得进去');
+  const appSrc = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+  const aiRoute = (appSrc.match(/const aiSub = p\.match\(\/\^\\\/ai\\\/\(([^)]+)\)\$\/\)/) || [])[1] || '';
+  assert(aiRoute.split('|').includes('how'), `app.js 路由没接 /ai/how（当前分支：${aiRoute || '无'}）`);
+  assert(appSrc.includes("'ai-how': '/assets/style.ai.css'"), 'app.js 的 PAGE_CSS 没有 ai-how——直达时没样式');
+  const pagesSrc = readFileSync(join(root, 'assets', 'lib', 'pages.js'), 'utf8');
+  assert(pagesSrc.includes("'ai-how': async"), 'pages.js 没有 ai-how 页面函数');
+  assert(pagesSrc.includes("fetch('/guides/index.json')"), 'ai-how 没有从 /guides/index.json 取数据——SPA 会渲染出一页「缺数据」');
+  const openSrc = readFileSync(join(root, 'assets', 'open-page.js'), 'utf8');
+  assert(openSrc.includes("'ai-how': 'AI 教程'"), 'open-page.js 的标题表没有 ai-how');
+  const reg = readFileSync(join(root, 'scripts', 'lib', 'pages-registry.mjs'), 'utf8');
+  assert(reg.includes("path: '/ai/how/'"), '页面注册表没登记 /ai/how/');
+  const sm = readFileSync(join(root, 'sitemap.xml'), 'utf8');
+  assert(sm.includes('/ai/how/'), 'sitemap 里没有 /ai/how/');
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  assert(sw.includes('/ai/how/'), '教程索引没进离线包');
+
+  return `${slugs.length} 篇 / ${mod.HOW_GROUPS.length} 组 · AI 分类 ${guides.filter((g) => g.category === 'AI 与效率').length} 篇全覆盖`;
 });
 
 checkAsync('意图解析规则（E4）', async () => {

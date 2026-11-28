@@ -232,3 +232,14 @@
 .c-links a { color: var(--accent); text-decoration: none; }
 .c-links a:hover { text-decoration: underline; }
 .c-note { font-size: 12.5px; color: var(--muted); line-height: 1.8; }
+
+/* ===== /ai/how/ 教程索引（v3.45） =====
+   列表行复用 guides 页的 .fl-row（已在首屏样式表里），这里只补组标题与组说明。
+   不另起一套卡片：同一站里两种「教程列表」长得不一样，读者会以为是两种东西。 */
+.how-t {
+  font-size: 14.5px; font-weight: 500; margin: 24px 0 4px;
+  padding-top: 14px; border-top: 1px solid var(--border);
+}
+.how-when { font-size: 12.5px; color: var(--muted); line-height: 1.8; margin: 0 0 8px; max-width: 64ch; }
+.how-rows { margin-bottom: 4px; }
+.how-rows .fl-row:last-child { border-bottom: 0; }

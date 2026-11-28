@@ -1,6 +1,6 @@
 // 由 scripts/gen-sw.mjs 生成，请勿手改（改模板请改脚本）
-// 版本：toolhub-v3.44 · 预缓存 399 个地址 · 约 6.6 MB
-const VERSION = "toolhub-v3.44";
+// 版本：toolhub-v3.45 · 预缓存 413 个地址 · 约 6.9 MB
+const VERSION = "toolhub-v3.45";
 const CORE = [
   "/",
   "/offline/",
@@ -207,6 +207,7 @@ const FULL = [
   "/ai/matrix/",
   "/ai/where/",
   "/ai/cost/",
+  "/ai/how/",
   "/tools/",
   "/categories/",
   "/guides/",
@@ -226,6 +227,7 @@ const FULL = [
   "/assets/content-pages.js",
   "/assets/drop.js",
   "/assets/lib/ai-cost.js",
+  "/assets/lib/ai-how.js",
   "/assets/lib/ai-matrix.js",
   "/assets/lib/ai-where.js",
   "/assets/lib/beacon.js",
@@ -373,8 +375,20 @@ const FULL = [
   "/categories/web.json",
   "/guides/ai-batch-media/",
   "/guides/ai-batch-media.json",
+  "/guides/ai-cost-control/",
+  "/guides/ai-cost-control.json",
+  "/guides/ai-local-rag/",
+  "/guides/ai-local-rag.json",
+  "/guides/ai-mcp-first/",
+  "/guides/ai-mcp-first.json",
+  "/guides/ai-model-pick/",
+  "/guides/ai-model-pick.json",
   "/guides/ai-prompts-resume/",
   "/guides/ai-prompts-resume.json",
+  "/guides/ai-team-gateway/",
+  "/guides/ai-team-gateway.json",
+  "/guides/ai-write-draft/",
+  "/guides/ai-write-draft.json",
   "/guides/cloudflare-free/",
   "/guides/cloudflare-free.json",
   "/guides/cloudflare-tunnel-home/",
