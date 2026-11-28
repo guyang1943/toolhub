@@ -3,9 +3,16 @@
   <channel>
     <title>ToolHub · 开源工具，打开即用</title>
     <link>https://toolhub.bot.cd/</link>
-    <description>精选开源工具与免费资源，本地执行保护隐私。</description>
+    <description>精选开源工具与每周精选：本地执行保护隐私。</description>
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>第 1 期 · 用自托管替掉五个云服务</title>
+      <link>https://toolhub.bot.cd/picks/#n1</link>
+      <guid>https://toolhub.bot.cd/picks/#n1</guid>
+      <description>Miniflux / linkding / Actual Budget / Uptime Kuma / Forgejo——五件事都有成熟的开源替代，而且都是「跑起来就不用再管」的类型：一个二进制或一个 compose 文件。共同点是它们替掉的东西你每月在付钱，替掉之后数据在你自己的机器上。代价也统一：你得有一台常开的机器，并且愿意为它做备份。</description>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>人脸打码</title>
       <link>https://toolhub.bot.cd/tools/face-blur/</link>

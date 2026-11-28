@@ -543,6 +543,21 @@ await waitFor(() => (document.getElementById('page-body').innerHTML || '').inclu
   check('分组标题都在', mod.HOW_GROUPS.every((g) => h.includes(g.title)), mod.HOW_GROUPS.filter((g) => !h.includes(g.title)).map((g) => g.title).join(',') || '全部就位');
 }
 
+// 9b4. v3.46：/picks/。它的正文全靠 /picks.json——fetch 一旦没接上，SPA 会画一页
+// 「这次没取到」，静态页却是好的，所以只有这条能发现。
+await go('/picks/');
+await waitFor(() => (document.getElementById('page-body').innerHTML || '').includes('pk-row'));
+{
+  const h = document.getElementById('page-body').innerHTML;
+  const picksMod = await import('/assets/lib/picks.js');
+  const picksData = JSON.parse(readFileSync(new URL('../picks.json', import.meta.url), 'utf8'));
+  const n = picksData.issues.reduce((a, i) => a + i.items.length, 0);
+  check('/picks/ 页渲染', h.includes('每周精选') && h.includes('pk-rows'), `#page-body ${h.length} 字符`);
+  check('精选条数等于数据', (h.match(/class="pk-row"/g) || []).length === n, `${(h.match(/class="pk-row"/g) || []).length} 行 / ${n} 条`);
+  check('每条都有「不适合谁」', h.includes('不适合'), picksData.issues[0].items[0].notFor.slice(0, 12));
+  check('页内有投稿出口', h.includes('href="/submit/"'));
+}
+
 // 9c. 命令面板：一句中文 → 「也许你要」+ 预填参数
 await go('/');
 searchEl.value = '';

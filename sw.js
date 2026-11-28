@@ -1,6 +1,6 @@
 // 由 scripts/gen-sw.mjs 生成，请勿手改（改模板请改脚本）
-// 版本：toolhub-v3.45 · 预缓存 413 个地址 · 约 6.9 MB
-const VERSION = "toolhub-v3.45";
+// 版本：toolhub-v3.46 · 预缓存 417 个地址 · 约 6.9 MB
+const VERSION = "toolhub-v3.46";
 const CORE = [
   "/",
   "/offline/",
@@ -21,6 +21,7 @@ const CORE = [
   "/tools/directory-boot.json",
   "/resources.json",
   "/resources-notes.json",
+  "/picks.json",
   "/analytics.json"
 ];
 const FULL = [
@@ -43,6 +44,7 @@ const FULL = [
   "/tools/directory-boot.json",
   "/resources.json",
   "/resources-notes.json",
+  "/picks.json",
   "/analytics.json",
   "/tools/json-format/",
   "/tools/json-format/run.js",
@@ -208,6 +210,7 @@ const FULL = [
   "/ai/where/",
   "/ai/cost/",
   "/ai/how/",
+  "/picks/",
   "/tools/",
   "/categories/",
   "/guides/",
@@ -238,6 +241,7 @@ const FULL = [
   "/assets/lib/intent.js",
   "/assets/lib/json-schema.js",
   "/assets/lib/pages.js",
+  "/assets/lib/picks.js",
   "/assets/lib/secure-share.js",
   "/assets/lib/store-keys.js",
   "/assets/lib/tool-io.js",
@@ -258,6 +262,7 @@ const FULL = [
   "/assets/style.guides.css",
   "/assets/style.my.css",
   "/assets/style.offline.css",
+  "/assets/style.picks.css",
   "/assets/style.submit.css",
   "/assets/style.tool.css",
   "/assets/style.workflows.css",

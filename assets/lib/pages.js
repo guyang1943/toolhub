@@ -196,6 +196,28 @@ export function makePages(reg, { analyticsOptedOut = () => false } = {}) {
       ${howBody(guides)}
     </div>`;
   },
+  // v3.46：每周精选。数据在 picks.json（不在启动数据里）——一期五条正文有几千字，
+  // 首屏一次都读不到它，按需取即可。取不到就明确说「读不到」，不要静默画一个空页。
+  picks: async () => {
+    const { picksBody, PICKS_LEAD } = await import('./picks.js');
+    let picks = null;
+    try {
+      const r = await fetch('/picks.json');
+      picks = r.ok ? await r.json() : null;
+    } catch {
+      picks = null;
+    }
+    return `
+    <div class="page">
+      <h1>每周精选</h1>
+      <p class="lead">${PICKS_LEAD}</p>
+      ${
+        picks
+          ? picksBody(picks)
+          : '<p>精选数据这次没取到。刷新一次试试；断网时请从离线包打开本页。</p>'
+      }
+    </div>`;
+  },
   about: () => `
     <div class="page">
       <h1>关于 ToolHub</h1>
@@ -311,7 +333,7 @@ export function makePages(reg, { analyticsOptedOut = () => false } = {}) {
       <p>不会。没有账号系统，也就没有同步通道。换一台设备、换一个浏览器、清一次站点数据，这里就空了 —— 我们也没有副本能还给你，因为本来就不存在别处。</p>
       <h2>关于自定义集合</h2>
       <p>集合只是把工具 id 归了个组：一组「发文章要用的」，一组「整理图片要用的」。它<b>不保存工具的输入输出</b>，也不排序、不串成流程——把几个工具连成一条流水线是下一版的事，这一版先解决「找得到」。</p>
-      <p>这个站又加了什么？<a href="/feed.xml">RSS 订阅</a> 里是全部在册工具，新增一个就会更新——没有邮件，也不用留地址。</p>
+      <p>这个站又加了什么？<a href="/feed.xml">RSS 订阅</a> 里是新加的工具与<a href="/picks/">每周精选</a>的期号，有更新就会动——没有邮件，也不用留地址。</p>
       <p><a href="/privacy/">隐私说明</a> · <a href="/offline/">离线包</a> · <a href="/about/">关于</a></p>
     </div>`,
   offline: () => {

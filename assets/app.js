@@ -1651,6 +1651,7 @@ const PAGE_CSS = {
   'ai-where': '/assets/style.ai.css',
   'ai-cost': '/assets/style.ai.css',
   'ai-how': '/assets/style.ai.css',
+  picks: '/assets/style.picks.css',
   batch: '/assets/style.batch.css',
   my: '/assets/style.my.css',
   offline: '/assets/style.offline.css',
@@ -1723,7 +1724,7 @@ function route() {
   // v3.43–44：/ai/ 的子页先于下面那条单段路由判断（否则会被兜底成首页）
   const aiSub = p.match(/^\/ai\/(matrix|where|cost|how)$/);
   if (aiSub) return openPage('ai-' + aiSub[1]);
-  const page = p.match(/^\/(about|submit|feedback|privacy|batch|offline|my|workflows|ai)$/);
+  const page = p.match(/^\/(about|submit|feedback|privacy|batch|offline|my|workflows|ai|picks)$/);
   if (page) return openPage(page[1]);
   return renderHome();
 }

@@ -1,0 +1,69 @@
+{
+  "updated": "2026-11-29",
+  "policy": "不定期。攒够五个才发一期，凑不够就空着——列表一旦按周更承诺，停一期就开始掉信任，所以这里不承诺周期。每一条都写清它替掉哪个付费服务、要一台什么机器、以及不适合谁。不写星标数与版本号：那些数字每周都在变，抄一次就旧一次。",
+  "issues": [
+    {
+      "no": 1,
+      "date": "2026-11-29",
+      "theme": "用自托管替掉五个云服务",
+      "note": "五件事都有成熟的开源替代，而且都是「跑起来就不用再管」的类型：一个二进制或一个 compose 文件。共同点是它们替掉的东西你每月在付钱，替掉之后数据在你自己的机器上。代价也统一：你得有一台常开的机器，并且愿意为它做备份。",
+      "items": [
+        {
+          "name": "Miniflux",
+          "url": "https://github.com/miniflux/v2",
+          "license": "AGPL-3.0",
+          "runs": "binary",
+          "replaces": "Feedly / Inoreader 这类订阅服务",
+          "why": "单二进制加一个 PostgreSQL，页面是纯 HTML，没有前端框架也没有推送算法——用来看完就走，不会顺手刷半小时。抓取策略可以按源调，抓全文与去重都在服务端完成，手机上打开是同一份列表。",
+          "for": "订几十个源、只想按时间线从旧读到新的人",
+          "notFor": "想要「猜你喜欢」的人：它没有推荐，只有你自己订的东西",
+          "guide": ""
+        },
+        {
+          "name": "linkding",
+          "url": "https://github.com/sissbruecker/linkding",
+          "license": "MIT",
+          "runs": "docker",
+          "replaces": "浏览器自带的收藏夹同步 / Pocket 类稍后读",
+          "why": "一个容器带 SQLite 就能起，标签与全文快照可以分开选；导入 Netscape 书签文件即完成迁移，浏览器扩展点一下就存。它不追求「智能整理」，只保证十年前存的链接今天还打得开——快照存在你自己的磁盘上。",
+          "for": "收藏夹里躺着几百条再也没打开过的人",
+          "notFor": "指望它自动打标签、自动摘要的人：这里没有模型，标签得你自己想",
+          "guide": "docker-selfhost-stack"
+        },
+        {
+          "name": "Actual Budget",
+          "url": "https://github.com/actualbudget/actual",
+          "license": "MIT",
+          "runs": "docker",
+          "replaces": "随手记 / MoneyWiz 这类订阅制记账",
+          "why": "本地优先（local-first）：数据先存在你的设备上，多设备同步才是可选项，断网照样记账。按信封预算管钱——给每个类别先分额度再看剩多少，比「月底看看花了多少」更像在管钱。账单文件手动导入，格式认 CSV 与 OFX。",
+          "for": "想按预算管钱、又不想把流水交给第三方的人",
+          "notFor": "想让它自动拉银行流水的人：自动同步要么靠付费桥，要么得自己写脚本",
+          "guide": ""
+        },
+        {
+          "name": "Uptime Kuma",
+          "url": "https://github.com/louislam/uptime-kuma",
+          "license": "MIT",
+          "runs": "docker",
+          "replaces": "付费的 statuspage 与监控服务",
+          "why": "十几条监控五分钟接完：HTTP、TCP、ping、DNS、证书到期都能查，挂了走 Telegram 或邮件。状态页可以直接对外分享，替掉给客户看的付费状态页——「服务是否可用」这件事本来就不该藏在一个订阅后面。",
+          "for": "有几台小机器或 NAS、想知道谁先挂的人",
+          "notFor": "需要多节点分布式探测与 SLA 报表的团队：它从一个点探测，不替你证明「全国都能访问」",
+          "guide": "tv-box-server"
+        },
+        {
+          "name": "Forgejo",
+          "url": "https://github.com/forgejo/forgejo",
+          "license": "GPL-3.0-or-later",
+          "runs": "binary",
+          "replaces": "私有仓库托管（付费席位那种）",
+          "why": "单二进制加 SQLite 就能跑，仓库、Issue、Pull Request 与 Actions 齐了；工作流语法与 GitHub 那套接近，迁过来的 yml 大多改个名就能跑。私人代码放在自己机器的意义不在省钱，在于它不会因为对方改条款而搬走。",
+          "for": "想把自己的私人仓库放回自己机器、又不想丢掉 CI 的人",
+          "notFor": "重度依赖 GitHub 生态的人：Marketplace、Pages、免费额度这些在自建里都没有",
+          "guide": "github-actions-deploy"
+        }
+      ]
+    }
+  ]
+}

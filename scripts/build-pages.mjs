@@ -27,6 +27,8 @@ import { whereBody, WHERE_LEAD } from '../assets/lib/ai-where.js';
 import { costBody, COST_LEAD, validateCost } from '../assets/lib/ai-cost.js';
 // v3.45：AI 教程索引。它只排已有篇目，所以闸门是「每个 slug 都存在 + AI 分类一篇不漏」。
 import { howBody, howValidate, HOW_LEAD } from '../assets/lib/ai-how.js';
+// v3.46：精选页。正文与闸门同源，SPA 那边 import 的是同一个文件。
+import { picksBody, picksValidate, PICKS_LEAD } from '../assets/lib/picks.js';
 // 教程正文的渲染：静态页与 SPA 共用同一段（v3.28）。围栏代码块两边都得变成 <pre><code>，
 // 否则同一段正文在「爬虫看到的」和「用户看到的」之间会悄悄长出两套样子。
 import { guideText } from '../assets/lib/guide-text.js';
@@ -171,6 +173,23 @@ const GUIDES = GUIDE_FILE.guides;
   if (how.missing.length) throw new Error(`/ai/how/ 引用了不存在的教程：${how.missing.join('、')}`);
   if (how.uncovered.length) throw new Error(`「AI 与效率」分类有教程没进 /ai/how/：${how.uncovered.join('、')}`);
 }
+// v3.46：每周精选。它的腐坏长得像「内容」不像「故障」——授权写成「开源」、why 只有六个字、
+// 链接指向自己站里已收录的工具，页面照常渲染，只有逐条读才发现。所以全挡在构建期。
+const PICKS = JSON.parse(readFileSync(join(root, 'picks.json'), 'utf8'));
+{
+  // 中英两个名字都要算进「站内已收录」：只比中文名的话，一条把 name 写成 "Image Compressor"
+  // 的精选条目会漏过去——而它在页面上看起来跟外站项目没有区别（v3.46 故障注入发现）。
+  const takenNames = [
+    ...[...tools, ...dirTools].map((t) => t.name),
+    ...Object.values((i18n && i18n.tools) || {}).map((x) => x && x.name),
+  ].filter(Boolean);
+  const errs = picksValidate(PICKS, {
+    guides: GUIDES,
+    today: TODAY,
+    takenNames,
+  });
+  if (errs.length) throw new Error(`精选页数据不合规（${errs.length} 处）：\n  - ${errs.join('\n  - ')}`);
+}
 const changelog = JSON.parse(readFileSync(join(root, 'changelog.json'), 'utf8'));
 // 目录工具正文（人工撰写，每篇 ≥400 字）：与目录数据分离，改文案不用碰代码
 const dirCopyPath = join(root, 'content', 'directory-copy.json');
@@ -223,6 +242,13 @@ const tpl = stripped
   .replace(/\d+(?= 个精选开源工具)/g, TOTAL_TOOLS)
   .replace(/\d+(?= 个开源工具)/g, TOTAL_TOOLS)
   .replace(/\d+(?= 个工具 ·)/g, TOTAL_TOOLS)
+  // v3.46：首屏 hero 那句「N 个工具，M 个断网也能用」一直没人归一，停在 140/70
+  // （当时是 140 个工具、70 个本地）。工具加到 144 之后，首页第一句话就在说假话。
+  // 这两句里前一个数是收录总数、后一个数是本地工具数，中英各一份，四个数字同源推导。
+  .replace(/\d+(?= 个工具，)/g, TOTAL_TOOLS)
+  .replace(/\d+(?= 个断网也能用)/g, tools.length)
+  .replace(/\d+(?= tools, \d+ of them work offline)/g, TOTAL_TOOLS)
+  .replace(/(?<=tools, )\d+(?= of them work offline)/g, tools.length)
   .replace(/\d+(?= 条资源)/g, TOTAL_RES)
   // 英文那半边一直没被归一：zh 写 58、en 停在 50，差了整整一个合集的量，而且没人发现——
   // 因为没有人同时读两种语言的两行（v3.30 加合集时才发现）。凡是从数据推导的数，
@@ -664,6 +690,17 @@ const staticPages = [
     content: howBody(GUIDES),
   },
   {
+    // v3.46：每周精选。与 /guides/、/resources/ 的区别在时间——那两页是目录（有多少算多少），
+    // 这一页是编辑动作（一期五个，凑不够就不发）。
+    path: 'picks',
+    title: '每周精选 · 一期五个，攒够才发 · ToolHub',
+    desc: PICKS_LEAD,
+    h1: '每周精选',
+    extraCss: '/assets/style.picks.css',
+    pri: '0.7',
+    content: picksBody(PICKS),
+  },
+  {
     path: 'about',
     title: '关于 ToolHub · 开源工具平台',
     desc: 'ToolHub 把 GitHub 上优质开源工具变成打开即用的在线工具，本地执行保护隐私，无需安装注册。',
@@ -698,7 +735,7 @@ const staticPages = [
       '<h2>「用过 N 个」是怎么算的</h2><p>不另存一份「成就」——那样就多了一份你不知道的数据。这个数字当场从运行记录里数：<b>只有成功跑完一次才算用过</b>，打开页面看一眼就退出不算。所以它会自己变小：清掉本机统计，进度就归零；工具下架了，分母也跟着变。分母只算在这个站里执行的工具，目录里的外链是别人的站点，跑没跑完我们无从得知，不该混进来。每天换三个「还没试过」的，是怕你只反复用顺手的那几个；这不影响任何排序，站里也没有广告位。</p>' +
       '<h2>自定义集合</h2><p>把「发一篇文章要用的那几个工具」存成一组，下次不必翻目录。集合只记录工具 id，不保存任何工具的输入输出，也不把几个工具串成流程——那是下一版的事，这一版先解决「找得到」。</p>' +
       '<h2>不存在的部分</h2><p>没有账号，没有登录，没有云端备份。所以也没有「找回」——清掉就是清掉。这一页把这句话摆在按钮旁边，而不是藏在隐私政策第三段。</p>' +
-      '<h2>关注更新</h2><p>这个站又加了什么？<a href="/feed.xml">RSS 订阅</a> 里是全部在册工具，新增一个就会更新——没有邮件，也不用留地址。</p>',
+      '<h2>关注更新</h2><p>这个站又加了什么？<a href="/feed.xml">RSS 订阅</a> 里是新加的工具与<a href="/picks/">每周精选</a>的期号，有更新就会动——没有邮件，也不用留地址。</p>',
   },
   {
     path: 'workflows',
@@ -1486,10 +1523,10 @@ for (const p of staticPages) {
   writeFileSync(join(dir, 'tools.json'), JSON.stringify(payload, null, 2), 'utf8');
 }
 
-// 3.9) RSS 订阅（最新工具与资源）
+// 3.9) RSS 订阅（最新工具 + 精选期号）
 {
   const recent = [...tools.slice(-12)].reverse();
-  const items = recent
+  const toolItems = recent
     .map(
       (t) => `    <item>
       <title>${escapeXml(t.name)}</title>
@@ -1500,12 +1537,26 @@ for (const p of staticPages) {
     </item>`
     )
     .join('\n');
+  // v3.46：精选期号排在最前。工具条目没有真实日期（`since` 字段已删），十二条全盖着同一天，
+  // 读起来像「今天发了十二个」；期号带的是真实发布日期，这才是订阅该有的时间线。
+  const pickItems = ((PICKS.issues || []).slice().sort((a, b) => b.no - a.no))
+    .map(
+      (it) => `    <item>
+      <title>第 ${it.no} 期 · ${escapeXml(it.theme)}</title>
+      <link>${BASE}/picks/#n${it.no}</link>
+      <guid>${BASE}/picks/#n${it.no}</guid>
+      <description>${escapeXml((it.items || []).map((x) => x.name).join(' / ') + '——' + (it.note || ''))}</description>
+      <pubDate>${new Date(it.date + 'T00:00:00Z').toUTCString()}</pubDate>
+    </item>`
+    )
+    .join('\n');
+  const items = [pickItems, toolItems].filter(Boolean).join('\n');
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>ToolHub · 开源工具，打开即用</title>
     <link>${BASE}/</link>
-    <description>精选开源工具与免费资源，本地执行保护隐私。</description>
+    <description>精选开源工具与每周精选：本地执行保护隐私。</description>
     <language>zh-CN</language>
     <atom:link href="${BASE}/feed.xml" rel="self" type="application/rss+xml" />
 ${items}

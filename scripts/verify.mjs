@@ -1619,6 +1619,15 @@ check('首页教程栏与数据一致（v3.33）', () => {
     rows.every((s) => bySlug.has(s)),
     `首页教程栏出现了 guides.json 里没有的篇目：${rows.filter((s) => !bySlug.has(s)).join('、')}`
   );
+
+  // v3.46：首屏第一句话的两个数必须等于真实的家底。它曾经停在「140 个工具，70 个断网也能用」，
+  // 而当时已经有 144 个工具、74 个本地——数字在手写的模板里，没人核就成了假话。
+  const local = JSON.parse(readFileSync(join(root, 'tools', 'tools.json'), 'utf8')).tools.length;
+  const dir = JSON.parse(readFileSync(join(root, 'tools', 'directory.json'), 'utf8')).tools.length;
+  assert(
+    home.includes(`${local + dir} 个工具，${local} 个断网也能用`),
+    `首页首句的数字与数据对不上（应为 ${local + dir} 个工具、${local} 个断网可用）`
+  );
   // 顺序必须与 picks 一致：改了 picks 不重建，首页就会显示上一版的推荐
   const want = picks.slice(0, rows.length);
   assert(rows.join(',') === want.join(','), `首页教程栏顺序 ${rows.slice(0, 3).join(',')}… 与 picks ${want.slice(0, 3).join(',')}… 不一致`);
@@ -1733,7 +1742,11 @@ checkAsync('AI 中心页（v3.40）', async () => {
 
   // 五处接线：路由 / SPA 页面函数 / 标题表 / 页面注册表 / sitemap
   const appSrc = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
-  assert(/workflows\|ai\)\$/.test(appSrc), 'app.js 路由没接 /ai/——直接访问会被兜底成首页');
+  assert(/workflows/.test(appSrc), 'app.js 路由没接工作流页');
+  // 页面型路由是同一条正则里的分支列表。核「ai 在这个列表里」，不核「ai 是最后一个」——
+  // 后者每加一个页面就红一次，而红的原因不是故障，是加了页面（v3.46 踩过）。
+  const pageRoute = (appSrc.match(/const page = p\.match\(\/\^\\\/\(([^)]+)\)\$\/\)/) || [])[1] || '';
+  assert(pageRoute.split('|').includes('ai'), `app.js 路由没接 /ai/——直接访问会被兜底成首页（当前分支：${pageRoute || '无'}）`);
   const pagesSrc = readFileSync(join(root, 'assets', 'lib', 'pages.js'), 'utf8');
   assert(pagesSrc.includes('ai: () =>'), 'pages.js 没有 ai 页面函数');
   const openSrc = readFileSync(join(root, 'assets', 'open-page.js'), 'utf8');
@@ -2022,6 +2035,81 @@ checkAsync('AI 教程索引（v3.45）', async () => {
   assert(sw.includes('/ai/how/'), '教程索引没进离线包');
 
   return `${slugs.length} 篇 / ${mod.HOW_GROUPS.length} 组 · AI 分类 ${guides.filter((g) => g.category === 'AI 与效率').length} 篇全覆盖`;
+});
+
+checkAsync('每周精选（v3.46）', async () => {
+  const pagePath = join(root, 'picks', 'index.html');
+  assert(existsSync(pagePath), '/picks/ 没有产物——注册表加了页面，但 build-pages 没生成');
+  const html = readFileSync(pagePath, 'utf8');
+  const mod = await import(pathToFileURL(join(root, 'assets', 'lib', 'picks.js')).href);
+  const picks = read('picks.json');
+  const guides = read('content/guides.json').guides;
+  const allTools = [...read('tools/tools.json').tools, ...read('tools/directory.json').tools];
+  // 中英两个名字都算「站内已收录」——与 build-pages 的闸门同一口径，两处不一致就会出现
+  // 「构建过了、校验红」这种自相矛盾的失败。
+  const enNames = Object.values((read('i18n.json').en || {}).tools || {})
+    .map((x) => x && x.name)
+    .filter(Boolean);
+  const takenNames = [...allTools.map((t) => t.name), ...enNames];
+  const today = (await import(pathToFileURL(join(root, 'assets', 'lib', 'ai-matrix.js')).href)).todayISO();
+  // 用本地日历日，不用 toISOString()：UTC 比东八区晚一天，凌晨跑会把它判成「未来」（v3.46 踩过）。
+
+  // 1) 数据规矩（构建期已经挡过一次，这里核的是「产物是不是这份数据画出来的」）
+  const errs = mod.picksValidate(picks, { guides, today, takenNames });
+  assert(!errs.length, `picks.json 不合规：${errs.slice(0, 3).join(' / ')}`);
+
+  // 2) 正文同源：picksBody() 的每个小标题都要在页面上，否则两处正文已经分叉
+  const body = mod.picksBody(picks);
+  const heads = [...body.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map((m) => m[1]);
+  assert(heads.length >= 3, `picksBody() 只产出 ${heads.length} 个小标题`);
+  for (const h of heads) assert(html.includes(h), `静态页缺少 picksBody() 里的「${h}」`);
+
+  // 3) 每条都要真的画出来：名称、外链、「不适合谁」三样缺一不可
+  //    （「不适合」是这一页区别于推荐位的地方，漏了它就只剩吹捧）
+  const items = picks.issues.flatMap((i) => i.items);
+  for (const x of items) {
+    assert(html.includes(`href="${x.url}"`), `精选页没有 ${x.name} 的外链`);
+    assert(html.includes(x.notFor.slice(0, 10)), `${x.name} 的「不适合谁」没渲染出来`);
+    assert(html.includes(x.license), `${x.name} 的授权没渲染出来`);
+  }
+  const rows = (html.match(/class="pk-row"/g) || []).length;
+  assert(rows === items.length, `页面上 ${rows} 条，数据里 ${items.length} 条`);
+  // 期号锚点要给 RSS 用，缺了 feed 里的链接就跳不到具体那一期
+  for (const it of picks.issues) assert(html.includes(`id="n${it.no}"`), `缺第 ${it.no} 期的锚点 #n${it.no}`);
+
+  // 4) 接线：路由 / 样式 / 页面函数 / 标题表 / 注册表 / sitemap / 离线包（页面 + 数据）
+  const appSrc = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+  const pageList = (appSrc.match(/const page = p\.match\(\/\^\\\/\(([^)]+)\)\$\/\)/) || [])[1] || '';
+  assert(pageList.split('|').includes('picks'), `app.js 的路由没接 /picks（当前分支：${pageList || '无'}）`);
+  assert(appSrc.includes("picks: '/assets/style.picks.css'"), 'app.js 的 PAGE_CSS 没有 picks——直达时没样式');
+  const pagesSrc = readFileSync(join(root, 'assets', 'lib', 'pages.js'), 'utf8');
+  assert(pagesSrc.includes('picks: async'), 'pages.js 没有 picks 页面函数');
+  assert(pagesSrc.includes("fetch('/picks.json')"), 'picks 页面没有取 /picks.json——SPA 会画一页「没取到」');
+  const openSrc = readFileSync(join(root, 'assets', 'open-page.js'), 'utf8');
+  assert(openSrc.includes("picks: '每周精选'"), 'open-page.js 的标题表没有 picks');
+  const regSrc = readFileSync(join(root, 'scripts', 'lib', 'pages-registry.mjs'), 'utf8');
+  assert(regSrc.includes("path: '/picks/'"), '页面注册表没登记 /picks/');
+  assert(readFileSync(join(root, 'sitemap.xml'), 'utf8').includes('/picks/'), 'sitemap 里没有 /picks/');
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  assert(sw.includes('/picks/'), '精选页没进离线包');
+  assert(sw.includes('/picks.json'), '精选数据没进离线包——断网打开这一页只会看到「没取到」');
+
+  // 5) 入口：页脚（全站每页都带）+ /my/ 的关注更新
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  assert(home.includes('href="/picks/"'), '页脚没有精选入口——页面建了没人走得进去');
+  const myPage = readFileSync(join(root, 'my', 'index.html'), 'utf8');
+  assert(myPage.includes('href="/picks/"'), '/my/ 的关注更新没提到精选');
+
+  // 6) RSS：期号要排在最前，日期是那一期的真日期（不是构建日）
+  const feed = readFileSync(join(root, 'feed.xml'), 'utf8');
+  const newest = picks.issues.slice().sort((a, b) => b.no - a.no)[0];
+  const pickXml = `<title>第 ${newest.no} 期 · ${newest.theme}</title>`;
+  assert(feed.includes(pickXml), 'feed.xml 没有最新一期');
+  assert(feed.indexOf(pickXml) < feed.indexOf('<item>', feed.indexOf(pickXml) + 1), '最新一期不是 feed 的第一条');
+  const pub = new Date(newest.date + 'T00:00:00Z').toUTCString();
+  assert(feed.includes(pub), `feed 里的期号日期不是 ${newest.date}（找不到 ${pub}）`);
+
+  return `${picks.issues.length} 期 / ${items.length} 条 · 授权枚举 ${mod.PICKS_LICENSE.length} 种 · feed 首条是第 ${newest.no} 期`;
 });
 
 checkAsync('意图解析规则（E4）', async () => {

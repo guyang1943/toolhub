@@ -37,6 +37,9 @@ export const STATIC_PAGES = [
   // v3.45：教程索引。它只排站内已有的篇目，正文与 /guides/ 同源（guides/index.json），
   // 所以进离线包的代价只有本页 + 那份索引（索引本来就在包里）。
   { path: '/ai/how/', title: 'AI 教程', offline: 'full', audit: true, smoke: true },
+  // v3.46：每周精选。进离线包的理由和别的内容页不同——它读的 picks.json 是自带的数据，
+  // 断网时「上次看到的五个替代方案」仍然要能翻回来查。
+  { path: '/picks/', title: '每周精选', offline: 'full', audit: true, smoke: true },
   { path: '/tools/', title: '全部工具', offline: 'full', audit: true, smoke: true },
   { path: '/categories/', title: '全部分类', offline: 'full', audit: true, smoke: true },
   { path: '/guides/', title: '教程总览', offline: 'full', audit: true, smoke: true },

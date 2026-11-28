@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>每周精选 · 一期五个，攒够才发 · ToolHub</title>
+  <meta name="description" content="一期五个，攒够才发。这里不放「本周热门」，只放我自己愿意推荐给朋友的东西——每一条都写明它替掉哪个付费服务、需要一台什么机器、以及不适合谁。" />
+  <meta name="theme-color" content="#f4f1eb" />
+  <meta name="color-scheme" content="light dark" />
+  <!-- 首帧前定主题：避免深色模式下加载时先闪一下白屏。
+       这里是**唯一**不能走 store 的地方：store 是 ES module，要等下载解析完才执行，
+       而这段必须在 CSS 画出第一帧之前同步跑完，否则防闪白就没意义了。
+       代价是要自己兼容两种存量格式——v3.22 起存 JSON（"dark"），之前是裸字符串（dark）。
+       少兼容任何一种，对应那批用户升级当天都会看到一次白闪。 -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('toolhub:theme');
+        if (t) {
+          try {
+            t = JSON.parse(t);
+          } catch (e) {
+            /* 裸字符串（v3.22 之前的存量）：保持原值，下面照常判断 */
+          }
+        }
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#0f1219' : '#2563eb');
+      } catch (e) {}
+    })();
+  </script>
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://toolhub.bot.cd/picks/" />
+  <link rel="canonical" href="https://toolhub.bot.cd/picks/" />
+  <meta property="og:title" content="每周精选 · 一期五个，攒够才发 · ToolHub" />
+  <meta property="og:description" content="一期五个，攒够才发。这里不放「本周热门」，只放我自己愿意推荐给朋友的东西——每一条都写明它替掉哪个付费服务、需要一台什么机器、以及不适合谁。" />
+  <meta property="og:image" content="https://toolhub.bot.cd/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ToolHub · 本地执行的开源在线工具" />
+  <meta name="twitter:description" content="精选 144 个开源工具，本地执行保护隐私，打开网页就能用。" />
+  <meta name="twitter:image" content="/assets/og.png" />
+  <link rel="apple-touch-icon" href="/assets/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext y='72' x='50' font-size='58' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E2%9A%99%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%232563eb'/%3E%3Ctext y='360' x='256' font-size='300' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E2%9A%99%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+
+
+
+
+
+
+
+
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"每周精选 · 一期五个，攒够才发 · ToolHub","description":"一期五个，攒够才发。这里不放「本周热门」，只放我自己愿意推荐给朋友的东西——每一条都写明它替掉哪个付费服务、需要一台什么机器、以及不适合谁。","url":"https://toolhub.bot.cd/picks/"}</script>
+  <link rel="stylesheet" href="/assets/style.picks.css" />
+</head>
+<body data-view="page">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <header class="site-header">
+    <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
+    <nav class="main-nav" id="main-nav" aria-label="主导航">
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
+      <a href="/workflows/" data-nav="workflows" data-zh="工作流" data-en="Workflows">工作流</a>
+      <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+    </nav>
+    <input id="search" type="text" placeholder="搜索工具…" aria-label="搜索工具" role="searchbox" />
+    <div class="header-actions">
+      <button id="search-open" class="icon-btn" type="button" title="搜索全站（Ctrl/⌘ K）" aria-label="搜索全站（工具、资源、专题、测评、页面）">搜索</button>
+      <button id="lang-btn" class="icon-btn" title="Switch language" aria-label="切换语言 / Switch language">EN</button>
+      <button id="theme-btn" class="icon-btn" title="切换主题" aria-label="切换深色/浅色主题" data-zh-aria="切换深色/浅色主题" data-en-aria="Toggle light / dark theme">深色</button>
+      <a class="icon-btn" href="/about/" title="关于" aria-label="关于 ToolHub" data-zh-aria="关于 ToolHub" data-en-aria="About ToolHub">关于</a>
+      <a class="icon-btn" href="/submit/" title="投稿" aria-label="投稿：资源、工具、教程、测评" data-zh-aria="投稿：资源、工具、教程、测评" data-en-aria="Contribute: resources, tools, guides, reviews">投稿</a>
+    </div>
+  </header>
+
+  <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>每周精选</h1><p>一期五个，攒够才发。这里不放「本周热门」，只放我自己愿意推荐给朋友的东西——每一条都写明它替掉哪个付费服务、需要一台什么机器、以及不适合谁。</p>    <h2 id="n1">第 1 期 · 2026-11-29</h2>
+    <p class="pk-theme">用自托管替掉五个云服务</p>
+    <p class="pk-note">五件事都有成熟的开源替代，而且都是「跑起来就不用再管」的类型：一个二进制或一个 compose 文件。共同点是它们替掉的东西你每月在付钱，替掉之后数据在你自己的机器上。代价也统一：你得有一台常开的机器，并且愿意为它做备份。</p>
+    <div class="pk-rows">
+      <div class="pk-row"><span class="rank">01</span><div class="pk-body"><div class="pk-name"><a href="https://github.com/miniflux/v2" target="_blank" rel="noopener">Miniflux</a><span class="pk-tag">AGPL-3.0</span><span class="pk-tag">一个二进制</span></div><p class="pk-why">单二进制加一个 PostgreSQL，页面是纯 HTML，没有前端框架也没有推送算法——用来看完就走，不会顺手刷半小时。抓取策略可以按源调，抓全文与去重都在服务端完成，手机上打开是同一份列表。</p><p class="pk-kv"><b>替掉</b>Feedly / Inoreader 这类订阅服务</p><p class="pk-kv"><b>适合</b>订几十个源、只想按时间线从旧读到新的人</p><p class="pk-kv"><b>不适合</b>想要「猜你喜欢」的人：它没有推荐，只有你自己订的东西</p></div></div>
+      <div class="pk-row"><span class="rank">02</span><div class="pk-body"><div class="pk-name"><a href="https://github.com/sissbruecker/linkding" target="_blank" rel="noopener">linkding</a><span class="pk-tag">MIT</span><span class="pk-tag">一个容器</span></div><p class="pk-why">一个容器带 SQLite 就能起，标签与全文快照可以分开选；导入 Netscape 书签文件即完成迁移，浏览器扩展点一下就存。它不追求「智能整理」，只保证十年前存的链接今天还打得开——快照存在你自己的磁盘上。</p><p class="pk-kv"><b>替掉</b>浏览器自带的收藏夹同步 / Pocket 类稍后读</p><p class="pk-kv"><b>适合</b>收藏夹里躺着几百条再也没打开过的人</p><p class="pk-kv"><b>不适合</b>指望它自动打标签、自动摘要的人：这里没有模型，标签得你自己想</p><p class="pk-kv"><a href="/guides/docker-selfhost-stack/">相关教程 →</a></p></div></div>
+      <div class="pk-row"><span class="rank">03</span><div class="pk-body"><div class="pk-name"><a href="https://github.com/actualbudget/actual" target="_blank" rel="noopener">Actual Budget</a><span class="pk-tag">MIT</span><span class="pk-tag">一个容器</span></div><p class="pk-why">本地优先（local-first）：数据先存在你的设备上，多设备同步才是可选项，断网照样记账。按信封预算管钱——给每个类别先分额度再看剩多少，比「月底看看花了多少」更像在管钱。账单文件手动导入，格式认 CSV 与 OFX。</p><p class="pk-kv"><b>替掉</b>随手记 / MoneyWiz 这类订阅制记账</p><p class="pk-kv"><b>适合</b>想按预算管钱、又不想把流水交给第三方的人</p><p class="pk-kv"><b>不适合</b>想让它自动拉银行流水的人：自动同步要么靠付费桥，要么得自己写脚本</p></div></div>
+      <div class="pk-row"><span class="rank">04</span><div class="pk-body"><div class="pk-name"><a href="https://github.com/louislam/uptime-kuma" target="_blank" rel="noopener">Uptime Kuma</a><span class="pk-tag">MIT</span><span class="pk-tag">一个容器</span></div><p class="pk-why">十几条监控五分钟接完：HTTP、TCP、ping、DNS、证书到期都能查，挂了走 Telegram 或邮件。状态页可以直接对外分享，替掉给客户看的付费状态页——「服务是否可用」这件事本来就不该藏在一个订阅后面。</p><p class="pk-kv"><b>替掉</b>付费的 statuspage 与监控服务</p><p class="pk-kv"><b>适合</b>有几台小机器或 NAS、想知道谁先挂的人</p><p class="pk-kv"><b>不适合</b>需要多节点分布式探测与 SLA 报表的团队：它从一个点探测，不替你证明「全国都能访问」</p><p class="pk-kv"><a href="/guides/tv-box-server/">相关教程 →</a></p></div></div>
+      <div class="pk-row"><span class="rank">05</span><div class="pk-body"><div class="pk-name"><a href="https://github.com/forgejo/forgejo" target="_blank" rel="noopener">Forgejo</a><span class="pk-tag">GPL-3.0-or-later</span><span class="pk-tag">一个二进制</span></div><p class="pk-why">单二进制加 SQLite 就能跑，仓库、Issue、Pull Request 与 Actions 齐了；工作流语法与 GitHub 那套接近，迁过来的 yml 大多改个名就能跑。私人代码放在自己机器的意义不在省钱，在于它不会因为对方改条款而搬走。</p><p class="pk-kv"><b>替掉</b>私有仓库托管（付费席位那种）</p><p class="pk-kv"><b>适合</b>想把自己的私人仓库放回自己机器、又不想丢掉 CI 的人</p><p class="pk-kv"><b>不适合</b>重度依赖 GitHub 生态的人：Marketplace、Pages、免费额度这些在自建里都没有</p><p class="pk-kv"><a href="/guides/github-actions-deploy/">相关教程 →</a></p></div></div>
+    </div>
+    <h2>这一页不做什么</h2>    <p>不排名、不打分、不收推广费。五个位置就是五个位置，凑不够就空着；被替掉的服务如果哪天真的更好用了，这里会写「继续用它」。</p>    <h2>多久一期</h2><p>不定期。攒够五个才发一期，凑不够就空着——列表一旦按周更承诺，停一期就开始掉信任，所以这里不承诺周期。每一条都写清它替掉哪个付费服务、要一台什么机器、以及不适合谁。不写星标数与版本号：那些数字每周都在变，抄一次就旧一次。</p>    <h2>历史期号</h2><p><a href="#n1">第 1 期</a></p>    <p>想推荐一个？走<a href="/submit/">投稿</a>，选「资源」那类，写清它替掉了什么、不适合谁——只写「好用」的会被退回来。</p></div>
+    <!-- 首页 -->
+    <section id="view-home">
+      <div class="home-intro">
+      <div class="hero">
+        <h1 data-zh="能本地跑的，都在你电脑上跑" data-en="If it can run locally, it runs on your device">能本地跑的，都在你电脑上跑</h1>
+        <p data-zh="144 个工具，74 个断网也能用。要联网的，先告诉你会传什么。" data-en="144 tools, 74 of them work offline. When something needs the network, we tell you what gets sent.">144 个工具，74 个断网也能用。要联网的，先告诉你会传什么。</p>
+        <div class="hero-search-wrap">
+          <div class="hs-field">
+            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
+          </div>
+          <div class="hero-search-hint">
+            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
+            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="route-cards" id="route-cards"></div>
+      </div>
+
+
+      <div class="featured-section" id="featured-section" style="">
+        <div class="fc fc--tools">
+          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
+          <div class="featured-list" id="featured-grid"></div>
+        </div>
+        <div class="fc fc--guides">
+          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
+          <div class="guide-list" id="home-guides"></div>
+        </div>
+      </div>
+
+      <div class="res-preview" id="res-preview" style="">
+        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
+        <div class="res-preview-grid" id="res-preview-grid"></div>
+      </div>
+
+      <div class="task-row" id="task-row"></div>
+      <div class="chips" id="chips"></div>
+      <div class="filterbar" id="filterbar"></div>
+      <div class="recent-row" id="recent-row" style="display:none"></div>
+      <div class="grid" id="grid"></div>
+      <div class="pager" id="pager"></div>
+
+      <div class="trust-section">
+        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+        <div class="trust-strip">
+          <div class="ts-stat">
+            <b>0</b>
+            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
+          </div>
+          <div>
+            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
+            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
+          </div>
+          <div>
+            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
+            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
+          </div>
+          <div>
+            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
+            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
+          </div>
+        </div>
+        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+      </div>
+    </section>
+
+    <!-- 工具页 -->
+    <section id="view-tool" style="display:none">
+      <div class="crumb" id="crumb">← 返回工具列表</div>
+      <div id="tool-body"></div>
+    </section>
+
+    <!-- 静态内容页（关于 / 投稿） -->
+    <section id="view-page" style="display:none">
+      <div class="crumb" id="page-crumb">← 返回首页</div>
+      <div id="page-body"></div>
+    </section>
+  </main>
+
+  <div id="palette" role="dialog" aria-modal="true" aria-label="命令面板" aria-hidden="true">
+    <div class="pal-box">
+      <input id="palette-input" type="text" placeholder="搜索工具、资源、页面…" autocomplete="off" aria-label="搜索工具、资源、页面" />
+      <div id="palette-results"></div>
+      <div class="pal-foot">↑↓ 选择 · Enter 打开 · Esc 关闭</div>
+    </div>
+  </div>
+
+  <div id="kbd-help" role="dialog" aria-modal="true" aria-label="键盘快捷键" aria-hidden="true">
+    <div class="kbd-box">
+      <div class="kbd-head">
+        <b data-zh="键盘快捷键" data-en="Keyboard shortcuts">键盘快捷键</b>
+        <button type="button" class="kbd-close" id="kbd-close" aria-label="关闭快捷键帮助" data-zh-aria="关闭快捷键帮助" data-en-aria="Close shortcuts help">✕</button>
+      </div>
+      <table class="kbd-table">
+        <tbody>
+          <tr><td><kbd>/</kbd></td><td data-zh="聚焦搜索框" data-en="Focus the search box">聚焦搜索框</td></tr>
+          <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd></td><td data-zh="打开命令面板（搜索工具、资源、页面）" data-en="Open the command palette (tools, resources, pages)">打开命令面板（搜索工具、资源、页面）</td></tr>
+          <tr><td><kbd>j</kbd> / <kbd>k</kbd></td><td data-zh="在首页工具列表中向下 / 向上移动选中项" data-en="Move the selection down / up in the tool grid">在首页工具列表中向下 / 向上移动选中项</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td data-zh="打开当前选中的工具" data-en="Open the selected tool">打开当前选中的工具</td></tr>
+          <tr><td><kbd>g</kbd> <kbd>h</kbd></td><td data-zh="回到首页" data-en="Go back home">回到首页</td></tr>
+          <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td data-zh="在工具表单里运行（多行输入框内）" data-en="Run from inside a multi-line field">在工具表单里运行（多行输入框内）</td></tr>
+          <tr><td><kbd>t</kbd></td><td data-zh="切换浅色 / 深色主题" data-en="Toggle light / dark theme">切换浅色 / 深色主题</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td data-zh="关闭弹层、清空搜索、取消选中" data-en="Close overlays, clear search, drop selection">关闭弹层、清空搜索、取消选中</td></tr>
+          <tr><td><kbd>?</kbd></td><td data-zh="打开这个帮助面板" data-en="Open this help panel">打开这个帮助面板</td></tr>
+        </tbody>
+      </table>
+      <p class="kbd-note" data-zh="全部功能都能用键盘完成：搜索 → 进入工具 → 填参数 → 运行 → 复制结果。" data-en="Everything works from the keyboard: search → open a tool → fill in the form → run → copy the result.">全部功能都能用键盘完成：搜索 → 进入工具 → 填参数 → 运行 → 复制结果。</p>
+    </div>
+  </div>
+
+  <div id="cmp-bar" class="cmp-bar"></div>
+  <button id="to-top" class="to-top" title="回到顶部" aria-label="回到页面顶部">↑</button>
+
+  <footer>
+    <div>ToolHub · <span data-zh="开源项目工具化平台" data-en="open-source tools, made usable">开源项目工具化平台</span> · <span id="foot-count"></span></div>
+    <div class="foot-note" id="foot-note">
+      本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
+    </div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+  </footer>
+
+  <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，
+       首屏不再为少数工具背着 90KB 的解析成本（v2.9 D4） -->
+  <script>window.__PAGE__="picks";</script>
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>
