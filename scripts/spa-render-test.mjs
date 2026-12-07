@@ -275,6 +275,29 @@ if (gEscape) {
   check('代码示例里的标签被转义成文本', eHtml.includes('&lt;!DOCTYPE html&gt;'), gEscape.slug);
 }
 
+// v3.47：教程实测块。SPA 的数据源是 /guides/<slug>.json（构建期把 lab 并了进去），
+// 和静态页不是同一份渲染——所以这里必须单独验一次，不能靠静态页的断言代劳。
+{
+  const tested = guideData.filter((x) => x.testedBy);
+  const untested = guideData.filter((x) => !x.testedBy);
+  check('有实测的篇目在数据里存在', tested.length > 0, `${tested.length} 篇`);
+
+  if (tested.length) {
+    const t0g = tested[0];
+    await go('/guides/' + t0g.slug);
+    const h = document.getElementById('page-body').innerHTML;
+    check('SPA 渲染出实测块', h.includes('class="guide-lab"') && h.includes('验的是这一句'), t0g.slug);
+    check('SPA 实测块带机器信息', h.includes('线程') || h.includes('线上'), t0g.slug);
+    check('SPA 实测块能展开看方法', h.includes('<details class="gl-more">') && h.includes('怎么测的'));
+  }
+  if (untested.length) {
+    await go('/guides/' + untested[0].slug);
+    const h = document.getElementById('page-body').innerHTML;
+    check('没实测的篇目在 SPA 里也明说', h.includes('guide-untested') && h.includes('没有实测'), untested[0].slug);
+    check('没实测的篇目不显示实测块', !h.includes('class="guide-lab"'), untested[0].slug);
+  }
+}
+
 // 2) 评测详情页
 await go('/evaluations/pdf-tools');
 const detailHtml = document.getElementById('page-body').innerHTML;

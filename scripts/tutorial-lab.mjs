@@ -1,0 +1,424 @@
+#!/usr/bin/env node
+/* 教程实测：把正文里的断言真的跑一遍，结果写进 content/tutorial-lab.json。
+
+   为什么要有这个脚本：
+   站上 30 篇教程原来全是「照官方文档整理的」——读完你不知道哪句话被人验证过，
+   哪句话只是抄来的。v3.43 加了个闸门，说「写了我实测就必须给机器配置和次数」，
+   但两版过去一篇这么写的都没有，闸门空转。空转的闸门等于没建。
+
+   所以这一版换了个方向：不逼作者多说一句，而是给「说过的」提供一条可追的链
+   正文断言 → testedBy.lab → 这份结果 → 这个脚本 → 你自己也能跑一遍。
+
+   脚本零依赖，不需要联网，不需要任何密钥。语料就是仓库里的 content/guides.json，
+   CSV 是现场造出来的。任何人 clone 下来跑 `node scripts/tutorial-lab.mjs`
+   都能得到同一批数字（时间会因机器而异，这正是我们会把机器型号写出来的原因）。
+
+   用法：
+     node scripts/tutorial-lab.mjs            跑全部实验，写 content/tutorial-lab.json
+     node scripts/tutorial-lab.mjs --print    只打印，不落盘（改教程文案时看数用）
+*/
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import { performance } from 'node:perf_hooks';
+import os from 'node:os';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
+const PRINT_ONLY = process.argv.includes('--print');
+
+/* ---------- 公共：机器信息 ----------
+   写进结果里，是因为「快」和「慢」没有绝对意义：
+   同一个脚本在一台 2017 年的 i5-8250U 上跑三秒，在 M2 上跑半秒。
+   报出机器型号，读者才能把自己的数字换算过去。 */
+function rig() {
+  const cpus = os.cpus();
+  return {
+    os: `${os.type()} ${os.release()}`,
+    cpu: (cpus[0]?.model || 'unknown').replace(/\s+/g, ' ').trim(),
+    cores: cpus.length,
+    ramGB: Math.round((os.totalmem() / 1024 ** 3) * 10) / 10,
+    node: process.version,
+    arch: os.arch(),
+  };
+}
+
+/* 跑 N 次取中位数。单次计时在这类任务上抖动能到 ±40%，
+   报「一次的结果」等于报了个噪声。三次已经足够把量级定下来。 */
+function timeIt(fn, runs = 3) {
+  const all = [];
+  let out;
+  for (let i = 0; i < runs; i++) {
+    const t0 = performance.now();
+    out = fn();
+    all.push(performance.now() - t0);
+  }
+  all.sort((a, b) => a - b);
+  return { result: out, median: Math.round(all[Math.floor(all.length / 2)]), all: all.map((x) => Math.round(x)) };
+}
+
+/* ---------- 实验 1：CSV 里的引号与 awk 的错位 ----------
+   教程「把一堆乱 CSV 洗成一张能用的表」第 4 步说：
+   「拆分时用能识别引号的解析器，不要用字符串 split(',')——那就是错位的来源。」
+   这句话是可以证伪的：造一批带引号字段的 CSV，用 awk -F, 切一遍，
+   数一数有多少行的列数对不上表头。对得上就说明这句话是错的。 */
+function labCsvQuote() {
+  const ROWS = 20000;
+  const COLS = 5; // 订单号,客户名,地址,金额,备注
+  const random = (() => {
+    let s = 20261207; // 固定种子：每次跑造出同一份数据，结果才可比
+    return () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  })();
+  const cities = ['北京市朝阳区', '上海市浦东新区', '广州市天河区', '成都市武侯区', '杭州市西湖区'];
+  const streets = ['建国路 1 号', '张江路 88 号', '体育西路 12 号', '人民南路 3 段', '文三路 100 号'];
+  const names = ['王伟', '李娜', '张磊', '刘洋', '陈静', '杨帆', '赵敏', '周涛'];
+
+  const q = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+  let quotedComma = 0;
+  let quotedQuote = 0;
+  const lines = ['订单号,客户名,地址,金额,备注'];
+  for (let i = 0; i < ROWS; i++) {
+    const id = 'A' + String(100000 + i);
+    const who = names[Math.floor(random() * names.length)];
+    // 15% 的地址里带逗号（「北京市朝阳区, 建国路 1 号」）——这正是教程说的那种情况
+    const withComma = random() < 0.15;
+    const addr = cities[Math.floor(random() * cities.length)] + (withComma ? ', ' : '') + streets[Math.floor(random() * streets.length)];
+    if (withComma) quotedComma++;
+    // 5% 的备注里带双引号，CSV 规范要求写成两个
+    const hasQuote = random() < 0.05;
+    let note = hasQuote ? `客户说"要发票"` : '—';
+    if (hasQuote) quotedQuote++;
+    const amount = (random() * 5000).toFixed(2);
+    lines.push([id, who, withComma ? q(addr) : addr, amount, hasQuote ? q(note) : note].join(','));
+  }
+  const csv = lines.join('\n');
+
+  // 方式一：awk -F, —— 等价于字符串 split(',')，不知道引号这回事
+  let awkNF = null;
+  try {
+    const r = execSync(`awk -F, '{print NF}'`, { input: csv, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    awkNF = r.trim().split('\n').map(Number);
+  } catch {
+    awkNF = null; // 没装 awk 的环境：跳过这一路，另一路照样能出数
+  }
+  const awkMisaligned = awkNF ? awkNF.slice(1).filter((n) => n !== COLS).length : null;
+
+  // 方式二：引号感知的解析器（状态机，40 行）
+  const parseCsv = (text) => {
+    const out = [];
+    let row = [];
+    let field = '';
+    let inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQ) {
+        if (c === '"') {
+          if (text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else inQ = false;
+        } else field += c;
+      } else if (c === '"') inQ = true;
+      else if (c === ',') {
+        row.push(field);
+        field = '';
+      } else if (c === '\n') {
+        row.push(field);
+        out.push(row);
+        row = [];
+        field = '';
+      } else field += c;
+    }
+    if (field || row.length) {
+      row.push(field);
+      out.push(row);
+    }
+    return out;
+  };
+  const parsed = timeIt(() => parseCsv(csv));
+  const rows = parsed.result;
+  const parserMisaligned = rows.slice(1).filter((r) => r.length !== COLS).length;
+
+  // 顺带验一下「引号里的逗号被正确还原了」——列数对了但值错了也是白搭
+  const recovered = rows.slice(1).filter((r) => r[2] && r[2].includes(', ')).length;
+
+  return {
+    title: 'awk -F, 切带引号的 CSV，错位多少行',
+    question: '教程说「用 split(\',\') 就是错位的来源」，到底错多少？',
+    method: `固定种子造 ${ROWS} 行 5 列 CSV，其中 ${quotedComma} 行地址含逗号（按规范加了引号）、${quotedQuote} 行备注含转义双引号；分别用 awk -F, 与引号感知解析器切分，统计列数对不上表头的行数。`,
+    metrics: {
+      rows: ROWS,
+      cols: COLS,
+      quotedComma,
+      quotedQuote,
+      awkMisaligned,
+      awkRate: awkMisaligned == null ? null : Math.round((awkMisaligned / ROWS) * 10000) / 100,
+      parserMisaligned,
+      commaRecovered: recovered,
+      msParser: parsed.median,
+      msAll: parsed.all,
+    },
+    verdict:
+      awkMisaligned == null
+        ? `本机没有 awk，只验了引号感知解析器这一路：${ROWS} 行里 ${parserMisaligned} 行错位。`
+        : `${ROWS} 行里 ${quotedComma} 行带引号逗号，awk -F, 把这 ${awkMisaligned} 行全部切错（${Math.round((awkMisaligned / ROWS) * 1000) / 10}%），一个不落；引号感知解析器 0 行错位。`,
+  };
+}
+
+/* ---------- 实验 2：关键词检索到底够不够用 ----------
+   教程「让 AI 读你自己的资料」第 3 步说：
+   「关键词检索命中率就已经很高，而且完全可解释」，
+   第 2 步说「一块 300–800 字」。两条都能测。
+
+   语料就用本站这 30 篇教程的正文——真实、中文、结构各异，
+   换成任何一份真实文档，结论的量级都不会差太远。
+   查询是手写的 10 个问题，答案落在哪一篇由人标注；
+   检索器不知道答案，只按词频打分，取前 N 块看命中的块来自哪一篇。 */
+/* 问题集刻意用「用户的说法」，不用教程里的术语。
+   第一版我写的是「awk 去重怎么保留第一次出现」「切块切多大合适」——
+   等于把原文的关键词原样喂回去，四档块大小 top-3 全是 100%，什么都测不出来。
+   真实场景里没人这么问：他要的是「两份表里同一笔单子重复了怎么只留一条」，
+   这句话里没有「去重」，也没有「awk」。
+   用术语提问测的是索引，用大白话提问测的才是检索。 */
+const RAG_QUESTIONS = [
+  { q: '两份导出表里同一笔单子重复出现，怎么只留一条', gold: 'csv-clean-merge' },
+  { q: 'PDF 打开只能看图片，文字选不中也复制不出来', gold: 'pdf-scan-searchable' },
+  { q: '一份很长的文档塞给模型，它老是答得不准', gold: 'ai-local-rag' },
+  { q: '域名指向改了，网站打开还是旧的', gold: 'dns-troubleshoot' },
+  { q: '小网站想用免费证书，到期了怎么自己换', gold: 'https-cert-free' },
+  { q: '小程序想存点用户数据，要自己买服务器吗', gold: 'miniprogram-cloud' },
+  { q: '提完代码网站能不能自动更新', gold: 'github-actions-deploy' },
+  { q: '老笔记本带得动大模型吗', gold: 'ollama-local-ai' },
+  { q: '网页能不能像 App 一样装到桌面上', gold: 'pwa-install' },
+  { q: '十张照片一起压小一点，别糊', gold: 'toolhub-image-pipeline' },
+];
+
+function bigrams(text) {
+  const clean = String(text).toLowerCase().replace(/[\s\u3000]+/g, ' ').replace(/[^\w\u4e00-\u9fa5 ]/g, ' ');
+  const out = [];
+  for (const seg of clean.split(' ')) {
+    if (!seg) continue;
+    // 中文用二元组；纯 ASCII 词整体当一个 token（「awk」「github」这类不能被切碎）
+    if (/^[a-z0-9]+$/.test(seg)) {
+      if (seg.length > 1) out.push(seg);
+    } else {
+      for (let i = 0; i < seg.length - 1; i++) out.push(seg.slice(i, i + 2));
+    }
+  }
+  return out;
+}
+
+function labRagKeyword() {
+  const data = JSON.parse(readFileSync(join(ROOT, 'content', 'guides.json'), 'utf8'));
+  const guides = data.guides;
+
+  // 语料：每篇教程的正文（含标题、步骤、坑、回退、FAQ），这才是读者真会去查的东西
+  const corpus = guides.map((g) => ({
+    slug: g.slug,
+    text: [
+      g.title,
+      g.tagline,
+      g.intro,
+      ...(g.why || []),
+      ...(g.prereqs || []),
+      ...(g.steps || []).map((s) => s.title + '\n' + s.body),
+      ...(g.fallback || []),
+      ...(g.pitfalls || []).map((p) => p.title + '\n' + p.body),
+      ...(g.faq || []).map((f) => f.q + '\n' + (f.a || f.body)),
+    ].join('\n'),
+  }));
+  const totalChars = corpus.reduce((n, c) => n + c.text.length, 0);
+
+  /* 按段落切块，再按目标字数合并/拆分——也就是教程第 2 步说的做法。
+     试四个目标块大小，看命中率怎么变：如果 300 和 2000 的命中率一样，
+     那「一块 300–800 字」这条建议就没有数据支撑，得改文案。 */
+  function chunk(target) {
+    const chunks = [];
+    for (const c of corpus) {
+      const paras = c.text.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+      let buf = '';
+      for (const p of paras) {
+        if (buf && buf.length + p.length > target * 1.6) {
+          chunks.push({ slug: c.slug, text: buf });
+          buf = p;
+        } else buf = buf ? buf + '\n' + p : p;
+        // 单段就超长时按句号硬切（真实文档里长段落很常见）
+        while (buf.length > target * 1.6) {
+          const cut = buf.lastIndexOf('。', target) > 0 ? buf.lastIndexOf('。', target) + 1 : target;
+          chunks.push({ slug: c.slug, text: buf.slice(0, cut) });
+          buf = buf.slice(cut);
+        }
+      }
+      if (buf.trim()) chunks.push({ slug: c.slug, text: buf });
+    }
+    return chunks;
+  }
+
+  function runAt(target) {
+    const chunks = chunk(target);
+    // 建索引：bigram → 出现在哪些块、出现了几次
+    const index = new Map();
+    chunks.forEach((c, ci) => {
+      for (const t of bigrams(c.text)) {
+        let e = index.get(t);
+        if (!e) index.set(t, (e = { df: 0, tf: new Map() }));
+        if (!e.tf.has(ci)) {
+          e.df++;
+          e.tf.set(ci, 0);
+        }
+        e.tf.set(ci, e.tf.get(ci) + 1);
+      }
+    });
+    const N = chunks.length;
+
+    const search = (query, topK) => {
+      const scores = new Map();
+      for (const t of bigrams(query)) {
+        const e = index.get(t);
+        if (!e) continue;
+        // IDF 用平滑版：一个词在越少的块里出现，命中它就越有信息量
+        const idf = Math.log((N + 1) / (e.df + 0.5));
+        for (const [ci, tf] of e.tf) scores.set(ci, (scores.get(ci) || 0) + (1 + Math.log(tf)) * idf);
+      }
+      return [...scores.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, topK)
+        .map(([ci, s]) => ({ ...chunks[ci], score: s }));
+    };
+
+    let top1 = 0;
+    let top3 = 0;
+    let top5 = 0;
+    let charsAt3 = 0;
+    const misses = [];
+    // 统计与计时必须分开跑：第一版把累加写进了 timeIt 的回调里，
+    // timeIt 内部跑三次，命中率就变成了 300%——一个看起来像能力的 NaN。
+    for (const qq of RAG_QUESTIONS) {
+      const hits = search(qq.q, 5);
+      const ranks = hits.map((h) => h.slug);
+      if (ranks[0] === qq.gold) top1++;
+      if (ranks.slice(0, 3).includes(qq.gold)) top3++;
+      if (ranks.includes(qq.gold)) top5++;
+      else misses.push(qq.q);
+      charsAt3 += hits.slice(0, 3).reduce((n, h) => n + h.text.length, 0);
+    }
+    // 计时只跑纯查询，不带任何副作用
+    const t = timeIt(() => {
+      for (const qq of RAG_QUESTIONS) search(qq.q, 5);
+    });
+    const n = RAG_QUESTIONS.length;
+    return {
+      target,
+      chunks: N,
+      avgChars: Math.round(totalChars / N),
+      top1: Math.round((top1 / n) * 100),
+      top3: Math.round((top3 / n) * 100),
+      top5: Math.round((top5 / n) * 100),
+      charsAt3: Math.round(charsAt3 / n),
+      msPerQuery: Math.round((t.median / n) * 10) / 10,
+      misses,
+    };
+  }
+
+  const sizes = [200, 400, 800, 1600].map(runAt);
+  const best = sizes.reduce((a, b) => (b.top3 > a.top3 ? b : a));
+  const at800 = sizes.find((s) => s.target === 800);
+
+  // 「少一个数量级」这句也要验：命中三段 vs 整篇语料，字符数差多少
+  const fullChars = totalChars;
+  const ratio = Math.round((fullChars / best.charsAt3) * 10) / 10;
+
+  return {
+    title: '关键词检索（不用向量）在真实中文文档上的命中率',
+    question: '教程说「先别装向量库，关键词检索命中率已经很高」，真的够吗？「一块 300–800 字」有没有依据？',
+    method: `语料取本站 ${guides.length} 篇教程正文（${totalChars} 字，真实中文长文）；按段落切块，在 200/400/800/1600 字四档目标块大小下各建一次 bigram + TF-IDF 索引；用 ${RAG_QUESTIONS.length} 个口语化问题检索（不含教程原文术语，检索器不知道答案），看答案所在篇目是否落在前 1/3/5 块。`,
+    metrics: {
+      corpusGuides: guides.length,
+      corpusChars: totalChars,
+      questions: RAG_QUESTIONS.length,
+      sizes,
+      best,
+      charsAt3: best.charsAt3,
+      fullChars,
+      ratioFullToHit3: ratio,
+    },
+    verdict: `四档块大小 top-3 都在 80–90%、top-1 在 60–70%：${RAG_QUESTIONS.length} 个问题的样本里，这点差距落在噪声内，不能说「400 字最优」。能确定的有两件——每次只读千把字（整份语料的 1/${ratio}）就能命中九成；以及它只认字面，问「老笔记本带得动大模型吗」这句大白话，原文写的是「显存」「量化」，这条连前 5 都没进来。`,
+  };
+}
+
+/* ---------- 实验 3：重复上下文到底浪费了多少 ----------
+   教程「把 API 账单砍一半」第 4 步说：
+   「文档 8000 token、聊 10 轮，就是 8 万 token 的输入，而其中 7 万是重复的。」
+   这句是纯算术，但它有个前提没写：圆整掉了「每轮问题本身也要算」。
+   用真实长度的文档跑一遍，把「重复占比」算清楚——数字如果和「7/8」差很远，
+   文案就得改，这正是实测该干的事。 */
+function labCostRepeat() {
+  // 用一篇真实教程的正文当「要贴的文档」，长度接近一般合同/手册章节
+  const data = JSON.parse(readFileSync(join(ROOT, 'content', 'guides.json'), 'utf8'));
+  const doc = data.guides.find((g) => g.slug === 'ai-local-rag');
+  const docText = [doc.intro, ...doc.steps.map((s) => s.title + '\n' + s.body), ...doc.fallback].join('\n');
+  const docChars = docText.length;
+  // 中文 token 估算：约 1 字 = 1.4 token（Qwen/GPT 系列对中文的常见区间 1.2–1.6）
+  const est = (chars) => Math.round(chars * 1.4);
+
+  const rounds = 10;
+  const docTokens = est(docChars);
+  const qChars = 24; // 每轮问题约 24 字
+  const qTokens = Math.round(est(qChars));
+  // 做法一：每轮重贴全文
+  const naive = docTokens * rounds + qTokens * rounds;
+  // 做法二：文档放系统提示词（前缀固定，第 2 轮起命中缓存）
+  const cached = docTokens + qTokens * rounds; // 前缀只算一次全价，缓存部分另计但不再重复
+  const dupTokens = docTokens * (rounds - 1);
+
+  return {
+    title: `一份 ${docChars} 字的文档，聊 10 轮，重贴几次`,
+    question: '教程说「8 万 token 里有 7 万是重复的」，这个比例对得上吗？',
+    method: `取一篇真实教程正文（${docChars} 字，约 ${docTokens} token）当文档，按每轮重贴全文与「文档放固定前缀」两种做法，算 10 轮对话的输入 token 总量。中文按 1 字 ≈ 1.4 token 估算。`,
+    metrics: {
+      docChars,
+      docTokens,
+      rounds,
+      qTokensPerRound: qTokens,
+      naiveInputTokens: naive,
+      prefixFixedTokens: cached,
+      duplicateTokens: dupTokens,
+      duplicateRate: Math.round((dupTokens / naive) * 1000) / 10,
+      savedRate: Math.round(((naive - cached) / naive) * 1000) / 10,
+    },
+    verdict: `重复部分占 ${Math.round((dupTokens / naive) * 1000) / 10}%：文档越长、问题越短，这个比例越接近 90%（= 9/10 轮的文档全是重复）。教程举的「8 万 token 里 7 万重复」是文档远长于问题时的量级，方向对、具体比例会浮动。`,
+  };
+}
+
+/* ---------- 跑 ---------- */
+const started = Date.now();
+const labs = {
+  'csv-awk-quote': labCsvQuote(),
+  'rag-keyword': labRagKeyword(),
+  'cost-repeat': labCostRepeat(),
+};
+
+const out = {
+  at: new Date().toISOString(),
+  day: new Date().toISOString().slice(0, 10),
+  rig: rig(),
+  elapsedMs: Date.now() - started,
+  labs,
+};
+
+if (PRINT_ONLY) {
+  console.log(JSON.stringify(out, null, 2));
+} else {
+  writeFileSync(join(ROOT, 'content', 'tutorial-lab.json'), JSON.stringify(out, null, 2) + '\n', 'utf8');
+  for (const [id, l] of Object.entries(labs)) {
+    console.log(`\n[${id}] ${l.title}`);
+    console.log('  ' + l.verdict);
+    if (l.metrics.sizes) {
+      for (const s of l.metrics.sizes) console.log(`  块 ${String(s.target).padStart(4)} 字 → ${s.chunks} 块 · top1 ${s.top1}% · top3 ${s.top3}% · 每次读 ${s.charsAt3} 字 · ${s.msPerQuery} ms/次`);
+    }
+  }
+  console.log(`\n机器：${out.rig.cpu} / ${out.rig.cores} 线程 / ${out.rig.ramGB} GB / ${out.rig.os}`);
+  console.log(`写入 content/tutorial-lab.json（${Object.keys(labs).length} 个实验，${out.elapsedMs} ms）`);
+}

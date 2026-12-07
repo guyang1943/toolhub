@@ -1,0 +1,132 @@
+{
+  "at": "2026-12-07T03:05:30.224Z",
+  "day": "2026-12-07",
+  "rig": {
+    "os": "Windows_NT 10.0.26300",
+    "cpu": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
+    "cores": 8,
+    "ramGB": 15.9,
+    "node": "v22.23.4",
+    "arch": "x64"
+  },
+  "elapsedMs": 478,
+  "labs": {
+    "csv-awk-quote": {
+      "title": "awk -F, 切带引号的 CSV，错位多少行",
+      "question": "教程说「用 split(',') 就是错位的来源」，到底错多少？",
+      "method": "固定种子造 20000 行 5 列 CSV，其中 3092 行地址含逗号（按规范加了引号）、1155 行备注含转义双引号；分别用 awk -F, 与引号感知解析器切分，统计列数对不上表头的行数。",
+      "metrics": {
+        "rows": 20000,
+        "cols": 5,
+        "quotedComma": 3092,
+        "quotedQuote": 1155,
+        "awkMisaligned": 3092,
+        "awkRate": 15.46,
+        "parserMisaligned": 0,
+        "commaRecovered": 3092,
+        "msParser": 39,
+        "msAll": [
+          29,
+          39,
+          40
+        ]
+      },
+      "verdict": "20000 行里 3092 行带引号逗号，awk -F, 把这 3092 行全部切错（15.5%），一个不落；引号感知解析器 0 行错位。"
+    },
+    "rag-keyword": {
+      "title": "关键词检索（不用向量）在真实中文文档上的命中率",
+      "question": "教程说「先别装向量库，关键词检索命中率已经很高」，真的够吗？「一块 300–800 字」有没有依据？",
+      "method": "语料取本站 30 篇教程正文（108955 字，真实中文长文）；按段落切块，在 200/400/800/1600 字四档目标块大小下各建一次 bigram + TF-IDF 索引；用 10 个口语化问题检索（不含教程原文术语，检索器不知道答案），看答案所在篇目是否落在前 1/3/5 块。",
+      "metrics": {
+        "corpusGuides": 30,
+        "corpusChars": 108955,
+        "questions": 10,
+        "sizes": [
+          {
+            "target": 200,
+            "chunks": 564,
+            "avgChars": 193,
+            "top1": 60,
+            "top3": 80,
+            "top5": 100,
+            "charsAt3": 584,
+            "msPerQuery": 0.2,
+            "misses": []
+          },
+          {
+            "target": 400,
+            "chunks": 259,
+            "avgChars": 421,
+            "top1": 70,
+            "top3": 90,
+            "top5": 90,
+            "charsAt3": 1362,
+            "msPerQuery": 0.1,
+            "misses": [
+              "老笔记本带得动大模型吗"
+            ]
+          },
+          {
+            "target": 800,
+            "chunks": 128,
+            "avgChars": 851,
+            "top1": 60,
+            "top3": 80,
+            "top5": 80,
+            "charsAt3": 2865,
+            "msPerQuery": 0,
+            "misses": [
+              "提完代码网站能不能自动更新",
+              "老笔记本带得动大模型吗"
+            ]
+          },
+          {
+            "target": 1600,
+            "chunks": 64,
+            "avgChars": 1702,
+            "top1": 60,
+            "top3": 80,
+            "top5": 100,
+            "charsAt3": 5646,
+            "msPerQuery": 0,
+            "misses": []
+          }
+        ],
+        "best": {
+          "target": 400,
+          "chunks": 259,
+          "avgChars": 421,
+          "top1": 70,
+          "top3": 90,
+          "top5": 90,
+          "charsAt3": 1362,
+          "msPerQuery": 0.1,
+          "misses": [
+            "老笔记本带得动大模型吗"
+          ]
+        },
+        "charsAt3": 1362,
+        "fullChars": 108955,
+        "ratioFullToHit3": 80
+      },
+      "verdict": "四档块大小 top-3 都在 80–90%、top-1 在 60–70%：10 个问题的样本里，这点差距落在噪声内，不能说「400 字最优」。能确定的有两件——每次只读千把字（整份语料的 1/80）就能命中九成；以及它只认字面，问「老笔记本带得动大模型吗」这句大白话，原文写的是「显存」「量化」，这条连前 5 都没进来。"
+    },
+    "cost-repeat": {
+      "title": "一份 2148 字的文档，聊 10 轮，重贴几次",
+      "question": "教程说「8 万 token 里有 7 万是重复的」，这个比例对得上吗？",
+      "method": "取一篇真实教程正文（2148 字，约 3007 token）当文档，按每轮重贴全文与「文档放固定前缀」两种做法，算 10 轮对话的输入 token 总量。中文按 1 字 ≈ 1.4 token 估算。",
+      "metrics": {
+        "docChars": 2148,
+        "docTokens": 3007,
+        "rounds": 10,
+        "qTokensPerRound": 34,
+        "naiveInputTokens": 30410,
+        "prefixFixedTokens": 3347,
+        "duplicateTokens": 27063,
+        "duplicateRate": 89,
+        "savedRate": 89
+      },
+      "verdict": "重复部分占 89%：文档越长、问题越短，这个比例越接近 90%（= 9/10 轮的文档全是重复）。教程举的「8 万 token 里 7 万重复」是文档远长于问题时的量级，方向对、具体比例会浮动。"
+    }
+  }
+}

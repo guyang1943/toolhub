@@ -29,3 +29,56 @@
   .gcat-chip { flex: 0 0 auto; }
   .gcat-desc { margin: -6px 0 12px; }
 }
+
+/* v3.47：实测块。
+   位置在元信息条下面、正文之前——读者进一篇教程最先要知道的是
+   「这里面哪句是人验证过的」，而不是「这篇多长」。
+   刻意做得比风险条轻：实测是加分项，不是警告。
+   数字用 mono + tabular-nums，和全站计数的口径一致；
+   不新增色相，标签只用 accent 一种颜色。 */
+.guide-lab {
+  border: 1px solid var(--border); border-radius: 10px; background: var(--panel);
+  padding: 13px 15px; margin: 0 0 18px;
+}
+.gl-head { display: flex; align-items: baseline; gap: 9px; margin-bottom: 7px; }
+.gl-tag {
+  flex: none; font-size: 11.5px; letter-spacing: .04em; color: var(--accent);
+  border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; background: var(--bg);
+}
+.gl-head b { font-weight: 500; font-size: 14.5px; line-height: 1.5; }
+.gl-verdict { margin: 0 0 7px; font-size: 13.5px; line-height: 1.8; color: var(--text); }
+.gl-rig {
+  margin: 0; font-size: 11.5px; color: var(--muted);
+  font-family: var(--mono); font-variant-numeric: tabular-nums; line-height: 1.7;
+}
+.gl-more { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 12.5px; }
+.gl-more summary { cursor: pointer; color: var(--secondary); list-style: none; }
+.gl-more summary::-webkit-details-marker { display: none; }
+.gl-more summary::before { content: '＋ '; color: var(--muted); }
+.gl-more[open] summary::before { content: '－ '; }
+.gl-more summary:hover { color: var(--text); }
+.gl-more p { margin: 7px 0 0; color: var(--secondary); line-height: 1.85; }
+.gl-more code {
+  font-family: var(--mono); font-size: 11.5px; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px; padding: 1px 4px;
+}
+
+/* 没有实测的篇目，文末一句实话。
+   不用警示色——这不是警告，是这一页的诚实声明；
+   用一条细线把它和上面的内容分开就够了。 */
+.guide-untested {
+  margin: 26px 0 0; padding-top: 13px; border-top: 1px solid var(--border);
+  font-size: 12.5px; color: var(--muted); line-height: 1.85;
+}
+.guide-untested a { color: var(--secondary); text-decoration: underline; text-underline-offset: 2px; }
+/* 「验的是哪一句」：实测块里唯一引原文的地方，压低它——读者可以先看数字，
+   再决定要不要回头找那句话。 */
+.gl-claim {
+  margin: 0 0 7px; padding-left: 10px; border-left: 2px solid var(--border);
+  font-size: 12.5px; color: var(--muted); line-height: 1.8;
+}
+/* 窄屏防御：.gl-head 是 flex，标题是 flex item——默认 min-width:auto 时，
+   一个长到折不了的标题能把整块撑出容器（实测块自己是无辜的，但它没理由成为新的一处）。
+   .gl-rig 是 mono 长串，CPU 型号这种不含空格的 token 也需要允许从任意位置断。 */
+.gl-head b { min-width: 0; }
+.gl-rig, .gl-claim, .gl-verdict { overflow-wrap: anywhere; }

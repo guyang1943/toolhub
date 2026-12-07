@@ -31,7 +31,7 @@ import { howBody, howValidate, HOW_LEAD } from '../assets/lib/ai-how.js';
 import { picksBody, picksValidate, PICKS_LEAD } from '../assets/lib/picks.js';
 // 教程正文的渲染：静态页与 SPA 共用同一段（v3.28）。围栏代码块两边都得变成 <pre><code>，
 // 否则同一段正文在「爬虫看到的」和「用户看到的」之间会悄悄长出两套样子。
-import { guideText } from '../assets/lib/guide-text.js';
+import { guideText, labHTML, untestedNote } from '../assets/lib/guide-text.js';
 // 教程分类：分类名、顺序、锚点只在这个模块里定义一次（v3.34）。
 import { groupGuides, guideNavHTML, guideAnchor } from '../assets/lib/guide-meta.js';
 
@@ -173,6 +173,80 @@ const GUIDES = GUIDE_FILE.guides;
   if (how.missing.length) throw new Error(`/ai/how/ 引用了不存在的教程：${how.missing.join('、')}`);
   if (how.uncovered.length) throw new Error(`「AI 与效率」分类有教程没进 /ai/how/：${how.uncovered.join('、')}`);
 }
+
+/* v3.47：实测数据。三个实验的结果由 scripts/tutorial-lab.mjs 产出，教程只存一个指针。
+   指针这件事有四种坏法，页面上长得一模一样——都是一个「实测」块，区别只在块里是空的、
+   是假的、还是日期在明年：
+     · 指到不存在的实验（lab 名写错）
+     · 指到存在但没跑出结论的实验（verdict 空）
+     · 缺机器信息（读者没法把数字换算到自己机器上）
+     · 日期写成未来（等于声称测了下个月的东西）
+   这四种都只有构建期看得见，因为页面渲染不会因为数据不全会崩，它只会少几行字。 */
+const LAB_FILE = JSON.parse(readFileSync(join(root, 'content', 'tutorial-lab.json'), 'utf8'));
+const LABS = LAB_FILE.labs || {};
+// 机器信息是整轮实验共享的（一台机器跑完三个实验），所以存在结果顶部，
+// 渲染时要注进每个实验——否则页面上每个块都少这一行，而缺了它数字就没法换算。
+const LAB_RIG = LAB_FILE.rig || {};
+{
+  const bad = [];
+  if (!LAB_RIG.cpu) bad.push('tutorial-lab.json 顶部没有机器信息（rig.cpu）——读者没法把耗时换算到自己机器上');
+  for (const g of GUIDES) {
+    const t = g.testedBy;
+    if (!t) continue;
+    /* 两档，按「能不能脚本化」分：
+         lab    —— 有实验脚本，结果在 tutorial-lab.json，别人能复现同一批数字
+         manual —— 拔网线、刷路由器、点开关这类没法脚本化的验证。
+                   它照样要交代清楚：什么时候、在什么环境、怎么验的、验的是哪句话。
+                   不要求有脚本，因为硬要求会逼人写一个假的脚本出来。
+       两档的共同底线是：读者看完得知道「这句被谁、在哪天、用什么办法验过」。 */
+    const kind = t.kind === 'manual' ? 'manual' : 'lab';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(t.at || '')) bad.push(`${g.slug}：testedBy.at 不是 YYYY-MM-DD`);
+    else if (t.at > TODAY) bad.push(`${g.slug}：testedBy.at 在未来（${t.at}）——不能声称测了还没到的日子`);
+    if (!t.claim) bad.push(`${g.slug}：testedBy 没写 claim，读者不知道这个实验验的是哪句话`);
+
+    if (kind === 'manual') {
+      if (!t.title) bad.push(`${g.slug}：手工实测没写 title`);
+      if (!t.rig) bad.push(`${g.slug}：手工实测没写在哪验的（rig）`);
+      if (!t.method) bad.push(`${g.slug}：手工实测没写怎么验的（method）——没方法的实测和「据说」是同一种东西`);
+      if (!t.verdict) bad.push(`${g.slug}：手工实测没写验出什么（verdict）`);
+      continue;
+    }
+
+    const lab = LABS[t.lab];
+    if (!lab) {
+      bad.push(`${g.slug}：testedBy.lab="${t.lab}" 在 tutorial-lab.json 里不存在（先跑 node scripts/tutorial-lab.mjs）`);
+      continue;
+    }
+    if (!lab.method) bad.push(`${t.lab}：结果里没有方法说明`);
+    if (!lab.verdict) bad.push(`${t.lab}：结果里没有结论`);
+  }
+  if (bad.length) throw new Error(`实测数据不合规（${bad.length} 处）：\n  - ${bad.join('\n  - ')}`);
+
+  /* 反向：正文说了「实测」，就必须有一个实验顶着。
+     v3.43 那条闸门只做文本匹配——正文里同时出现「机器」和「N 次」就放行，
+     于是「我实测了三台机器」这种什么都没证明的句子也能过。真正该拦的是
+     「声称」与「有据」之间的缺口：说了实测，testedBy 却是空的。
+     这也是为什么这一版要把实测做成数据，而不是继续加长那句正则。 */
+  const claimed = GUIDES.filter((g) =>
+    /我实测|我们实测|我亲自测|本站实测|本机实测/.test(JSON.stringify([g.intro, g.why, g.steps, g.pitfalls]))
+  ).filter((g) => !g.testedBy);
+  if (claimed.length) {
+    throw new Error(
+      `这些教程正文声称「实测」，但 testedBy 是空的（挂上实验，或者把那句话改成转述）：${claimed.map((g) => g.slug).join('、')}`
+    );
+  }
+}
+// 有实测的篇目把结果并进正文数据——SPA 进一篇只取一个 json，不为实测多付一次请求。
+// 两档在这里合成同一个形状，渲染层只认这个形状，不关心它是脚本跑的还人手验的。
+const labOf = (g) => {
+  const t = g.testedBy;
+  if (!t) return null;
+  if (t.kind === 'manual') {
+    return { id: 'manual', kind: 'manual', title: t.title, claim: t.claim, verdict: t.verdict, method: t.method, rigText: t.rig, at: t.at };
+  }
+  if (!LABS[t.lab]) return null;
+  return { ...LABS[t.lab], rig: LAB_RIG, id: t.lab, kind: 'lab', claim: t.claim, at: t.at };
+};
 // v3.46：每周精选。它的腐坏长得像「内容」不像「故障」——授权写成「开源」、why 只有六个字、
 // 链接指向自己站里已收录的工具，页面照常渲染，只有逐条读才发现。所以全挡在构建期。
 const PICKS = JSON.parse(readFileSync(join(root, 'picks.json'), 'utf8'));
@@ -1253,9 +1327,11 @@ for (const p of staticPages) {
       `<span>最后核对 <b>${g.lastChecked}</b></span>` +
       `</div>`;
 
+    const lab = labOf(g);
     const body =
       `<div class="crumb" style="margin-bottom:10px"><a href="/guides/">教程</a> / ${g.title}</div>` +
       meta +
+      (lab ? labHTML(lab) : '') +
       (g.risk === 'high' ? `<div class="guide-risk"><b>动手之前先看这段。</b>${g.riskNote}</div>` : '') +
       `<div class="res-intro">${g.intro}</div>` +
       `<h2 class="res-group-title">为什么值得折腾</h2><ul>${g.why.map((s) => `<li>${s}</li>`).join('')}</ul>` +
@@ -1284,6 +1360,7 @@ for (const p of staticPages) {
       `<h2 class="res-group-title">常见问题</h2>${g.faq
         .map((f) => `<div class="res-item"><div class="res-item-head"><b>${f.q}</b></div><div class="res-item-note">${ans(f)}</div></div>`)
         .join('')}` +
+      (lab ? '' : untestedNote()) +
       `<div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div>`;
 
     let html = fillMeta(tpl, {
@@ -1320,9 +1397,14 @@ for (const p of staticPages) {
       },
     });
     html = html.replace(/<main class="container"[^>]*>/, `<main class="container" id="main-content" tabindex="-1">${seoBlock({ h1: `${g.title}`, desc: g.tagline, extra: body })}`);
+    // v3.47：单篇页要用 style.guides.css 里的实测块样式（1.2 KB gzip）。
+    // 之前单篇页只引 style.css——总览页的样式它用不上，但实测块是单篇自己的东西。
+    // 不为这块去动 style.css：那是首屏文件，首页不该为教程页的样式付字节。
+    html = html.replace('</head>', `  <link rel="stylesheet" href="/assets/style.guides.css" />\n</head>`);
     writeFileSync(join(dir, 'index.html'), html, 'utf8');
-    // SPA 用的单篇数据：正文按篇取，不整份下发
-    writeFileSync(join(gDir, g.slug + '.json'), JSON.stringify(g), 'utf8');
+    // SPA 用的单篇数据：正文按篇取，不整份下发。
+    // 实测结果并在这里而不是单独发一个文件——进一篇教程只该有一次请求。
+    writeFileSync(join(gDir, g.slug + '.json'), JSON.stringify(lab ? { ...g, lab } : g), 'utf8');
     count++;
   }
   console.log(`   ↻ 教程：1 个总览 + ${GUIDES.length} 篇`);

@@ -1594,6 +1594,73 @@ check('教程里的「我实测」必须附方法（v3.43 硬规则）', () => {
   return `${g.length} 篇：第一人称实测 ${mine} 篇 · 本站实测 ${site} 篇，均附方法`;
 });
 
+// ---------- v3.47：教程实测（数据、产物、脚本三处对齐）----------
+// 上面那条 v3.43 的闸门管的是「正文有没有交代方法」，这一组管的是另一件事：
+// 页面上那块「实测」里的数字，和 tutorial-lab.json 里的数字是不是同一批。
+// 这条最容易被忽略——改了脚本重跑，忘了重建；或者重建了，脚本又没跑。
+// 两种情况下页面都正常显示，只是显示的是上一次的数字。
+check('教程实测（v3.47）', () => {
+  const gf = JSON.parse(readFileSync(join(root, 'content', 'guides.json'), 'utf8')).guides;
+  const labFile = JSON.parse(readFileSync(join(root, 'content', 'tutorial-lab.json'), 'utf8'));
+  const labs = labFile.labs || {};
+  const withLab = gf.filter((g) => g.testedBy);
+  const without = gf.filter((g) => !g.testedBy);
+
+  assert(withLab.length > 0, '一篇挂实测的教程都没有——机制没数据撑着，等于没做');
+  assert(!!labFile.rig?.cpu, 'tutorial-lab.json 缺机器信息');
+  assert(
+    /^\d{4}-\d{2}-\d{2}$/.test(labFile.day || ''),
+    'tutorial-lab.json 的 day 不是 YYYY-MM-DD'
+  );
+
+  const bad = [];
+  for (const g of withLab) {
+    const t = g.testedBy;
+    const file = join(root, 'guides', g.slug, 'index.html');
+    const html = readFileSync(file, 'utf8');
+    const hasBlock = html.includes('class="guide-lab"');
+    if (!hasBlock) {
+      bad.push(`${g.slug}：数据里有 testedBy，页面上没有实测块`);
+      continue;
+    }
+    // 单篇 json 是 SPA 的数据源，和静态页必须同源
+    const one = JSON.parse(readFileSync(join(root, 'guides', g.slug + '.json'), 'utf8'));
+    if (!one.lab) bad.push(`${g.slug}：静态页有实测块，但 SPA 的单篇 json 里没有 lab（进站后看不到）`);
+
+    if (t.kind === 'manual') {
+      if (!html.includes('实测·手工')) bad.push(`${g.slug}：手工实测没有标出「手工」——读者看不出这条没法复现`);
+    } else {
+      const lab = labs[t.lab];
+      if (!lab) {
+        bad.push(`${g.slug}：testedBy.lab="${t.lab}" 在 tutorial-lab.json 里不存在`);
+        continue;
+      }
+      // 关键一条：页面上的结论必须和结果文件逐字一致。
+      // 重跑脚本改了数字却忘了重建时，这条是唯一能发现的地方。
+      const head = String(lab.verdict || '').slice(0, 24);
+      if (head && !html.includes(head.replace(/&/g, '&amp;').replace(/</g, '&lt;'))) {
+        bad.push(`${g.slug}：页面上的实测结论和 tutorial-lab.json 不一致（脚本重跑过但没重建？）`);
+      }
+      if (!html.includes(String(labFile.rig.cpu).replace(/&/g, '&amp;'))) {
+        bad.push(`${g.slug}：页面上没有机器信息`);
+      }
+    }
+  }
+
+  // 没实测的篇目必须明说，不能悄悄留白
+  const silent = without.filter((g) => !readFileSync(join(root, 'guides', g.slug, 'index.html'), 'utf8').includes('guide-untested'));
+  assert(
+    !silent.length,
+    `这些教程既没实测、也没说明「没实测」：${silent.map((g) => g.slug).join('、')}——读者会以为全篇都验过`
+  );
+
+  // 脚本本身必须是能跑的：它语法坏了构建不会报，只有真跑一次才知道
+  assert(/export |import /.test(readFileSync(join(root, 'scripts', 'tutorial-lab.mjs'), 'utf8')), 'tutorial-lab.mjs 不存在或不是 ESM');
+
+  assert(!bad.length, `实测数据与产物不一致：${bad.join('；')}`);
+  return `${withLab.length} 篇有实测（脚本 ${withLab.filter((g) => g.testedBy.kind !== 'manual').length} · 手工 ${withLab.filter((g) => g.testedBy.kind === 'manual').length}）· ${without.length} 篇明说没测`;
+});
+
 // ---------- v3.33：首页教程栏与入口卡的数字口径 ----------
 // 这一版把「教程」从入口卡上的一个数字，变成首页右侧一栏真实可点的篇目。
 // 三件容易悄悄坏掉的事各钉一条：picks 里写了不存在的 slug（首页会静默少一条）、

@@ -89,3 +89,51 @@ export function guideText(raw) {
   out.push(paragraphs(src.slice(last)));
   return out.join('');
 }
+
+/* v3.47：实测块。
+   30 篇教程原来全是「照官方文档整理的」——v3.43 那个「写了我实测就得给机器配置」
+   的闸门两版空转，因为根本没人声称自己测过。这一版反过来：真跑了就挂一块上去。
+
+   这一块必须由静态页与 SPA 共用。教程页在两条路上各渲染一次（构建期写死一份、
+   进站后按需 fetch 再渲染一份），上次就因为两处各写一份，同一段正文长得不一样。
+   所以这里只做一件事：把 lab 对象变成一个块，两边都调它。
+
+   没有 lab 的篇目返回空串——由调用方自己决定要不要补一句「这篇没实测」。
+   为什么不在这里补：那一句话的位置在文末，不在元信息条下面，两处的插入点不同。 */
+export function labHTML(lab) {
+  if (!lab || !lab.id) return '';
+  const manual = lab.kind === 'manual';
+  const r = lab.rig || {};
+  const rigLine = manual
+    ? escapeHtml(lab.rigText || '')
+    : [r.cpu, r.cores ? r.cores + ' 线程' : '', r.ramGB ? r.ramGB + ' GB 内存' : '', r.node ? 'Node ' + r.node : '']
+        .filter(Boolean)
+        .map(escapeHtml)
+        .join(' · ');
+  return (
+    `<div class="guide-lab">` +
+    `<div class="gl-head"><span class="gl-tag">${manual ? '实测·手工' : '实测'}</span><b>${escapeHtml(lab.title)}</b></div>` +
+    (lab.claim ? `<p class="gl-claim">验的是这一句：${escapeHtml(lab.claim)}</p>` : '') +
+    `<p class="gl-verdict">${escapeHtml(lab.verdict)}</p>` +
+    `<p class="gl-rig">${rigLine}　测于 ${escapeHtml(lab.at)}</p>` +
+    `<details class="gl-more"><summary>怎么测的</summary>` +
+    `<p>${escapeHtml(lab.method)}</p>` +
+    (manual
+      ? `<p>这一条没法写成脚本——要断网、点开关。所以只能把怎么验的写清楚，你自己花几分钟也能验一遍。</p>`
+      : `<p>脚本 <code>scripts/tutorial-lab.mjs</code> 零依赖，<code>node scripts/tutorial-lab.mjs</code> 可复现同一批数字；耗时会随机器变，结论不变。</p>`) +
+    `</details></div>`
+  );
+}
+
+/* 没有实测的篇目，文末补一句实话。
+   这不是免责声明，是这一版的核心判断：一篇写「没跑过」的教程，
+   比一篇假装全测过的教程可信。读者要的从来不是「全都验证过」，
+   而是「哪句验证过，哪句没有」。
+   措辞避开「我」和「我们」——闸门会把第一人称实测拦下来要机器配置。 */
+export function untestedNote() {
+  return (
+    `<p class="guide-untested">这一篇没有实测：内容按官方文档与公开资料整理，` +
+    `本站没有在同一台机器上跑完整流程。你跑过的话，欢迎在<a href="/submit/">投稿</a>里贴结果，` +
+    `带上机器与版本，下一版会把它挂到这篇的开头。</p>`
+  );
+}

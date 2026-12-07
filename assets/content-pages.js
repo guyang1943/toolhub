@@ -5,7 +5,7 @@
    避免子模块反过来 import 主模块造成循环引用。
    v3.28：教程正文改用 assets/lib/guide-text.js。它是叶子模块（不依赖任何注入），
    静态构建那边 import 的是同一个文件——正文的渲染不该有两份实现。 */
-import { guideText } from './lib/guide-text.js';
+import { guideText, labHTML, untestedNote } from './lib/guide-text.js';
 // v3.34：教程分类只在这个模块里定义一次，静态构建 import 的是同一个文件。
 // 分类锚点必须两边一致——从首页跳进 /guides/ 再点分类，落点错了就是「点了没反应」。
 import { groupGuides, guideNavHTML, guideAnchor } from './lib/guide-meta.js';
@@ -272,7 +272,7 @@ async function openGuides() {
 }
 
 async function openGuide(slug) {
-  const [g, reg] = await Promise.all([loadGuide(slug), loadRegistry()]);
+  const [g, reg] = await Promise.all([loadGuide(slug), loadRegistry(), ensureCss('/assets/style.guides.css')]);
   await loadI18n();
   setView('page');
   if (!g) {
@@ -298,6 +298,7 @@ async function openGuide(slug) {
         <span class="gm-risk gm-${cls}">风险 <b>${label}</b></span>
         <span>最后核对 <b>${esc(g.lastChecked)}</b></span>
       </div>
+      ${g.lab ? labHTML(g.lab) : ''}
       ${g.risk === 'high' ? `<div class="guide-risk"><b>动手之前先看这段。</b>${esc(g.riskNote)}</div>` : ''}
       <div class="res-intro">${esc(g.intro)}</div>
       <h2 class="res-group-title">为什么值得折腾</h2><ul>${g.why.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
@@ -329,6 +330,7 @@ async function openGuide(slug) {
       <h2 class="res-group-title">常见问题</h2>${g.faq
         .map((f) => `<div class="res-item"><div class="res-item-head"><b>${esc(f.q)}</b></div><div class="res-item-note">${esc(ans(f))}</div></div>`)
         .join('')}
+      ${g.lab ? '' : untestedNote()}
       <div class="crumb" style="margin-top:24px"><a data-spa href="/guides/">← 全部教程</a> · <a data-spa href="/">返回首页</a></div>
     </div>`;
   bindSpaLinks('#page-body');
