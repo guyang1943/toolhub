@@ -2179,6 +2179,132 @@ checkAsync('每周精选（v3.46）', async () => {
   return `${picks.issues.length} 期 / ${items.length} 条 · 授权枚举 ${mod.PICKS_LICENSE.length} 种 · feed 首条是第 ${newest.no} 期`;
 });
 
+checkAsync('优惠库（v3.48）', async () => {
+  const pagePath = join(root, 'deals', 'index.html');
+  assert(existsSync(pagePath), '/deals/ 没有产物——注册表加了页面，但 build-pages 没生成');
+  const html = readFileSync(pagePath, 'utf8');
+  const mod = await import(pathToFileURL(join(root, 'assets', 'lib', 'deals.js')).href);
+  const data = read('assets/data/deals.json');
+  const today = (await import(pathToFileURL(join(root, 'assets', 'lib', 'ai-matrix.js')).href)).todayISO();
+  // 构建期用的是「当天 12:00 +08:00」（build-pages 的 DEALS_NOW），这里必须用同一个时刻：
+  // 用 Date.now() 的话，跨零点跑 verify 会因为「页面比数据少一条」假红。
+  const now = Date.parse(today + 'T12:00:00+08:00');
+  const esc = (s) =>
+    String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // 1) 数据规矩（构建期挡过一次，这里核的是「产物是不是这份数据画的」）
+  const errs = mod.dealsValidate(data, { now });
+  assert(!errs.length, `优惠库数据不合规：${errs.slice(0, 3).join(' / ')}`);
+
+  // 2) 在页条数 = 未过期条数；顶部四个计数必须都由数据推，不许手写
+  const live = mod.sortDeals(mod.liveDeals(data, now));
+  assert(live.length === data.counts.live, `在库 ${live.length} 条，文件自称 ${data.counts.live} 条`);
+  const rows = [...html.matchAll(/<article class="dl-row[^"]*" data-id="([^"]+)">([\s\S]*?)<\/article>/g)];
+  assert(rows.length === live.length, `页面 ${rows.length} 条，未过期 ${live.length} 条`);
+  const byId = new Map(rows.map((m) => [String(m[1]), m[2]]));
+  const strip = (s) =>
+    s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+  const nv = live.filter((x) => x.verification === 'verified').length;
+  const np = live.length - nv;
+  assert(html.includes(`<b>${live.length}</b> 条在库`), `顶部的「${live.length} 条在库」不是从数据推的`);
+  assert(html.includes(`<b>${nv}</b> 条已核实`), `顶部的「${nv} 条已核实」不是从数据推的`);
+  assert(html.includes(`<b>${np}</b> 条待核实`), `顶部的「${np} 条待核实」不是从数据推的`);
+
+  // 2b) 筛选与排序：这是这一页唯一的交互。断言落在纯函数上，不用为了「下拉框有没有用」
+  //     去搭一个浏览器；DOM 那层只负责把值传进来。
+  const all = mod.sortDeals(mod.liveDeals(data, now));
+  const byVer = mod.filterDeals(all, { ver: 'verified' }, now);
+  assert(byVer.length === nv && byVer.every((x) => x.verification === 'verified'), `「只看已核实」筛出 ${byVer.length} 条，应为 ${nv} 条且全是已核实`);
+  const byPend = mod.filterDeals(all, { ver: 'pending' }, now);
+  assert(byPend.length === np, `「只看待核实」筛出 ${byPend.length} 条，应为 ${np} 条`);
+  assert(byPend.every((x) => x.verification === 'pending'), '「只看待核实」里混进了已核实条目');
+  for (const c of ['crypto', 'bank']) {
+    const s = mod.filterDeals(all, { cat: c }, now);
+    assert(s.length > 0 && s.every((x) => x.category === c), `类别筛选 ${c} 结果为空或混进了别的类别`);
+  }
+  const s7 = mod.filterDeals(all, { due: '7' }, now);
+  assert(s7.every((x) => mod.endTs(x) !== null && mod.endTs(x) - now <= 7 * 86400000), '「7 天内到期」里混进了更远的条目');
+  const hit = mod.filterDeals(all, { q: 'bitget' }, now);
+  assert(hit.length >= 1 && hit.some((x) => x.title.toLowerCase().includes('bitget')), '搜索没有按标题命中');
+  assert(mod.filterDeals(all, { q: 'zzz-不存在-zzz' }, now).length === 0, '搜不到东西时没有清空（筛选器会留一页旧数据）');
+  assert(mod.filterDeals(all, {}, now).length === all.length, '空筛选条件改变了条数');
+  assert(all.every((x, i) => i === 0 || all[i - 1].valueScore >= x.valueScore), '默认排序不是价值分降序');
+  assert(mod.sortFor(all, 'ver')[0].verification === 'verified', '「已核实在前」的第一条不是已核实');
+  // 下拉框的选项必须是 [value, label] 一对。这里踩过一次：把一个字符串当一对传进去，
+  // 字符串被逐字解构，页面出现 value="全" 的 option，下拉框看着是空的但渲染不报错。
+  const fo = mod.filterOptions(all);
+  assert(fo.cats[0][0] === '' && fo.cats[0][1] === `全部类别（${all.length}）`, '类别下拉框的第一项不是「全部类别（N）」');
+  for (const [name, pairs] of [['类别', fo.cats], ['成本', fo.costs]]) {
+    assert(pairs.every((p) => Array.isArray(p) && p.length === 2), `${name}下拉框的选项不是 [value, label] 对——会被拆成单字`);
+    assert(pairs.every(([v]) => v === '' || v.length > 1), `${name}下拉框出现了单字 value（${pairs.map((p) => p[0]).join(' / ')}）`);
+  }
+
+  // 3) 逐条：状态、条件、风险、来源、时间；高风险类必须把条件提到正文之前。
+  //    「不得把待核实写成已核实」在这里是逐条断言，不是整体看一眼——203 条里混一条就够毁掉这一页。
+  let risky = 0;
+  for (const x of live) {
+    const b = byId.get(String(x.id));
+    assert(b, `页面缺 id=${x.id}（${x.title}）这一条`);
+    const text = strip(b);
+    const isV = x.verification === 'verified';
+    assert(text.includes(isV ? '已核实' : '待核实'), `${x.title} 的状态没画出来（应为 ${x.verification}）`);
+    if (!isV) {
+      assert(!text.includes('已核实'), `${x.title} 是待核实，页面上却出现了「已核实」`);
+      assert(text.includes('未经人工核对'), `${x.title} 是待核实，却没写「未经人工核对」`);
+    }
+    assert(text.includes(strip(esc(x.conditions)).slice(0, 8)), `${x.title} 的条件没渲染出来`);
+    assert(text.includes(strip(esc(x.riskNote)).slice(0, 6)), `${x.title} 的风险提示没渲染出来`);
+    assert(b.includes(`href="${esc(x.source_url)}"`), `${x.title} 的来源链接不是数据里那条`);
+    assert(text.includes(mod.fmtDate(x.lastVerifiedAt)), `${x.title} 的最后时间没渲染出来`);
+    if (mod.isRisk(x)) {
+      risky++;
+      assert(text.includes('先看条件与风险'), `${x.title} 属高风险类，没把条件与风险提到正文之前`);
+      assert(b.indexOf('dl-alert') < b.indexOf('dl-offer'), `${x.title} 的条件框排到了正文之后`);
+    }
+  }
+  assert(risky > 0, '一条加密 / 银行 / 入金 / 交易都没有？那这条断言等于没测');
+
+  // 4) 过期过滤自测：把一条改成前天到期，正文必须少一条、计数跟着减。
+  //    不依赖数据里真有过期条目——否则数据一干净，这条断言就空转。
+  const clone = JSON.parse(JSON.stringify(data));
+  const victim = clone.deals.find((x) => x.endAt) || clone.deals[0];
+  victim.endAt = new Date(now - 2 * 86400000 + 8 * 3600e3).toISOString().slice(0, 10);
+  const after = mod.dealsBody(clone, now);
+  assert(!after.includes(`data-id="${victim.id}"`), `过期过滤失效：${victim.title} 已过期却还在页上`);
+  assert(after.includes(`<b>${live.length - 1}</b> 条在库`), '过期之后「N 条在库」没有跟着减');
+
+  // 5) 接线：路由 / 样式 / 页面函数 / 标题 / 挂载 / 注册表 / sitemap
+  const appSrc = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+  const pageList = (appSrc.match(/const page = p\.match\(\/\^\\\/\(([^)]+)\)\$\/\)/) || [])[1] || '';
+  assert(pageList.split('|').includes('deals'), `app.js 的路由没接 /deals（当前分支：${pageList || '无'}）`);
+  assert(appSrc.includes("deals: '/assets/style.deals.css'"), 'app.js 的 PAGE_CSS 没有 deals——直达时没样式');
+  const pagesSrc = readFileSync(join(root, 'assets', 'lib', 'pages.js'), 'utf8');
+  assert(pagesSrc.includes('deals: async'), 'pages.js 没有 deals 页面函数');
+  assert(pagesSrc.includes('loadDeals()'), 'deals 页面没有走 loadDeals()——SPA 会画一页「没取到」');
+  const openSrc = readFileSync(join(root, 'assets', 'open-page.js'), 'utf8');
+  assert(openSrc.includes("deals: '优惠库'"), 'open-page.js 的标题表没有 deals');
+  assert(openSrc.includes("['deals-app', '/assets/lib/deals.js', 'mountDeals'"), 'open-page 的挂载表没接筛选器');
+  const regSrc = readFileSync(join(root, 'scripts', 'lib', 'pages-registry.mjs'), 'utf8');
+  assert(regSrc.includes("path: '/deals/'"), '页面注册表没登记 /deals/');
+  assert(readFileSync(join(root, 'sitemap.xml'), 'utf8').includes('/deals/'), 'sitemap 里没有 /deals/');
+
+  // 6) 离线包：页面与数据都进「完整包」，但 194 KB 的数据不许进 install 的 CORE
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  const coreList = JSON.parse(sw.match(/const CORE = (\[[\s\S]*?\]);/)[1]);
+  const fullList = JSON.parse(sw.match(/const FULL = (\[[\s\S]*?\]);/)[1]);
+  assert(fullList.includes('/deals/'), '优惠库页面没进离线包');
+  assert(fullList.includes('/assets/data/deals.json'), '优惠库数据没进离线包——断网打开只会看到「没取到」');
+  assert(!coreList.includes('/assets/data/deals.json'), '194 KB 的优惠数据进了首屏预缓存——只开首页的人不该付它');
+  assert(sw.includes('assets\\/data\\/deals\\.json'), '优惠数据没走网络优先——第二次打开会看到上一批条目');
+
+  // 7) 入口：首屏有链接，且那个数字是数据推的（不是手写的 203）
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  assert(/class="hero-deal-link"[^>]*href="\/deals\/"/.test(home), '首屏没有优惠库入口');
+  assert(home.includes(`${live.length} 条优惠`), `首屏那句「${live.length} 条优惠」不是从数据推的`);
+
+  return `${live.length} 条在页（已核实 ${nv} / 待核实 ${np}）· 高风险 ${risky} 条 · 数据 ${data.deals.length} 条`;
+});
+
 checkAsync('意图解析规则（E4）', async () => {
   const mod = await import(pathToFileURL(join(root, 'assets', 'lib', 'intent.js')).href);
   const cases = [

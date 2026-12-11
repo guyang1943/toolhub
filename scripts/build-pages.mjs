@@ -29,6 +29,9 @@ import { costBody, COST_LEAD, validateCost } from '../assets/lib/ai-cost.js';
 import { howBody, howValidate, HOW_LEAD } from '../assets/lib/ai-how.js';
 // v3.46：精选页。正文与闸门同源，SPA 那边 import 的是同一个文件。
 import { picksBody, picksValidate, PICKS_LEAD } from '../assets/lib/picks.js';
+// v3.48：优惠库。与精选的区别在「数据从哪来」：这一页是外部聚合库的快照，所以闸门多两道——
+// 计数自洽（文件自称 203/29/174 就必须真是）与同步时效（updated_at 超过 30 天没动就构建失败）。
+import { dealsBody, dealsValidate, liveDeals, DEALS_LEAD } from '../assets/lib/deals.js';
 // 教程正文的渲染：静态页与 SPA 共用同一段（v3.28）。围栏代码块两边都得变成 <pre><code>，
 // 否则同一段正文在「爬虫看到的」和「用户看到的」之间会悄悄长出两套样子。
 import { guideText, labHTML, untestedNote } from '../assets/lib/guide-text.js';
@@ -264,6 +267,20 @@ const PICKS = JSON.parse(readFileSync(join(root, 'picks.json'), 'utf8'));
   });
   if (errs.length) throw new Error(`精选页数据不合规（${errs.length} 处）：\n  - ${errs.join('\n  - ')}`);
 }
+// v3.48：优惠库。数据是外部聚合库的整份导出（203 条 / 194 KB），不进首屏、不进启动数据，
+// 只在打开 /deals/ 时按需取。这里只在构建期读它、验它、把它画成静态页给爬虫。
+// 过期判定用构建日中午 12 点：用「现在」会让同一天两次构建产出不同条数，幂等检查就没法比。
+const DEALS = JSON.parse(readFileSync(join(root, 'assets', 'data', 'deals.json'), 'utf8'));
+const DEALS_NOW = Date.parse(TODAY + 'T12:00:00+08:00');
+const DEALS_LIVE = liveDeals(DEALS, DEALS_NOW);
+{
+  const errs = dealsValidate(DEALS, { now: DEALS_NOW });
+  if (errs.length) throw new Error(`优惠库数据不合规（${errs.length} 处）：\n  - ${errs.join('\n  - ')}`);
+  // 文件里混进已过期的条目不算错——按截止时间过滤掉就行，页面条数以过滤后为准。
+  // 但要吭一声：正常情况下导出时就应该排除干净（这一份是 34 条），混进来多半是导出参数变了。
+  const stale = DEALS.deals.length - DEALS_LIVE.length;
+  if (stale) console.log(`   ⚠️ 优惠库里有 ${stale} 条已过截止时间，已从页面过滤（数据留档，下次同步时会被导出端剔除）`);
+}
 const changelog = JSON.parse(readFileSync(join(root, 'changelog.json'), 'utf8'));
 // 目录工具正文（人工撰写，每篇 ≥400 字）：与目录数据分离，改文案不用碰代码
 const dirCopyPath = join(root, 'content', 'directory-copy.json');
@@ -339,7 +356,12 @@ const tpl = stripped
   .replace(/\d+(?= 个在本机跑)/g, tools.length)
   .replace(/\d+(?= 个已收录)/g, TOTAL_TOOLS)
   .replace(/\d+(?= run in your browser)/g, tools.length)
-  .replace(/\d+(?= listed)/g, TOTAL_TOOLS);
+  .replace(/\d+(?= listed)/g, TOTAL_TOOLS)
+  // v3.48：首屏那句「N 条优惠」同样从数据推。这一页的条数会随过期自己变少，
+  // 手写一个 203 就一定会比页面上实际能看到的条数多——v3.46 那句「140 个工具」抄在 232 个页上，
+  // 错的就是这种数。中英两边同一个源。
+  .replace(/\d+(?= 条优惠)/g, DEALS_LIVE.length)
+  .replace(/\d+(?= deals)/g, DEALS_LIVE.length);
 // 模板计数归一后暂不落盘：首页还要注入静态内容，统一在构建末尾写一次（见 6)）
 
 function fillMeta(html, { title, desc, url, botInject, jsonld }) {
@@ -773,6 +795,17 @@ const staticPages = [
     extraCss: '/assets/style.picks.css',
     pri: '0.7',
     content: picksBody(PICKS),
+  },
+  {
+    // v3.48：优惠库。与 /picks/ 的区别在来源——那边是本站自己攒的编辑动作，这边是外部聚合库的
+    // 整份快照（照原样搬，不改数字、不改标签）。所以正文第一屏先给计数与「来源不是官方页」的声明。
+    path: 'deals',
+    title: '优惠库 · 免费额度、试用、开户奖励与入金任务（标核实状态） · ToolHub',
+    desc: DEALS_LEAD,
+    h1: '优惠库',
+    extraCss: '/assets/style.deals.css',
+    pri: '0.7',
+    content: dealsBody(DEALS, DEALS_NOW),
   },
   {
     path: 'about',

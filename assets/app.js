@@ -1652,6 +1652,8 @@ const PAGE_CSS = {
   'ai-cost': '/assets/style.ai.css',
   'ai-how': '/assets/style.ai.css',
   picks: '/assets/style.picks.css',
+  // v3.48：免费额度地图。行式列表与精选同形，但「四项代价」标签行只在这一页用。
+  deals: '/assets/style.deals.css',
   batch: '/assets/style.batch.css',
   my: '/assets/style.my.css',
   offline: '/assets/style.offline.css',
@@ -1724,7 +1726,7 @@ function route() {
   // v3.43–44：/ai/ 的子页先于下面那条单段路由判断（否则会被兜底成首页）
   const aiSub = p.match(/^\/ai\/(matrix|where|cost|how)$/);
   if (aiSub) return openPage('ai-' + aiSub[1]);
-  const page = p.match(/^\/(about|submit|feedback|privacy|batch|offline|my|workflows|ai|picks)$/);
+  const page = p.match(/^\/(about|submit|feedback|privacy|batch|offline|my|workflows|ai|picks|deals)$/);
   if (page) return openPage(page[1]);
   return renderHome();
 }

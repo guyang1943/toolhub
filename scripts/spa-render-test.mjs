@@ -581,6 +581,22 @@ await waitFor(() => (document.getElementById('page-body').innerHTML || '').inclu
   check('页内有投稿出口', h.includes('href="/submit/"'));
 }
 
+// 9b5. v3.48：/deals/。数据 194 KB 走 loadDeals() 按需取，fetch 没接上就会画一页「没取到」，
+// 而静态页是好的——只有这条能发现。顺带核「待核实」没有被画成「已核实」。
+await go('/deals/');
+await waitFor(() => (document.getElementById('page-body').innerHTML || '').includes('dl-row'));
+{
+  const h = document.getElementById('page-body').innerHTML;
+  const dealsMod = await import('/assets/lib/deals.js');
+  const data = JSON.parse(readFileSync(new URL('../assets/data/deals.json', import.meta.url), 'utf8'));
+  const rows = (h.match(/<article class="dl-row/g) || []).length;
+  check('/deals/ 页渲染', h.includes('优惠库') && rows > 0, `#page-body ${h.length} 字符 / ${rows} 条`);
+  check('优惠条数等于数据', rows === dealsMod.liveDeals(data, Date.now()).length, `${rows} 行 / ${data.counts.live} 条在库`);
+  check('待核实不写成已核实', /待核实/.test(h) && /未经人工核对/.test(h));
+  check('每屏都有来源链接', (h.match(/class="dl-src-link"/g) || []).length === rows, '来源行数与条目数不一致');
+  check('筛选器容器就位', h.includes('id="deals-app"') && h.includes('id="dl-results"'));
+}
+
 // 9c. 命令面板：一句中文 → 「也许你要」+ 预填参数
 await go('/');
 searchEl.value = '';

@@ -218,6 +218,30 @@ export function makePages(reg, { analyticsOptedOut = () => false } = {}) {
       }
     </div>`;
   },
+  // v3.48：优惠库。与精选的分工是「时间」——精选攒够一期才发，这一页是过期就下架。
+  // 数据 194 KB，放在 assets/data/deals.json：不在启动数据里，也不进首屏，打开这一页才取。
+  // 过滤用**打开页面的那一刻**，不是构建日：构建完到访客打开可能已隔了几天，
+  // 一个昨天到期的活动不该因为「构建那天还没到期」继续挂在页上。
+  deals: async () => {
+    const { dealsBody, loadDeals, DEALS_LEAD } = await import('./deals.js');
+    let deals = null;
+    let err = '';
+    try {
+      deals = await loadDeals();
+    } catch (e) {
+      err = e.message;
+    }
+    return `
+    <div class="page">
+      <h1>优惠库</h1>
+      <p class="lead">${DEALS_LEAD}</p>
+      ${
+        deals
+          ? dealsBody(deals, Date.now())
+          : `<p>优惠数据这次没取到（${AI_ESC(err || '未知错误')}）。刷新一次通常就好；装了离线包的话断网也能看。</p>`
+      }
+    </div>`;
+  },
   about: () => `
     <div class="page">
       <h1>关于 ToolHub</h1>
