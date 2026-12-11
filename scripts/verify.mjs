@@ -2260,6 +2260,8 @@ checkAsync('优惠库（v3.48）', async () => {
       risky++;
       assert(text.includes('先看条件与风险'), `${x.title} 属高风险类，没把条件与风险提到正文之前`);
       assert(b.indexOf('dl-alert') < b.indexOf('dl-offer'), `${x.title} 的条件框排到了正文之后`);
+      const why = mod.riskReasons(x);
+      assert(why.length > 0 && text.includes(why[0].slice(0, 6)), `${x.title} 的条件框没写「为什么要当心」`);
     }
   }
   assert(risky > 0, '一条加密 / 银行 / 入金 / 交易都没有？那这条断言等于没测');

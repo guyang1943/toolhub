@@ -203,6 +203,13 @@
   color: var(--text);
   margin: 0 0 4px;
 }
+/* 「为什么要当心」：标签只说是哪一类，这一句说清代价是什么。 */
+.dl-alert-why {
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0 0 5px;
+}
 .dl-alert .dl-kv { color: var(--text); }
 
 .dl-kv {

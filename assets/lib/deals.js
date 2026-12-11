@@ -109,6 +109,14 @@ export function riskTags(x) {
   if (c && c.id === 'trading') out.push('需交易');
   return out;
 }
+/** 同类风险的完整说法：标签只说「是哪一类」，这一句说「为什么要当心」。 */
+export function riskReasons(x) {
+  const out = [];
+  if (RISK_CAT.has(x.category)) out.push(CAT[x.category].risk);
+  const c = COST[x.costType];
+  if (c && c.risk && (c.id === 'deposit' || c.id === 'trading')) out.push(c.risk);
+  return out.filter(Boolean);
+}
 export const isRisk = (x) => riskTags(x).length > 0;
 
 const gap = (s) =>
@@ -156,7 +164,8 @@ function rowHTML(x, i, now) {
     `<h3 class="dl-title"><a href="${esc(x.source_url)}" target="_blank" rel="nofollow noopener">${esc(x.title)}</a></h3>` +
     `<p class="dl-value">${esc(x.valueText)}</p>` +
     (risky
-      ? `<div class="dl-alert"><p class="dl-alert-h">先看条件与风险${tags.length ? `（${esc(tags.join(' · '))}）` : ''}</p>${cond}${risk}</div>`
+      ? `<div class="dl-alert"><p class="dl-alert-h">先看条件与风险${tags.length ? `（${esc(tags.join(' · '))}）` : ''}</p>` +
+        `<p class="dl-alert-why">${esc(riskReasons(x).join(' '))}</p>${cond}${risk}</div>`
       : '') +
     `<p class="dl-offer">${esc(x.offerContent)}</p>` +
     (risky ? '' : cond + risk) +
