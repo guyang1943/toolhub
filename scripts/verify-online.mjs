@@ -75,6 +75,18 @@ const PATHS = [
   // v3.32：浏览器改取目录的「启动副本」。漏传这一份，线上首页的目录卡片会整片消失
   // （源文件还在，但没有任何页面去取它了）。
   '/tools/directory-boot.json',
+  // v3.43–v3.48：这份清单从 v3.32 起就没再长过，中间连着六版新页面全靠人工抽探，
+  // 而它们坏掉的样子和前面几批一模一样——HTTP 200，页面空白。
+  // AI 中心五个入口各自按需取一份数据：首页四卡 + 矩阵（季度级数据，带 checkedAt）
+  // + 选址（决策表）+ 成本（纯前端换算器）+ 教程（HOW_GROUPS 双份清单里的第二份）。
+  // 少任何一个，对应那一页在线上都是「点进去空白」，而 200 让抽探看不出来。
+  '/ai/', '/ai/matrix/', '/ai/where/', '/ai/cost/', '/ai/how/',
+  '/assets/data/ai-matrix.json', '/assets/style.ai.css',
+  '/assets/lib/ai-matrix.js', '/assets/lib/ai-where.js', '/assets/lib/ai-cost.js', '/assets/lib/ai-how.js',
+  // 精选与优惠库是同一种形态：正文全在那一个 JSON 里，页面只是个壳。
+  // 数据漏传时页面 200、列表零条，是这份清单最该盯的那类沉默故障（v3.46 / v3.48）。
+  '/picks/', '/picks.json', '/assets/lib/picks.js', '/assets/style.picks.css',
+  '/deals/', '/assets/data/deals.json', '/assets/lib/deals.js', '/assets/style.deals.css',
 ];
 
 async function get(path, tries = 3) {
