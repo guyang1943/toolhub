@@ -41,6 +41,22 @@
   margin: 0 0 16px;
   overflow-wrap: anywhere;
 }
+
+/* 数据自曝年龄：只在超过 30 天时出现。用左粗线 + 面板底色，和「先看条件与风险」同一套语言，
+   不引入新的语义色——这一页的颜色只有暖纸底和单一钴蓝，红黄在这里会像报错弹窗。 */
+.dl-stale {
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: var(--secondary);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--text);
+  border-radius: 0 8px 8px 0;
+  padding: 9px 12px;
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+.dl-stale b { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
 .dl-notice b { font-weight: 500; color: var(--text); }
 
 /* 筛选条：只在有 JS 时展开（静态页里是 hidden 占位） */
