@@ -99,6 +99,21 @@ export function endTs(x) {
   return Number.isFinite(t) ? t : null;
 }
 
+/** 开始时刻（v3.50）。纯日期按当天 00:00:00（+08:00）——「12-20 起」是从那天零点起算。 */
+export function startTs(x) {
+  const s = x && x.startAt;
+  if (!s) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return Date.parse(s + 'T00:00:00+08:00');
+  const t = Date.parse(s);
+  return Number.isFinite(t) ? t : null;
+}
+
+/** 还没开始。不能只靠「有 startAt」判断——过去的开始日期是正常在库条目。 */
+export function notStarted(x, now = Date.now()) {
+  const s = startTs(x);
+  return s !== null && s > now;
+}
+
 export const isLive = (x, now = Date.now()) => {
   const t = endTs(x);
   return t === null || t >= now;
@@ -139,19 +154,65 @@ export function riskReasons(x) {
 }
 export const isRisk = (x) => riskTags(x).length > 0;
 
+/**
+ * 已核实精选（v3.50）。默认视图不给「价值分最高的那条」，而给「愿意担保的那条」——
+ * 这一页最贵的东西是可信度，不是条数。规则只有五条，全部可判、全部可测：
+ *
+ *   1. 未过期（截止时间没到）；
+ *   2. verification === 'verified'——待核实的一律不进，哪怕它看起来最好；
+ *   3. 类别属 ai / software / vps / other：先出钱或有金融风险的那几类不进；
+ *   4. 成本类型不是 deposit / trading：再补一道，类别写 other 但要求入金的也挡掉；
+ *   5. startAt 为空或不晚于当下——还没开始的活动不能出现在「现在能领」的位置。
+ *
+ * 条数一律由数据算，不写死：这一版是 8 条，下一份数据可能 5 条、可能 0 条。
+ */
+export const FEATURED_CATS = ['ai', 'software', 'vps', 'other'];
+export const FEATURED_COST_BLOCK = ['deposit', 'trading'];
+export const FEATURED_RULE =
+  '已核实 + 已经开始 + 类别属 AI／软件／云主机／其他 + 不含需入金或需交易';
+
+export function featuredDeals(data, now = Date.now()) {
+  const cats = new Set(FEATURED_CATS);
+  const blocked = new Set(FEATURED_COST_BLOCK);
+  return sortDeals(
+    liveDeals(data, now).filter(
+      (x) => x.verification === 'verified' && cats.has(x.category) && !blocked.has(x.costType) && !notStarted(x, now)
+    )
+  );
+}
+
+/** 三个视图。顺序即页面上按钮的顺序，文案只此一份（静态页与 SPA 共用）。 */
+export const DEAL_VIEWS = [
+  { id: 'featured', label: '已核实精选', url: '/deals/', hint: FEATURED_RULE },
+  { id: 'all', label: '全部在库', url: '/deals/?view=all', hint: '未过期的全部条目，含待核实' },
+  { id: 'risk', label: '高风险', url: '/deals/?view=risk', hint: '加密 / 银行 / 需入金 / 需交易' },
+];
+
+export const DEAL_VIEW_IDS = DEAL_VIEWS.map((v) => v.id);
+
+/** 某个视图的条目（已排序）。纯函数：页面、筛选器、测试三处共用同一套规则。 */
+export function viewDeals(data, view, now = Date.now()) {
+  if (view === 'all') return sortDeals(liveDeals(data, now));
+  if (view === 'risk') return sortDeals(liveDeals(data, now).filter(isRisk));
+  return featuredDeals(data, now);
+}
+
 const gap = (s) =>
   DEAL_GAPS.includes(String(s).trim()) ? `<span class="dl-gap">${esc(s)}</span>` : esc(s);
 
-/** 期限一行：长期 / 起止 / 还剩几天。剩 7 天内单独标出来。 */
+/** 期限一行：四种组合都要说清楚（v3.50）。
+ *  旧版只认 endAt，有 startAt 没 endAt 的条目直接掉进「未注截止」——id=204 的 startAt 在未来，
+ *  页面上看不出它还没开始，读起来像一条现在就能领的优惠。 */
 function periodLine(x, now) {
-  const end = endTs(x);
   const start = x.startAt ? fmtDate(x.startAt) : '';
-  if (!end) return '未注截止（长期或未公布）';
+  const soon = notStarted(x, now) ? ' <span class="dl-soon">尚未开始</span>' : '';
+  const end = endTs(x);
+  if (!end) return `${start ? `${start} 起 · ` : ''}未注截止（长期或未公布）${soon}`;
   const d = fmtDate(x.endAt);
   const left = dayNum(end) - dayNum(now);
-  const tail = left <= 0 ? '今天到期' : left <= 30 ? `还剩 ${left} 天` : '';
+  const tail = left <= 0 ? '今天到期' : `还剩 ${left} 天`;
   const due = left <= 7 ? ' dl-due' : '';
-  return `${start ? start + ' 起 · ' : ''}<span class="dl-end${due}">${d} 截止</span>${tail ? `（${tail}）` : ''}`;
+  return `${start ? `${start} 起 · ` : ''}<span class="dl-end${due}">${d} 截止</span>（${tail}）${soon}`;
 }
 
 /** 一条。高风险类把条件与风险放进 .dl-alert，位置在正文之前。 */
@@ -207,11 +268,13 @@ export function summaryHTML(data, now = Date.now()) {
   const v = live.filter((x) => x.verification === 'verified').length;
   const p = live.filter((x) => x.verification === 'pending').length;
   const risky = live.filter(isRisk).length;
+  const feat = featuredDeals(data, now).length;
   const age = dealAgeDays(data, now);
   return (
     `<div class="dl-summary">` +
     `<span><b>${live.length}</b> 条在库</span>` +
     `<span><b>${v}</b> 条已核实</span>` +
+    `<span><b>${feat}</b> 条已核实精选</span>` +
     `<span><b>${p}</b> 条待核实</span>` +
     `<span><b>${risky}</b> 条要先看条件</span>` +
     `<span class="dl-summary-t">数据更新 ${esc(fmtStamp(data && data.updated_at))}${age === null ? '' : `（${age} 天前）`}</span>` +
@@ -226,17 +289,35 @@ export function summaryHTML(data, now = Date.now()) {
   );
 }
 
+/** 视图切换条。静态页里是 hidden 的：没有脚本时它按不动，画出来等于骗人。 */
+function viewTabs(data, now) {
+  const counts = {
+    featured: featuredDeals(data, now).length,
+    all: liveDeals(data, now).length,
+    risk: liveDeals(data, now).filter(isRisk).length,
+  };
+  return DEAL_VIEWS.map(
+    (v) => `<a href="${v.url}" data-view="${v.id}" title="${esc(v.hint)}">${v.label}<b>${counts[v.id]}</b></a>`
+  ).join('');
+}
+
 /** 正文。静态页与 SPA 共用；h1 与 lead 由外层给。 */
 export function dealsBody(data, now = Date.now()) {
   const live = sortDeals(liveDeals(data, now));
+  const feat = featuredDeals(data, now);
   if (!live.length) return summaryHTML(data, now) + '<p>眼下没有在有效期内的条目。</p>';
   return (
     summaryHTML(data, now) +
+    `<p class="dl-feat-note"><b>已核实精选 ${feat.length} 条</b>　${esc(FEATURED_RULE)}。` +
+    `默认先看这几条；全部 ${live.length} 条在页面下方「全部在库」里，一条都没少。</p>` +
     `<div id="deals-app" class="dl-app">` +
+    `<nav class="dl-views" id="dl-views" aria-label="优惠视图" hidden>${viewTabs(data, now)}</nav>` +
     `<div class="dl-controls" id="dl-controls" hidden></div>` +
     `<p class="dl-countline" id="dl-countline" hidden></p>` +
-    `<div class="dl-results" id="dl-results">${rowsHTML(live, now)}</div>` +
+    `<div class="dl-results" id="dl-results">${rowsHTML(feat, now)}</div>` +
     `</div>` +
+    `<details class="dl-static" id="dl-static"><summary>全部在库 ${live.length} 条（静态列表：没启用脚本、或脚本没加载时，全文也在这里）</summary>` +
+    `<div class="dl-results">${rowsHTML(live, now)}</div></details>` +
     `<h2>这一页怎么来的</h2>` +
     `<p>整条库由一个外部聚合源（GLOBAL DEAL HUNTER）导出，这里只做静态化与筛选，<b>不新增也不改写条目</b>：` +
     `标题、价值分、条件、风险提示、来源与时间戳都是原样搬过来的。已过期的条目在导出时就被排除，` +
@@ -245,7 +326,8 @@ export function dealsBody(data, now = Date.now()) {
     `超过 60 天直接构建失败。宁可让维护者看见红灯，也不让一份悄悄变旧的榜单装作新鲜。</p>` +
     `<h2>「已核实」和「待核实」差在哪</h2>` +
     `<p>「已核实」是聚合源对这条做过核对；「待核实」只表示它进了库、还没核。词是原样保留的，没有合并，也没有四舍五入。` +
-    `按核实状态筛一遍，就能只看已经核过的那 ${live.filter((x) => x.verification === 'verified').length} 条。</p>` +
+    `「已核实精选」在这之上又多三道筛子：类别不能是先出钱或有金融风险的那几类、不能要求入金或交易、不能还没开始——` +
+    `所以精选是 ${feat.length} 条，已核实是 ${live.filter((x) => x.verification === 'verified').length} 条，两者不是一回事。</p>` +
     `<h2>为什么加密、银行、入金、交易类把条件放最上面</h2>` +
     `<p>这四类的真实成本不在标题里：要开户、要打钱、要真实成交，或者奖励本身就是代币（价格与可领取性都不保证）。` +
     `只给一个标题的优惠列表，等于替它们省掉了这一句。</p>` +
@@ -404,6 +486,7 @@ export async function mountDeals(box) {
   const bar = box.querySelector('#dl-controls');
   const out = box.querySelector('#dl-results');
   const line = box.querySelector('#dl-countline');
+  const tabs = box.querySelector('#dl-views');
   if (!bar || !out) return;
 
   let data;
@@ -416,6 +499,9 @@ export async function mountDeals(box) {
 
   const now = Date.now();
   const all = sortDeals(liveDeals(data, now));
+  // 视图来自 URL（?view=featured|all|risk），非法值回退精选：
+  // 地址栏能被手改，页面不能因此白屏，也不能把「全部」当成默认。
+  const want = new URLSearchParams(location.search).get('view');
   // 选项按「数据里实际有的」生成，并带上条数：新增一个类别不需要改这里，也不会有空筛选项。
   const opts = (pairs) => pairs.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
   const { cats, costs } = filterOptions(all);
@@ -440,20 +526,55 @@ export async function mountDeals(box) {
   bar.hidden = false;
   if (line) line.hidden = false;
 
-  const state = { q: '', cat: '', cost: '', ver: '', due: '', sort: 'score' };
+  // 状态里带视图；筛选只在当前视图内生效，重置只清筛选、不换视图。
+  const state = { view: DEAL_VIEW_IDS.includes(want) ? want : 'featured', q: '', cat: '', cost: '', ver: '', due: '', sort: 'score' };
 
-  const pick = () => sortFor(filterDeals(all, state, now), state.sort);
+  const markTabs = () => {
+    if (!tabs) return;
+    tabs.querySelectorAll('a[data-view]').forEach((a) => {
+      const on = a.dataset.view === state.view;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  };
+
+  const pick = () => sortFor(filterDeals(viewDeals(data, state.view, now), state, now), state.sort);
 
   const draw = () => {
     const list = pick();
     out.innerHTML = list.length
       ? rowsHTML(list, now)
-      : '<p class="dl-empty">没有符合条件的条目。换个关键词，或者点「重置」。</p>';
+      : '<p class="dl-empty">这个视图里没有符合条件的条目。换个关键词，或者点「重置」。</p>';
     if (line) {
       const v = list.filter((x) => x.verification === 'verified').length;
-      line.innerHTML = `筛出 <b>${list.length}</b> 条 · 其中已核实 <b>${v}</b> 条、待核实 <b>${list.length - v}</b> 条`;
+      const view = DEAL_VIEWS.find((x) => x.id === state.view) || DEAL_VIEWS[0];
+      line.innerHTML =
+        `视图：<b>${esc(view.label)}</b> · 筛出 <b>${list.length}</b> 条` +
+        ` · 已核实 <b>${v}</b> 条 · 待核实 <b>${list.length - v}</b> 条`;
     }
   };
+
+  if (tabs) {
+    tabs.hidden = false;
+    markTabs();
+    // 切视图只改地址栏与列表，不整页重载：这里用 replaceState（不是 pushState），
+    // 免得「点了三次视图」在后退键里留下三条记录，却回不到上一页。
+    tabs.addEventListener('click', (e) => {
+      const a = e.target.closest('a[data-view]');
+      if (!a) return;
+      e.preventDefault();
+      state.view = a.dataset.view;
+      const view = DEAL_VIEWS.find((x) => x.id === state.view) || DEAL_VIEWS[0];
+      history.replaceState(history.state, '', view.url);
+      markTabs();
+      draw();
+    });
+  }
+
+  // 脚本接管成功才收起静态完整列表：取数失败时它还在，读者至少能读全文。
+  const stat = document.getElementById('dl-static');
+  if (stat) stat.hidden = true;
 
   bar.addEventListener('input', (e) => {
     const t = e.target;
