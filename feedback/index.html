@@ -48,6 +48,9 @@
   <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext y='72' x='50' font-size='58' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E2%9A%99%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="/site.webmanifest" />
+  <link rel="canonical" href="https://toolhub.bot.cd/" />
+  <!-- v3.50：RSS 之前只有页面正文里一条文字链接，浏览器与阅读器发现不了。 -->
+  <link rel="alternate" type="application/rss+xml" title="ToolHub · 开源工具、精选与已核实优惠" href="/feed.xml" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%232563eb'/%3E%3Ctext y='360' x='256' font-size='300' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E2%9A%99%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/assets/style.css" />
   
@@ -90,10 +93,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
-      <a href="/workflows/" data-nav="workflows" data-zh="工作流" data-en="Workflows">工作流</a>
-      <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
       <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
       <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具…" aria-label="搜索工具" role="searchbox" />
@@ -115,8 +119,8 @@
     <section id="view-home">
       <div class="home-intro">
       <div class="hero">
-        <h1 data-zh="能本地跑的，都在你电脑上跑" data-en="If it can run locally, it runs on your device">能本地跑的，都在你电脑上跑</h1>
-        <p data-zh="144 个工具，74 个断网也能用。要联网的，先告诉你会传什么。" data-en="144 tools, 74 of them work offline. When something needs the network, we tell you what gets sent.">144 个工具，74 个断网也能用。要联网的，先告诉你会传什么。</p>
+        <h1 data-zh="用好 AI，省下时间和钱" data-en="Get more done with AI, for less time and money">用好 AI，省下时间和钱</h1>
+        <p data-zh="精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。" data-en="Picked AI tools, step-by-step guides, free resources and verified deals — and anything that can run locally stays on your device.">精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。</p>
         <div class="hero-search-wrap">
           <div class="hs-field">
             <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
@@ -124,9 +128,18 @@
           </div>
           <div class="hero-search-hint">
             <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
-            <a class="hero-deal-link" href="/deals/" data-zh="202 条优惠 →" data-en="202 deals →">202 条优惠 →</a>
+            <a class="hero-deal-link" href="/deals/?view=featured" data-zh="8 条已核实优惠 →" data-en="8 verified deals →">8 条已核实优惠 →</a>
             <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
           </div>
+          <!-- v3.50：场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，
+               学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心——没有一处是为了这一行新建的空页。 -->
+          <nav class="hero-quick" aria-label="场景快捷入口">
+            <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
+            <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
+            <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
+            <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
+          </nav>
+          <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标注核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标注核实状态与条件</p>
         </div>
       </div>
 
@@ -233,7 +246,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

@@ -6,8 +6,7 @@ import * as store from '/assets/lib/store.js';
 let REGISTRY = null;
 let I18N = null;
 let D18N = null; // 工具详情页英文内容
-// v3.22：存储统一走 store（脏数据兜错 + 版本迁移）。迁移必须在任何读取之前跑完——
-// 老用户的 theme/lang 存的是裸字符串，晚一步就会被 JSON.parse 判成脏数据，静默退回默认值。
+// v3.22：存储统一走 store；迁移必须在任何读取之前跑完，否则裸字符串会被判成脏数据。
 store.migrate();
 let LANG = store.get('lang', 'zh');
 let activeCategory = '全部';
@@ -18,7 +17,7 @@ let activeSort = ['used', 'new'].includes(QS0.get('sort')) ? QS0.get('sort') : '
 // v3.4：分类也读回 URL。之前只写不读，?cat=图片 刷新后会被丢回「全部」
 activeCategory = QS0.get('cat') || '全部';
 // v3.4 分页：每页 24 个（宽屏 5 列 × 5 行，窄屏 4 列 × 6 行都不留孤行）。
-// 94 个工具一次性铺开是 20 多行、页面 7000px，页脚的信任说明与「更多」全被埋了。
+// 工具一次铺开会让页脚的信任说明被埋掉，所以分页。
 const PAGE_SIZE = 24;
 const FEATURED_MAX = 8; // 与 build-pages.mjs 同值：右栏教程也是 8 条，两栏底边才齐
 let curPage = Math.max(1, parseInt(QS0.get('page') || '1', 10) || 1);
@@ -67,7 +66,7 @@ async function loadI18n() {
     }
   }
   // 头部导航、页脚、logo 副标这些每页都有的静态文案走 data-zh / data-en 双写。
-  // 放在这里统一刷一遍：任何页面进到 loadI18n 都能拿到英文导航，不用每页各记一次。
+  // 英文导航统一在这里刷，任何页面进到 loadI18n 都拿得到。
   applyBilingual();
 }
 // UI 文案：传中文原文，英文模式取翻译
@@ -138,7 +137,7 @@ if (LANG === 'en') {
 
 /* ---------- 主题 ---------- */
 /* ---------- 访问统计（v2.9 D3：多后端 + 可退出） ---------- */
-// 默认 provider=none，页面零第三方请求。开启后也只加载一个脚本，无 cookie、不跨站跟踪。
+// 默认 provider=none：零第三方请求；开启后也只加载一个脚本，无 cookie。
 function analyticsOptedOut() {
   return store.get('no-analytics', false) === true;
 }
@@ -223,8 +222,7 @@ function toggleFav(id, btn) {
 }
 
 /* ---------- 注册表 ---------- */
-// 静态页面里为爬虫准备的正文：取出「它解决什么问题 … 常见问题」这一段留给 SPA 复用，
-// 目录工具页正文较长，删掉可惜；其余（来源、官网地址、返回链接）交给 SPA 自己渲染。
+// 爬虫正文只留「它解决什么问题…常见问题」一段给 SPA 复用，其余交给 SPA 渲染。
 let SEO_BODY = '';
 const seoStatic = document.getElementById('seo-static');
 if (seoStatic) {
@@ -289,17 +287,14 @@ function ensureAliases() {
   });
 }
 
-// v3.35：分类图标退场。分类名本身就在卡片下方那行元信息里，再配一个彩色 emoji
-// 只是把同一件事说两遍，还让 24 张卡各带一种颜色。保留空表是为了 tool-page.js 的入参不破。
+// v3.35：分类图标退场（分类名已在卡片元信息里）；空表保留只为 tool-page.js 入参不破。
 const CAT_ICONS = {};
 
-// 目录工具的数据边界标注。键名须与 scripts/lib/tool-meta.mjs 的 PRIVACY_KINDS 一致。
-// v3.21 加 p2p：文件在两台设备之间直传，和「本机处理」不是一回事——东西确实出了这台机器。
+// 目录工具的数据边界（键名对齐 PRIVACY_KINDS）；p2p 是「东西真出了这台机器」。
 const PV = { local: ['本机处理', 'privacyLocal'], p2p: ['点对点', 'privacyP2P'], upload: ['会上传', 'privacyUpload'], optional: ['看用法', 'privacyOptional'], unknown: ['未核实', 'privacyUnknown'] };
 const privBadge = (x) => { const p = PV[x.privacy] || PV.unknown; return t(p[0], p[1]); };
 
-// 目录工具的位置徽标（v3.25）。文字与形状区分，不靠颜色——色觉障碍用户靠的也是这几个字。
-// 键名与 scripts/lib/tool-meta.mjs 的 RUNTIME_KINDS 一致，多出来的档位会落到 web。
+// 目录工具的位置徽标（v3.25）：用文字与形状区分，不靠颜色；键名对齐 RUNTIME_KINDS。
 const RUNS = {
   web: ['在线直达', 'badgeLink'],
   desktop: ['需安装客户端', 'badgeClient'],
@@ -316,7 +311,7 @@ const accessText = (x) => {
 };
 
 /* ---------- 首页 ---------- */
-// 分类页地址。取不到 slug 时退回旧的 ?cat= 筛选（tools.json 没更新也不会给出死链）
+// 分类页地址；取不到 slug 就退回 ?cat= 筛选，不会给出死链。
 function catUrl(c) {
   const slug = REGISTRY && REGISTRY.categorySlugs && REGISTRY.categorySlugs[c];
   return slug ? '/categories/' + slug + '/' : '/?cat=' + encodeURIComponent(c);
@@ -486,7 +481,7 @@ function bindCards(container) {
 }
 
 /* ---------- 键盘选卡（j / k + Enter） ---------- */
-// 只在首页网格可用：每次移动都聚焦目标卡片，让 Tab 顺序也跟上，读屏能念出卡片名。
+// 只在首页网格可用：移动时聚焦目标卡片，Tab 顺序与读屏都跟得上。
 const KB = { idx: -1 };
 function kbCards() {
   return Array.from(document.querySelectorAll('#grid > [data-id]'));
@@ -516,8 +511,7 @@ function kbOpen() {
 }
 
 /* ---------- 站内搜索：权重评分 ---------- */
-// 匹配优先级：名称（前缀 > 包含）> 标签 > 别名 > 描述。可搜索文本按 LANG 缓存在工具上（v3.11），
-// 否则每次按键都要重算四次字符串拼接；别名词条由 scripts/gen-search-aliases.mjs 构建期写入。
+// 优先级：名称 > 标签 > 别名 > 描述；可搜文本按 LANG 缓存。
 function haystack(tool) {
   const c = tool.__hay;
   if (c && c.lang === LANG) return c;
@@ -624,7 +618,7 @@ function renderGrid(tools, keyword) {
   const favList = favs();
   const usage = usageMap();
   const idxOf = new Map((REGISTRY ? REGISTRY.tools : tools).map((x, i) => [x.id, i]));
-  // 最近收录：本地工具按新增顺序倒排（新工具追加在 tools.json 末尾），目录工具保持原序垫后
+  // 最近收录：本地工具按 tools.json 倒序，目录工具原序垫后。
   const newOrder = (tool) => (tool.runtime === 'link' ? 10000 + (idxOf.get(tool.id) || 0) : -(idxOf.get(tool.id) || 0));
   const runtimeOk = (tool) => activeRuntime === 'all' || (activeRuntime === 'local' ? isLocalTool(tool) : isOfflineTool(tool));
   const list = tools
@@ -682,8 +676,7 @@ function renderGrid(tools, keyword) {
   if (countEl) countEl.textContent = LANG === 'en' ? `${total} tool${total === 1 ? '' : 's'}` : `共 ${total} 个`;
 
   if (!list.length) {
-    // 别名是按需加载的：第一次搜拼音/口语词时它可能还在路上。这时候说「没有匹配」是错的，
-    // 用户会以为搜不到就退出；等它到货后 ensureAliases 会重画一次，结果自己就出来了。
+    // 别名按需加载：第一次搜拼音时它还没到，说「没有匹配」是错的；到货后重画一次。
     const loadingAlias = kw && ALIAS_PROMISE && !ALIAS_READY;
     const emptyMsg = loadingAlias
       ? LANG === 'en'
@@ -694,7 +687,7 @@ function renderGrid(tools, keyword) {
       : activeCategory === '🔥 最常用' ? t('还没有使用记录，运行任意工具后这里会自动统计', 'emptyUsed')
       : activeRuntime !== 'all' ? t('当前筛选下没有工具，试试切回「全部」', 'emptyRuntime')
       : t('没有匹配的工具，换个关键词试试', 'emptyAll');
-    // 只在「关键词没命中」这种空态猜错别字、给热门出口：收藏夹空、筛选空都不是打字问题
+    // 只在关键词没命中时猜错别字：收藏夹空、筛选空都不是打字问题。
     const kwMiss = kw && activeCategory === '全部' && activeRuntime === 'all';
     const fix = kwMiss ? suggestFix(kw) : null;
     // 热门共 33 个，够取 6 个；乱码也要给出口，所以挂 kwMiss 而不是挂 fix
@@ -785,20 +778,24 @@ function goPage(n) {
   box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/* ---------- 内容路由卡（首页四类内容） ---------- */
+/* ---------- 内容路由卡（首页四类内容 + AI 横带） ---------- */
 function renderRouteCards(reg, res, evals) {
   const box = document.getElementById('route-cards');
   if (!box) return;
-  // 这一排卡与导航同序；教程的篇数与步数是构建期写进 DOM 的，这里读回沿用。
-  // v3.33 起卡面主数字用篇数（有多少条路可走），步数挪到说明行——两个都得读，只读一个会渲染成 0。
+  // 卡面数字从 dataset 读回，缺一个就渲染成 0。
   const gBox = box.querySelector('.rc--guide');
   const gCount = gBox?.dataset.guides || '0';
   const gSteps = gBox?.dataset.steps || '0';
-  // AI 横带的两个数读回构建期写的 dataset（v3.38 起），必须在下面清空 box 之前读，否则得到 0。
-  // v3.40：横带改指 /ai/，主数字是站内 AI 数，外链条数另带在 data-ai-dir 上。
+  // AI 横带两个数（站内 / 外链）也得在清空 box 之前读回。
   const aiBand = box.querySelector('.rc--ai');
   const aiCount = aiBand?.dataset.ai || '0';
   const aiDir = aiBand?.dataset.aiDir || '0';
+  // 优惠卡四个数由构建期写进 dataset，首页不取 194 KB。
+  const dCard = box.querySelector('.rc--deal');
+  const dVer = dCard?.dataset.dealsVerified || '0';
+  const dLive = dCard?.dataset.dealsLive || '0';
+  const dPend = dCard?.dataset.dealsPending || '0';
+  const dUp = dCard?.dataset.dealsUpdated || '';
   box.innerHTML = `
     <a class="route-card rc--tools" href="/tools/" data-spa>
       <span class="rc-tag" data-zh="工具箱" data-en="Toolbox">工具箱</span>
@@ -818,11 +815,11 @@ function renderRouteCards(reg, res, evals) {
       <span class="rc-desc" data-zh="${gSteps} 个步骤 · 前置条件、风险标注、回退路径" data-en="${gSteps} steps · prerequisites, risk labels and a way back">${gSteps} 个步骤 · 前置条件、风险标注、回退路径</span>
       <em data-zh="看教程 →" data-en="Read the guide →">看教程 →</em>
     </a>
-    <a class="route-card rc--eval" href="/evaluations/" data-spa>
-      <span class="rc-tag" data-zh="测评室" data-en="Reviews">测评室</span>
-      <b><span class="rc-num">${(evals?.evaluations || []).length}</span><span data-zh="篇测评" data-en="reviews">篇测评</span></b>
-      <span class="rc-desc" data-zh="横向实测 + 同类并排对比：隐私、速度、功能边界一次讲清" data-en="Hands-on tests and side-by-side comparisons: privacy, speed, limits">横向实测 + 同类并排对比：隐私、速度、功能边界一次讲清</span>
-      <em data-zh="读测评 →" data-en="Read reviews →">读测评 →</em>
+    <a class="route-card rc--deal" href="/deals/?view=featured" data-spa data-deals-verified="${dVer}" data-deals-live="${dLive}" data-deals-pending="${dPend}" data-deals-updated="${dUp}">
+      <span class="rc-tag" data-zh="优惠雷达" data-en="Deals">优惠雷达</span>
+      <b><span class="rc-num">${dVer}</span><span data-zh="条已核实" data-en="verified">条已核实</span></b>
+      <span class="rc-desc" data-zh="在库 ${dLive} 条 · 待核实 ${dPend} 条 · 更新 ${dUp}" data-en="${dLive} live · ${dPend} unverified · updated ${dUp}">在库 ${dLive} 条 · 待核实 ${dPend} 条 · 更新 ${dUp}</span>
+      <em data-zh="看已核实精选 →" data-en="Open verified picks →">看已核实精选 →</em>
     </a>
     <a class="route-card rc--ai" href="/ai/" data-ai="${aiCount}" data-ai-dir="${aiDir}" data-spa>
       <span class="rc-tag" data-zh="AI 中心" data-en="AI centre">AI 中心</span>
@@ -847,6 +844,12 @@ function buildPaletteItems(reg, res, evals) {
   items.push({ type: '页面', name: '更新日志', desc: '看看最近改了什么', url: '/changelog/' });
   items.push({ type: '页面', name: '专题合集', desc: '按场景打包好的工具组合', url: '/topics/' });
   items.push({ type: '页面', name: '工具评测', desc: '同类工具横向实测', url: '/evaluations/' });
+  // v3.50：四个顶级栏目的入口。命令面板一直是「不进导航也能到」的那条路，
+  // 之前缺了 AI 中心、教程与优惠——搜「优惠」只能搜到工具，搜不到那一页。
+  items.push({ type: '页面', name: 'AI 中心', desc: '能不能用、免费吗、要不要自建', url: '/ai/' });
+  items.push({ type: '页面', name: '教程', desc: '按想达成的事分组，带前置与回退', url: '/guides/' });
+  items.push({ type: '页面', name: '优惠雷达', desc: '先看已核实的免费额度与试用', url: '/deals/?view=featured' });
+  items.push({ type: '页面', name: 'RSS 订阅', desc: '精选优惠、每周精选与新工具', url: '/feed.xml' });
   // 评测文章
   for (const ev of evals?.evaluations || []) {
     items.push({ type: '评测', name: ev.title, desc: ev.summary, url: '/evaluations/' + ev.slug + '/' });
@@ -997,7 +1000,7 @@ function renderPaletteResults(q) {
   let intentItem = null;
   const sentence = kw.length >= 4 && /[\u4e00-\u9fa5]/.test(kw);
   if (!INTENT_MOD && sentence && !INTENT_RETRY_DONE) {
-    // 规则表还在路上（首次打开面板时才开始下载）：先给普通结果，到货后自动补上「也许你要」。
+    // 规则表还在路上：先给普通结果，到货后自动补一条「也许你要」。
     // 用一次性开关避免加载失败时反复自我触发。
     INTENT_RETRY_DONE = true;
     ensureIntent().then(() => renderPaletteResults(q));
@@ -1049,6 +1052,12 @@ function goPalette(i) {
   const target = (PALETTE.filtered || [])[i];
   if (!target) return;
   closePalette();
+  // v3.50：RSS 这类非页面地址不能走 SPA 路由——pushState 之后 route() 认不出它，
+  // 会把读者送回首页。交给浏览器直接取。
+  if (/\.(xml|json|txt)$/.test(target.url)) {
+    location.href = target.url;
+    return;
+  }
   navigate(target.url);
 }
 
@@ -1197,7 +1206,7 @@ async function loadEvaluations() {
   }
   return EVALDATA;
 }
-// 资源库数据：首页的入口卡与命令面板都要用它，所以留在主模块（渲染在 content-pages.js）
+// 资源库数据：入口卡与命令面板都要用，留在主模块（渲染在 content-pages.js）。
 let RES = null;
 async function loadResources() {
   if (RES) return RES;
@@ -1243,7 +1252,7 @@ async function loadArticles() {
   }
   return ARTICLES;
 }
-// 教程正文按 id 拆成单篇、这里按需取（整份 articles.json gzip 44 KB，单篇平均 1.2 KB）；
+// 教程正文按 id 拆成单篇按需取（整份 44 KB，单篇平均 1.2 KB）；
 // 取不到（老部署 / 新工具还没文章）就退回整份。
 const ARTICLE_CACHE = new Map();
 async function loadArticle(id) {
@@ -1482,7 +1491,7 @@ async function renderHome() {
   applyStaticText();
   setView('home');
   document.title = LANG === 'en' ? 'ToolHub · Local-first open-source tools' : SITE;
-  // /?q= 直接带出筛选结果：首页 SearchAction 的落地入口，写进结构化数据的 URL 必须真能抓出内容。
+  // /?q= 必须真能筛出结果：它是首页 SearchAction 的落地页。
   // 不另写一份筛选，填进两个搜索框，renderGrid 自然读到。
   const q0 = new URLSearchParams(location.search).get('q');
   if (q0) {
@@ -1514,8 +1523,7 @@ async function renderHome() {
   renderCompareBar();
 }
 
-// 视图切换：三块只显示一块，并把当前视图写到 body[data-view]——首页有 hero 大框要收起头部搜索框，
-// 工具页 / 内容页没有 hero，头部那个才是唯一入口，判断依据就是它。
+// 视图切换：三块显示一块，并写 body[data-view]（首页靠它收起头部搜索框）。
 function setView(name) {
   document.body.dataset.view = name;
   ['home', 'tool', 'page'].forEach((v) => {
@@ -1524,9 +1532,8 @@ function setView(name) {
   });
 }
 
-// 导航高亮（按当前路径标记）
-// v3.16：导航只有四栏，/compare 归到「测评」名下、/categories 归到「工具」名下 ——
-// 它们还是能独立访问的页面，只是不再各占一个顶级入口。
+// 导航高亮（按路径）。v3.50 导航是「AI / 教程 / 资源 / 优惠 / 工具箱 / 测评」；
+// /workflows、/compare、/categories 仍能访问，归到最接近的一栏，别让读者进去看到导航空白。
 function renderNavActive(path) {
   const map = {
     '/': 'tools',
@@ -1534,9 +1541,16 @@ function renderNavActive(path) {
     '/categories': 'tools',
     '/resources': 'resources',
     '/guides': 'guides',
+    '/deals': 'deals',
+    '/ai': 'ai',
+    '/ai/matrix': 'ai',
+    '/ai/where': 'ai',
+    '/ai/cost': 'ai',
+    '/ai/how': 'ai',
     '/evaluations': 'evaluations',
     '/compare': 'evaluations',
-    '/workflows': 'workflows',
+    '/picks': 'deals',
+    '/workflows': 'tools',
   };
   const key = map[path] || '';
   $$('#main-nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === key));
@@ -1553,7 +1567,7 @@ async function renderResPreview() {
     return;
   }
   box.style.display = '';
-  // 合集的标题与说明只有 6 条，英文放在 i18n.json 的 res 里，不往 resources.json 里塞第二份正文
+  // 合集标题的英文放在 i18n.json 的 res 里，不往 resources.json 塞第二份正文。
   const resEn = (I18N && I18N.res) || {};
   document.getElementById('res-preview-grid').innerHTML = list
     .map((c) => {
@@ -1611,7 +1625,7 @@ async function openTool(id) {
     stateHTML,
     CHAINS, setHandoff, takeHandoff, setProgressHandler,
     ensureCss,
-    // v3.25：外链详情页也要说清「跑在哪 / 提示词去哪」，口径直接复用首页那两枚徽标，
+    // v3.25：外链详情页也复用首页那两枚徽标，说清「跑在哪 / 提示词去哪」，
     // 否则静态页与 SPA 视图会各写一套，迟早分叉
     privBadge, accessText,
   });
@@ -1646,7 +1660,7 @@ function ensureCss(href) {
 }
 const PAGE_CSS = {
   ai: '/assets/style.ai.css',
-  // v3.44：四个 AI 子页共用一片 CSS。键要逐个写——PAGE_CSS 按页面名查，只留 'ai' 的话直达就没样式。
+  // v3.44：四个 AI 子页共用一片 CSS；键要逐个写，否则直达没样式。
   'ai-matrix': '/assets/style.ai.css',
   'ai-where': '/assets/style.ai.css',
   'ai-cost': '/assets/style.ai.css',
@@ -1662,9 +1676,11 @@ const PAGE_CSS = {
   workflows: '/assets/style.workflows.css',
 };
 
-// v3.32：页面型路由整段搬到 /assets/open-page.js，首屏只留这个薄壳。
-// 依赖显式传入而不是让模块去读全局——少一个就是「点开隐私页白屏」，首页测不出来。
+// v3.32：页面型路由搬到 open-page.js，首屏只留薄壳。
 function openPage(name) {
+  // v3.50：页面型路由自己不打高亮，导航就会在 /deals/、/ai/ 上「一片空白」——
+  // 按真实路径补一次高亮，与 content-pages 那边一致。
+  renderNavActive(location.pathname.replace(/\/+$/, '') || '/');
   return import('/assets/open-page.js')
     .then((m) =>
       m.openPage(name, { loadRegistry, loadI18n, store, SITE, $, setView, stateHTML, loadResources, analyticsOptedOut, ensureCss, PAGE_CSS })
@@ -1738,7 +1754,7 @@ $('#search').addEventListener('input', () => {
     renderGrid(REGISTRY.tools, $('#search').value);
   }
 });
-// 首页头部把输入框收起来后，这里换成「打开命令面板」——它搜的是全站，不是又一份同样的筛选
+// 头部输入框收起后，这里换成「打开命令面板」——它搜全站。
 $('#search-open').onclick = () => openPalette();
 $('#home-btn').onclick = () => navigate('/');
 // role="link" 的 div 需要手动响应键盘激活
@@ -1757,7 +1773,7 @@ window.addEventListener('hashchange', route);
 document.addEventListener('keydown', (e) => {
   if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
     e.preventDefault();
-    // 首页头部输入框是隐藏的（v3.4），聚焦它等于把光标丢进虚空 —— 首页要落到 hero 框上
+    // 首页头部输入框是隐藏的，聚焦它等于丢进虚空——要落到 hero 框上。
     const target = document.body.dataset.view === 'home' ? $('#hero-search') : $('#search');
     if (target && target.offsetParent !== null) target.focus();
     else openPalette();
@@ -1882,8 +1898,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 /* ---------- 首页搜索框的「也许你要」直达条（v3.11） ---------- */
-// 命令面板早就会做意图识别（E4），但首页大框只在按回车时用一次——用户既不知道要回车，
-// 也不知道打完一句话能直接进工具。这里改成边打边认，规则表仍按需加载，不进首屏。
+// 首页大框改成边打边认（规则表按需加载）。
 let heroIntentBox = null;
 let heroIntentTimer = 0;
 
@@ -1965,9 +1980,7 @@ function scheduleHeroIntent(raw) {
   }
 })();
 
-// 注册 Service Worker（离线可用 + 可安装为桌面应用）
-// 装成应用（PWA）：beforeinstallprompt 必须在页面极早期捕获，否则会被浏览器丢弃，
-// 存到全局量上，/offline/ 页的「安装到桌面」按钮直接消费它。
+// SW + PWA：beforeinstallprompt 要极早捕获（否则被丢弃），存全局给 /offline/。
 window.__INSTALL_PROMPT__ = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();

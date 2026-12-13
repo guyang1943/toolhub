@@ -332,7 +332,10 @@ await go('/');
 const cardsHtml = document.getElementById('route-cards').innerHTML;
 const cardCount = (cardsHtml.match(/route-card/g) || []).length;
 check('首页路由卡 5 张（含 AI 通栏）', cardCount === 5, `${cardCount} 张`);
-check('首页含评测卡', cardsHtml.includes('/evaluations/'));
+// v3.50：测评卡退出首页入口区（页面与页脚入口都还在），换成绩效更靠前的优惠雷达；
+// 优惠卡以「已核实数」为卖点并指向精选视图，不是拿在库总数当噱头。
+check('首页优惠卡指向精选视图', /class="route-card rc--deal" href="\/deals\/\?view=featured"/.test(cardsHtml), cardsHtml.slice(0, 160));
+check('首页入口区不再有测评卡', !/rc--eval/.test(cardsHtml));
 // v3.38：AI 从「分类里的一栏」变成首页一条通栏。它必须由 app.js 也渲染一份——
 // 别的页面里 #route-cards 是空的，从那里 SPA 回首页时没有第二份就会是个空盒子。
 // v3.40：横带改指 /ai/（AI 中心），不再是 8 条外链的分类页——分类页现在是它里面的一条。
@@ -589,12 +592,42 @@ await waitFor(() => (document.getElementById('page-body').innerHTML || '').inclu
   const h = document.getElementById('page-body').innerHTML;
   const dealsMod = await import('/assets/lib/deals.js');
   const data = JSON.parse(readFileSync(new URL('../assets/data/deals.json', import.meta.url), 'utf8'));
-  const rows = (h.match(/<article class="dl-row/g) || []).length;
+  // v3.50：页面里有两份列表——结果区是精选，#dl-static 里是完整在库。分开数。
+  const [featPart, fullPart] = h.split('id="dl-static"');
+  const rows = (fullPart.match(/<article class="dl-row/g) || []).length;
+  const frows = (featPart.match(/<article class="dl-row/g) || []).length;
+  const liveN = dealsMod.liveDeals(data, Date.now()).length;
+  const featN = dealsMod.featuredDeals(data, Date.now()).length;
   check('/deals/ 页渲染', h.includes('优惠库') && rows > 0, `#page-body ${h.length} 字符 / ${rows} 条`);
-  check('优惠条数等于数据', rows === dealsMod.liveDeals(data, Date.now()).length, `${rows} 行 / ${data.counts.live} 条在库`);
+  check('静态完整列表条数等于数据', rows === liveN, `${rows} 行 / ${data.counts.live} 条在库`);
+  check('结果区是精选', frows === featN, `${frows} 行 / 精选 ${featN} 条`);
   check('待核实不写成已核实', /待核实/.test(h) && /未经人工核对/.test(h));
-  check('每屏都有来源链接', (h.match(/class="dl-src-link"/g) || []).length === rows, '来源行数与条目数不一致');
+  check('每屏都有来源链接', (h.match(/class="dl-src-link"/g) || []).length === rows + frows, '来源行数与条目数不一致');
   check('筛选器容器就位', h.includes('id="deals-app"') && h.includes('id="dl-results"'));
+  // 挂载成功后：切换条出现、静态全量收起——两条都只在真有脚本时才该成立
+  const mounted = await waitFor(() => {
+    const t = document.getElementById('dl-views');
+    const st = document.getElementById('dl-static');
+    return !!t && t.hidden === false && !!st && st.hidden === true;
+  });
+  check('挂载后出现视图切换、收起静态全量', mounted);
+  const resRows = () => (document.getElementById('dl-results').innerHTML.match(/<article class="dl-row/g) || []).length;
+  check('默认视图是精选', resRows() === featN, `${resRows()} 行 / 精选 ${featN}`);
+  // 直达 ?view=all / ?view=risk：视图必须跟着地址走，不能永远停在精选
+  location.search = '?view=all';
+  routeFn && routeFn();
+  await sleep(900);
+  check('?view=all 直达全部在库', resRows() === liveN, `${resRows()} 行 / 在库 ${liveN}`);
+  location.search = '?view=risk';
+  routeFn && routeFn();
+  await sleep(900);
+  const riskN = dealsMod.liveDeals(data, Date.now()).filter(dealsMod.isRisk).length;
+  check('?view=risk 直达高风险', resRows() === riskN, `${resRows()} 行 / 高风险 ${riskN}`);
+  location.search = '?view=bogus';
+  routeFn && routeFn();
+  await sleep(900);
+  check('非法 ?view= 回退精选', resRows() === featN, `${resRows()} 行 / 精选 ${featN}`);
+  location.search = '';
 }
 
 // 9c. 命令面板：一句中文 → 「也许你要」+ 预填参数

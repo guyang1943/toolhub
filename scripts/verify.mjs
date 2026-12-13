@@ -591,19 +591,20 @@ check('工作流页接入（v3.23）', () => {
   return '页面 + 引擎 + 流程定义 + 注册表 + 离线包';
 });
 
-// 做了的页面必须有入口（v3.22.2 的用户反馈换来的）。工作流挂在主导航上，
-// 而导航是每个页面的公共头部——只改首页模板、产物没重建，就会出现「首页有、别的页没有」。
-check('工作流页在导航有入口（v3.23）', () => {
+// 做了的页面必须有入口（v3.22.2 的用户反馈换来的）。v3.50 起工作流退出顶级导航、
+// 降到页脚——入口换位置可以，但「每个页面都找得到」这条不变。
+check('工作流页在页脚有入口（v3.50 降级）', () => {
   const home = readFileSync(join(root, 'index.html'), 'utf8');
-  const m = home.match(/<a href="\/workflows\/"[^>]*data-nav="workflows"[^>]*>/);
-  assert(m, '首页没有指向 /workflows/ 的导航入口——做了页面却进不去，等于没做');
-  assert(/data-zh="工作流"/.test(m[0]) && /data-en="Workflows"/.test(m[0]), '入口缺中文或英文文案');
+  assert(!/data-nav="workflows"/.test(home), '工作流又回到了主导航——v3.50 定的是降到页脚，改回来要连测试一起改');
+  const m = home.match(/<a href="\/workflows\/"[^>]*data-zh="工作流"[^>]*>/);
+  assert(m, '首页页脚没有指向 /workflows/ 的入口——做了页面却进不去，等于没做');
+  assert(/data-en="Workflows"/.test(m[0]), '页脚工作流入口缺英文文案');
   for (const p of ['tools', 'about', 'submit']) {
     const f = join(root, p, 'index.html');
     if (!existsSync(f)) continue;
-    assert(/href="\/workflows\/"/.test(readFileSync(f, 'utf8')), `${p}/ 页的导航里没有工作流入口（模板改了但产物没重建）`);
+    assert(/href="\/workflows\/"/.test(readFileSync(f, 'utf8')), `${p}/ 页的页脚里没有工作流入口（模板改了但产物没重建）`);
   }
-  return '主导航 → /workflows/，中英齐备，产物同步';
+  return '页脚 → /workflows/，中英齐备，产物同步';
 });
 
 // ---------- v3.20：更新日志正文必须转义 ----------
@@ -1687,14 +1688,14 @@ check('首页教程栏与数据一致（v3.33）', () => {
     `首页教程栏出现了 guides.json 里没有的篇目：${rows.filter((s) => !bySlug.has(s)).join('、')}`
   );
 
-  // v3.46：首屏第一句话的两个数必须等于真实的家底。它曾经停在「140 个工具，70 个断网也能用」，
-  // 而当时已经有 144 个工具、74 个本地——数字在手写的模板里，没人核就成了假话。
-  const local = JSON.parse(readFileSync(join(root, 'tools', 'tools.json'), 'utf8')).tools.length;
-  const dir = JSON.parse(readFileSync(join(root, 'tools', 'directory.json'), 'utf8')).tools.length;
-  assert(
-    home.includes(`${local + dir} 个工具，${local} 个断网也能用`),
-    `首页首句的数字与数据对不上（应为 ${local + dir} 个工具、${local} 个断网可用）`
-  );
+  // v3.50：首屏第一句改成收益导向（「用好 AI，省下时间和钱」），家底数字挪到搜索框下的提示行，
+  // 仍由数据推导（上面「N 个在本机跑 / N 个已收录」那条闸门盯着）。这里钉住两件事：
+  // 新标题在，而旧的那句手写死数字的文案不许回来——它曾经抄在全部静态页上说假话。
+  assert(home.includes('用好 AI，省下时间和钱'), '首页 H1 不是 v3.50 定的收益导向口径');
+  assert(!/\d+ 个工具，\d+ 个断网也能用/.test(home), '首页又出现手写死数字的旧首句（数字该从数据推）');
+  for (const kw of ['能本地跑的，不上传', '无需注册 · 本地工具不上传']) {
+    assert(home.includes(kw), `首页信任文案缺「${kw}」`);
+  }
   // 顺序必须与 picks 一致：改了 picks 不重建，首页就会显示上一版的推荐
   const want = picks.slice(0, rows.length);
   assert(rows.join(',') === want.join(','), `首页教程栏顺序 ${rows.slice(0, 3).join(',')}… 与 picks ${want.slice(0, 3).join(',')}… 不一致`);
@@ -2202,8 +2203,19 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   //    第二天一条 endAt 到期就红——v3.49 第一次真撞上（Bitget 那条 2026-12-11 到期）。
   const live = mod.sortDeals(mod.liveDeals(data, now));
   assert(live.length <= data.counts.live, `在页 ${live.length} 条比导出时的 ${data.counts.live} 条还多——数据被动过`);
-  const rows = [...html.matchAll(/<article class="dl-row[^"]*" data-id="([^"]+)">([\s\S]*?)<\/article>/g)];
-  assert(rows.length === live.length, `页面 ${rows.length} 条，未过期 ${live.length} 条`);
+  // v3.50：页面里有两份列表——结果区是已核实精选，<details> 静态区是完整在库列表。
+  // 分开数：加总会得到「210 条」，而任何一个视图里都不是 210。
+  const staticIdx = html.indexOf('<details class="dl-static"');
+  assert(staticIdx > 0, '页面没有静态完整列表（.dl-static）——没启用脚本时只剩精选可读，完整列表丢了');
+  const rowsOf = (x) => [...x.matchAll(/<article class="dl-row[^"]*" data-id="([^"]+)">([\s\S]*?)<\/article>/g)];
+  const rows = rowsOf(html.slice(staticIdx));
+  assert(rows.length === live.length, `静态完整列表 ${rows.length} 条，未过期 ${live.length} 条——为了默认精选把全量删了`);
+  const frows = rowsOf(html.slice(0, staticIdx));
+  const feat = mod.featuredDeals(data, now);
+  assert(
+    frows.length === feat.length && frows.map((m) => String(m[1])).join(',') === feat.map((x) => String(x.id)).join(','),
+    `结果区 ${frows.length} 条，与 featuredDeals 的 ${feat.length} 条（${feat.map((x) => x.id).join(',')}）对不上`
+  );
   const byId = new Map(rows.map((m) => [String(m[1]), m[2]]));
   const strip = (s) =>
     s.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
@@ -2212,6 +2224,8 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   assert(html.includes(`<b>${live.length}</b> 条在库`), `顶部的「${live.length} 条在库」不是从数据推的`);
   assert(html.includes(`<b>${nv}</b> 条已核实`), `顶部的「${nv} 条已核实」不是从数据推的`);
   assert(html.includes(`<b>${np}</b> 条待核实`), `顶部的「${np} 条待核实」不是从数据推的`);
+  assert(html.includes(`<b>${feat.length}</b> 条已核实精选`), `顶部的「${feat.length} 条已核实精选」没写或不是从数据推的`);
+  assert(html.includes(mod.FEATURED_RULE), '页头没有用一句话说明精选规则——读者不知道这 8 条凭什么入选');
 
   // 2b) 筛选与排序：这是这一页唯一的交互。断言落在纯函数上，不用为了「下拉框有没有用」
   //     去搭一个浏览器；DOM 那层只负责把值传进来。
@@ -2241,6 +2255,74 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
     assert(pairs.every((p) => Array.isArray(p) && p.length === 2), `${name}下拉框的选项不是 [value, label] 对——会被拆成单字`);
     assert(pairs.every(([v]) => v === '' || v.length > 1), `${name}下拉框出现了单字 value（${pairs.map((p) => p[0]).join(' / ')}）`);
   }
+
+  // 2c) 已核实精选（v3.50）。五条规则各给一个反例——用合成条目，不靠「现在正好有 8 条」：
+  //     真实数据一换，靠它撑着的断言就空转了，而规则本身早就被改坏。
+  const base = {
+    title: '合成条目用于闸门校验', valueText: '给什么', offerContent: '这条优惠是什么',
+    conditions: '要满足什么', riskNote: '暂无特别提示', regions: '全球/未注明',
+    sourceName: 'example.com', source_url: 'https://example.com/x', valueScore: 50,
+    status: 'active', lastVerifiedAt: '2026-12-01T00:00:00.000Z',
+    firstSeenAt: '2026-12-01T00:00:00.000Z', startAt: null, endAt: null,
+  };
+  const mk = (o) => ({ ...base, ...o });
+  const cand = (id, o) => mk({ id, category: 'ai', costType: 'free', verification: 'verified', ...o });
+  const featIds = (list) => mod.featuredDeals({ updated_at: data.updated_at, deals: list }, now).map((x) => x.id);
+  assert(featIds([cand(1)])[0] === 1, '已核实 + AI + 免费 + 已开始 的条目没进精选');
+  assert(!featIds([cand(2, { verification: 'pending' })]).length, '待核实条目进了精选——这条库的全部价值就是「哪条真核过」');
+  for (const c of mod.FEATURED_COST_BLOCK) {
+    assert(!featIds([cand(3, { costType: c })]).length, `成本类型 ${c} 的条目进了精选——精选不该让人先出钱`);
+  }
+  for (const c of ['crypto', 'bank']) {
+    assert(!featIds([cand(4, { category: c })]).length, `类别 ${c} 的条目进了精选——金融风险类只该出现在「高风险」视图`);
+  }
+  assert(!featIds([cand(5, { startAt: '2099-01-01' })]).length, '还没开始的条目进了精选——读者会以为现在就能领');
+  assert(
+    mod.FEATURED_CATS.every((c) => featIds([cand(6, { category: c })]).length === 1),
+    `四个类别里有的进不了精选（${mod.FEATURED_CATS.join('/')}）`
+  );
+  assert(
+    feat.every((x) => x.verification === 'verified' && !mod.isRisk(x) && !mod.notStarted(x, now)),
+    '真实数据的精选里混进了待核实 / 高风险 / 还没开始的条目'
+  );
+  // 未来开始的那条真实数据：不许进精选；在「全部在库」里必须写得出现在还没开始。
+  for (const x of data.deals.filter((d) => mod.notStarted(d, now))) {
+    assert(!feat.some((f) => f.id === x.id), `${x.title} 还没开始（${x.startAt}），却出现在精选里`);
+    const body = byId.get(String(x.id));
+    if (!body) continue; // 它可能已过截止时间，不在库
+    const text = strip(body);
+    assert(text.includes(mod.fmtDate(x.startAt)), `${x.title} 没显示开始日期 ${mod.fmtDate(x.startAt)}`);
+    assert(text.includes('尚未开始'), `${x.title} 的开始日期在未来，页面却看不出还没开始`);
+  }
+
+  // 2d) 期限一行的四种组合（v3.50）。旧版只认 endAt，有开始没截止的条目会把开始日期整个吞掉。
+  const periodOf = (o) =>
+    strip(mod.dealsBody({ updated_at: data.updated_at, deals: [mk({ id: 900, ...o })] }, now)).replace(/\s+/g, ' ');
+  assert(periodOf({ startAt: '2026-12-01' }).includes('2026-12-01 起 · 未注截止'), '有开始无截止的条目丢了开始日期');
+  assert(periodOf({ startAt: '2099-01-01' }).includes('尚未开始'), '开始日期在未来的条目没写「尚未开始」');
+  assert(periodOf({ startAt: '2026-12-01', endAt: '2099-01-01' }).includes('2026-12-01 起'), '有开始有截止的条目丢了开始日期');
+  assert(periodOf({ startAt: '2099-01-01', endAt: '2099-02-01' }).includes('尚未开始'), '未来开始且有截止的条目没写「尚未开始」');
+  assert(!periodOf({ startAt: '2026-12-01' }).includes('尚未开始'), '已经开始（过去日期）的条目被标成「尚未开始」');
+  assert(periodOf({ endAt: '2099-01-01' }).includes('2099-01-01 截止'), '只有截止的条目没显示截止日期');
+  assert(periodOf({}).includes('未注截止'), '两者都没有的条目没写「未注截止」');
+
+  // 2e) 三个视图的接线（v3.50）。这里能测的是「有没有接」，「点了会不会变」交给 SPA 与真浏览器。
+  const tabsHTML = html.match(/<nav class="dl-views"[^>]*>([\s\S]*?)<\/nav>/);
+  assert(tabsHTML, '页面没有视图切换条（dl-views）——默认精选只是内容，读者换不回全量');
+  for (const v of mod.DEAL_VIEW_IDS) {
+    assert(new RegExp(`data-view="${v}"`).test(tabsHTML[1]), `视图切换条缺 ${v}`);
+  }
+  assert(/id="dl-views"[^>]*hidden/.test(html), '视图切换条在静态页里没有 hidden——没脚本时它按不动，画出来等于骗人');
+  const dealsSrc = readFileSync(join(root, 'assets', 'lib', 'deals.js'), 'utf8');
+  assert(dealsSrc.includes("new URLSearchParams(location.search).get('view')"), 'deals.js 没读 ?view= 参数——直达 ?view=all 会停在精选');
+  assert(dealsSrc.includes("DEAL_VIEW_IDS.includes(want) ? want : 'featured'"), '非法 ?view= 没有回退到 featured');
+  assert(dealsSrc.includes('viewDeals(data, state.view, now)'), '筛选没有在当前视图内生效');
+  assert(dealsSrc.includes('history.replaceState'), '切视图没有写回地址栏（?view= 打不出来）');
+  assert(dealsSrc.includes('stat.hidden = true'), '脚本挂载后没有收起静态完整列表（会看到两份一样的列表）');
+  assert(
+    (dealsSrc.match(/state\.view\s*=/g) || []).length === 1,
+    'state.view 被赋值的地方不止「切视图」一处——「重置」大概也把视图清了，而要求是只清筛选'
+  );
 
   // 3) 逐条：状态、条件、风险、来源、时间；高风险类必须把条件提到正文之前。
   //    「不得把待核实写成已核实」在这里是逐条断言，不是整体看一眼——203 条里混一条就够毁掉这一页。
@@ -2341,12 +2423,162 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   assert(!coreList.includes('/assets/data/deals.json'), '194 KB 的优惠数据进了首屏预缓存——只开首页的人不该付它');
   assert(sw.includes('assets\\/data\\/deals\\.json'), '优惠数据没走网络优先——第二次打开会看到上一批条目');
 
-  // 7) 入口：首屏有链接，且那个数字是数据推的（不是手写的 203）
+  // 7) 入口：首屏有链接，且那个数字是数据推的。v3.50 起卖点换成「已核实数」并指向精选视图——
+  //    在库 202 条里有 173 条没核过，拿总数当卖点等于把「核没核」这件事藏起来。
   const home = readFileSync(join(root, 'index.html'), 'utf8');
-  assert(/class="hero-deal-link"[^>]*href="\/deals\/"/.test(home), '首屏没有优惠库入口');
-  assert(home.includes(`${live.length} 条优惠`), `首屏那句「${live.length} 条优惠」不是从数据推的`);
+  assert(/class="hero-deal-link"[^>]*href="\/deals\/\?view=featured"/.test(home), '首屏优惠入口没指向精选视图');
+  assert(home.includes(`${feat.length} 条已核实优惠`), `首屏那句「${feat.length} 条已核实优惠」不是从数据推的`);
+  assert(!home.includes(`${live.length} 条优惠`), `首屏还在用在库总数 ${live.length} 当卖点`);
+  // 入口卡：主数字是已核实数，说明行给在库 / 待核实 / 更新日期；四个数都由构建期算好写进 dataset。
+  const dCard = home.match(/<a class="route-card rc--deal"([^>]*)>([\s\S]*?)<\/a>/);
+  assert(dCard, '首页入口区没有优惠卡（rc--deal）');
+  assert(/href="\/deals\/\?view=featured"/.test(dCard[0]), '优惠卡没指向精选视图');
+  assert(new RegExp(`data-deals-verified="${feat.length}"`).test(dCard[1]), '优惠卡的已核实数没写进 dataset');
+  assert(new RegExp(`data-deals-live="${live.length}"`).test(dCard[1]), '优惠卡的在库数没写进 dataset');
+  assert(new RegExp(`<span class="rc-num">${feat.length}</span>`).test(dCard[2]), '优惠卡主数字不是已核实数');
+  assert(dCard[2].includes(`在库 ${live.length} 条`), '优惠卡说明行没写在库总数');
+
+  // 8) RSS（v3.50）：最多 5 条精选优惠排在最前，且不许混进待核实 / 高风险 / 还没开始的条目。
+  const feed = readFileSync(join(root, 'feed.xml'), 'utf8');
+  assert(feed.includes('已核实优惠'), 'feed 的 channel description 没提优惠');
+  const feedItems = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
+  const dealItems = feedItems.filter((x) => x.includes('/deals/?view=featured'));
+  assert(dealItems.length > 0 && dealItems.length <= 5, `feed 里精选优惠 ${dealItems.length} 条，应为 1–5 条`);
+  const unesc = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  const lastDealAt = feedItems.reduce((n, x, i) => (x.includes('/deals/?view=featured') ? i : n), -1);
+  const firstPickAt = feedItems.findIndex((x) => /第 \d+ 期/.test(x));
+  assert(firstPickAt === -1 || firstPickAt > lastDealAt, 'feed 顺序不对——精选优惠要排在每周精选之前');
+  for (const it of dealItems) {
+    const guid = unesc((it.match(/<guid[^>]*>([^<]+)<\/guid>/) || [])[1] || '');
+    const m = guid.match(/#d(\d+)-(.+)$/);
+    assert(m, `feed 的 GUID 没带「id + 核实时间」：${guid || '（缺）'}`);
+    const x = data.deals.find((d) => String(d.id) === m[1]);
+    assert(x, `feed 里出现数据中没有的 id=${m[1]}`);
+    assert(feat.some((f) => f.id === x.id), `${x.title} 不在精选里，却进了 feed`);
+    assert(m[2] === x.lastVerifiedAt, `${x.title} 的 feed GUID 没带最后一次核实时间`);
+    assert(x.verification === 'verified', `${x.title} 是待核实，却进了 feed`);
+    assert(!mod.isRisk(x), `${x.title} 是高风险类，却进了 feed`);
+    assert(!mod.notStarted(x, now), `${x.title} 还没开始，却进了 feed`);
+    const desc = unesc((it.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || '');
+    assert(desc.includes(x.conditions), `${x.title} 的 feed 描述里没有条件`);
+    assert(/<pubDate>[^<]+<\/pubDate>/.test(it), `${x.title} 的 feed 条目缺 pubDate`);
+  }
 
   return `${live.length} 条在页（已核实 ${nv} / 待核实 ${np}）· 高风险 ${risky} 条 · 数据 ${data.deals.length} 条`;
+});
+
+// ---------- v3.50：四重点方向（AI / 教程 / 资源 / 优惠）的入口、导航与 SEO ----------
+check('四方向入口与导航（v3.50）', () => {
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  // 1) 主导航顺序：AI / 教程 / 资源 / 优惠 / 工具箱 / 测评。顺序就是优先级，改顺序等于改主张。
+  const nav = home.match(/<nav class="main-nav"[\s\S]*?<\/nav>/);
+  assert(nav, '首页没有主导航');
+  const labels = [...nav[0].matchAll(/data-zh="([^"]+)"/g)].map((m) => m[1]);
+  assert(
+    labels.join('/') === 'AI/教程/资源/优惠/工具箱/测评',
+    `主导航是「${labels.join('/')}」，应为 AI/教程/资源/优惠/工具箱/测评`
+  );
+  const navHrefs = [...nav[0].matchAll(/<a href="([^"]+)" data-nav="([^"]+)"/g)].map((m) => `${m[2]}:${m[1]}`);
+  assert(
+    navHrefs.join(',') === 'ai:/ai/,guides:/guides/,resources:/resources/,deals:/deals/,tools:/tools/,evaluations:/evaluations/',
+    `导航指向不对：${navHrefs.join(',')}`
+  );
+  for (const en of ['Guides', 'Resources', 'Deals', 'Toolbox', 'Reviews']) {
+    assert(nav[0].includes(`data-en="${en}"`), `导航缺英文「${en}」——只翻一半比不翻更糟`);
+  }
+
+  // 2) Hero：收益导向标题 + 信任条 + 四个场景入口，每个都必须真能打开（不许为一行入口造空页）。
+  assert(home.includes('用好 AI，省下时间和钱'), 'H1 不是 v3.50 的口径');
+  assert(home.includes('Get more done with AI, for less time and money'), 'H1 缺英文');
+  assert(home.includes('无需注册 · 本地工具不上传'), '信任条缺「本地工具不上传」');
+  const quick = home.match(/<nav class="hero-quick"[\s\S]*?<\/nav>/);
+  assert(quick, 'Hero 搜索框下没有场景快捷入口（hero-quick）');
+  const qLinks = [...quick[0].matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+  assert(qLinks.length === 4, `场景入口 ${qLinks.length} 个，应为 4 个`);
+  for (const href of qLinks) {
+    const clean = href.split('#')[0].replace(/\/+$/, '');
+    assert(
+      existsSync(join(root, clean.slice(1), 'index.html')),
+      `场景入口指向的 ${href} 没有产物——只链现有页面，不为入口造空页`
+    );
+  }
+  for (const kw of ['写作办公', '做图与 PDF', '学编程建站', '跑本地 AI']) {
+    assert(quick[0].includes(kw), `场景入口缺「${kw}」`);
+  }
+
+  // 3) 入口卡：四张 + AI 通栏；测评卡撤下，但页面与页脚入口都得在
+  const box = home.match(/<div class="route-cards" id="route-cards">([\s\S]*?)<\/div>/);
+  assert(box, '找不到 #route-cards');
+  const cards = [...box[1].matchAll(/class="route-card rc--([a-z]+)"/g)].map((m) => m[1]);
+  assert(cards.join(',') === 'tools,res,guide,deal,ai', `入口卡是 ${cards.join(',')}，应为 tools,res,guide,deal,ai`);
+  assert(!/rc--eval/.test(box[1]), '测评卡还在首页入口区——v3.50 撤下来了');
+  assert(existsSync(join(root, 'evaluations', 'index.html')), '/evaluations/ 被删了——只许降级，不许删页');
+  assert(/href="\/evaluations\/"/.test(home), '首页（含页脚）没有 /evaluations/ 入口——页面变孤岛');
+  // 构建期一份、app.js 一份：文案、href、dataset 四样都要同构，否则切语言或回首页就露馅
+  const app = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+  for (const piece of ['rc--deal', 'data-deals-verified', 'data-deals-live', '/deals/?view=featured', '条已核实', '看已核实精选 →']) {
+    assert(box[1].includes(piece) && app.includes(piece), `优惠卡的「${piece}」在构建期与 app.js 里不一致`);
+  }
+  assert(app.includes('dVer'), 'app.js 没读回优惠卡的 dataset——从内页 SPA 回首页时数字会变成 0');
+
+  // 4) 命令面板：四个栏目入口；RSS 不是页面地址，不能走 SPA 路由
+  for (const kw of ["name: 'AI 中心'", "name: '教程'", "name: '优惠雷达'", "name: 'RSS 订阅'"]) {
+    assert(app.includes(kw), `命令面板缺入口 ${kw}`);
+  }
+  assert(app.includes('location.href = target.url'), 'RSS 这类非页面地址没交给浏览器——SPA 会把它送回首页');
+
+  // 5) head 与页脚的 RSS 入口
+  assert(
+    /<link rel="alternate" type="application\/rss\+xml"[^>]*href="\/feed\.xml"/.test(home),
+    'head 里没有 feed.xml 的 alternate——浏览器与阅读器发现不了订阅'
+  );
+  assert(/<footer>[\s\S]*href="\/feed\.xml"[\s\S]*<\/footer>/.test(home), '页脚没有 RSS 入口');
+
+  return `导航 ${labels.length} 栏 · 场景入口 ${qLinks.length} 个 · 入口卡 ${cards.length} 张`;
+});
+
+check('SEO 基础（v3.50）', () => {
+  const pages = ['index.html', 'ai/index.html', 'guides/index.html', 'resources/index.html', 'deals/index.html'];
+  for (const f of pages) {
+    const p = join(root, f);
+    assert(existsSync(p), `${f} 没有产物`);
+    const m = readFileSync(p, 'utf8').match(/<link rel="canonical" href="([^"]+)"/);
+    assert(m && /^https:\/\/toolhub\.bot\.cd\//.test(m[1]), `${f} 的 canonical 缺失或不是绝对地址`);
+  }
+  const sm = readFileSync(join(root, 'sitemap.xml'), 'utf8');
+  for (const u of ['/', '/ai/', '/guides/', '/resources/', '/deals/']) {
+    assert(sm.includes(`<loc>https://toolhub.bot.cd${u}</loc>`), `sitemap 缺 ${u}`);
+  }
+  const robots = readFileSync(join(root, 'robots.txt'), 'utf8');
+  assert(/^Sitemap: https:\/\/toolhub\.bot\.cd\/sitemap\.xml$/m.test(robots), 'robots.txt 没指向 sitemap');
+  // feed 良构：标签成对、& 都转义过。不是完整解析器，但「拼串拼坏了」这一类的错它抓得住。
+  const feed = readFileSync(join(root, 'feed.xml'), 'utf8');
+  assert((feed.match(/<item>/g) || []).length === (feed.match(/<\/item>/g) || []).length, 'feed 的 <item> 没有成对');
+  assert(
+    (feed.match(/<channel>/g) || []).length === 1 && (feed.match(/<\/channel>/g) || []).length === 1,
+    'feed 的 channel 不成对'
+  );
+  assert(!/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/i.test(feed), 'feed 里有没转义的 & ——阅读器会当格式错误');
+  return `${pages.length} 页 canonical · sitemap ${(sm.match(/<loc>/g) || []).length} 条 · feed 良构`;
+});
+
+checkAsync('内容债务清单（v3.50）', async () => {
+  const p = join(root, 'scripts', 'content-debt.mjs');
+  assert(existsSync(p), 'scripts/content-debt.mjs 不见了——欠账又回到「散在几个人脑子里」');
+  const src = readFileSync(p, 'utf8');
+  assert(src.includes('isMainModule'), '内容债务脚本没走 is-main.mjs 判断入口');
+  assert(!/https?:\/\//.test(src.replace(/\/\/.*$/gm, '')), '内容债务脚本里出现了外部地址——它只该读本地数据');
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  assert(pkg.scripts && pkg.scripts['content:debt'], 'package.json 没有 content:debt——没人会记得脚本路径');
+  const mdPath = join(root, 'docs', 'CONTENT-DEBT.md');
+  assert(existsSync(mdPath), 'docs/CONTENT-DEBT.md 没提交');
+  const md = readFileSync(mdPath, 'utf8').replace(/\r\n/g, '\n');
+  const d = (md.match(/数据口径日期 \*\*(\d{4}-\d{2}-\d{2})\*\*/) || [])[1];
+  assert(d, '报告里没有数据口径日期');
+  const { buildReport } = await import(pathToFileURL(p).href);
+  // 逐字比对：数据改了却没重新生成，报告就会开始说旧数字——那比没有报告更糟。
+  assert(buildReport({ today: d }) === md, '报告与当前数据不一致——跑 npm run content:debt -- --write 重新生成');
+  return `报告口径 ${d}，与数据逐字一致`;
 });
 
 checkAsync('意图解析规则（E4）', async () => {
