@@ -48,8 +48,28 @@ export const DEAL_VERIFY = { verified: '已核实', pending: '待核实' };
 /** 源数据里表示「这一项没查到」的原话。照原样显示，只是换成弱化样式，绝不替它补内容。 */
 export const DEAL_GAPS = ['官方未明确说明', '暂无特别提示', '全球/未注明', '未注明'];
 
-/** updated_at 超过这么多天没同步就构建失败：优惠的腐坏速度比教程快得多。 */
-export const DEALS_STALE_DAYS = 30;
+/**
+ * 数据年龄分两档（v3.49 改的）。
+ *
+ * 旧做法只有一个 30 天硬闸：到期后构建红，可线上页面还停在上一批数据上冒充新鲜——
+ * 拦住的是维护者，没拦住那条错误信息。优惠的腐坏速度比教程快，读者需要知道的是
+ * 「这份榜单有多旧」，而不是等谁来修构建。
+ *
+ *   超过 WARN 天 → 页面顶部自己说出来「已经 N 天没同步」，构建照常通过；
+ *   超过 FAIL 天 → 构建失败（到这时才真该拦住，不让它继续挂出去）。
+ *
+ * 年龄一律按「打开页面的那一刻」算，不按构建日：一条过了三个月的数据，
+ * 不能因为「构建那天还新」就继续装作新鲜。
+ */
+export const DEALS_WARN_DAYS = 30;
+export const DEALS_FAIL_DAYS = 60;
+
+/** 数据年龄（整天）。解析不出 updated_at 时返回 null——那是闸门的事，这里不兜底。 */
+export function dealAgeDays(data, now = Date.now()) {
+  const t = Date.parse((data && data.updated_at) || '');
+  if (!Number.isFinite(t)) return null;
+  return Math.max(0, Math.round((now - t) / 86400000));
+}
 
 const CAT = Object.fromEntries(DEAL_CATEGORIES.map((c) => [c.id, c]));
 const COST = Object.fromEntries(DEAL_COSTS.map((c) => [c.id, c]));
@@ -187,14 +207,19 @@ export function summaryHTML(data, now = Date.now()) {
   const v = live.filter((x) => x.verification === 'verified').length;
   const p = live.filter((x) => x.verification === 'pending').length;
   const risky = live.filter(isRisk).length;
+  const age = dealAgeDays(data, now);
   return (
     `<div class="dl-summary">` +
     `<span><b>${live.length}</b> 条在库</span>` +
     `<span><b>${v}</b> 条已核实</span>` +
     `<span><b>${p}</b> 条待核实</span>` +
     `<span><b>${risky}</b> 条要先看条件</span>` +
-    `<span class="dl-summary-t">数据更新 ${esc(fmtStamp(data && data.updated_at))}</span>` +
+    `<span class="dl-summary-t">数据更新 ${esc(fmtStamp(data && data.updated_at))}${age === null ? '' : `（${age} 天前）`}</span>` +
     `</div>` +
+    (age !== null && age > DEALS_WARN_DAYS
+      ? `<p class="dl-stale"><b>这份数据已经 ${age} 天没同步</b>　下面的名额、条款、到账规则都可能已经变了。` +
+        `每条都请先打开来源页确认一遍，以商家页面为准。</p>`
+      : '') +
     `<p class="dl-notice"><b>先读这条</b>　来源链接是聚合源记录的页面，<b>不一定是商家官方页</b>；名额、到账规则以商家条款为准。` +
     `标「待核实」的条目没有逐条打开官方页面核对过，它只代表「聚合源这么写」。` +
     `「官方未明确说明」「暂无特别提示」是源数据原话，表示这一项没查到，不代表没有代价。</p>`
@@ -216,6 +241,8 @@ export function dealsBody(data, now = Date.now()) {
     `<p>整条库由一个外部聚合源（GLOBAL DEAL HUNTER）导出，这里只做静态化与筛选，<b>不新增也不改写条目</b>：` +
     `标题、价值分、条件、风险提示、来源与时间戳都是原样搬过来的。已过期的条目在导出时就被排除，` +
     `这里再按截止时间过滤一次——所以页面条数会随着时间自己变少，不需要谁手动删。</p>` +
+    `<p>页头那一行是<b>这份数据有多旧</b>：超过 30 天会在这里明说「已经 N 天没同步」，` +
+    `超过 60 天直接构建失败。宁可让维护者看见红灯，也不让一份悄悄变旧的榜单装作新鲜。</p>` +
     `<h2>「已核实」和「待核实」差在哪</h2>` +
     `<p>「已核实」是聚合源对这条做过核对；「待核实」只表示它进了库、还没核。词是原样保留的，没有合并，也没有四舍五入。` +
     `按核实状态筛一遍，就能只看已经核过的那 ${live.filter((x) => x.verification === 'verified').length} 条。</p>` +
@@ -245,7 +272,8 @@ export function dealsValidate(data, { now = Date.now() } = {}) {
   else {
     if (up > now + 86400000) errs.push('updated_at 在未来（超过一天按错误处理）');
     const days = Math.round((now - up) / 86400000);
-    if (days > DEALS_STALE_DAYS) errs.push(`updated_at 距今 ${days} 天，超过 ${DEALS_STALE_DAYS} 天没同步——去导一份新的`);
+    // 30–60 天只在页面上自曝年龄，不拦构建；超过 60 天才失败。
+    if (days > DEALS_FAIL_DAYS) errs.push(`updated_at 距今 ${days} 天，超过 ${DEALS_FAIL_DAYS} 天没同步——去导一份新的`);
   }
 
   // 计数自洽：文件自称 203/29/174，就必须真的是 203/29/174。

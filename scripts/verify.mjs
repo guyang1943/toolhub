@@ -2179,7 +2179,7 @@ checkAsync('每周精选（v3.46）', async () => {
   return `${picks.issues.length} 期 / ${items.length} 条 · 授权枚举 ${mod.PICKS_LICENSE.length} 种 · feed 首条是第 ${newest.no} 期`;
 });
 
-checkAsync('优惠库（v3.48）', async () => {
+checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   const pagePath = join(root, 'deals', 'index.html');
   assert(existsSync(pagePath), '/deals/ 没有产物——注册表加了页面，但 build-pages 没生成');
   const html = readFileSync(pagePath, 'utf8');
@@ -2196,9 +2196,12 @@ checkAsync('优惠库（v3.48）', async () => {
   const errs = mod.dealsValidate(data, { now });
   assert(!errs.length, `优惠库数据不合规：${errs.slice(0, 3).join(' / ')}`);
 
-  // 2) 在页条数 = 未过期条数；顶部四个计数必须都由数据推，不许手写
+  // 2) 在页条数 = 按打开时刻过滤后的条数；顶部四个计数必须都由数据推，不许手写。
+  //    counts.live 是「导出那一刻」的在库数，页面会按当下再过滤一次，所以两者只会相等或更少
+  //    （条目只会到期，不会复活）。这里原本写成 live.length === counts.live，导出当天恰好成立，
+  //    第二天一条 endAt 到期就红——v3.49 第一次真撞上（Bitget 那条 2026-12-11 到期）。
   const live = mod.sortDeals(mod.liveDeals(data, now));
-  assert(live.length === data.counts.live, `在库 ${live.length} 条，文件自称 ${data.counts.live} 条`);
+  assert(live.length <= data.counts.live, `在页 ${live.length} 条比导出时的 ${data.counts.live} 条还多——数据被动过`);
   const rows = [...html.matchAll(/<article class="dl-row[^"]*" data-id="([^"]+)">([\s\S]*?)<\/article>/g)];
   assert(rows.length === live.length, `页面 ${rows.length} 条，未过期 ${live.length} 条`);
   const byId = new Map(rows.map((m) => [String(m[1]), m[2]]));
@@ -2275,6 +2278,35 @@ checkAsync('优惠库（v3.48）', async () => {
   assert(!after.includes(`data-id="${victim.id}"`), `过期过滤失效：${victim.title} 已过期却还在页上`);
   assert(after.includes(`<b>${live.length - 1}</b> 条在库`), '过期之后「N 条在库」没有跟着减');
 
+  // 4b) 数据年龄（v3.49）：页面必须自己说出「几天前」，超 30 天点名，超 60 天构建失败。
+  //     三条都要测：只看「超期会红」的话，把阈值改成 0 天也能过；只看「没超不红」的话，
+  //     把提示写成永远显示也能过。所以正反各一条，外加一条阈值关系。
+  const DAY = 86400000;
+  const aged = (d) => {
+    const c = JSON.parse(JSON.stringify(data));
+    c.updated_at = new Date(now - d * DAY).toISOString();
+    return c;
+  };
+  const ageNow = mod.dealAgeDays(data, now);
+  assert(ageNow >= 0, `当前数据的年龄算不出来（updated_at=${data.updated_at}）`);
+  assert(
+    html.includes(`数据更新 ${mod.fmtStamp(data.updated_at)}（${ageNow} 天前）`),
+    `页头没写「数据更新 …（${ageNow} 天前）」——读者看不出这份榜单有多旧`
+  );
+  const h20 = mod.dealsBody(aged(20), now);
+  assert(!h20.includes('dl-stale'), '数据才 20 天，页面就挂了「没同步」的提示');
+  assert(h20.includes('（20 天前）'), '20 天前的数据，页头没显示「20 天前」');
+  const h45 = mod.dealsBody(aged(45), now);
+  assert(h45.includes('dl-stale') && h45.includes('45 天'), '45 天没同步，页面没有自曝年龄');
+  assert(!mod.dealsValidate(aged(45), { now }).length, '45 天不该让构建失败——WARN 线以内只提示');
+  const e75 = mod.dealsValidate(aged(75), { now });
+  assert(e75.length > 0, '75 天没同步，闸门没有拦住');
+  assert(mod.DEALS_WARN_DAYS < mod.DEALS_FAIL_DAYS, `两档阈值反了（WARN=${mod.DEALS_WARN_DAYS} / FAIL=${mod.DEALS_FAIL_DAYS}）`);
+  assert(
+    readFileSync(join(root, 'assets', 'style.deals.css'), 'utf8').includes('.dl-stale'),
+    'style.deals.css 没有 .dl-stale——提示会渲染成一整块没有样式的裸文本'
+  );
+
   // 5) 接线：路由 / 样式 / 页面函数 / 标题 / 挂载 / 注册表 / sitemap
   const appSrc = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
   const pageList = (appSrc.match(/const page = p\.match\(\/\^\\\/\(([^)]+)\)\$\/\)/) || [])[1] || '';
@@ -2289,6 +2321,16 @@ checkAsync('优惠库（v3.48）', async () => {
   const regSrc = readFileSync(join(root, 'scripts', 'lib', 'pages-registry.mjs'), 'utf8');
   assert(regSrc.includes("path: '/deals/'"), '页面注册表没登记 /deals/');
   assert(readFileSync(join(root, 'sitemap.xml'), 'utf8').includes('/deals/'), 'sitemap 里没有 /deals/');
+
+  // 5b) 同步脚本（v3.49）。它不进站点产物，但「数据到期后怎么换」这条运维路径
+  //     不能只活在文档里——脚本没了，下次同步就只能手抄。
+  const syncPath = join(root, 'scripts', 'sync-deals.mjs');
+  assert(existsSync(syncPath), 'scripts/sync-deals.mjs 不见了——数据到期时没有换文件的正规路径');
+  const syncSrc = readFileSync(syncPath, 'utf8');
+  assert(syncSrc.includes('isMainModule'), '同步脚本没走 is-main.mjs 判断入口（本机联接路径会静默不跑）');
+  assert(syncSrc.includes('dealsValidate'), '同步脚本没有复用构建期闸门——那它就是另一套规矩');
+  const pkgJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  assert(pkgJson.scripts && pkgJson.scripts['sync:deals'], 'package.json 没有 sync:deals——没人会记得脚本路径');
 
   // 6) 离线包：页面与数据都进「完整包」，但 194 KB 的数据不许进 install 的 CORE
   const sw = readFileSync(join(root, 'sw.js'), 'utf8');

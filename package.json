@@ -25,6 +25,7 @@
     "online": "node scripts/verify-online.mjs",
     "check:workflows": "node scripts/check-workflows.mjs",
     "test:flow": "node scripts/workflow-test.mjs",
+    "sync:deals": "node scripts/sync-deals.mjs",
     "gen:llms": "node scripts/gen-llms-txt.mjs"
   },
   "engines": {

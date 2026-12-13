@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { PYTHON, PYTHON_HINT } from './lib/python.mjs';
 // 键清单在浏览器侧那一份，Node 直接读同一份——不复制到测试里，
 // 否则「清单改了、测试还在断言旧键」会变成又一处漂移。
-import { KEYS } from '../assets/lib/store-keys.js';
+import { KEYS, PREFIX } from '../assets/lib/store-keys.js';
 // 索引页的篇目数不写死：问 ai-how.js 要，教程增减时这条断言跟着变（与 SPA 测试同一份口径）。
 import { howSlugs } from '../assets/lib/ai-how.js';
 
@@ -2487,9 +2487,19 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
     })()`);
     check('我的数据页渲染出面板', myOk === true);
     check('四格概览齐全', myInfo.cards === 4, `${myInfo.cards} 格`);
-    // 表头 1 行 + 12 个键 + 合计 1 行 = 14（v3.24 加了 flows）
-    check('存储明细行数 = 清单键数', myInfo.rows === 14, `${myInfo.rows} 行（含表头与合计）`);
-    check('清单里的键全在面板上', myInfo.keys.length === 12 && myInfo.keys.includes('toolhub:draft:<工具 id>'), myInfo.keys.join(','));
+    // 表头 1 行 + 全部键 + 合计 1 行，键数从清单推。
+    // 这里曾经写死 12 个键 / 14 行（v3.24 加 flows 时数的）。v3.36 加了 visitor，清单变 13 个，
+    // 这两条从此一直是红的——而 browser-test 被环境拦了四版，没人跑到，也就没人发现。
+    // 「数字不手写」这条规矩对测试自己也一样：改清单不该让测试变成假的。
+    const keyRows = KEYS.length + 2;
+    const draftKey = PREFIX + (KEYS.find((k) => k.kind === 'prefix') || { id: 'draft:' }).id + '<工具 id>';
+    const missing = KEYS.map((k) => PREFIX + k.id).filter((f) => !myInfo.keys.some((x) => x.startsWith(f)));
+    check('存储明细行数 = 清单键数', myInfo.rows === keyRows, `${myInfo.rows} 行（应为 1 表头 + ${KEYS.length} 键 + 1 合计 = ${keyRows}）`);
+    check(
+      '清单里的键全在面板上',
+      myInfo.keys.length === KEYS.length && myInfo.keys.includes(draftKey),
+      `${myInfo.keys.length}/${KEYS.length} 个；缺 ${missing.join(',') || '无'}`
+    );
     check('按类清除按钮由清单生成', myInfo.wipes === 4, `${myInfo.wipes} 个`);
     check('合计占用有实测值', /KB|B/.test(myInfo.total), myInfo.total);
     await shot('16-my-panel');
