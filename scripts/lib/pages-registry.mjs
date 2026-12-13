@@ -40,6 +40,10 @@ export const STATIC_PAGES = [
   // v3.46：每周精选。进离线包的理由和别的内容页不同——它读的 picks.json 是自带的数据，
   // 断网时「上次看到的五个替代方案」仍然要能翻回来查。
   { path: '/picks/', title: '每周精选', offline: 'full', audit: true, smoke: true },
+  // v3.48：优惠库。进离线包的理由和精选一样——它的全部内容在 assets/data/deals.json 里，
+  // 断网时「上次看到的那条优惠要什么条件」仍然要能翻回来查。194 KB 只在用户点
+  // 「下载离线包」时才下，普通访客打开这一页才取，不进首屏也不进启动数据。
+  { path: '/deals/', title: '优惠库', offline: 'full', audit: true, smoke: true },
   { path: '/tools/', title: '全部工具', offline: 'full', audit: true, smoke: true },
   { path: '/categories/', title: '全部分类', offline: 'full', audit: true, smoke: true },
   { path: '/guides/', title: '教程总览', offline: 'full', audit: true, smoke: true },

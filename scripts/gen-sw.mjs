@@ -115,6 +115,9 @@ export function buildSw({ quiet = false } = {}) {
     // v3.46：精选页的数据。它不在首屏也不在启动数据里（正文几千字，只有打开那一页才需要），
     // 但离线时必须能取到——这一页的全部内容就在这份文件里，缺了就是一页「没取到」。
     '/picks.json',
+    // 注意：v3.48 的优惠库数据（assets/data/deals.json，194 KB）**不在这里**。
+    // 它属于「完整离线包」那一档（assets/data/ 目录扫描会收它），不进 install 的 CORE——
+    // 一个优惠库的 194 KB 不该让每个只开首页的人也下。
     '/analytics.json',
   ];
 
@@ -294,7 +297,9 @@ self.addEventListener('fetch', (e) => {
   }
 
   // 逻辑与数据：网络优先，确保部署后立即生效（离线时回退缓存）
-  const isDynamic = /\\/(assets\\/app\\.js|analytics\\.json|i18n(-detail)?\\.json|resources\\.json|articles\\.json|tools\\/(tools|directory(-boot)?)\\.json)$/.test(url.pathname);
+  // v3.48：优惠库数据也走这一档。它一周一同步，缓存优先会让第二次打开看到上一批条目
+  // （页面按本地时间过滤，数据本身却是旧的）；ai-matrix.json 是季度数据，留在下面的缓存优先档。
+  const isDynamic = /\\/(assets\\/app\\.js|assets\\/data\\/deals\\.json|analytics\\.json|i18n(-detail)?\\.json|resources\\.json|articles\\.json|tools\\/(tools|directory(-boot)?)\\.json)$/.test(url.pathname);
   if (isDynamic) {
     e.respondWith(
       fetch(req)
