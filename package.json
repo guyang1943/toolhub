@@ -26,6 +26,7 @@
     "check:workflows": "node scripts/check-workflows.mjs",
     "test:flow": "node scripts/workflow-test.mjs",
     "sync:deals": "node scripts/sync-deals.mjs",
+    "content:debt": "node scripts/content-debt.mjs",
     "gen:llms": "node scripts/gen-llms-txt.mjs"
   },
   "engines": {
