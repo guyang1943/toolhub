@@ -52,7 +52,20 @@ import { groupGuides, guideNavHTML, guideAnchor } from '../assets/lib/guide-meta
 const escAttr = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BASE = (process.argv[2] || 'https://toolhub.guyang1966.workers.dev').replace(/\/$/, '');
+// v3.51.1：默认域名从 CNAME 推，不再写死 workers.dev。
+// 站点发布在 GitHub Pages（CNAME → toolhub.bot.cd），但 CI 跑的是不带参数的
+// `node scripts/build-pages.mjs`，于是产物里 canonical / sitemap / og:url 全指向
+// 早已不用的 workers.dev —— v3.50 加的 SEO 闸门当场红，而本地因为总跑 build:prod
+// 一直是绿的。域名只有一个权威来源（CNAME 文件），构建就该读它；命令行参数仍可覆盖。
+const SITE_FROM_CNAME = (() => {
+  try {
+    const host = readFileSync(join(root, 'CNAME'), 'utf8').trim();
+    return host ? `https://${host}` : '';
+  } catch {
+    return '';
+  }
+})();
+const BASE = (process.argv[2] || SITE_FROM_CNAME || 'https://toolhub.guyang1966.workers.dev').replace(/\/$/, '');
 
 // 0) 构建闸门（v2.8 C1）：先由分片派生 tools/tools.json，再校验所有 manifest。
 //    清单不合规就直接失败——不能等到用户打开页面才看到"工具缺少 manifest 或 run 定义"。
@@ -343,7 +356,12 @@ const rawTpl = readFileSync(join(root, 'index.html'), 'utf8').replace(
 // 于是每次构建 207 个产物各多一两行空白，发版时得手工 checkout 还原（这笔账记了十几个版本）。
 // 线上与 CI 是 LF，所以这个洞只在 Windows 上漏，本地绿、CI 绿、只有提交前的 diff 脏。
 const stripped = rawTpl.replace(/[ \t]*<!--hs:[\w-]+-->[\s\S]*?<!--\/hs:[\w-]+-->[ \t]*\r?\n?/g, '');
-const tpl = stripped
+// v3.51.1：模板就是上一轮的首页产物，首页那条 canonical 会被原样带进其余 233 页。
+// 结果是每页两条 canonical：一条正确的（fillMeta 按各页 URL 注入），一条永远指 `/`。
+// 搜索引擎对「两个 canonical 指向不同 URL」的处置是互相抵消，等于没写。
+// 这里统一剥掉，canonical 只由路径决定：各页由 fillMeta 注入，首页在静态化末尾自己补。
+const strippedNoCanon = stripped.replace(/[ \t]*<link rel="canonical" href="[^"]*"[^>]*>[ \t]*\r?\n?/g, '');
+const tpl = strippedNoCanon
   .replace(/\d+(?= 个精选开源工具)/g, TOTAL_TOOLS)
   .replace(/\d+(?= 个开源工具)/g, TOTAL_TOOLS)
   .replace(/\d+(?= 个工具 ·)/g, TOTAL_TOOLS)
@@ -1974,6 +1992,10 @@ writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${B
     `  <!--hs:home-ld--><script type="application/ld+json">${JSON.stringify(homeLd)}</script><!--/hs:home-ld-->\n</head>`
   );
 
+  // v3.51.1：首页不走 fillMeta（它只换 title/desc/og），canonical 得在这儿补一条。
+  // 由 BASE 拼，不手写域名——手写的那条在换域名后会把每页都指回旧站。
+  html = html.replace('</head>', `  <link rel="canonical" href="${BASE}/" />\n</head>`);
+
   writeFileSync(join(root, 'index.html'), html, 'utf8');
   console.log(`   ↻ 首页静态化：${featuredIds.length} 个推荐 / ${cats.length} 个分类 / ${resources.collections.length} 个合集（CLS 由 0.25 → ~0）`);
 }
@@ -2006,7 +2028,7 @@ writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${B
   );
 }
 
-if (tpl !== stripped) console.log(`   ↻ 模板计数已归一：${TOTAL_TOOLS} 个工具 / ${TOTAL_RES} 条资源`);
+if (tpl !== strippedNoCanon) console.log(`   ↻ 模板计数已归一：${TOTAL_TOOLS} 个工具 / ${TOTAL_RES} 条资源`);
 console.log(`✅ 生成 ${count} 个静态页面、${urls.length} 条 sitemap 记录（含长尾正文与 JSON-LD）`);
 console.log(`   BASE_URL = ${BASE}`);
 console.log(`   域名绑定后请重新运行：node scripts/build-pages.mjs https://你的域名`);

@@ -2556,19 +2556,34 @@ check('四方向入口与导航（v3.50）', () => {
 });
 
 check('SEO 基础（v3.50）', () => {
-  const pages = ['index.html', 'ai/index.html', 'guides/index.html', 'resources/index.html', 'deals/index.html'];
-  for (const f of pages) {
-    const p = join(root, f);
-    assert(existsSync(p), `${f} 没有产物`);
-    const m = readFileSync(p, 'utf8').match(/<link rel="canonical" href="([^"]+)"/);
-    assert(m && /^https:\/\/toolhub\.bot\.cd\//.test(m[1]), `${f} 的 canonical 缺失或不是绝对地址`);
+  // v3.51.1：期望域名从 CNAME 读，测试里不写死。
+  // 写死造出的是「换环境就红」的假闸门：CI 跑不带域名参数的构建（canonical 指默认域名），
+  // 本机跑 build:prod（指 bot.cd），同一条断言一边绿一边红，红的还不是代码问题。
+  // 域名只有一个权威来源，就是 CNAME；构建也已改成读它（v3.51.1）。
+  const host = readFileSync(join(root, 'CNAME'), 'utf8').trim();
+  assert(/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i.test(host), `CNAME 里不是域名：${host}`);
+  const base = `https://${host}`;
+  // 每一页恰好一条且指向自己。多一条会互相抵消（搜索引擎视为无 canonical），
+  // 指错页等于告诉搜索引擎「这一页的正本是另一页」。v3.50 把首页那条写进模板，
+  // 233 个页面各多一条指向 `/` 的 canonical——v3.51 的 CI 红在这一步。
+  const bad = [];
+  let checked = 0;
+  for (const p of HTML_FILES) {
+    if (p === join(root, '404.html')) continue; // 404 不进索引，不需要 canonical
+    if (p.startsWith(join(root, '_out'))) continue; // 本地草稿目录，git 里没有，不随站发布
+    checked++;
+    const url = p === join(root, 'index.html') ? '/' : '/' + p.slice(root.length + 1).replace(/\\/g, '/').replace(/index\.html$/, '');
+    const found = [...readFileSync(p, 'utf8').matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((m) => m[1]);
+    if (found.length !== 1) bad.push(`${url} 有 ${found.length} 条`);
+    else if (found[0] !== base + url) bad.push(`${url} 指向 ${found[0]}`);
   }
+  assert(!bad.length, `canonical 应为「恰好一条、指向自身 ${base}…」，实际：${bad.slice(0, 4).join(' · ')}`);
   const sm = readFileSync(join(root, 'sitemap.xml'), 'utf8');
   for (const u of ['/', '/ai/', '/guides/', '/resources/', '/deals/']) {
-    assert(sm.includes(`<loc>https://toolhub.bot.cd${u}</loc>`), `sitemap 缺 ${u}`);
+    assert(sm.includes(`<loc>${base}${u}</loc>`), `sitemap 缺 ${base}${u}`);
   }
   const robots = readFileSync(join(root, 'robots.txt'), 'utf8');
-  assert(/^Sitemap: https:\/\/toolhub\.bot\.cd\/sitemap\.xml$/m.test(robots), 'robots.txt 没指向 sitemap');
+  assert(new RegExp(`^Sitemap: ${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/sitemap\\.xml$`, 'm').test(robots), 'robots.txt 没指向 sitemap');
   // feed 良构：标签成对、& 都转义过。不是完整解析器，但「拼串拼坏了」这一类的错它抓得住。
   const feed = readFileSync(join(root, 'feed.xml'), 'utf8');
   assert((feed.match(/<item>/g) || []).length === (feed.match(/<\/item>/g) || []).length, 'feed 的 <item> 没有成对');
@@ -2577,7 +2592,7 @@ check('SEO 基础（v3.50）', () => {
     'feed 的 channel 不成对'
   );
   assert(!/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);)/i.test(feed), 'feed 里有没转义的 & ——阅读器会当格式错误');
-  return `${pages.length} 页 canonical · sitemap ${(sm.match(/<loc>/g) || []).length} 条 · feed 良构`;
+  return `${checked} 页 canonical 各一条指向自身（${host}）· sitemap ${(sm.match(/<loc>/g) || []).length} 条 · feed 良构`;
 });
 
 checkAsync('内容债务清单（v3.50）', async () => {
