@@ -3,9 +3,44 @@
   <channel>
     <title>ToolHub · 开源工具，打开即用</title>
     <link>https://toolhub.bot.cd/</link>
-    <description>精选开源工具与每周精选：本地执行保护隐私。</description>
+    <description>精选开源工具、每周精选与已核实优惠：本地执行保护隐私。</description>
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>已核实优惠 · Get a free domain for your first year</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d63-2026-12-11T07:29:22.010Z</guid>
+      <description>其他 · 付费折扣 · 未注截止（长期或未公布）。条件：需注册年度网站计费套餐；在注册或转用符合条件的网站套餐后一年内可领取　（support.squarespace.com）</description>
+      <pubDate>Fri, 11 Dec 2026 07:29:22 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · Squarespace 免费域名首年</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d72-2026-12-11T01:30:00.112Z</guid>
+      <description>其他 · 付费折扣 · 未注截止（长期或未公布）。条件：需注册年付网站套餐；须在注册或切换至符合资格的套餐后 1 年内领取　（support.squarespace.com）</description>
+      <pubDate>Fri, 11 Dec 2026 01:30:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · Claude Team科学家计划优惠</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d83-2026-12-10T01:28:20.491Z</guid>
+      <description>AI / 模型额度 · 免费 · 2026-08-27 起。条件：仅限符合条件的实验室和研究团队（科学家）　（assets.claude.com）</description>
+      <pubDate>Thu, 10 Dec 2026 01:28:20 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · WASDEV 终身许可限时优惠</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d188-2026-12-06T01:30:47.627Z</guid>
+      <description>软件订阅 · 付费折扣 · 未注截止（长期或未公布）。条件：官方未明确说明　（www.wasdev.ai）</description>
+      <pubDate>Sun, 06 Dec 2026 01:30:47 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · GitKraken Student Pack</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d66-2026-12-04T23:32:35.577Z</guid>
+      <description>软件订阅 · 试用 · 未注截止（长期或未公布）。条件：需通过 GitHub Student Developer Pack 验证学生身份　（help.gitkraken.com）</description>
+      <pubDate>Fri, 04 Dec 2026 23:32:35 GMT</pubDate>
+    </item>
     <item>
       <title>第 1 期 · 用自托管替掉五个云服务</title>
       <link>https://toolhub.bot.cd/picks/#n1</link>

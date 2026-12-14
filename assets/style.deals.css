@@ -264,12 +264,76 @@
 .dl-src-link a:hover { color: var(--accent); }
 .dl-unv { color: var(--warn); }
 
+/* 视图切换（v3.50）：三个视图是这一页的分诊台——先给「敢担保的」，再给全量，最后才是
+   要当心的那批。默认隐藏（静态页里按不动），挂载后展开；active 用实心钴蓝，与核实徽章同一套语言。 */
+.dl-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+}
+.dl-views a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: var(--secondary);
+  background: transparent;
+  transition: background .15s var(--ease);
+}
+.dl-views a:hover { background: var(--raised); color: var(--text); }
+.dl-views a.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dl-views a b {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.dl-views a.active b { color: #fff; }
+
+.dl-feat-note {
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: var(--secondary);
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+.dl-feat-note b { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* 静态完整列表：没有脚本时才看得到。有脚本后 mountDeals 把它收起来，
+   取数失败则不收起——那时它是唯一能读的全文。 */
+.dl-static {
+  margin: 16px 0 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.dl-static > summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+.dl-static > summary:hover { color: var(--text); }
+.dl-static[open] > summary { margin-bottom: 6px; }
+
+/* 「尚未开始」：与「还剩 N 天」并列的一档提示，用同一支警告色，不引入第二个色相 */
+.dl-soon { color: var(--warn); }
+
 .dl-empty {
   padding: 22px 4px;
   font-size: 13px;
   color: var(--muted);
   text-align: center;
 }
+
+/* 深色 --accent 偏亮（#7ba2ff），白字压上去只有 2.48:1。实心蓝底的两处改成与按钮同一个深蓝
+   #3f6fe0——深色下看得清，浅色下不受影响。 */
+[data-theme='dark'] .dl-views a.active { background: #3f6fe0; border-color: #3f6fe0; }
+[data-theme='dark'] .dl-badge-v { background: #3f6fe0; }
 
 @media (max-width: 620px) {
   .dl-summary { gap: 2px 12px; font-size: 12px; }

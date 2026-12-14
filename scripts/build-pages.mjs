@@ -31,7 +31,16 @@ import { howBody, howValidate, HOW_LEAD } from '../assets/lib/ai-how.js';
 import { picksBody, picksValidate, PICKS_LEAD } from '../assets/lib/picks.js';
 // v3.48：优惠库。与精选的区别在「数据从哪来」：这一页是外部聚合库的快照，所以闸门多两道——
 // 计数自洽（文件自称 203/29/174 就必须真是）与同步时效（updated_at 超过 30 天没动就构建失败）。
-import { dealsBody, dealsValidate, liveDeals, DEALS_LEAD } from '../assets/lib/deals.js';
+import {
+  dealsBody,
+  dealsValidate,
+  liveDeals,
+  featuredDeals,
+  DEAL_CATEGORIES,
+  DEAL_COSTS,
+  fmtDate,
+  DEALS_LEAD,
+} from '../assets/lib/deals.js';
 // 教程正文的渲染：静态页与 SPA 共用同一段（v3.28）。围栏代码块两边都得变成 <pre><code>，
 // 否则同一段正文在「爬虫看到的」和「用户看到的」之间会悄悄长出两套样子。
 import { guideText, labHTML, untestedNote } from '../assets/lib/guide-text.js';
@@ -273,6 +282,11 @@ const PICKS = JSON.parse(readFileSync(join(root, 'picks.json'), 'utf8'));
 const DEALS = JSON.parse(readFileSync(join(root, 'assets', 'data', 'deals.json'), 'utf8'));
 const DEALS_NOW = Date.parse(TODAY + 'T12:00:00+08:00');
 const DEALS_LIVE = liveDeals(DEALS, DEALS_NOW);
+// 精选与它的标签表：RSS 与首页入口卡都从这里取，不各自再写一份类别中文名。
+const DEALS_FEATURED = featuredDeals(DEALS, DEALS_NOW);
+const DEALS_PENDING = DEALS_LIVE.filter((x) => x.verification === 'pending').length;
+const DEAL_CAT_LABEL = Object.fromEntries(DEAL_CATEGORIES.map((c) => [c.id, c.label]));
+const DEAL_COST_LABEL = Object.fromEntries(DEAL_COSTS.map((c) => [c.id, c.label]));
 {
   const errs = dealsValidate(DEALS, { now: DEALS_NOW });
   if (errs.length) throw new Error(`优惠库数据不合规（${errs.length} 处）：\n  - ${errs.join('\n  - ')}`);
@@ -360,6 +374,10 @@ const tpl = stripped
   // v3.48：首屏那句「N 条优惠」同样从数据推。这一页的条数会随过期自己变少，
   // 手写一个 203 就一定会比页面上实际能看到的条数多——v3.46 那句「140 个工具」抄在 232 个页上，
   // 错的就是这种数。中英两边同一个源。
+  // v3.50：首屏优惠入口的卖点从「在库总数」换成「已核实数」，两个数各有各的归一规则——
+  // 顺序要先于下面那条泛匹配，否则「8 条已核实优惠」会被当成「N 条优惠」。
+  .replace(/\d+(?= 条已核实优惠)/g, DEALS_FEATURED.length)
+  .replace(/\d+(?= verified deals)/g, DEALS_FEATURED.length)
   .replace(/\d+(?= 条优惠)/g, DEALS_LIVE.length)
   .replace(/\d+(?= deals)/g, DEALS_LIVE.length);
 // 模板计数归一后暂不落盘：首页还要注入静态内容，统一在构建末尾写一次（见 6)）
@@ -1652,6 +1670,24 @@ for (const p of staticPages) {
     </item>`
     )
     .join('\n');
+  // v3.50：精选优惠排在最前。RSS 是「现在值得看一眼」的时间线，而优惠的腐坏最快：
+  // 只放 featuredDeals 里的条目（已核实、已开始、非加密银行、非入金交易），最多 5 条，
+  // 按最近核实时间倒序。GUID 带 id + 核实时间——同一条被重新核过，订阅端才会当新内容。
+  const dealItems = DEALS_FEATURED.slice()
+    .sort((a, b) => Date.parse(b.lastVerifiedAt) - Date.parse(a.lastVerifiedAt))
+    .slice(0, 5)
+    .map((x) => {
+      const when = x.endAt ? `截止 ${fmtDate(x.endAt)}` : x.startAt ? `${fmtDate(x.startAt)} 起` : '未注截止（长期或未公布）';
+      const meta = `${DEAL_CAT_LABEL[x.category] || x.category} · ${DEAL_COST_LABEL[x.costType] || x.costType} · ${when}`;
+      return `    <item>
+      <title>已核实优惠 · ${escapeXml(x.title)}</title>
+      <link>${BASE}/deals/?view=featured</link>
+      <guid isPermaLink="false">${escapeXml(`${BASE}/deals/#d${x.id}-${x.lastVerifiedAt}`)}</guid>
+      <description>${escapeXml(`${meta}。条件：${x.conditions}　（${x.sourceName}）`)}</description>
+      <pubDate>${new Date(x.lastVerifiedAt).toUTCString()}</pubDate>
+    </item>`;
+    })
+    .join('\n');
   // v3.46：精选期号排在最前。工具条目没有真实日期（`since` 字段已删），十二条全盖着同一天，
   // 读起来像「今天发了十二个」；期号带的是真实发布日期，这才是订阅该有的时间线。
   const pickItems = ((PICKS.issues || []).slice().sort((a, b) => b.no - a.no))
@@ -1665,13 +1701,14 @@ for (const p of staticPages) {
     </item>`
     )
     .join('\n');
-  const items = [pickItems, toolItems].filter(Boolean).join('\n');
+  // v3.50：顺序是「最快会变的先给」——优惠 → 精选期号 → 新工具。
+  const items = [dealItems, pickItems, toolItems].filter(Boolean).join('\n');
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>ToolHub · 开源工具，打开即用</title>
     <link>${BASE}/</link>
-    <description>精选开源工具与每周精选：本地执行保护隐私。</description>
+    <description>精选开源工具、每周精选与已核实优惠：本地执行保护隐私。</description>
     <language>zh-CN</language>
     <atom:link href="${BASE}/feed.xml" rel="self" type="application/rss+xml" />
 ${items}
@@ -1791,11 +1828,11 @@ writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${B
       <span class="rc-desc" data-zh="${guideSteps} 个步骤 · 前置条件、风险标注、回退路径" data-en="${guideSteps} steps · prerequisites, risk labels and a way back">${guideSteps} 个步骤 · 前置条件、风险标注、回退路径</span>
       <em data-zh="看教程 →" data-en="Read the guide →">看教程 →</em>
     </a>
-    <a class="route-card rc--eval" href="/evaluations/">
-      <span class="rc-tag" data-zh="测评室" data-en="Reviews">测评室</span>
-      <b><span class="rc-num">${evaluations.evaluations.length}</span><span data-zh="篇测评" data-en="reviews">篇测评</span></b>
-      <span class="rc-desc" data-zh="横向实测 + 同类并排对比：隐私、速度、功能边界一次讲清" data-en="Hands-on tests and side-by-side comparisons: privacy, speed, limits">横向实测 + 同类并排对比：隐私、速度、功能边界一次讲清</span>
-      <em data-zh="读测评 →" data-en="Read reviews →">读测评 →</em>
+    <a class="route-card rc--deal" href="/deals/?view=featured" data-spa data-deals-verified="${DEALS_FEATURED.length}" data-deals-live="${DEALS_LIVE.length}" data-deals-pending="${DEALS_PENDING}" data-deals-updated="${fmtDate(DEALS.updated_at)}">
+      <span class="rc-tag" data-zh="优惠雷达" data-en="Deals">优惠雷达</span>
+      <b><span class="rc-num">${DEALS_FEATURED.length}</span><span data-zh="条已核实" data-en="verified">条已核实</span></b>
+      <span class="rc-desc" data-zh="在库 ${DEALS_LIVE.length} 条 · 待核实 ${DEALS_PENDING} 条 · 更新 ${fmtDate(DEALS.updated_at)}" data-en="${DEALS_LIVE.length} live · ${DEALS_PENDING} unverified · updated ${fmtDate(DEALS.updated_at)}">在库 ${DEALS_LIVE.length} 条 · 待核实 ${DEALS_PENDING} 条 · 更新 ${fmtDate(DEALS.updated_at)}</span>
+      <em data-zh="看已核实精选 →" data-en="Open verified picks →">看已核实精选 →</em>
     </a>
     <a class="route-card rc--ai" href="/ai/" data-ai="${localAiCount}" data-ai-dir="${aiCount}">
       <span class="rc-tag" data-zh="AI 中心" data-en="AI centre">AI 中心</span>

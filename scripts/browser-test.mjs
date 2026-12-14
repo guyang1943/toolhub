@@ -435,14 +435,16 @@ async function feedFile(selector, dataUrl, name, type) {
   await goto('/');
   // v3.16：导航收敛成四栏，入口卡必须与之同序——两边顺序不一致是最容易悄悄发生的错位
   const navLabels = await evaluate(`[...document.querySelectorAll('#main-nav a')].map((a) => a.textContent.trim()).join('/')`);
-  // v3.23：导航多了一栏「工作流」——工作流页需要入口，而顶部导航是唯一每页都在的位置。
-  check('导航五栏且顺序为 工具/工作流/资源/教程/测评', navLabels === '工具/工作流/资源/教程/测评', navLabels);
+  // v3.50：导航按四个重点方向重排（AI / 教程 / 资源 / 优惠 / 工具箱 / 测评）；
+  // 工作流与测评页都还在，工作流的入口降到页脚（见 9.13）。
+  check('导航六栏且顺序为 AI/教程/资源/优惠/工具箱/测评', navLabels === 'AI/教程/资源/优惠/工具箱/测评', navLabels);
   const cardOrder = await evaluate(`[...document.querySelectorAll('#route-cards .route-card')].map((a) => a.getAttribute('href')).join(',')`);
   // v3.38 加了 AI 通栏，v3.40 起它指 /ai/（AI 中心）而不是分类页：
   // 分类页只有 8 条外链，AI 中心才有站内工具与路径对比，入口要落在有东西的那一页。
+  // v3.50：入口区改成「工具箱 / 资源库 / 教程 / 优惠雷达」四卡 + AI 通栏；测评卡撤下但页面还在。
   check(
-    '入口卡顺序为 工具/资源/教程/测评/AI',
-    cardOrder === '/tools/,/resources/,/guides/,/evaluations/,/ai/',
+    '入口卡顺序为 工具/资源/教程/优惠/AI',
+    cardOrder === '/tools/,/resources/,/guides/,/deals/?view=featured,/ai/',
     cardOrder
   );
   check(
@@ -458,9 +460,9 @@ async function feedFile(selector, dataUrl, name, type) {
   for (let i = 0; i < 40; i++) {
     await sleep(100);
     enHome = await evaluate(`[...document.querySelectorAll('#main-nav a')].map((a) => a.textContent.trim()).join('/')`);
-    if (enHome.startsWith('Tools/Workflows/Resources/Guides/Reviews')) break;
+    if (enHome.startsWith('AI/Guides/Resources/Deals/Toolbox')) break;
   }
-  check('切英文后导航变英文', enHome === 'Tools/Workflows/Resources/Guides/Reviews', enHome);
+  check('切英文后导航变英文', enHome === 'AI/Guides/Resources/Deals/Toolbox/Reviews', enHome);
   const enCard = await evaluate(`
     (document.querySelector('.rc--tools .rc-tag') || {}).textContent.trim() +
     '/' + [...document.querySelectorAll('.trust-strip span')].slice(1, 2).map((x) => x.textContent).join('')`);
@@ -469,7 +471,7 @@ async function feedFile(selector, dataUrl, name, type) {
   // 切回中文：后面的用例一律按中文文案断言，别把语言状态留给他们
   await evaluate(`document.querySelector('#lang-btn').click()`);
   await sleep(700);
-  check('切回中文生效', (await evaluate(`document.querySelector('#main-nav a').textContent.trim()`)) === '工具');
+  check('切回中文生效', (await evaluate(`document.querySelector('#main-nav a').textContent.trim()`)) === 'AI');
   const toolsCardHref = await evaluate(`(document.querySelector('.route-card.rc--tools') || {getAttribute: () => ''}).getAttribute('href') || ''`);
   check('首页工具箱卡是真链接', toolsCardHref === '/tools/', toolsCardHref);
   await evaluate(`document.querySelector('.route-card.rc--tools').click()`);
@@ -1404,13 +1406,15 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
   //   ③ 输入坏了就停在第 1 步，不带着半成品往下跑。
   {
     await goto('/');
+    // v3.50：工作流退出顶级导航，入口降到页脚——但「从首页点得进来」这条不能松，
+    // 所以这里改成从页脚点，断言的仍然是「点了真的换页」。
     const navHref = await evaluate(`(() => {
-      const a = document.querySelector('#main-nav a[href="/workflows/"]');
+      const a = document.querySelector('footer a[href="/workflows/"]');
       return a ? a.getAttribute('href') : '';
     })()`);
-    check('首页导航里有「工作流」入口', navHref === '/workflows/', navHref || '（没有）');
+    check('页脚里有「工作流」入口', navHref === '/workflows/', navHref || '（没有）');
 
-    await evaluate(`document.querySelector('#main-nav a[href="/workflows/"]').click()`);
+    await evaluate(`document.querySelector('footer a[href="/workflows/"]').click()`);
     await sleep(1000);
     const wfUrl = await evaluate(`location.pathname`);
     check('从导航点进来落在 /workflows/', wfUrl === '/workflows/', wfUrl);
