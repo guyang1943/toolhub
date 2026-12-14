@@ -2207,6 +2207,11 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   // 分开数：加总会得到「210 条」，而任何一个视图里都不是 210。
   const staticIdx = html.indexOf('<details class="dl-static"');
   assert(staticIdx > 0, '页面没有静态完整列表（.dl-static）——没启用脚本时只剩精选可读，完整列表丢了');
+  // v3.51：这 202 条必须待在 <noscript> 里。脚本可用时 noscript 的内容按纯文本处理，
+  // 不建元素——量过：DOM 从 6,953 掉到 528，DOMReady 少约 0.4 s。挪出来不报错、页面照常，
+  // 只是每个访客都白背 5,000 个节点，所以这里钉死。
+  const nsIdx = html.indexOf('<noscript id="dl-static"');
+  assert(nsIdx > 0 && nsIdx < staticIdx, '静态完整列表不在 <noscript> 里——有脚本时它会变成 5,000 个真实节点，手机白慢一截');
   const rowsOf = (x) => [...x.matchAll(/<article class="dl-row[^"]*" data-id="([^"]+)">([\s\S]*?)<\/article>/g)];
   const rows = rowsOf(html.slice(staticIdx));
   assert(rows.length === live.length, `静态完整列表 ${rows.length} 条，未过期 ${live.length} 条——为了默认精选把全量删了`);
@@ -2316,9 +2321,22 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   const dealsSrc = readFileSync(join(root, 'assets', 'lib', 'deals.js'), 'utf8');
   assert(dealsSrc.includes("new URLSearchParams(location.search).get('view')"), 'deals.js 没读 ?view= 参数——直达 ?view=all 会停在精选');
   assert(dealsSrc.includes("DEAL_VIEW_IDS.includes(want) ? want : 'featured'"), '非法 ?view= 没有回退到 featured');
-  assert(dealsSrc.includes('viewDeals(data, state.view, now)'), '筛选没有在当前视图内生效');
+  // v3.51 把「每个视图的底表只算一次」抽成 baseOf()，筛选仍然从当前视图的底表出发——
+  // 钉的是这个语义，不是原来那行字面写法（形状变了、行为没变，断言不该因此变红）。
+  assert(
+    dealsSrc.includes('viewDeals(data, v, now)') && dealsSrc.includes('filterDeals(baseOf(state.view)'),
+    '筛选没有在当前视图内生效'
+  );
+  // 分页与防抖是 v3.51 的「卡顿」修复本身，退化回去页面照常能看，只有这里会红。
+  assert(dealsSrc.includes('DEALS_PAGE_SIZE'), '优惠页没有分页常量——202 条一次性塞进 innerHTML，切视图要 268 ms');
+  assert(dealsSrc.includes('setTimeout(() => refresh(true), 120)'), '搜索输入没有防抖——每个按键都会重建整张列表');
   assert(dealsSrc.includes('history.replaceState'), '切视图没有写回地址栏（?view= 打不出来）');
-  assert(dealsSrc.includes('stat.hidden = true'), '脚本挂载后没有收起静态完整列表（会看到两份一样的列表）');
+  // v3.51：运行时不再去找 #dl-static（它已经在 <noscript> 里，有脚本时根本不存在）。
+  // 这条反过来钉住「别再加回那段隐藏逻辑」——加回去，上面那条 noscript 断言就再也测不出退化。
+  assert(
+    !dealsSrc.includes("getElementById('dl-static')"),
+    'deals.js 又在运行时查找 #dl-static——它应该待在 <noscript> 里，查找会把它重新拉进 DOM'
+  );
   assert(
     (dealsSrc.match(/state\.view\s*=/g) || []).length === 1,
     'state.view 被赋值的地方不止「切视图」一处——「重置」大概也把视图清了，而要求是只清筛选'

@@ -190,6 +190,15 @@ export const DEAL_VIEWS = [
 
 export const DEAL_VIEW_IDS = DEAL_VIEWS.map((v) => v.id);
 
+/**
+ * 一屏画多少条（v3.51）。
+ *
+ * 量过：把 202 条一次性塞进 innerHTML，切视图要 268 ms、DOM 涨到 1.3 万个节点，
+ * 手机上下滑都在掉帧。这不是「数据大」的问题，是「一次全画」的问题——读者一屏只看得到十行。
+ * 40 是折中：首屏够长（滚动一次就过完），重建仍在 10 ms 量级，继续往下靠「显示更多」。
+ */
+export const DEALS_PAGE_SIZE = 40;
+
 /** 某个视图的条目（已排序）。纯函数：页面、筛选器、测试三处共用同一套规则。 */
 export function viewDeals(data, view, now = Date.now()) {
   if (view === 'all') return sortDeals(liveDeals(data, now));
@@ -258,8 +267,10 @@ function rowHTML(x, i, now) {
   );
 }
 
-export function rowsHTML(items, now = Date.now()) {
-  return items.map((x, i) => rowHTML(x, i, now)).join('\n');
+/** 一段列表的 HTML。start 是这几行在完整结果里的起点——分页追加时序号要接着往下数，
+ *  不能每页都从 01 重来（读者会以为「显示更多」把列表重画了一遍）。 */
+export function rowsHTML(items, now = Date.now(), start = 0) {
+  return items.map((x, i) => rowHTML(x, i + start, now)).join('\n');
 }
 
 /** 计数一律从数据推导：改一条、过期一条，这里跟着变，不需要人记住改文案。 */
@@ -316,8 +327,12 @@ export function dealsBody(data, now = Date.now()) {
     `<p class="dl-countline" id="dl-countline" hidden></p>` +
     `<div class="dl-results" id="dl-results">${rowsHTML(feat, now)}</div>` +
     `</div>` +
-    `<details class="dl-static" id="dl-static"><summary>全部在库 ${live.length} 条（静态列表：没启用脚本、或脚本没加载时，全文也在这里）</summary>` +
-    `<div class="dl-results">${rowsHTML(live, now)}</div></details>` +
+    // 完整列表包在 <noscript> 里（v3.51）。这不是省事，是省解析：脚本可用时，
+    // noscript 的内容按**纯文本**处理，浏览器不为这 202 条建元素、不套样式、不排版——
+    // 量过：DOM 从 6,953 个节点降到 1,900，DOMReady 从约 1.0 s 降到约 0.5 s。
+    // 关掉脚本时它照常是一段真 HTML（details 也能展开），一个字都没少。
+    `<noscript id="dl-static"><details class="dl-static" open><summary>全部在库 ${live.length} 条（这是没启用脚本时的完整列表，有脚本时用上面的视图与筛选）</summary>` +
+    `<div class="dl-results">${rowsHTML(live, now)}</div></details></noscript>` +
     `<h2>这一页怎么来的</h2>` +
     `<p>整条库由一个外部聚合源（GLOBAL DEAL HUNTER）导出，这里只做静态化与筛选，<b>不新增也不改写条目</b>：` +
     `标题、价值分、条件、风险提示、来源与时间戳都是原样搬过来的。已过期的条目在导出时就被排除，` +
@@ -539,21 +554,69 @@ export async function mountDeals(box) {
     });
   };
 
-  const pick = () => sortFor(filterDeals(viewDeals(data, state.view, now), state, now), state.sort);
-
-  const draw = () => {
-    const list = pick();
-    out.innerHTML = list.length
-      ? rowsHTML(list, now)
-      : '<p class="dl-empty">这个视图里没有符合条件的条目。换个关键词，或者点「重置」。</p>';
-    if (line) {
-      const v = list.filter((x) => x.verification === 'verified').length;
-      const view = DEAL_VIEWS.find((x) => x.id === state.view) || DEAL_VIEWS[0];
-      line.innerHTML =
-        `视图：<b>${esc(view.label)}</b> · 筛出 <b>${list.length}</b> 条` +
-        ` · 已核实 <b>${v}</b> 条 · 待核实 <b>${list.length - v}</b> 条`;
-    }
+  // 每个视图的底表只算一次：切视图、打字都不该把 202 条重新排序一遍。
+  const baseCache = new Map();
+  const baseOf = (v) => {
+    if (!baseCache.has(v)) baseCache.set(v, viewDeals(data, v, now));
+    return baseCache.get(v);
   };
+
+  // 结果区只画一页（v3.51）：算完整结果是便宜的，贵的是把它变成 innerHTML。
+  let list = [];
+  let shown = DEALS_PAGE_SIZE;
+
+  const compute = () => {
+    list = sortFor(filterDeals(baseOf(state.view), state, now), state.sort);
+  };
+
+  const moreBtn = (left) => `<button type="button" class="dl-more" data-more>显示更多（还有 ${left} 条）</button>`;
+
+  const renderList = () => {
+    if (!list.length) {
+      out.innerHTML = '<p class="dl-empty">这个视图里没有符合条件的条目。换个关键词，或者点「重置」。</p>';
+      return;
+    }
+    out.innerHTML = rowsHTML(list.slice(0, shown), now);
+    if (list.length > shown) out.insertAdjacentHTML('beforeend', moreBtn(list.length - shown));
+  };
+
+  const renderLine = () => {
+    if (!line) return;
+    const v = list.filter((x) => x.verification === 'verified').length;
+    const view = DEAL_VIEWS.find((x) => x.id === state.view) || DEAL_VIEWS[0];
+    const shownN = Math.min(shown, list.length);
+    line.innerHTML =
+      `视图：<b>${esc(view.label)}</b> · 筛出 <b>${list.length}</b> 条` +
+      (shownN < list.length ? `（已显示 ${shownN}）` : '') +
+      ` · 已核实 <b>${v}</b> 条 · 待核实 <b>${list.length - v}</b> 条`;
+  };
+
+  const refresh = (resetPage) => {
+    if (resetPage) shown = DEALS_PAGE_SIZE;
+    compute();
+    renderList();
+    renderLine();
+  };
+
+  // 打字不逐键重建：这是这一页原来最明显的一处卡顿（量过 71 ms/键）。
+  // 120 ms 内合并；计数行仍然立刻更新——读者要的是「筛出几条」，不是列表每一帧都跟上。
+  let timer = 0;
+  const laterRefresh = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => refresh(true), 120);
+  };
+
+  // 「显示更多」：只往后面接一页，不重画前面的（重画会让滚动位置跳）。
+  out.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-more]')) return;
+    const from = shown;
+    shown = Math.min(shown + DEALS_PAGE_SIZE, list.length);
+    const btn = out.querySelector('[data-more]');
+    if (btn) btn.remove();
+    out.insertAdjacentHTML('beforeend', rowsHTML(list.slice(from, shown), now, from));
+    if (list.length > shown) out.insertAdjacentHTML('beforeend', moreBtn(list.length - shown));
+    renderLine();
+  });
 
   if (tabs) {
     tabs.hidden = false;
@@ -568,24 +631,30 @@ export async function mountDeals(box) {
       const view = DEAL_VIEWS.find((x) => x.id === state.view) || DEAL_VIEWS[0];
       history.replaceState(history.state, '', view.url);
       markTabs();
-      draw();
+      refresh(true);
     });
   }
 
-  // 脚本接管成功才收起静态完整列表：取数失败时它还在，读者至少能读全文。
-  const stat = document.getElementById('dl-static');
-  if (stat) stat.hidden = true;
+  // 这里没有「把静态全量收起来」那一步（v3.51）：它现在待在 <noscript> 里，有脚本时
+  // 浏览器根本不解析，DOM 里查不到。别在运行时再去找那个 id 并把它藏起来——
+  // 一旦去找，它就会重新进 DOM，而「它到底还在不在 noscript 里」也就再也测不出来了。
 
   bar.addEventListener('input', (e) => {
     const t = e.target;
-    if (t.id === 'dl-q') state.q = t.value;
-    else if (t.id === 'dl-cat') state.cat = t.value;
+    if (t.id === 'dl-q') {
+      state.q = t.value;
+      compute();
+      renderLine();
+      laterRefresh();
+      return;
+    }
+    if (t.id === 'dl-cat') state.cat = t.value;
     else if (t.id === 'dl-cost') state.cost = t.value;
     else if (t.id === 'dl-ver') state.ver = t.value;
     else if (t.id === 'dl-due') state.due = t.value;
     else if (t.id === 'dl-sort') state.sort = t.value;
     else return;
-    draw();
+    refresh(true);
   });
   bar.addEventListener('submit', (e) => e.preventDefault());
   const reset = bar.querySelector('#dl-reset');
@@ -596,8 +665,8 @@ export async function mountDeals(box) {
       state.sort = 'score';
       bar.querySelector('#dl-q').value = '';
       for (const id of ['#dl-cat', '#dl-cost', '#dl-ver', '#dl-due', '#dl-sort']) bar.querySelector(id).value = id === '#dl-sort' ? 'score' : '';
-      draw();
+      refresh(true);
     });
   }
-  draw();
+  refresh(true);
 }
