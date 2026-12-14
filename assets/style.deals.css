@@ -143,25 +143,28 @@
   min-width: 20px;
 }
 
-/* 核实状态：这一页唯一允许「一眼分辨」的标签。已核实=实心钴蓝，待核实=虚线圈。
-   不许把两者做成同一种视觉强度——那正是「混排」的样子。 */
+/* 核实状态：这一页唯一允许「一眼分辨」的标签。已核实=实心钴蓝，待核实=虚线轮廓。
+   不许把两者做成同一种视觉强度——那正是「混排」的样子。
+   v3.51：胶囊改方签（3px），与视图条的标签语言统一；胶囊堆在一起像仪表盘，方签像索引。 */
 .dl-badge {
-  font-size: 11px;
-  line-height: 1.6;
-  padding: 0 7px;
-  border-radius: 999px;
+  font-size: 10.5px;
+  line-height: 1.7;
+  padding: 0 5px;
+  border-radius: 3px;
+  letter-spacing: .02em;
   white-space: nowrap;
 }
 .dl-badge-v { color: #fff; background: var(--accent); }
 .dl-badge-p { color: var(--warn); border: 1px dashed var(--warn); }
 
+/* 类别 / 成本：不再画成第二个胶囊。同一行里三种胶囊叠在一起，
+   读者分不清哪个是状态、哪个是分类。改成「细框方签」，与徽章拉开一档。 */
 .dl-tag {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--muted);
-  background: var(--raised);
   border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0 8px;
+  border-radius: 3px;
+  padding: 0 5px;
   white-space: nowrap;
 }
 .dl-score {
@@ -264,28 +267,31 @@
 .dl-src-link a:hover { color: var(--accent); }
 .dl-unv { color: var(--warn); }
 
-/* 视图切换（v3.50）：三个视图是这一页的分诊台——先给「敢担保的」，再给全量，最后才是
-   要当心的那批。默认隐藏（静态页里按不动），挂载后展开；active 用实心钴蓝，与核实徽章同一套语言。 */
+/* 视图切换（v3.50，v3.51 改样式）：三个视图是这一页的分诊台——先给「敢担保的」，再给全量，
+   最后才是要当心的那批。默认隐藏（静态页里按不动），挂载后展开。
+   v3.51 从「三个胶囊」改成「下划线标签」：胶囊与下面的核实徽章抢同一套视觉语言，
+   而这一页最重要的标签只有一个——「已核实」。视图是导航，不是状态，用下划线就够。 */
 .dl-views {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 14px 0 0;
+  gap: 0 20px;
+  margin: 16px 0 0;
+  border-bottom: 1px solid var(--border);
 }
 .dl-views a {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 5px 11px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 12.5px;
+  padding: 7px 0 8px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
   color: var(--secondary);
   background: transparent;
-  transition: background .15s var(--ease);
+  transition: color .12s var(--ease), border-color .12s var(--ease);
 }
-.dl-views a:hover { background: var(--raised); color: var(--text); }
-.dl-views a.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dl-views a:hover { color: var(--text); }
+.dl-views a.active { color: var(--text); border-bottom-color: var(--accent); }
 .dl-views a b {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
@@ -293,7 +299,7 @@
   font-size: 11.5px;
   color: var(--muted);
 }
-.dl-views a.active b { color: #fff; }
+.dl-views a.active b { color: var(--accent); }
 
 .dl-feat-note {
   font-size: 12.5px;
@@ -330,10 +336,27 @@
   text-align: center;
 }
 
-/* 深色 --accent 偏亮（#7ba2ff），白字压上去只有 2.48:1。实心蓝底的两处改成与按钮同一个深蓝
-   #3f6fe0——深色下看得清，浅色下不受影响。 */
-[data-theme='dark'] .dl-views a.active { background: #3f6fe0; border-color: #3f6fe0; }
+/* 分页（v3.51）：一屏 40 行，剩下的靠它接上。整块可点、不做浮起，与「重置」同一套语言。 */
+.dl-more {
+  display: block;
+  width: 100%;
+  margin: 14px 0 4px;
+  padding: 10px 0;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--secondary);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .15s var(--ease);
+}
+.dl-more:hover { background: var(--raised); color: var(--text); }
+
+/* 深色 --accent 偏亮（#7ba2ff），白字压上去只有 2.48:1。实心蓝底的徽章改成与按钮同一个深蓝
+   #3f6fe0——深色下看得清，浅色下不受影响。视图条改成下划线后不再有实心底，只需保证下划线与文字都够亮。 */
 [data-theme='dark'] .dl-badge-v { background: #3f6fe0; }
+[data-theme='dark'] .dl-views a.active { color: #fff; }
 
 @media (max-width: 620px) {
   .dl-summary { gap: 2px 12px; font-size: 12px; }

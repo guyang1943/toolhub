@@ -49,7 +49,11 @@ function makeEl(id) {
     scrollIntoView() {},
     focus() {},
     closest: () => null,
-    insertAdjacentHTML() {},
+    // 桩不排版，也不认 position；把追加的 HTML 接到 innerHTML 后面即可——
+    // 分页的「显示更多」按钮就是走这条路径追加的，空实现会让它永远测不到。
+    insertAdjacentHTML(_pos, html) {
+      this.innerHTML += html || '';
+    },
     appendChild(child) {
       this.children.push(child);
       this.innerHTML += (child && child.innerHTML) || '';
@@ -604,25 +608,36 @@ await waitFor(() => (document.getElementById('page-body').innerHTML || '').inclu
   check('待核实不写成已核实', /待核实/.test(h) && /未经人工核对/.test(h));
   check('每屏都有来源链接', (h.match(/class="dl-src-link"/g) || []).length === rows + frows, '来源行数与条目数不一致');
   check('筛选器容器就位', h.includes('id="deals-app"') && h.includes('id="dl-results"'));
-  // 挂载成功后：切换条出现、静态全量收起——两条都只在真有脚本时才该成立
+  // 挂载成功后：切换条出现、静态全量根本不在 DOM 里——两条都只在真有脚本时才该成立。
+  // v3.51：全量列表挪进了 <noscript>，有脚本时浏览器不解析它，所以是「查不到」而不是「藏起来」。
+  // 桩的 getElementById 会凭空造元素，所以这里查的是「有没有被创建过」。
   const mounted = await waitFor(() => {
     const t = document.getElementById('dl-views');
-    const st = document.getElementById('dl-static');
-    return !!t && t.hidden === false && !!st && st.hidden === true;
+    return !!t && t.hidden === false && !elements.has('dl-static');
   });
-  check('挂载后出现视图切换、收起静态全量', mounted);
+  check('挂载后出现视图切换、全量列表不在 DOM 里', mounted);
   const resRows = () => (document.getElementById('dl-results').innerHTML.match(/<article class="dl-row/g) || []).length;
+  const PAGE = dealsMod.DEALS_PAGE_SIZE;
   check('默认视图是精选', resRows() === featN, `${resRows()} 行 / 精选 ${featN}`);
   // 直达 ?view=all / ?view=risk：视图必须跟着地址走，不能永远停在精选
   location.search = '?view=all';
   routeFn && routeFn();
   await sleep(900);
-  check('?view=all 直达全部在库', resRows() === liveN, `${resRows()} 行 / 在库 ${liveN}`);
+  check('?view=all 直达全部在库（首屏一页）', resRows() === Math.min(PAGE, liveN), `${resRows()} 行 / 在库 ${liveN} / 每页 ${PAGE}`);
+  check('?view=all 计数行写明总数', (document.getElementById('dl-countline').innerHTML || '').includes(String(liveN)), '计数行没有总数');
+  // 「显示更多」：桩里没有真 DOM（querySelector 只认 #id），所以这里验的是「按钮和剩余条数有没有画进 HTML」；
+  // 点了会不会真的接上，交给 scripts/deals-perf.mjs（真浏览器里点一次）与真浏览器套件。
+  const allHTML = document.getElementById('dl-results').innerHTML;
+  check(
+    '全部视图给出「显示更多」和剩余条数',
+    liveN > PAGE && allHTML.includes('data-more') && allHTML.includes(`还有 ${liveN - PAGE} 条`),
+    `在库 ${liveN} / 每页 ${PAGE}`
+  );
   location.search = '?view=risk';
   routeFn && routeFn();
   await sleep(900);
   const riskN = dealsMod.liveDeals(data, Date.now()).filter(dealsMod.isRisk).length;
-  check('?view=risk 直达高风险', resRows() === riskN, `${resRows()} 行 / 高风险 ${riskN}`);
+  check('?view=risk 直达高风险', resRows() === Math.min(PAGE, riskN), `${resRows()} 行 / 高风险 ${riskN}`);
   location.search = '?view=bogus';
   routeFn && routeFn();
   await sleep(900);

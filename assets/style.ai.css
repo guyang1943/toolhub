@@ -131,7 +131,7 @@
 .w-lv[data-lv='—'] { color: var(--muted); }
 .w-how { color: var(--secondary); font-size: 12.5px; }
 .w-go { width: 22%; font-size: 12.5px; line-height: 1.9; }
-.w-go a { display: block; color: var(--accent); text-decoration: none; }
+.w-go a { display: block; min-height: 24px; color: var(--accent); text-decoration: none; }
 .w-go a:hover { text-decoration: underline; }
 
 /* ===== /ai/cost/ 换算器（v3.44） =====
@@ -176,7 +176,8 @@
 .c-label { font-size: 11.5px; color: var(--muted); margin-right: 2px; }
 .c-chip {
   font: inherit; font-size: 11.5px; line-height: 1;
-  padding: 6px 10px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px;
+  border-radius: 6px; cursor: pointer;
   border: 1px solid var(--border); background: var(--bg); color: var(--secondary);
   transition: border-color .12s var(--ease), color .12s var(--ease), background .12s var(--ease);
 }
