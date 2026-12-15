@@ -232,17 +232,22 @@ check('分类页列出全部同类工具', (catHtml.match(/class="fl-row"/g) || 
 check('分类页含挑选建议与常见问题', catHtml.includes('怎么挑') && catHtml.includes('res-item-note'));
 check('分类页互链其余分类', (catHtml.match(/\/categories\//g) || []).length >= catCopy.length);
 
-// 1b) 全部工具页（v3.14）：导航「工具」与首页入口卡的落地页
+// 1b) 全部工具页 /tools/（v3.53）：全量筛选网格从首页搬到这里承接
 await go('/tools');
 const allHtml = document.getElementById('page-body').innerHTML;
-check('全部工具页列全', (allHtml.match(/class="fl-row"/g) || []).length === allTools.length, `${allTools.length} 个`);
 check(
-  '全部工具页按分类分组',
-  (allHtml.match(/class="res-group-title"/g) || []).length >= catCopy.length,
-  `${(allHtml.match(/class="res-group-title"/g) || []).length} 组`
+  '全部工具页渲染筛选壳（chips / filterbar / grid / pager）',
+  allHtml.includes('id="chips"') && allHtml.includes('id="filterbar"') && allHtml.includes('id="grid"') && allHtml.includes('id="pager"'),
+  `#page-body ${allHtml.length} 字符`
 );
-// 序号全局连续，最后一个必须是总数的两位数 —— 分组渲染最容易在这里错位
-check('全部工具页序号连续', allHtml.includes(`>${String(allTools.length).padStart(2, '0')}<`), `末位 ${String(allTools.length).padStart(2, '0')}`);
+const toolGrid = document.getElementById('grid');
+const firstPage = (toolGrid.innerHTML.match(/class="card" data-id="/g) || []).length;
+check('全部工具页首屏 24 张卡', firstPage === 24, `${firstPage} 张`);
+check('全部工具页 total 等于工具总数', toolGrid.dataset.total === String(allTools.length), `${toolGrid.dataset.total} / ${allTools.length}`);
+const barHtml = document.getElementById('filterbar').innerHTML;
+check('工具页含运行方式筛选', barHtml.includes('data-rt="local"') && barHtml.includes('data-rt="offline"'));
+check('工具页含排序', barHtml.includes('data-sort="used"') && barHtml.includes('data-sort="new"'));
+check('工具页分类 chips 可用', /data-cat=|href="\/categories\/image\/"/.test(document.getElementById('chips').innerHTML));
 
 // 1c) 折腾指南（v3.15）：第三层内容。它和工具页的区别必须在页面上看得出来，
 // 否则用户点进来会以为「又是一个工具清单」。
@@ -331,27 +336,37 @@ await go('/topics');
 const topicsHtml = document.getElementById('page-body').innerHTML;
 check('专题列表渲染 10 个', (topicsHtml.match(/topic-card/g) || []).length === 10, `${(topicsHtml.match(/topic-card/g) || []).length} 个`);
 
-// 5) 首页路由卡（4 张入口 + 一条 AI 通栏）
+// 5) 首页（v3.53）：8 个模块同源渲染，不再有全量工具网格 / 旧入口卡
 await go('/');
-const cardsHtml = document.getElementById('route-cards').innerHTML;
-const cardCount = (cardsHtml.match(/route-card/g) || []).length;
-check('首页路由卡 5 张（含 AI 通栏）', cardCount === 5, `${cardCount} 张`);
-// v3.50：测评卡退出首页入口区（页面与页脚入口都还在），换成绩效更靠前的优惠雷达；
-// 优惠卡以「已核实数」为卖点并指向精选视图，不是拿在库总数当噱头。
-check('首页优惠卡指向精选视图', /class="route-card rc--deal" href="\/deals\/\?view=featured"/.test(cardsHtml), cardsHtml.slice(0, 160));
-check('首页入口区不再有测评卡', !/rc--eval/.test(cardsHtml));
-// v3.38：AI 从「分类里的一栏」变成首页一条通栏。它必须由 app.js 也渲染一份——
-// 别的页面里 #route-cards 是空的，从那里 SPA 回首页时没有第二份就会是个空盒子。
-// v3.40：横带改指 /ai/（AI 中心），不再是 8 条外链的分类页——分类页现在是它里面的一条。
+await waitFor(() => (document.getElementById('home-picks').innerHTML || '').includes('hp-card'), 80);
+const picksHtml = document.getElementById('home-picks').innerHTML;
+const pickN = (picksHtml.match(/class="hp-card"/g) || []).length;
+check('首页渲染本期精选 3–5 张', pickN >= 3 && pickN <= 5, `${pickN} 张`);
+check('首页精选卡带证据态与日期', /data-ev="(verified|tested|picks)"/.test(picksHtml) && /data-date="\d{4}-\d{2}-\d{2}"/.test(picksHtml));
+check('首页精选卡不出现待核实 / 高风险', !/pending|待核实|高风险/.test(picksHtml));
 check(
-  'AI 通栏是最后一张卡且指向 AI 中心',
-  /rc--ai"[\s\S]*href="\/ai\/"[\s\S]*<\/a>$/.test(cardsHtml.trim()),
-  cardsHtml.slice(-120)
+  '首页渲染优惠雷达（只用已核实精选）',
+  (document.getElementById('home-deals').innerHTML.match(/class="hd-row"/g) || []).length >= 1 && document.getElementById('home-deals').innerHTML.includes('data-verified=')
 );
-// v3.14：工具箱那张卡原来 href="#tools-anchor" 加 onclick 抢默认行为，点了只是滚一下。
-// 现在它是真链接——链接语义、右键新开、cmd+点击才都还在。
-check('工具箱卡指向 /tools/', /class="route-card rc--tools" href="\/tools\/"[^>]*data-spa/.test(cardsHtml), '入口卡是真链接');
-check('入口卡不再只滚动', !cardsHtml.includes('data-scroll'));
+check('首页渲染 AI 决策区四张卡', (document.getElementById('home-ai').innerHTML.match(/class="ha-card"/g) || []).length === 4);
+check('首页渲染四条教程路线', (document.getElementById('home-routes').innerHTML.match(/class="hr-card"/g) || []).length === 4);
+check('首页渲染 8 个资源合集', (document.getElementById('home-res').innerHTML.match(/class="hrr-row"/g) || []).length === 8);
+check('首页工具箱只放 8 个高频入口', (document.getElementById('home-toolbox').innerHTML.match(/class="ht-tool"/g) || []).length === 8);
+check('首页没有全量工具网格与旧入口卡', !picksHtml.includes('id="grid"') && !/route-card|rc--ai/.test(picksHtml));
+
+// 从内页 SPA 回首页：容器清空后必须由 home.json + home-view.js 重画，且与静态页同构
+for (const id of ['home-hero-stats', 'home-picks', 'home-deals', 'home-res', 'home-toolbox']) document.getElementById(id).innerHTML = '';
+await go('/');
+const redrawn = await waitFor(
+  () => (document.getElementById('home-picks').innerHTML || '').includes('hp-card') && (document.getElementById('home-toolbox').innerHTML || '').includes('ht-tool'),
+  80
+);
+check('SPA 从内页回首页重画模块（home.json + homeSections）', redrawn);
+check(
+  'SPA 重画的精选与静态同构',
+  (document.getElementById('home-picks').innerHTML.match(/class="hp-card"/g) || []).length === pickN,
+  `${(document.getElementById('home-picks').innerHTML.match(/class="hp-card"/g) || []).length} / ${pickN}`
+);
 
 // 6) 本地工具页教程板块
 await go('/tools/json-format/');
@@ -363,41 +378,45 @@ check('工具页含使用步骤', docsHtml.includes('使用步骤') && docsHtml.
 check('工具页含常见错误', docsHtml.includes('常见错误') && docsHtml.includes('pitfall-item'));
 check('教程正文排在输入区之后', formHtml.indexOf('run-btn') > -1 && !formHtml.includes('tut-steps'));
 
-// 7) 站内搜索增强：拼音首字母 / 全拼 / 英文别名 / 权重排序 / 命令面板
+// 7) 站内搜索增强（v3.53 起在 /tools/ 的筛选网格上）：拼音首字母 / 全拼 / 英文别名 / 权重排序 / 命令面板
 const searchEl = document.getElementById('search');
-searchEl.value = 'qmmsc';
-await go('/');
+async function searchTools(q) {
+  await go('/tools');
+  searchEl.value = q;
+  fire(searchEl, 'input');
+  await sleep(80);
+}
+await searchTools('qmmsc');
 await waitFor(() => document.getElementById('grid').innerHTML.includes('强密码生成'));
 let gridHtml = document.getElementById('grid').innerHTML;
 check('拼音首字母 qmmsc 搜到强密码生成', gridHtml.includes('强密码生成'));
 check('首字母不误中无关工具', !gridHtml.includes('JSON 格式化'));
 
-searchEl.value = 'ewmsc';
-await go('/');
+await searchTools('ewmsc');
 await waitFor(() => document.getElementById('grid').innerHTML.includes('二维码生成'));
 check('拼音首字母 ewmsc 搜到二维码生成', document.getElementById('grid').innerHTML.includes('二维码生成'));
 
-searchEl.value = 'compress';
-await go('/');
+await searchTools('compress');
 await waitFor(() => document.getElementById('grid').innerHTML.includes('图片压缩'));
 check('英文别名 compress 搜到图片压缩', document.getElementById('grid').innerHTML.includes('图片压缩'));
 
-searchEl.value = 'json';
-await go('/');
-await waitFor(() => document.getElementById('grid').innerHTML.includes('JSON 格式化'));
+await searchTools('json');
+await waitFor(() => document.getElementById('grid').innerHTML.includes('CSV ↔ JSON'));
 gridHtml = document.getElementById('grid').innerHTML;
 const iJson = gridHtml.indexOf('JSON 格式化');
 const iCsv = gridHtml.indexOf('CSV ↔ JSON');
 check('名称匹配权重最高（搜 json 时 JSON 格式化排最前）', iJson >= 0 && (iCsv < 0 || iJson < iCsv), `格式化@${iJson} CSV@${iCsv}`);
 
-// 命令面板：aliases 进入 keywords
+// 命令面板：aliases 进入 keywords（打开面板时按需取 /tools/aliases.json）
 searchEl.value = '';
 await go('/');
-await waitFor(() => (document.getElementById('palette-results').innerHTML || '').length >= 0);
+const searchOpen = document.getElementById('search-open');
+searchOpen.onclick && searchOpen.onclick();
+await sleep(80);
 const palInput = document.getElementById('palette-input');
 palInput.value = 'hxjs';
 fire(palInput, 'input');
-await sleep(120);
+await waitFor(() => (document.getElementById('palette-results').innerHTML || '').includes('哈希计算'), 40);
 const palHtml = document.getElementById('palette-results').innerHTML;
 check('命令面板支持拼音首字母', palHtml.includes('哈希计算'), `${palHtml.length} 字符`);
 searchEl.value = '';
@@ -502,14 +521,15 @@ await document.getElementById('run-btn').onclick();
 await waitFor(() => (document.getElementById('tool-result').innerHTML || '').includes('当地时间'));
 check('时区端到端出对照表', document.getElementById('tool-result').innerHTML.includes('2026-10-25 08:00'), '纽约 08:00');
 
-// 8g. 新工具的搜索别名
+// 8g. 新工具的搜索别名（/tools/ 网格）
 const search2 = document.getElementById('search');
+await go('/tools');
 search2.value = 'fdjsq';
-await go('/');
+fire(search2, 'input');
 await waitFor(() => document.getElementById('grid').innerHTML.includes('房贷计算器'));
 check('搜索 fdjsq 命中房贷计算器', document.getElementById('grid').innerHTML.includes('房贷计算器'));
 search2.value = 'shiqu';
-await go('/');
+fire(search2, 'input');
 await waitFor(() => document.getElementById('grid').innerHTML.includes('时区转换'));
 check('搜索 shiqu 命中时区转换', document.getElementById('grid').innerHTML.includes('时区转换'));
 search2.value = '';
