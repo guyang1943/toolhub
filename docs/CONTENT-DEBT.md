@@ -1,6 +1,6 @@
 # 内容债务清单
 
-> 由 `npm run content:debt` 生成，数据口径日期 **2026-12-14**。数字全部由脚本从本地数据算，不手写；
+> 由 `npm run content:debt` 生成，数据口径日期 **2026-12-15**。数字全部由脚本从本地数据算，不手写；
 > 这份清单只回答「还欠什么」，不替数据补结论——缺的项就写「缺」。
 
 ## 总览
@@ -10,7 +10,7 @@
 | 教程 | 30 篇 | 已实测 4 篇 | 未实测 26 篇（high 2 · mid 9） |
 | 资源 | 8 个合集 / 64 条 | — | 缺核查时间 64 条 |
 | AI 能力矩阵 | 28 条 / 196 格 | 已知 116 格 | 未知 80 格 |
-| 优惠库 | 在库 202 条 | 已核实 29 条（精选 8 条） | 待核实 173 条 · 数据 3 天前 |
+| 优惠库 | 在库 240 条 | 已核实 35 条（精选 9 条） | 待核实 205 条 · 数据 1 天前 |
 | 每周精选 | 1 期 | 最近一期 2026-11-29（第 1 期） | — |
 
 ## 1. 教程：先补实测，再补过期核对
@@ -23,18 +23,18 @@
 
 | # | 教程 | 分类 | 风险 | 最后核对 | 距今天数 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 旧电视盒子改成小型服务器（`tv-box-server`） | 自建与内网 | high | 2026-11-02 | 42 |
-| 2 | 把家里的服务安全地放到公网（Cloudflare Tunnel）（`cloudflare-tunnel-home`） | 自建与内网 | high | 2026-11-05 | 39 |
-| 3 | Cloudflare 免费套餐：给网站加速和挡爬虫（`cloudflare-free`） | 建站与上线 | mid | 2026-11-05 | 39 |
-| 4 | 小程序云开发：不写后端也有数据库（`miniprogram-cloud`） | 小程序与手机 | mid | 2026-11-05 | 39 |
-| 5 | 在自己电脑上跑一个离线 AI 对话（Ollama 篇）（`ollama-local-ai`） | 自建与内网 | mid | 2026-11-05 | 39 |
-| 6 | 微信小程序从注册到上线第一课（`wechat-miniprogram-first`） | 小程序与手机 | mid | 2026-11-05 | 39 |
-| 7 | 用 WorkBuddy 搭一个带后台的工作台（`workbuddy-workbench`） | AI 与效率 | mid | 2026-11-07 | 37 |
-| 8 | 一台小主机跑起五个自建服务（`docker-selfhost-stack`） | 自建与内网 | mid | 2026-11-26 | 18 |
-| 9 | 把旧电脑变成家庭相册服务器（`home-nas-photos`） | 自建与内网 | mid | 2026-11-26 | 18 |
-| 10 | 第一次给编辑器接一个 MCP（`ai-mcp-first`） | AI 与效率 | mid | 2026-11-28 | 16 |
-| 11 | 团队共用一套模型入口：Key 不进个人电脑（`ai-team-gateway`） | 自建与内网 | mid | 2026-11-28 | 16 |
-| 12 | 免费 AI 工具批量处理图片和文档（`ai-batch-media`） | 图片与文档 | low | 2026-11-05 | 39 |
+| 1 | 旧电视盒子改成小型服务器（`tv-box-server`） | 自建与内网 | high | 2026-11-02 | 43 |
+| 2 | 把家里的服务安全地放到公网（Cloudflare Tunnel）（`cloudflare-tunnel-home`） | 自建与内网 | high | 2026-11-05 | 40 |
+| 3 | Cloudflare 免费套餐：给网站加速和挡爬虫（`cloudflare-free`） | 建站与上线 | mid | 2026-11-05 | 40 |
+| 4 | 小程序云开发：不写后端也有数据库（`miniprogram-cloud`） | 小程序与手机 | mid | 2026-11-05 | 40 |
+| 5 | 在自己电脑上跑一个离线 AI 对话（Ollama 篇）（`ollama-local-ai`） | 自建与内网 | mid | 2026-11-05 | 40 |
+| 6 | 微信小程序从注册到上线第一课（`wechat-miniprogram-first`） | 小程序与手机 | mid | 2026-11-05 | 40 |
+| 7 | 用 WorkBuddy 搭一个带后台的工作台（`workbuddy-workbench`） | AI 与效率 | mid | 2026-11-07 | 38 |
+| 8 | 一台小主机跑起五个自建服务（`docker-selfhost-stack`） | 自建与内网 | mid | 2026-11-26 | 19 |
+| 9 | 把旧电脑变成家庭相册服务器（`home-nas-photos`） | 自建与内网 | mid | 2026-11-26 | 19 |
+| 10 | 第一次给编辑器接一个 MCP（`ai-mcp-first`） | AI 与效率 | mid | 2026-11-28 | 17 |
+| 11 | 团队共用一套模型入口：Key 不进个人电脑（`ai-team-gateway`） | 自建与内网 | mid | 2026-11-28 | 17 |
+| 12 | 免费 AI 工具批量处理图片和文档（`ai-batch-media`） | 图片与文档 | low | 2026-11-05 | 40 |
 | … | 另有 14 篇未列出 | | | | |
 
 > **下一步动作**：从 high 的两篇开始——`tv-box-server`、`cloudflare-tunnel-home`。它们都能用 `node` 脚本验（查端口、查连通性），跑完把结论写进 `testedBy`，别只改一个日期。
@@ -81,38 +81,38 @@
 
 > **下一步动作**：先填 `multiAgent` 这一列——它一家占 24 格，且多数官方文档里有原文可引；填一格要同时写 `source` 与 `checkedAt`，别用「应该支持」凑数。
 
-## 4. 优惠：29 条核过、173 条待核，剩下的按「值不值得核」排队
+## 4. 优惠：35 条核过、205 条待核，剩下的按「值不值得核」排队
 
-- 在库 **202** 条：已核实 **29** 条（14%）、待核实 **173** 条。
-- 已核实精选 **8** 条（规则：已核实 + 已开始 + 非加密银行 + 非入金交易）。
-- 数据年龄：3 天；超过 30 天页面会自曝，超过 60 天构建失败。
+- 在库 **240** 条：已核实 **35** 条（15%）、待核实 **205** 条。
+- 已核实精选 **9** 条（规则：已核实 + 已开始 + 非加密银行 + 非入金交易）。
+- 数据年龄：1 天；超过 30 天页面会自曝，超过 60 天构建失败。
 - 还没开始：**1** 条（`204` 2026-12-20）。
-- 属于高风险（加密 / 银行 / 入金 / 交易）：**117** 条——它们不进精选，也不该进。
+- 属于高风险（加密 / 银行 / 入金 / 交易）：**140** 条——它们不进精选，也不该进。
 
 待核实但值得先核的队列（AI / 软件 / 云主机 / 其他、非入金交易，按价值分降序，最多 20 条）：
 
 | # | 条目 | 类别 | 成本 | 价值分 | 截止 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Oracle Cloud Always Free 免费VPS（`23`） | vps | free | 90 | 未注 |
-| 2 | GitHub Student Developer Pack（`26`） | software | free | 85 | 未注 |
-| 3 | Algolia Startup Program（`94`） | software | free | 85 | 未注 |
+| 2 | Algolia Startup Program（`94`） | software | free | 85 | 未注 |
+| 3 | GitHub Student Developer Pack（`26`） | software | free | 85 | 未注 |
 | 4 | Oracle Cloud 免费云服务器额度（`161`） | vps | free | 85 | 未注 |
 | 5 | Northwest 首个域名注册及续费免费最高$25（`119`） | other | free | 85 | 未注 |
-| 6 | Student Discounts on Tech: Every Deal Computer Science Students Should Know（`192`） | software | free | 80 | 未注 |
-| 7 | Google Cloud Free Tier e2-micro 免费虚拟机（`24`） | vps | free | 80 | 未注 |
-| 8 | 肯尼亚大学生免费一年 Google AI Plus（`2`） | ai | free | 80 | 未注 |
-| 9 | Zed Pro for Students（`27`） | software | free | 80 | 未注 |
-| 10 | ChatGPT Plus 免费 1 年（符合条件的美国服务人员）（`34`） | ai | free | 75 | 未注 |
-| 11 | AWS新用户最高200美元额度（`181`） | ai | free | 75 | 未注 |
-| 12 | AWS 新客户最高 $200 免费额度（`131`） | ai | free | 75 | 未注 |
-| 13 | Sourcegraph Amp BYOK 免费（`110`） | ai | free | 75 | 未注 |
-| 14 | SnipMark 限时免费：终身版免费领取（`47`） | software | free | 75 | 未注 |
-| 15 | JetBrains 教育免费许可（`222`） | software | free | 72 | 未注 |
-| 16 | DStatus 监控面板 1 元终身授权（`185`） | software | paid_discount | 72 | 未注 |
-| 17 | NamesLink free .xyz domain: $0 after AI preview（`237`） | other | free | 70 | 未注 |
-| 18 | Office 365 Education（`28`） | software | free | 70 | 未注 |
-| 19 | GitHub Copilot 学生/教师免费（GitHub Education）（`105`） | ai | free | 70 | 未注 |
-| 20 | Claude Ultra开源开发者免费6个月（`50`） | ai | trial | 68 | 未注 |
+| 6 | Google AI学生优惠：符合条件大学生免费1年（`259`） | ai | free | 82 | 未注 |
+| 7 | Student Discounts on Tech: Every Deal Computer Science Students Should Know（`192`） | software | free | 80 | 未注 |
+| 8 | Google Cloud Free Tier e2-micro 免费虚拟机（`24`） | vps | free | 80 | 未注 |
+| 9 | 肯尼亚大学生免费一年 Google AI Plus（`2`） | ai | free | 80 | 未注 |
+| 10 | Zed Pro for Students（`27`） | software | free | 80 | 未注 |
+| 11 | ChatGPT Plus 免费 1 年（符合条件的美国服务人员）（`34`） | ai | free | 75 | 未注 |
+| 12 | 学生 $100 ChatGPT Codex 额度（`273`） | ai | free | 75 | 未注 |
+| 13 | AWS新用户最高200美元额度（`181`） | ai | free | 75 | 未注 |
+| 14 | AWS 新客户最高 $200 免费额度（`131`） | ai | free | 75 | 未注 |
+| 15 | Sourcegraph Amp BYOK 免费（`110`） | ai | free | 75 | 未注 |
+| 16 | SnipMark 限时免费：终身版免费领取（`47`） | software | free | 75 | 未注 |
+| 17 | JetBrains 教育免费许可（`222`） | software | free | 72 | 未注 |
+| 18 | DStatus 监控面板 1 元终身授权（`185`） | software | paid_discount | 72 | 未注 |
+| 19 | Office 365 Education（`28`） | software | free | 70 | 未注 |
+| 20 | NamesLink free .xyz domain: $0 after AI preview（`237`） | other | free | 70 | 未注 |
 
 > **下一步动作**：从上表第一条开始，打开 `source_url` 对应的官方页面核一遍条件与截止时间，核完把 `verification` 改成 `verified` 并更新 `lastVerifiedAt`。核不动的那条就留在待核实——**不要把没核的写成已核实**。
 
@@ -120,9 +120,9 @@
 
 - 第 1 期 · 2026-11-29 · 5 条 · 用自托管替掉五个云服务
 
-> **下一步动作**：第 1 期发于 2026-11-29（15 天前）。下一期开工会先看 `picks.json` 里的候选够不够 5 条、每条有没有 `notFor`；不够就继续攒，别为了按时发而凑数。
+> **下一步动作**：第 1 期发于 2026-11-29（16 天前）。下一期开工会先看 `picks.json` 里的候选够不够 5 条、每条有没有 `notFor`；不够就继续攒，别为了按时发而凑数。
 
 ---
 
-生成方式：`node scripts/content-debt.mjs --write --today=2026-12-14`
+生成方式：`node scripts/content-debt.mjs --write --today=2026-12-15`
 这份文件由脚本整体重写，不要手工编辑——改了下次生成就没了。
