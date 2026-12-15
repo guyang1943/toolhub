@@ -111,82 +111,45 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>给网站绑一个自己的域名</h1><p>免费域名、改 DNS 解析、打开 HTTPS，告别 github.io 的长地址。</p><div class="crumb" style="margin-bottom:10px"><a href="/guides/">教程</a> / 给网站绑一个自己的域名</div><div class="guide-meta"><span>难度 <b>入门</b></span><span>约 <b>30</b> 分钟</span><span class="gm-risk gm-ok">风险 <b>低</b></span><span>最后核对 <b>2026-11-05</b></span></div><div class="res-intro">https://你的用户名.github.io/仓库名/ 能打开，但又长又难记。域名就是网站的门牌号：换成 www.yourname.bot.cd 这样的短地址，别人一眼记住、分享也方便。这篇用 DNSHE 的免费域名做例子，注册不要钱，解析自己说了算，30 分钟把新地址挂到你的 GitHub Pages 网站上，并打开免费的 HTTPS。</div><h2 class="res-group-title">为什么值得折腾</h2><ul><li>地址变短变好记，印在名片、发到群里都体面。</li><li>换地方托管不用换地址：以后网站搬家，域名不变。</li><li>HTTPS 免费：GitHub 自动发证书，浏览器显示小锁头。</li></ul><h2 class="res-group-title">开工前要有的</h2><ul><li>一个已经上线的 GitHub Pages 网站（第 1 篇的成果）。</li><li>一个 DNSHE 账号：用邮箱注册，不用信用卡、不用实名。</li><li>想好域名前缀，比如你的名字或项目名（小写字母、数字、连字符）。</li></ul><h2 class="res-group-title">步骤</h2><ol class="guide-steps"><li><b>在 DNSHE 注册一个免费域名</b><p>打开 my.dnshe.com，点注册，用邮箱和密码建账号（不用绑信用卡，也不用实名认证）。登录后进「免费域名」或 Domain Hub，选一个后缀：.bot.cd 适合机器人和自动化项目，还有 .de5.net、.us.ci、.cc.cd 等可选（以后缀列表以控制台为准）。在输入框填你想要的前缀，比如 yourname，系统会实时告诉你能不能注册，确认后点「确认注册」。注册成功先别走，看一眼有效期：免费域名默认 1 年，到期前 180 天内可以免费续期，不续期会失效——在手机日历上记一个到期提醒。术语解释：域名分两段，前缀（yourname）是你起的名字，后缀（.bot.cd）是 DNSHE 提供的公共后缀；合起来 yourname.bot.cd 就是你的完整域名。</p></li><li><b>决定地址形式：www 开头最稳</b><p>填 GitHub 之前先定好用哪种地址。GitHub 官方推荐用 www 子域名做主地址（比如 www.yourname.bot.cd），因为它最稳：GitHub 换服务器 IP 也不会影响你。根域名（不带 www 的 yourname.bot.cd）也可以用，但要配 A 记录。本篇两个都配：www 走 CNAME，根域名走 A 记录，配好后两个地址都能打开，GitHub 还会自动在两者之间跳转。术语解释：子域名是域名前面的那一段（www 就是最常见的子域名）；根域名（apex domain）是不带任何前缀的裸域名。</p></li><li><b>在 GitHub 填上自定义域名</b><p>打开你的 GitHub 仓库，点 Settings → 左侧 Pages。找到 Custom domain（自定义域名）输入框，填 www.yourname.bot.cd，点 Save（保存）。保存后 GitHub 会在你的仓库里自动生成一个 CNAME 文件，里面就是你的域名——这个文件别删、别改，删了域名就掉了。填完先别急着勾 HTTPS，往下看第 5、6 步。</p></li><li><b>在 DNSHE 里加解析记录</b><p>回到 DNSHE 的域名管理，找到你的域名，点 DNS 解析（或 DNS 记录）。先加一条 CNAME 记录：主机/名称填 www，记录值填 你的用户名.github.io（只填用户名，不要带仓库名）。再加四条 A 记录：主机/名称填 @（@ 就代表根域名本身），记录值依次填 185.199.108.153、185.199.109.153、185.199.110.153、185.199.111.153——这是 GitHub Pages 的四个官方 IP。TTL（生效时间）不用动，默认即可。保存后列表里应该有 1 条 CNAME 和 4 条 A 记录。如果域名之前有系统自带的“停放页”解析，把它删掉，否则会冲突。</p></li><li><b>等 DNS 生效（几分钟到几小时）</b><p>DNS 不是改完立刻全世界生效的：它要一层层同步，通常几分钟到几小时，官方说最多 24 小时。验证办法：打开 dnschecker.org，输入你的域名选 A 记录查——看到 185.199.108.153 这些 IP 在全球陆续变绿，就是生效了。也可以直接在浏览器打开 http://www.yourname.bot.cd（注意先用 http 不是 https），能打开你的页面就说明通了。还没通就等一等，改解析后反复点保存没有用。</p></li><li><b>打开 Enforce HTTPS，看到小锁头</b><p>DNS 检查通过后，回到仓库的 Settings → Pages，Enforce HTTPS（强制 HTTPS）复选框会从灰色变成可选，勾上它。GitHub 会免费发一张证书（Let&#39;s Encrypt，自动续期），一般几分钟到 1 小时完成；官方说最多可能要 24 小时才出现这个选项。再打开 https://www.yourname.bot.cd，地址栏出现小锁头，点锁头能看到证书信息，就成功了。从此别人输 http 也会自动跳到 https。做完后可以用 ToolHub 的二维码生成工具把新域名做成二维码，印在名片上。</p></li></ol><h2 class="res-group-title">翻车了怎么办</h2><ul class="guide-fallback"><li>DNS 一直不生效：检查 CNAME 值是不是只写了 用户名.github.io（带仓库名就错了）；检查旧的停放解析删了没有；等满 24 小时再看。</li><li>Enforce HTTPS 一直是灰色：等证书，最多 24 小时；还不行就把 Custom domain 删掉重填一次，再等一轮。</li><li>打开域名看到别人的网站：CNAME 值填错了，回去核对是不是你的用户名。</li><li>根域名能打开，www 打不开（或反过来）：两边记录都要配齐，CNAME 和 A 记录缺一不可。</li></ul><h2 class="res-group-title">容易踩的坑</h2><div class="res-item"><div class="res-item-head"><b>改解析时删了 MX 记录</b></div><div class="res-item-note">MX 记录管邮箱收信。只动 A 记录和 CNAME，别碰 MX、TXT 这些不认识的记录，删了邮箱就收不到信了。</div></div><div class="res-item"><div class="res-item-head"><b>建了通配符 * 解析</b></div><div class="res-item-note">别建 *.yourname.bot.cd 这样的通配符记录。GitHub 官方明确不建议：它会让别人有机会抢注你的子域名，带来域名劫持风险。</div></div><div class="res-item"><div class="res-item-head"><b>域名到期忘了续</b></div><div class="res-item-note">免费域名默认 1 年，到期不续会被收回，别人能注册走。到期前 180 天内就能免费续期，设个日历提醒。</div></div><div class="res-item"><div class="res-item-head"><b>CNAME 文件被删了</b></div><div class="res-item-note">GitHub 在仓库里生成的 CNAME 文件就是域名配置本身。清理仓库文件时别删它，删了域名就解绑了。</div></div><div class="res-item"><div class="res-item-head"><b>域名还没生效就反复改</b></div><div class="res-item-note">DNS 同步要时间，改完就等。用 dnschecker.org 看全球进度，别一小时改三遍，越改越慢。</div></div><h2 class="res-group-title">这篇里用到的站内工具</h2><div class="related-row"><a class="related-chip" href="/tools/qrcode/">二维码生成 →</a></div><h2 class="res-group-title">参考链接</h2><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site" target="_blank" rel="noopener nofollow">GitHub 自定义域名管理（官方）</a></div><div class="res-item-note">A 记录 IP 与 Enforce HTTPS 的官方步骤</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://my.dnshe.com/" target="_blank" rel="noopener nofollow">DNSHE 官网</a></div><div class="res-item-note">免费域名注册与 DNS 管理</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://dnschecker.org/" target="_blank" rel="noopener nofollow">DNS Checker</a></div><div class="res-item-note">查你的域名在全球生效了没有</div></div><h2 class="res-group-title">常见问题</h2><div class="res-item"><div class="res-item-head"><b>域名真的免费吗？</b></div><div class="res-item-note">DNSHE 的免费域名注册不要钱，不用绑信用卡，有效期默认 1 年，到期前 180 天内免费续期（续期次数不设上限）。它也提供“好友助力免费升级永久有效”的入口，以控制台为准。如果想要 .com 这样的顶级域名，就要去 Namecheap、Cloudflare Registrar 这些地方付费买，.com 大约每年 10 美元上下，以官网标价为准。（这是 DNSHE 后缀下的免费子域名；具体有效期以控制台显示为准，不同后缀可能不同。）</div></div><div class="res-item"><div class="res-item-head"><b>一定要用 www 吗？</b></div><div class="res-item-note">不一定，但 GitHub 官方推荐 www 做主地址，因为它不受 GitHub 服务器换 IP 的影响，最稳定。根域名和 www 一起配，两个都能打开，GitHub 会自动跳转。</div></div><div class="res-item"><div class="res-item-head"><b>证书要钱吗？多久续一次？</b></div><div class="res-item-note">不要钱。GitHub 用 Let's Encrypt 免费发，自动续期，你不用管。</div></div><div class="res-item"><div class="res-item-head"><b>以后网站不想放 GitHub 了，域名怎么办？</b></div><div class="res-item-note">域名是你的，改解析就行：把 CNAME/A 记录指向新地方，地址不变，访客无感。这就是自己域名的好处。</div></div><p class="guide-untested">这一篇没有实测：内容按官方文档与公开资料整理，本站没有在同一台机器上跑完整流程。你跑过的话，欢迎在<a href="/submit/">投稿</a>里贴结果，带上机器与版本，下一版会把它挂到这篇的开头。</p><div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div></div>
-    <!-- 首页 -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
     <section id="view-home">
-      <div class="home-intro">
       <div class="hero">
-        <h1 data-zh="用好 AI，省下时间和钱" data-en="Get more done with AI, for less time and money">用好 AI，省下时间和钱</h1>
-        <p data-zh="精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。" data-en="Picked AI tools, step-by-step guides, free resources and verified deals — and anything that can run locally stays on your device.">精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。</p>
+        <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
+        <p data-zh="AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。" data-en="AI tools, open resources, step-by-step guides and verified deals — conditions, evidence and where data goes, all labelled. Anything that runs locally stays on your device.">AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。</p>
         <div class="hero-search-wrap">
           <div class="hs-field">
-            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <input id="hero-search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索工具、资源、教程或优惠" data-zh-placeholder="搜索工具、资源、教程或优惠" data-en-placeholder="Search tools, resources, guides or deals" role="searchbox" />
             <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
           </div>
-          <div class="hero-search-hint">
-            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
-            <a class="hero-deal-link" href="/deals/?view=featured" data-zh="9 条已核实优惠 →" data-en="9 verified deals →">9 条已核实优惠 →</a>
-            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
-          </div>
-          <!-- v3.50：场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，
-               学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心——没有一处是为了这一行新建的空页。 -->
-          <nav class="hero-quick" aria-label="场景快捷入口">
-            <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
-            <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
-            <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
-            <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
-          </nav>
-          <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标注核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标注核实状态与条件</p>
         </div>
+        <!-- 场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心。 -->
+        <nav class="hero-quick" aria-label="场景快捷入口">
+          <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
+          <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
+          <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
+          <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
+        </nav>
+        <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标核实状态与条件</p>
+        <p class="hero-stats" id="home-hero-stats"></p>
       </div>
 
-      <div class="route-cards" id="route-cards"></div>
-      </div>
+      <div class="hm hm--updates" id="home-updates"></div>
+      <div class="hm hm--picks" id="home-picks"></div>
+      <div class="hm hm--ai" id="home-ai"></div>
+      <div class="hm hm--routes" id="home-routes"></div>
+      <div class="hm hm--deals" id="home-deals"></div>
+      <div class="hm hm--res" id="home-res"></div>
+      <div class="hm hm--toolbox" id="home-toolbox"></div>
 
-
-      <div class="featured-section" id="featured-section" style="">
-        <div class="fc fc--tools">
-          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
-          <div class="featured-list" id="featured-grid"></div>
-        </div>
-        <div class="fc fc--guides">
-          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
-          <div class="guide-list" id="home-guides"></div>
-        </div>
-      </div>
-
-      <div class="res-preview" id="res-preview" style="">
-        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
-        <div class="res-preview-grid" id="res-preview-grid"></div>
-      </div>
-
-      <div class="task-row" id="task-row"></div>
-      <div class="chips" id="chips"></div>
-      <div class="filterbar" id="filterbar"></div>
-      <div class="recent-row" id="recent-row" style="display:none"></div>
-      <div class="grid" id="grid"></div>
-      <div class="pager" id="pager"></div>
-
-      <div class="trust-section">
-        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+      <div class="trust-section" id="home-trust">
+        <div class="section-title"><span data-zh="为什么可信" data-en="Why it is trustworthy">为什么可信</span><em data-zh="标了日期、条件和证据，才敢让你照着做" data-en="Dates, conditions and evidence on everything we ask you to act on">标了日期、条件和证据，才敢让你照着做</em></div>
         <div class="trust-strip">
-          <div class="ts-stat">
-            <b>0</b>
-            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
-          </div>
-          <div>
-            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
-            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
-          </div>
-          <div>
-            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
-            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
-          </div>
-          <div>
-            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
-            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
-          </div>
+          <div><b data-zh="本地不上传" data-en="Local tools never upload">本地不上传</b><span data-zh="标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。" data-en="Tools marked local process files in your browser; tools marked online say who receives what.">标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。</span></div>
+          <div><b data-zh="无账号体系" data-en="No accounts">无账号体系</b><span data-zh="不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。" data-en="No sign-up, no email, no profiling; favourites and usage stay on this device.">不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a></div>
+          <div><b data-zh="标条件与证据" data-en="Conditions and evidence">标条件与证据</b><span data-zh="优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。" data-en="Deals list conditions, sources and verification date; guides mark lab tests or say untested.">优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。</span></div>
+          <div><b data-zh="数据年龄自曝" data-en="Data age on the page">数据年龄自曝</b><span data-zh="优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。" data-en="Deals, picks and the AI matrix show their data date; stale rows say so.">优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。</span></div>
         </div>
-        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+        <p class="trust-note"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked local; tools marked online open third-party sites under their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
       </div>
     </section>
 

@@ -113,82 +113,45 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>PDF 合并拆分</h1><p>多个 PDF 本地合并、按页码提取、按页数拆分，文件不上传</p><h2>关于PDF 合并拆分</h2><p>PDF 合并拆分是把多个文档按需要重新组织的日常操作：三份报告合成一份发送、从长篇合同里抽出签字页、把扫描册子按页分发。这些处理的共性是——文件内容敏感，不值得为了两页 PDF 上传到陌生网站。本工具基于开源 pdf-lib 在浏览器内完成全部操作：合并按选择顺序拼接多个文件；提取按页码范围（如 1,3,5-8）抽出若干页生成新文件；拆分按固定页数把一个文件切成多份。原文件不会离开你的设备，也没有页数、大小或文件次数的限制（受本机内存约束）。</p><h2>使用步骤</h2><ol><li>选择操作模式：合并、提取页面或拆分</li><li>合并模式：按住 Ctrl / ⌘ 多选若干 PDF，选择顺序就是合并后的顺序</li><li>提取模式：单选一个 PDF，填写页码范围（1,3,5-8 这种格式，留空表示全部页面）</li><li>拆分模式：单选一个 PDF，设置每份页数（填 1 即逐页拆分）</li><li>点击「开始处理」，完成后点对应的下载按钮保存结果</li></ol><h2>常见错误</h2><h3>页码范围从 0 开始数</h3><p>人类数页码从 1 开始，但程序里从 0 开始。本工具已按人类习惯处理——输入 1 就是第一页。如果结果比预期少了首页，检查是不是把「1」误写成了「0」。</p><h3>合并顺序按文件名排</h3><p>多选文件的顺序以选择时的点击顺序为准，不是文件名排序。想按 1、2、3 合并，就按这个顺序点选；选乱了可以删除后重来，无需重新打开页面。</p><h3>期望保留书签和目录</h3><p>pdf-lib 复制的是页面内容，原文档的书签大纲不会带入新文件。合并长篇文档后需要目录的话，建议在合并后用支持书签的工具补建，或合并前与原文档一并归档。</p><h3>扫描件文字无法搜索</h3><p>本工具只做页面级的合并与拆分，不做 OCR。扫描件合并后仍然是图片型 PDF，无法搜索文字；需要可搜索版本请先用 OCR 工具（如 tesseract）处理再合并。</p><h2>常见问题</h2><h3>合并会改变原文件的内容吗？</h3><p>不会。合并只是把各文件的页面按顺序复制到一个新文档中，页面内容、尺寸、方向保持不变。需要注意 pdf-lib 的限制：书签、表单域、部分批注和附件不会带入新文件，只保留可见的页面内容。</p><h3>加密的 PDF 能处理吗？</h3><p>不能。带打开密码的 PDF 需要先解密（用阅读器打开后另存为无加密文件），带权限限制但能打开的 PDF 通常可以直接处理。工具遇到加密文件会给出明确提示。</p><h3>支持多大的文件？</h3><p>取决于本机内存。日常几十兆的文档没有问题；超过几百兆的扫描件建议分批处理。所有解析和生成都在本机进行，没有服务端的体积限制，但浏览器标签页的内存上限是真实存在的。</p><h3>能不能压缩或 OCR 扫描件？</h3><p>不能。这里用的是 pdf-lib，只做结构层面的操作（合并、拆分、调页序），不重新编码页面内容，所以既不会压缩图片也不会做文字识别。扫描件体积大是里面的图片大，要压缩得用专门的 PDF 压缩工具。</p><h3>合并后书签、表单、批注还在吗？</h3><p>页面内容完整保留，但跨文档的书签层级和表单字段同名时会冲突——两个文件都有「姓名」字段时，合并后可能只剩一套。批注一般会保留。要保留完整交互表单，用 Acrobat 之类的专业工具更稳。</p><p>来源：内置实现 (pdf-lib) · License: MIT · 分类：<a href="/categories/docs/">文档</a></p><h2>相关阅读</h2><ul><li><a href="/tools/img-to-pdf/">图片转 PDF</a> —— 多张图片合成一个 PDF，A4 或适应图片，本地生成不上传</li><li><a href="/tools/text-to-pdf/">文本转 PDF</a> —— 纯文本排成 PDF，内置字体不嵌字，字节全在本机生成</li><li><a href="/tools/bentopdf/">BentoPDF</a> —— 同类第三方工具（官方在线版）</li><li><a href="/tools/stirlingpdf/">Stirling-PDF</a> —— 同类第三方工具（官方在线版）</li><li><a href="/categories/docs/">全部文档类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-    <!-- 首页 -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
     <section id="view-home">
-      <div class="home-intro">
       <div class="hero">
-        <h1 data-zh="用好 AI，省下时间和钱" data-en="Get more done with AI, for less time and money">用好 AI，省下时间和钱</h1>
-        <p data-zh="精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。" data-en="Picked AI tools, step-by-step guides, free resources and verified deals — and anything that can run locally stays on your device.">精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。</p>
+        <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
+        <p data-zh="AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。" data-en="AI tools, open resources, step-by-step guides and verified deals — conditions, evidence and where data goes, all labelled. Anything that runs locally stays on your device.">AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。</p>
         <div class="hero-search-wrap">
           <div class="hs-field">
-            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <input id="hero-search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索工具、资源、教程或优惠" data-zh-placeholder="搜索工具、资源、教程或优惠" data-en-placeholder="Search tools, resources, guides or deals" role="searchbox" />
             <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
           </div>
-          <div class="hero-search-hint">
-            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
-            <a class="hero-deal-link" href="/deals/?view=featured" data-zh="9 条已核实优惠 →" data-en="9 verified deals →">9 条已核实优惠 →</a>
-            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
-          </div>
-          <!-- v3.50：场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，
-               学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心——没有一处是为了这一行新建的空页。 -->
-          <nav class="hero-quick" aria-label="场景快捷入口">
-            <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
-            <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
-            <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
-            <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
-          </nav>
-          <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标注核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标注核实状态与条件</p>
         </div>
+        <!-- 场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心。 -->
+        <nav class="hero-quick" aria-label="场景快捷入口">
+          <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
+          <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
+          <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
+          <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
+        </nav>
+        <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标核实状态与条件</p>
+        <p class="hero-stats" id="home-hero-stats"></p>
       </div>
 
-      <div class="route-cards" id="route-cards"></div>
-      </div>
+      <div class="hm hm--updates" id="home-updates"></div>
+      <div class="hm hm--picks" id="home-picks"></div>
+      <div class="hm hm--ai" id="home-ai"></div>
+      <div class="hm hm--routes" id="home-routes"></div>
+      <div class="hm hm--deals" id="home-deals"></div>
+      <div class="hm hm--res" id="home-res"></div>
+      <div class="hm hm--toolbox" id="home-toolbox"></div>
 
-
-      <div class="featured-section" id="featured-section" style="">
-        <div class="fc fc--tools">
-          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
-          <div class="featured-list" id="featured-grid"></div>
-        </div>
-        <div class="fc fc--guides">
-          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
-          <div class="guide-list" id="home-guides"></div>
-        </div>
-      </div>
-
-      <div class="res-preview" id="res-preview" style="">
-        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
-        <div class="res-preview-grid" id="res-preview-grid"></div>
-      </div>
-
-      <div class="task-row" id="task-row"></div>
-      <div class="chips" id="chips"></div>
-      <div class="filterbar" id="filterbar"></div>
-      <div class="recent-row" id="recent-row" style="display:none"></div>
-      <div class="grid" id="grid"></div>
-      <div class="pager" id="pager"></div>
-
-      <div class="trust-section">
-        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+      <div class="trust-section" id="home-trust">
+        <div class="section-title"><span data-zh="为什么可信" data-en="Why it is trustworthy">为什么可信</span><em data-zh="标了日期、条件和证据，才敢让你照着做" data-en="Dates, conditions and evidence on everything we ask you to act on">标了日期、条件和证据，才敢让你照着做</em></div>
         <div class="trust-strip">
-          <div class="ts-stat">
-            <b>0</b>
-            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
-          </div>
-          <div>
-            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
-            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
-          </div>
-          <div>
-            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
-            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
-          </div>
-          <div>
-            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
-            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
-          </div>
+          <div><b data-zh="本地不上传" data-en="Local tools never upload">本地不上传</b><span data-zh="标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。" data-en="Tools marked local process files in your browser; tools marked online say who receives what.">标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。</span></div>
+          <div><b data-zh="无账号体系" data-en="No accounts">无账号体系</b><span data-zh="不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。" data-en="No sign-up, no email, no profiling; favourites and usage stay on this device.">不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a></div>
+          <div><b data-zh="标条件与证据" data-en="Conditions and evidence">标条件与证据</b><span data-zh="优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。" data-en="Deals list conditions, sources and verification date; guides mark lab tests or say untested.">优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。</span></div>
+          <div><b data-zh="数据年龄自曝" data-en="Data age on the page">数据年龄自曝</b><span data-zh="优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。" data-en="Deals, picks and the AI matrix show their data date; stale rows say so.">优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。</span></div>
         </div>
-        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+        <p class="trust-note"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked local; tools marked online open third-party sites under their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
       </div>
     </section>
 

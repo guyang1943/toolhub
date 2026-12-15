@@ -9,22 +9,9 @@ let D18N = null; // 工具详情页英文内容
 // v3.22：存储统一走 store；迁移必须在任何读取之前跑完，否则裸字符串会被判成脏数据。
 store.migrate();
 let LANG = store.get('lang', 'zh');
-let activeCategory = '全部';
-// 运行时筛选与排序：状态同步到 URL，刷新/分享后保持
-const QS0 = new URLSearchParams(location.search);
-let activeRuntime = ['local', 'offline'].includes(QS0.get('runtime')) ? QS0.get('runtime') : 'all';
-let activeSort = ['used', 'new'].includes(QS0.get('sort')) ? QS0.get('sort') : 'default';
-// v3.4：分类也读回 URL。之前只写不读，?cat=图片 刷新后会被丢回「全部」
-activeCategory = QS0.get('cat') || '全部';
-// v3.4 分页：每页 24 个（宽屏 5 列 × 5 行，窄屏 4 列 × 6 行都不留孤行）。
-// 工具一次铺开会让页脚的信任说明被埋掉，所以分页。
-const PAGE_SIZE = 24;
-const FEATURED_MAX = 8; // 与 build-pages.mjs 同值：右栏教程也是 8 条，两栏底边才齐
-let curPage = Math.max(1, parseInt(QS0.get('page') || '1', 10) || 1);
-// 需要运行时下载大依赖的工具（首次访问联网后即可离线）
-const NEEDS_FIRST_FETCH = new Set(['pdf-merge', 'img-to-pdf', 'qr-decode', 'python-run', 'py-stats', 'pandas-csv']);
+// v3.53：工具目录的状态（分类/运行方式/排序/页码/别名）搬去 assets/lib/tools-page.js，
+// 只在 /tools/ 页按需加载；首屏只剩这一句运行时判断。
 const isLocalTool = (tool) => tool.runtime !== 'link';
-const isOfflineTool = (tool) => tool.runtime === 'browser' && !NEEDS_FIRST_FETCH.has(tool.id);
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -218,7 +205,7 @@ function toggleFav(id, btn) {
   store.set('favs', list);
   btn.classList.toggle('on', i < 0);
   btn.textContent = i < 0 ? '★' : '☆';
-  renderChips(REGISTRY.categories);
+  document.dispatchEvent(new CustomEvent('th:fav'));
 }
 
 /* ---------- 注册表 ---------- */
@@ -274,16 +261,14 @@ function loadAliases() {
   return ALIAS_PROMISE;
 }
 function ensureAliases() {
-  if (ALIAS_PROMISE) return; // 已取过（或在路上）：只触发一次
+  if (ALIAS_PROMISE) return;
   loadAliases().then((ok) => {
-    if (!ok || !REGISTRY) return;
-    if (RES) PALETTE.items = buildPaletteItems(REGISTRY, RES, EVALDATA); // 面板条目里也带别名
-    const q = (($('#search') || {}).value || (document.getElementById('hero-search') || {}).value || '').trim();
-    if (q) {
-      curPage = 1;
-      renderFeatured(REGISTRY.tools);
-      renderGrid(REGISTRY.tools, q);
-    }
+    if (!ok || !REGISTRY || !RES) return;
+    PALETTE.items = buildPaletteItems(REGISTRY, RES, EVALDATA);
+    // 面板已经打开、并且用户抢在别名到货前敲了字：用带别名的条目重画一次，否则第一次搜拼音会显示「没有匹配」
+    const el = document.getElementById('palette');
+    const inp = document.getElementById('palette-input');
+    if (el && el.classList.contains('show') && inp && inp.value) renderPaletteResults(inp.value);
   });
 }
 
@@ -309,118 +294,6 @@ const accessText = (x) => {
   const r = RUNS[x.runsOn] || RUNS.web;
   return t(r[0], r[1]) + (x.keyRequired ? ' · ' + t('需 API Key', 'badgeKey') : '');
 };
-
-/* ---------- 首页 ---------- */
-// 分类页地址；取不到 slug 就退回 ?cat= 筛选，不会给出死链。
-function catUrl(c) {
-  const slug = REGISTRY && REGISTRY.categorySlugs && REGISTRY.categorySlugs[c];
-  return slug ? '/categories/' + slug + '/' : '/?cat=' + encodeURIComponent(c);
-}
-
-function renderChips(categories) {
-  const hasFav = favs().length > 0;
-  const hasUsage = Object.keys(usageMap()).length > 0;
-  // v3.13：左边三个是「筛选状态」，右边九个分类是「去哪一页」——分类已经有独立页面，
-  // 再做成筛选按钮，用户永远不知道那张清单可以被单独分享或被搜到。
-  const filters = [
-    { key: '全部', label: t('全部', 'all') },
-    ...(hasUsage ? [{ key: '🔥 最常用', label: t('最常用', 'mostUsed') }] : []),
-    ...(hasFav ? [{ key: '⭐ 收藏', label: t('收藏', 'favorites') }] : []),
-  ];
-  $('#chips').innerHTML =
-    filters
-      .map((c) => `<button class="chip ${c.key === activeCategory ? 'active' : ''}" data-cat="${c.key}">${c.label}</button>`)
-      .join('') +
-    categories
-      .map((c) => `<a class="chip ${c === activeCategory ? 'active' : ''}" data-spa href="${catUrl(c)}">${catName(c)}</a>`)
-      .join('') +
-    // 收尾给一个总览入口，否则 /categories/ 只有分类页之间互链才到得了
-    `<a class="chip" data-spa href="/categories/">${t('分类总览 →', 'catAll')}</a>`;
-  $$('#chips .chip[data-cat]').forEach((el) => {
-    el.onclick = () => {
-      activeCategory = el.dataset.cat;
-      curPage = 1; // 换分类回到第一页，否则可能停在已不存在的第 4 页
-      syncUrlState();
-      renderHome();
-    };
-  });
-  // 走 SPA 跳转：整页刷新会白屏一次，而分类页的正文本来就在内存里能拼出来
-  bindSpaLinks('#chips');
-}
-
-// 筛选、排序、分类、页码一并写入 URL（不产生历史记录，刷新/分享后保持）
-function syncUrlState() {
-  const url = new URL(location.href);
-  if (activeRuntime === 'all') url.searchParams.delete('runtime');
-  else url.searchParams.set('runtime', activeRuntime);
-  if (activeSort === 'default') url.searchParams.delete('sort');
-  else url.searchParams.set('sort', activeSort);
-  if (activeCategory === '全部') url.searchParams.delete('cat');
-  else url.searchParams.set('cat', activeCategory);
-  if (curPage <= 1) url.searchParams.delete('page');
-  else url.searchParams.set('page', String(curPage));
-  history.replaceState(null, '', url);
-}
-
-function renderFilterbar() {
-  const bar = $('#filterbar');
-  if (!bar) return;
-  const rts = [
-    { key: 'all', label: t('全部', 'filterAll') },
-    { key: 'local', label: t('仅本机执行', 'filterLocal') },
-    { key: 'offline', label: t('断网也能用', 'filterOffline') },
-  ];
-  const sorts = [
-    { key: 'default', label: t('默认', 'sortDefault') },
-    { key: 'used', label: t('最常用', 'sortUsed') },
-    { key: 'new', label: t('最近收录', 'sortUpdated') },
-  ];
-  bar.innerHTML =
-    `<span class="fb-label">${t('运行方式', 'filterRuntime')}</span>` +
-    rts.map((x) => `<button type="button" class="chip ${activeRuntime === x.key ? 'active' : ''}" data-rt="${x.key}">${x.label}</button>`).join('') +
-    `<span class="fb-sep"></span><span class="fb-label">${t('排序', 'sortBy')}</span>` +
-    sorts.map((x) => `<button type="button" class="chip ${activeSort === x.key ? 'active' : ''}" data-sort="${x.key}">${x.label}</button>`).join('') +
-    `<span class="fb-count" id="fb-count"></span>`;
-  bar.querySelectorAll('[data-rt]').forEach((el) => {
-    el.onclick = () => {
-      activeRuntime = el.dataset.rt;
-      curPage = 1;
-      syncUrlState();
-      renderHome();
-    };
-  });
-  bar.querySelectorAll('[data-sort]').forEach((el) => {
-    el.onclick = () => {
-      activeSort = el.dataset.sort;
-      curPage = 1;
-      syncUrlState();
-      renderHome();
-    };
-  });
-}
-
-function cardHTML(tool) {
-  const isLocal = tool.runtime !== 'link';
-  const badge = isLocal
-    ? `<span class="badge local">${t('本地运行', 'badgeLocal')}</span>`
-    : `<span class="badge link">${accessText(tool)} · ${privBadge(tool)}</span>`;
-  const isFav = favs().includes(tool.id);
-  const used = usageMap()[tool.id] || 0;
-  const usedTag = used ? `<span class="used-tag">${t('用过', 'used')} ${used} ${t('次', 'times')}</span>` : '';
-  const m = toolMeta(tool);
-  const star = isLocal
-    ? `<button class="star ${isFav ? 'on' : ''}" data-fav="${tool.id}" title="收藏">${isFav ? '★' : '☆'}</button>`
-    : '';
-  // 目录工具：卡片点击进站内页（利于收录），右侧 ↗ 直接打开官网
-  const go = isLocal ? '' : `<a class="go-btn" href="${esc(tool.url)}" target="_blank" rel="noopener" title="直接打开官网">↗</a>`;
-  return `
-  <div class="card" data-id="${tool.id}">
-    ${star}${go}
-    <span class="card-name">${m.name}</span>
-    <div class="desc">${m.desc}</div>
-    <div class="meta"><span>${catName(tool.category)}</span>${badge}${usedTag}</div>
-  </div>`;
-}
 
 // 让 div 之类的非交互元素变成键盘可达的「链接」（Enter / Space 触发）
 function kbLink(el, handler) {
@@ -448,389 +321,6 @@ function bindSpaLinks(scope) {
       navigate(el.getAttribute('href'));
     };
   });
-}
-
-function bindCards(container) {
-  // 注意：普通卡片用 .card，推荐区用 .featured-card，统一按 [data-id] 绑定
-  container.querySelectorAll('[data-id]').forEach((el) => {
-    const open = () => navigate('/tools/' + el.dataset.id + '/');
-    el.onclick = (ev) => {
-      if (ev.target.dataset.fav || ev.target.classList.contains('go-btn')) return; // 星标与外链单独处理
-      open();
-    };
-    // 卡片是 div：补 tabindex + role，键盘（Tab / Enter / Space）与读屏才能用
-    if (!el.hasAttribute('tabindex')) {
-      el.tabIndex = 0;
-      el.setAttribute('role', 'link');
-    }
-    el.addEventListener('keydown', (ev) => {
-      if (ev.target !== el) return; // 卡片内的收藏按钮/外链自己处理键盘
-      if (ev.key === 'Enter' || ev.key === ' ') {
-        ev.preventDefault();
-        open();
-      }
-    });
-  });
-  container.querySelectorAll('[data-fav]').forEach((btn) => {
-    btn.onclick = (ev) => {
-      ev.stopPropagation();
-      toggleFav(btn.dataset.fav, btn);
-    };
-  });
-  if (container.id === 'grid') KB.idx = -1; // 列表重绘后选中项作废
-}
-
-/* ---------- 键盘选卡（j / k + Enter） ---------- */
-// 只在首页网格可用：移动时聚焦目标卡片，Tab 顺序与读屏都跟得上。
-const KB = { idx: -1 };
-function kbCards() {
-  return Array.from(document.querySelectorAll('#grid > [data-id]'));
-}
-function kbMove(delta) {
-  const cards = kbCards();
-  if (!cards.length) return false;
-  let next = KB.idx + delta;
-  if (KB.idx < 0) next = delta > 0 ? 0 : cards.length - 1;
-  next = Math.max(0, Math.min(cards.length - 1, next));
-  cards.forEach((c) => c.classList.remove('kb-focus'));
-  const el = cards[next];
-  KB.idx = next;
-  el.classList.add('kb-focus');
-  el.focus({ preventScroll: true });
-  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  return true;
-}
-function kbClear() {
-  KB.idx = -1;
-  document.querySelectorAll('#grid > .kb-focus').forEach((c) => c.classList.remove('kb-focus'));
-}
-function kbOpen() {
-  const cards = kbCards();
-  const el = cards[KB.idx];
-  if (el && el.dataset.id) navigate('/tools/' + el.dataset.id + '/');
-}
-
-/* ---------- 站内搜索：权重评分 ---------- */
-// 优先级：名称 > 标签 > 别名 > 描述；可搜文本按 LANG 缓存。
-function haystack(tool) {
-  const c = tool.__hay;
-  if (c && c.lang === LANG) return c;
-  const m = toolMeta(tool);
-  const h = {
-    lang: LANG,
-    name: (tool.name + ' ' + m.name).toLowerCase(),
-    tags: ((tool.tags || []).join(' ') + ' ' + tool.name).toLowerCase(),
-    alias: (tool.aliases || []).join(' ').toLowerCase(),
-    desc: (tool.desc + ' ' + m.desc).toLowerCase(),
-  };
-  tool.__hay = h;
-  return h;
-}
-
-function scoreOne(tool, kw) {
-  const h = haystack(tool);
-  let s = 0;
-  if (h.name.includes(kw)) s += h.name.startsWith(kw) ? 100 : 60;
-  if (h.tags.includes(kw)) s += 40;
-  if (h.alias.includes(kw)) s += 30;
-  if (h.desc.includes(kw)) s += 10;
-  return s;
-}
-
-function toolScore(tool, kw) {
-  if (!kw) return 1;
-  const toks = kw.split(/\s+/).filter(Boolean);
-  if (toks.length === 1) return scoreOne(tool, toks[0]);
-  // v3.11：多词按 AND 收窄、分数累加。以前整串当一个子串比，
-  // 「图片 压缩」这种中间带空格的输入一个结果都搜不到。
-  let sum = 0;
-  for (const tk of toks) {
-    const s = scoreOne(tool, tk);
-    if (!s) return 0;
-    sum += s;
-  }
-  return sum;
-}
-
-// v3.11：打错字的兜底，只在「一条都搜不到」时跑，算错也不影响正常结果。
-function lev(a, b) {
-  let prev = [...Array(b.length + 1).keys()];
-  for (let i = 1; i <= a.length; i++) {
-    const cur = [i];
-    for (let j = 1; j <= b.length; j++)
-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    prev = cur;
-  }
-  return prev[b.length];
-}
-
-function suggestFix(kw) {
-  // 三个字符以内不猜：「js」和「jc」距离是 1，但那是两个不同的缩写
-  if (kw.length < 3) return null;
-  const limit = kw.length <= 5 ? 1 : 2;
-  let best = null;
-  let bestD = limit + 1;
-  for (const tool of REGISTRY.tools) {
-    for (const c of [tool.name.toLowerCase()].concat(tool.name.toLowerCase().split(/[\s/·]+/))) {
-      if (!c || Math.abs(c.length - kw.length) > limit) continue;
-      const d = lev(kw, c);
-      if (d && d < bestD) {
-        bestD = d;
-        best = toolMeta(tool).name;
-      }
-    }
-  }
-  return best;
-}
-
-function renderFeatured(tools) {
-  const sec = $('#featured-section');
-  const searching = !!$('#search').value.trim();
-  // v3.4：最多 8 条。超过 8 条它就不是「精选」而是第二份工具列表了
-  const ids = (REGISTRY.featured || []).filter((id) => tools.some((t) => t.id === id)).slice(0, FEATURED_MAX);
-  if (!ids.length || searching || activeCategory !== '全部') {
-    sec.style.display = 'none';
-    return;
-  }
-  sec.style.display = '';
-  // 这一区是左右两栏（工具 | 教程）。标题按栏定位而不是「取第一个」——
-  // 再加一栏或调换顺序时，「恰好是第一个」就不成立了。
-  const titleEl = sec.querySelector('.fc--tools .section-title');
-  if (titleEl) titleEl.innerHTML = `<span>${t('高频推荐', 'featured')}</span><em>${t('大家都在用 · 优先试试这些', 'featuredSub')}</em>`;
-  $('#featured-grid').innerHTML = ids
-    .map((id, i) => {
-      const tool = tools.find((x) => x.id === id);
-      const m = toolMeta(tool);
-      return `<div class="fl-row" data-id="${tool.id}" data-link="${tool.runtime !== 'link' ? '' : esc(tool.url)}">
-        <span class="rank">${String(i + 1).padStart(2, '0')}</span>
-        <div class="f-body"><div class="f-name">${m.name}</div><div class="f-desc">${m.desc}</div></div>
-        <span class="f-meta">${tool.runtime !== 'link' ? t('本地', 'badgeLocalShort') : `${accessText(tool)} · ${privBadge(tool)}`} · ${catName(tool.category)}</span>
-      </div>`;
-    })
-    .join('');
-  bindCards($('#featured-grid'));
-}
-
-function renderGrid(tools, keyword) {
-  const raw = (keyword || '').trim();
-  if (raw) ensureAliases(); // 有搜索词才需要别名；到货后 ensureAliases 会重画一次
-  const kw = raw.toLowerCase();
-  const favList = favs();
-  const usage = usageMap();
-  const idxOf = new Map((REGISTRY ? REGISTRY.tools : tools).map((x, i) => [x.id, i]));
-  // 最近收录：本地工具按 tools.json 倒序，目录工具原序垫后。
-  const newOrder = (tool) => (tool.runtime === 'link' ? 10000 + (idxOf.get(tool.id) || 0) : -(idxOf.get(tool.id) || 0));
-  const runtimeOk = (tool) => activeRuntime === 'all' || (activeRuntime === 'local' ? isLocalTool(tool) : isOfflineTool(tool));
-  const list = tools
-    .map((tool) => {
-      if (!runtimeOk(tool)) return null;
-      if (activeCategory === '⭐ 收藏' && !favList.includes(tool.id)) return null;
-      if (activeCategory === '🔥 最常用' && !usage[tool.id]) return null;
-      const catOk =
-        activeCategory === '全部' || activeCategory === '⭐ 收藏' || activeCategory === '🔥 最常用' || tool.category === activeCategory;
-      if (!catOk) return null;
-      const score = kw ? toolScore(tool, kw) : 0;
-      if (kw && score <= 0) return null;
-      return [tool, score];
-    })
-    .filter(Boolean)
-    .sort((a, b) => {
-      if (kw) {
-        return (
-          b[1] - a[1] ||
-          (b[0].runtime === 'browser') - (a[0].runtime === 'browser') ||
-          (b[0].hot ? 1 : 0) - (a[0].hot ? 1 : 0)
-        );
-      }
-      if (activeSort === 'used') {
-        const d = (usage[b[0].id] || 0) - (usage[a[0].id] || 0);
-        if (d) return d;
-      }
-      if (activeSort === 'new') {
-        const d = newOrder(a[0]) - newOrder(b[0]);
-        if (d) return d;
-      }
-      if (activeCategory === '🔥 最常用') return (usage[b[0].id] || 0) - (usage[a[0].id] || 0);
-      return (
-        (b[0].runtime === 'browser') - (a[0].runtime === 'browser') ||
-        (b[0].hot ? 1 : 0) - (a[0].hot ? 1 : 0)
-      );
-    })
-    .map((x) => x[0]);
-
-  // v3.4 分页：先算出完整结果集，再切当前页。总命中数始终如实报出，
-  // 否则「筛选只剩 3 个」和「第 1 页只放得下 24 个」会分不清。
-  const total = list.length;
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  if (curPage > pages) curPage = pages; // 切换筛选后页数变少，别停在空页
-  if (curPage < 1) curPage = 1;
-  const start = (curPage - 1) * PAGE_SIZE;
-  const pageList = list.slice(start, start + PAGE_SIZE);
-
-  const gridEl = $('#grid');
-  gridEl.dataset.total = String(total);
-  gridEl.dataset.shown = String(pageList.length);
-  gridEl.dataset.page = String(curPage);
-
-  const countEl = $('#fb-count');
-  if (countEl) countEl.textContent = LANG === 'en' ? `${total} tool${total === 1 ? '' : 's'}` : `共 ${total} 个`;
-
-  if (!list.length) {
-    // 别名按需加载：第一次搜拼音时它还没到，说「没有匹配」是错的；到货后重画一次。
-    const loadingAlias = kw && ALIAS_PROMISE && !ALIAS_READY;
-    const emptyMsg = loadingAlias
-      ? LANG === 'en'
-        ? 'Loading the search index…'
-        : '正在加载搜索词库…'
-      :
-      activeCategory === '⭐ 收藏' ? t('收藏夹是空的，点卡片右上角 ☆ 添加', 'emptyFav')
-      : activeCategory === '🔥 最常用' ? t('还没有使用记录，运行任意工具后这里会自动统计', 'emptyUsed')
-      : activeRuntime !== 'all' ? t('当前筛选下没有工具，试试切回「全部」', 'emptyRuntime')
-      : t('没有匹配的工具，换个关键词试试', 'emptyAll');
-    // 只在关键词没命中时猜错别字：收藏夹空、筛选空都不是打字问题。
-    const kwMiss = kw && activeCategory === '全部' && activeRuntime === 'all';
-    const fix = kwMiss ? suggestFix(kw) : null;
-    // 热门共 33 个，够取 6 个；乱码也要给出口，所以挂 kwMiss 而不是挂 fix
-    const recs = kwMiss ? REGISTRY.tools.filter((x) => x.hot).slice(0, 6) : [];
-    gridEl.innerHTML = `
-      <div class="empty">
-        ${emptyMsg}
-        ${fix ? `<div style="margin-top:12px;font-size:13px">${t('没有找到', 'fixNo')}「${esc(kw)}」，${t('是不是要找', 'fixAsk')}：<button class="btn ghost" id="fix-kw" data-kw="${esc(fix)}">${esc(fix)}</button></div>` : ''}
-        ${recs.length ? `<div class="rec-title">${t('试试这些热门工具：', 'tryThese')}</div><div class="rec-row">${recs.map((r) => `<a class="btn ghost" href="/tools/${r.id}/">${esc(r.name)}</a>`).join('')}</div>` : ''}
-        <div style="margin-top:14px"><button class="btn ghost" id="reset-filter">${t('查看全部工具', 'viewAll')}</button></div>
-      </div>`;
-    const fixBtn = gridEl.querySelector('#fix-kw');
-    if (fixBtn) fixBtn.onclick = () => {
-      const v = fixBtn.dataset.kw;
-      $('#search').value = v;
-      const hero = document.getElementById('hero-search');
-      if (hero) hero.value = v;
-      curPage = 1;
-      renderGrid(REGISTRY.tools, v);
-    };
-    renderPager(0, 1, 0);
-    const rb = $('#reset-filter');
-    if (rb) rb.onclick = () => {
-      activeCategory = '全部';
-      activeRuntime = 'all';
-      curPage = 1;
-      syncUrlState();
-      $('#search').value = '';
-      renderHome();
-    };
-    return;
-  }
-  gridEl.innerHTML = pageList.map((tool) => cardHTML(tool)).join('');
-  bindCards(gridEl);
-  renderPager(total, pages, start);
-  // 页码也要跟着写回 URL：以前只有分类/筛选会写，搜索把 curPage 打回 1 却不写，
-  // 于是「第 3 页 → 输入关键词 → 刷新」会回到第 3 页的空结果。
-  syncUrlState();
-}
-
-// 分页条：页码窗口最多 7 个（1 … 3 4 5 … 12），两头留「跳到首/末页」
-function renderPager(total, pages, start) {
-  const box = $('#pager');
-  if (!box) return;
-  if (total <= PAGE_SIZE) {
-    box.innerHTML = '';
-    return;
-  }
-  const nums = [];
-  const push = (n) => nums.push(`<button type="button" class="pg-btn ${n === curPage ? 'active' : ''}" data-page="${n}"${n === curPage ? ' aria-current="page"' : ''}>${n}</button>`);
-  const gap = '<span class="pg-gap">…</span>';
-  if (pages <= 7) {
-    for (let n = 1; n <= pages; n++) push(n);
-  } else {
-    push(1);
-    if (curPage > 3) nums.push(gap);
-    for (let n = Math.max(2, curPage - 1); n <= Math.min(pages - 1, curPage + 1); n++) push(n);
-    if (curPage < pages - 2) nums.push(gap);
-    push(pages);
-  }
-  const shownFrom = start + 1;
-  const shownTo = Math.min(start + PAGE_SIZE, total);
-  const prevLabel = LANG === 'en' ? 'Previous page' : '上一页';
-  const nextLabel = LANG === 'en' ? 'Next page' : '下一页';
-  // 带上「第几页 / 共几页」：只给「1–24 个」看不出还剩多少，读者不敢按下一条
-  const info =
-    LANG === 'en'
-      ? `Page ${curPage}/${pages} · ${shownFrom}–${shownTo} of ${total}`
-      : `第 ${curPage}/${pages} 页 · ${shownFrom}–${shownTo}，共 ${total} 个`;
-  box.innerHTML =
-    `<button type="button" class="pg-btn" data-page="${curPage - 1}"${curPage === 1 ? ' disabled' : ''} aria-label="${prevLabel}">‹</button>` +
-    nums.join('') +
-    `<button type="button" class="pg-btn" data-page="${curPage + 1}"${curPage === pages ? ' disabled' : ''} aria-label="${nextLabel}">›</button>` +
-    `<span class="pg-info" role="status" aria-live="polite">${info}</span>`;
-  $$('#pager .pg-btn[data-page]').forEach((el) => {
-    el.onclick = () => goPage(parseInt(el.dataset.page, 10));
-  });
-}
-
-function goPage(n) {
-  if (!Number.isFinite(n)) return;
-  const box = $('#grid');
-  const total = parseInt(box?.dataset.total || '0', 10) || 0;
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  curPage = Math.min(Math.max(1, n), pages);
-  syncUrlState();
-  renderGrid(REGISTRY.tools, $('#search').value);
-  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-/* ---------- 内容路由卡（首页四类内容 + AI 横带） ---------- */
-function renderRouteCards(reg, res, evals) {
-  const box = document.getElementById('route-cards');
-  if (!box) return;
-  // 卡面数字从 dataset 读回，缺一个就渲染成 0。
-  const gBox = box.querySelector('.rc--guide');
-  const gCount = gBox?.dataset.guides || '0';
-  const gSteps = gBox?.dataset.steps || '0';
-  // AI 横带两个数（站内 / 外链）也得在清空 box 之前读回。
-  const aiBand = box.querySelector('.rc--ai');
-  const aiCount = aiBand?.dataset.ai || '0';
-  const aiDir = aiBand?.dataset.aiDir || '0';
-  // 优惠卡四个数由构建期写进 dataset，首页不取 194 KB。
-  const dCard = box.querySelector('.rc--deal');
-  const dVer = dCard?.dataset.dealsVerified || '0';
-  const dLive = dCard?.dataset.dealsLive || '0';
-  const dPend = dCard?.dataset.dealsPending || '0';
-  const dUp = dCard?.dataset.dealsUpdated || '';
-  box.innerHTML = `
-    <a class="route-card rc--tools" href="/tools/" data-spa>
-      <span class="rc-tag" data-zh="工具箱" data-en="Toolbox">工具箱</span>
-      <b><span class="rc-num">${reg.counts.local + reg.counts.dir}</span><span data-zh="个工具" data-en="tools">个工具</span></b>
-      <span class="rc-desc" data-zh="${reg.counts.local} 个纯本地执行 · ${reg.categories.length} 个分类" data-en="${reg.counts.local} run fully in-browser · ${reg.categories.length} categories">${reg.counts.local} 个纯本地执行 · ${reg.categories.length} 个分类</span>
-      <em data-zh="浏览工具 →" data-en="Browse tools →">浏览工具 →</em>
-    </a>
-    <a class="route-card rc--res" href="/resources/">
-      <span class="rc-tag" data-zh="资源库" data-en="Library">资源库</span>
-      <b><span class="rc-num">${(res.collections || []).reduce((a, c) => a + c.items.length, 0)}</span><span data-zh="条资源" data-en="links">条资源</span></b>
-      <span class="rc-desc" data-zh="${(res.collections || []).length} 个合集：图标、字体、配色、学习路线" data-en="${(res.collections || []).length} collections: icons, fonts, palettes, learning paths">${(res.collections || []).length} 个合集：图标、字体、配色、学习路线</span>
-      <em data-zh="逛资源库 →" data-en="Open the library →">逛资源库 →</em>
-    </a>
-    <a class="route-card rc--guide" href="/guides/" data-spa data-guides="${gCount}" data-steps="${gSteps}">
-      <span class="rc-tag" data-zh="教程" data-en="Guides">教程</span>
-      <b><span class="rc-num">${gCount}</span><span data-zh="篇教程" data-en="guides">篇教程</span></b>
-      <span class="rc-desc" data-zh="${gSteps} 个步骤 · 前置条件、风险标注、回退路径" data-en="${gSteps} steps · prerequisites, risk labels and a way back">${gSteps} 个步骤 · 前置条件、风险标注、回退路径</span>
-      <em data-zh="看教程 →" data-en="Read the guide →">看教程 →</em>
-    </a>
-    <a class="route-card rc--deal" href="/deals/?view=featured" data-spa data-deals-verified="${dVer}" data-deals-live="${dLive}" data-deals-pending="${dPend}" data-deals-updated="${dUp}">
-      <span class="rc-tag" data-zh="优惠雷达" data-en="Deals">优惠雷达</span>
-      <b><span class="rc-num">${dVer}</span><span data-zh="条已核实" data-en="verified">条已核实</span></b>
-      <span class="rc-desc" data-zh="在库 ${dLive} 条 · 待核实 ${dPend} 条 · 更新 ${dUp}" data-en="${dLive} live · ${dPend} unverified · updated ${dUp}">在库 ${dLive} 条 · 待核实 ${dPend} 条 · 更新 ${dUp}</span>
-      <em data-zh="看已核实精选 →" data-en="Open verified picks →">看已核实精选 →</em>
-    </a>
-    <a class="route-card rc--ai" href="/ai/" data-ai="${aiCount}" data-ai-dir="${aiDir}" data-spa>
-      <span class="rc-tag" data-zh="AI 中心" data-en="AI centre">AI 中心</span>
-      <b><span class="rc-num">${aiCount}</span><span data-zh="个站内 AI" data-en="on-device AIs">个站内 AI</span></b>
-      <span class="rc-desc" data-zh="浏览器内跑；另有 ${aiDir} 个可自建" data-en="In-browser; ${aiDir} more to self-host">浏览器内跑；另有 ${aiDir} 个可自建</span>
-      <em data-zh="进 AI 中心 →" data-en="Open AI centre →">进 AI 中心 →</em>
-    </a>`;
-  // v3.14：工具箱那张卡改成真链接（/tools/）。原来它 onclick 抢掉默认行为，
-  // 只把页面滚到 #grid —— 用户点完还停在首页，也分享不出去。
-  bindSpaLinks('#route-cards');
-  applyBilingual(); // 上面的 data-zh/data-en 要立刻生效，否则切到英文后重新渲染又变回中文
 }
 
 /* ---------- 命令面板（⌘K / Ctrl+K） ---------- */
@@ -893,7 +383,7 @@ const OVERLAY_HTML = {
       <table class="kbd-table"><tbody>
         <tr><td><kbd>/</kbd></td><td data-zh="聚焦搜索框" data-en="Focus the search box">聚焦搜索框</td></tr>
         <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd></td><td data-zh="打开命令面板（搜索工具、资源、页面）" data-en="Open the command palette (tools, resources, pages)">打开命令面板（搜索工具、资源、页面）</td></tr>
-        <tr><td><kbd>j</kbd> / <kbd>k</kbd></td><td data-zh="在首页工具列表中向下 / 向上移动选中项" data-en="Move the selection down / up in the tool grid">在首页工具列表中向下 / 向上移动选中项</td></tr>
+        <tr><td><kbd>j</kbd> / <kbd>k</kbd></td><td data-zh="在工具箱工具列表中向下 / 向上移动选中项" data-en="Move the selection down / up in the tool grid">在工具箱工具列表中向下 / 向上移动选中项</td></tr>
         <tr><td><kbd>Enter</kbd></td><td data-zh="打开当前选中的工具" data-en="Open the selected tool">打开当前选中的工具</td></tr>
         <tr><td><kbd>g</kbd> <kbd>h</kbd></td><td data-zh="回到首页" data-en="Go back home">回到首页</td></tr>
         <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td data-zh="在工具表单里运行（多行输入框内）" data-en="Run from inside a multi-line field">在工具表单里运行（多行输入框内）</td></tr>
@@ -1152,38 +642,6 @@ document.addEventListener('keydown', (e) => {
     toggleTheme();
     return;
   }
-
-  const onHome = $('#view-home') && $('#view-home').style.display !== 'none';
-  if (!onHome) return;
-
-  if (e.key === 'j' || e.key === 'k') {
-    // 网格未渲染（工具页/静态页）时不拦截，保留浏览器默认滚动
-    if (!kbCards().length) return;
-    e.preventDefault();
-    kbMove(e.key === 'j' ? 1 : -1);
-    return;
-  }
-  // 左右翻页：只在列表真的分了页时接管，否则会抢掉浏览器的横向滚动
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-    const total = parseInt(($('#grid') || {}).dataset?.total || '0', 10) || 0;
-    if (total <= PAGE_SIZE) return;
-    e.preventDefault();
-    goPage(curPage + (e.key === 'ArrowRight' ? 1 : -1));
-    return;
-  }
-  if (e.key === 'Enter' && KB.idx >= 0 && document.activeElement) {
-    const cur = document.activeElement;
-    if (cur.dataset && cur.dataset.id) {
-      e.preventDefault();
-      kbOpen();
-    }
-    return;
-  }
-  if (e.key === 'Escape' && KB.idx >= 0) {
-    kbClear();
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    return;
-  }
   if (e.key === 'g') {
     gPending = Date.now();
     return;
@@ -1227,9 +685,9 @@ async function openContent(kind, arg) {
   if (!CONTENT_PAGES) {
     try {
       CONTENT_PAGES = (await import('/assets/content-pages.js')).bindContentPages({
-        $, esc, t, catName, toolMeta, CAT_ICONS, isLocalTool, stateHTML, kbLink, navigate,
+        $, $, esc, t, catName, toolMeta, CAT_ICONS, isLocalTool, stateHTML, kbLink, navigate,
         bindSpaLinks, setView, renderNavActive, loadI18n, loadRegistry, loadResources,
-        loadEvaluations, SITE, ensureCss,
+        loadEvaluations, SITE, ensureCss, store, toggleFav, favs, usageMap, recentIds, taskList,
       });
     } catch (e) {
       // 模块取不到（老版本缓存 / 网络断）时给出明确提示，不要留白屏
@@ -1446,80 +904,41 @@ function pushUsage(id) {
   m[id] = (m[id] || 0) + 1;
   store.set('usage', m);
 }
-function renderRecent(tools) {
-  const row = $('#recent-row');
-  const ids = recentIds().filter((id) => tools.some((t) => t.id === id && t.runtime !== 'link'));
-  if (!ids.length) {
-    row.style.display = 'none';
-    return;
-  }
-  row.style.display = '';
-  row.innerHTML = `<span class="recent-label">${t('最近使用', 'recent')}</span>` +
-    ids
-      .slice(0, 6)
-      .map((id) => {
-        const t = tools.find((x) => x.id === id);
-        return `<div class="related-chip" data-id="${t.id}">${CAT_ICONS[t.category] || ''} ${t.name}</div>`;
-      })
-      .join('');
-  row.querySelectorAll('.related-chip').forEach((el) => {
-    kbLink(el, () => navigate('/tools/' + el.dataset.id + '/'));
-  });
-}
-
-/* 任务导向入口：普通用户不知道"分类"，但知道自己想干什么 */
-function renderTasks() {
-  const list = taskList();
-  $('#task-row').innerHTML =
-    `<span class="task-label">${t('我想…', 'taskLabel')}</span>` +
-    list.map((x) => `<button class="task-chip" data-kw="${x.kw}">${x.label}</button>`).join('');
-  $$('#task-row .task-chip').forEach((el) => {
-    el.onclick = () => {
-      $('#search').value = el.dataset.kw;
-      activeCategory = '全部';
-      curPage = 1;
-      renderFeatured(REGISTRY.tools);
-      renderGrid(REGISTRY.tools, el.dataset.kw);
-      document.querySelector('#grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-  });
-}
-
+let HOMEVIEW = null;
+// 首页（v3.53）：8 个模块的 HTML 由构建期写进 index.html；从别的页面 SPA 回首页时容器是空的，
+// 这里取 /assets/data/home.json 再调同一个 homeSections() 重画——输出与静态页逐字相同。
 async function renderHome() {
   const reg = await loadRegistry();
   await loadI18n();
   applyStaticText();
   setView('home');
   document.title = LANG === 'en' ? 'ToolHub · Local-first open-source tools' : SITE;
-  // /?q= 必须真能筛出结果：它是首页 SearchAction 的落地页。
-  // 不另写一份筛选，填进两个搜索框，renderGrid 自然读到。
-  const q0 = new URLSearchParams(location.search).get('q');
-  if (q0) {
-    $('#search').value = q0;
-    const heroBox = document.getElementById('hero-search');
-    if (heroBox) heroBox.value = q0;
-  }
   $('#foot-count').textContent =
     LANG === 'en'
       ? `${reg.counts.local + reg.counts.dir} ${t('tools curated', 'footerCount')}`
       : `已收录 ${reg.counts.local + reg.counts.dir} 个工具`;
-  renderHeroStats(reg);
   renderNavActive('/');
   const res = await loadResources();
   const evals = await loadEvaluations();
-  renderRouteCards(reg, res, evals);
   PALETTE.items = buildPaletteItems(reg, res, evals);
-  await renderResPreview();
-  renderTasks();
-  renderFeatured(reg.tools);
-  // 教程栏是构建期写死的，app.js 不重画，但 SPA 链接要补绑一次：这里直接写 onclick、
-  // 没有事件委托，不绑就变成整页刷新，滚动位置与筛选状态全丢。
-  // 范围取整个推荐区——右栏标题上「全部 24 篇教程 →」也在外面那层。
-  bindSpaLinks('#featured-section');
-  renderRecent(reg.tools);
-  renderChips(reg.categories);
-  renderFilterbar();
-  renderGrid(reg.tools, $('#search').value);
+  const stat = document.getElementById('home-hero-stats');
+  if (stat && !stat.firstElementChild) {
+    try {
+      const [d, m] = await Promise.all([
+        fetch('/assets/data/home.json').then((r) => r.json()),
+        HOMEVIEW || (HOMEVIEW = import('/assets/lib/home-view.js')),
+      ]);
+      const sec = m.homeSections(d);
+      Object.keys(sec).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = sec[id];
+      });
+    } catch (e) {
+      /* 数据或模块没取到：保留空容器，不阻塞首页其余交互 */
+    }
+  }
+  bindSpaLinks('#view-home');
+  applyBilingual();
   renderCompareBar();
 }
 
@@ -1554,52 +973,6 @@ function renderNavActive(path) {
   };
   const key = map[path] || '';
   $$('#main-nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === key));
-}
-
-// 首页资源精选（3 个合集卡片）
-async function renderResPreview() {
-  const box = document.getElementById('res-preview');
-  if (!box) return;
-  const res = await loadResources();
-  const list = (res.collections || []).slice(0, 3);
-  if (!list.length) {
-    box.style.display = 'none';
-    return;
-  }
-  box.style.display = '';
-  // 合集标题的英文放在 i18n.json 的 res 里，不往 resources.json 塞第二份正文。
-  const resEn = (I18N && I18N.res) || {};
-  document.getElementById('res-preview-grid').innerHTML = list
-    .map((c) => {
-      const loc = LANG === 'en' && resEn[c.slug] ? resEn[c.slug] : c;
-      return `<a class="res-preview-card" href="/resources/${c.slug}/">
-        <span class="rp-title">${loc.title}</span>
-        <span class="rp-desc">${loc.desc}</span>
-        <span class="rp-count">${c.items.length} ${t('个来源 →', 'sourcesUnit')}</span>
-      </a>`;
-    })
-    .join('');
-  applyBilingual();
-}
-
-function renderHeroStats(reg) {
-  // Hero 标题与副标题（双语）。v3.9：标题从两行长句压成一行短语，
-  // 数字不再单独占一行统计条，而是并进入口卡（见 renderRouteCards）。
-  const h1 = document.querySelector('.hero h1');
-  if (h1) h1.textContent = t('能本地跑的，都在你电脑上跑', 'heroTitle1');
-  const hp = document.querySelector('.hero p');
-  if (hp) hp.textContent = t('140 个工具，70 个断网也能用。要联网的，先告诉你会传什么。', 'heroDesc');
-
-  const btn = $('#random-btn');
-  if (btn) {
-    btn.title = t('随机发现一个工具', 'random');
-    btn.textContent = t('随便看看', 'random');
-    btn.onclick = () => {
-      const pool = reg.tools.filter((x) => x.runtime !== 'link');
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      if (pick) navigate('/tools/' + pick.id + '/');
-    };
-  }
 }
 
 /* ---------- 工具页（v3.3 拆为独立模块，按需加载） ----------
@@ -1659,6 +1032,7 @@ function ensureCss(href) {
   return pending;
 }
 const PAGE_CSS = {
+  tools: '/assets/style.tools.css',
   ai: '/assets/style.ai.css',
   // v3.44：四个 AI 子页共用一片 CSS；键要逐个写，否则直达没样式。
   'ai-matrix': '/assets/style.ai.css',
@@ -1712,7 +1086,12 @@ function route() {
     return navigate('/', true);
   }
   const p = location.pathname.replace(/\/+$/, '') || '/';
-  if (p === '/') return renderHome();
+  if (p === '/') {
+    // v3.53：/?q= 是首页 SearchAction 的落点；首页不再有工具网格，转给工具箱页真筛（q 参数保留）。
+    const q = (new URLSearchParams(location.search).get('q') || '').trim();
+    if (q) return navigate('/tools/?q=' + encodeURIComponent(q), true);
+    return renderHome();
+  }
   const tool = p.match(/^\/tools\/([\w-]+)$/);
   if (tool) return openTool(tool[1]);
   // /tools 是全部工具清单页（v3.14）。它是导航「工具」与首页入口卡的落地页，
@@ -1747,11 +1126,11 @@ function route() {
   return renderHome();
 }
 
-$('#search').addEventListener('input', () => {
-  if (REGISTRY) {
-    curPage = 1; // 改了关键词就从第一页看起
-    renderFeatured(REGISTRY.tools);
-    renderGrid(REGISTRY.tools, $('#search').value);
+// /tools/ 之外的页面没有工具网格：顶栏搜索回车直接去工具箱筛；/tools/ 上的输入由 tools-page.js 接管。
+$('#search').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && REGISTRY && !document.getElementById('grid')) {
+    const q = $('#search').value.trim();
+    navigate('/tools/' + (q ? '?q=' + encodeURIComponent(q) : ''));
   }
 });
 // 头部输入框收起后，这里换成「打开命令面板」——它搜全站。
@@ -1779,10 +1158,12 @@ document.addEventListener('keydown', (e) => {
     else openPalette();
   }
   if (e.key === 'Escape' && (document.activeElement === $('#search') || document.activeElement === $('#hero-search'))) {
-    // 两个框共用一份筛选状态（hero 会镜像进 #search），清的时候一起清，否则会剩下一半
-    ['#search', '#hero-search'].forEach((s) => { const el = $(s); if (el) el.value = ''; });
+    // 首页大框会镜像进 #search；清空后发一次 input，让当前所在页的监听方（home 的直达条 / 工具箱网格）自己复位
+    const heroActive = document.activeElement === $('#hero-search');
+    ['#search', '#hero-search'].forEach((q) => { const el = $(q); if (el) el.value = ''; });
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    if (REGISTRY) { curPage = 1; renderFeatured(REGISTRY.tools); renderGrid(REGISTRY.tools, ''); }
+    const src = heroActive ? $('#hero-search') : $('#search');
+    if (src && REGISTRY) src.dispatchEvent(new Event('input'));
   }
 });
 
@@ -1889,7 +1270,7 @@ bindPasteRoute(document.getElementById('palette-input'), document.querySelector(
   const hero = document.getElementById('hero-search');
   if (!hero) return;
   // 快捷键提示已经做成输入框右侧的键帽，文案里不再重复一遍
-  hero.placeholder = document.documentElement.lang === 'en' ? 'Search tools or resources' : '搜索工具或资源';
+  hero.placeholder = document.documentElement.lang === 'en' ? 'Search tools, resources, guides or deals' : '搜索工具、资源、教程或优惠';
 })();
 document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -1951,33 +1332,28 @@ function scheduleHeroIntent(raw) {
 
 (function bindHeroSearch() {
   const heroInput = document.getElementById('hero-search');
-  if (heroInput) {
-    heroInput.addEventListener('input', () => {
-      const v = heroInput.value;
-      $('#search').value = v;
-      scheduleHeroIntent(v);
-      if (REGISTRY) {
-        curPage = 1; // 首页唯一输入框：改字就回第一页
-        renderFeatured(REGISTRY.tools);
-        renderGrid(REGISTRY.tools, v);
+  if (!heroInput) return;
+  // 首页不再有工具网格：输入时只做「也许你要」直达条；回车去 /tools/?q= 交给工具箱页筛。
+  heroInput.addEventListener('input', () => {
+    const v = heroInput.value;
+    const s = $('#search');
+    if (s) s.value = v;
+    scheduleHeroIntent(v);
+  });
+  heroInput.addEventListener('keydown', async (e) => {
+    if (e.key !== 'Enter') return;
+    const q = heroInput.value.trim();
+    if (q.length >= 4) {
+      const mod = await ensureIntent();
+      const hit = mod && mod.parseIntent(q);
+      if (hit) {
+        hideHeroIntent();
+        navigate(mod.intentUrl(hit));
+        return;
       }
-    });
-    heroInput.addEventListener('keydown', async (e) => {
-      if (e.key !== 'Enter') return;
-      // 像句子就按意图直达工具（参数已预填），否则回到列表继续浏览
-      const q = heroInput.value.trim();
-      if (q.length >= 4) {
-        const mod = await ensureIntent();
-        const hit = mod && mod.parseIntent(q);
-        if (hit) {
-          hideHeroIntent();
-          navigate(mod.intentUrl(hit));
-          return;
-        }
-      }
-      document.getElementById('grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }
+    }
+    navigate('/tools/' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  });
 })();
 
 // SW + PWA：beforeinstallprompt 要极早捕获（否则被丢弃），存全局给 /offline/。

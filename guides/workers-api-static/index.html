@@ -149,82 +149,45 @@ npx wrangler dev</code></pre><p>它会起一个本地服务，访问 http://loca
 if (request.method === &#39;OPTIONS&#39;) return new Response(null, { status: 204, headers: CORS });</code></pre><p>不要写 *。写死自己的域名，这样别的站就算拿到地址也不能在浏览器里替你发请求。</p><p>如果以后要做登录，跨域 cookie 会被浏览器的第三方 cookie 策略拦（Safari 默认拦，Chrome 也在收紧）。那时候要么把 API 挪到同一个域（用 Worker 同时托管静态资源），要么改用 Authorization 头带 token。这是「先子域、后同域」的迁移点，一开始就该知道。</p></li><li><b>数据存哪：KV 与 D1 的分工</b><p>KV 适合「读多写少、按 key 取」：配置、开关、缓存、短链。写入每天 1000 次的上限，不适合记事件流。</p><p>D1 是 SQLite，适合按时间查询和聚合：事件、订阅、留言。免费额度是每天 500 万行读、10 万行写、总共 5GB。</p><p>建表并绑定：</p><pre><code>npx wrangler d1 create toolhub
 npx wrangler d1 execute toolhub --remote --file=./schema.sql</code></pre><p>wrangler.toml 里加上 binding 之后，代码里就是 env.DB。注意 D1 的读取额度按扫描行数算——没建索引的查询会很快把额度吃光，时间字段上一定要有索引。</p></li><li><b>密钥不进代码，开关能关掉一切</b><p>任何 token、webhook 地址都不能写在 Worker 源码里（源码会进 git，也可能被读）。用 secret：</p><pre><code>npx wrangler secret put MAIL_WEBHOOK</code></pre><p>然后在代码里读 env.MAIL_WEBHOOK。本地调试时用 .dev.vars（记得加进 .gitignore）。</p><p>再留一个总开关：环境变量 API_ENABLED=off 时所有写接口直接返回 204 不落库。出事时改一个变量、等十几秒生效，比回滚一次部署快得多。这个开关应该在第一天就有，不是出事之后再加。</p></li><li><b>观测：最少要知道「有没有人用、有没有报错」</b><p>免费版有每天 20 万条日志。最少做两件事：</p><p>1. 每个请求打一行结构化日志（时间、路径、状态码、耗时），出问题时能 grep。
 2. 在 Worker 里 catch 住所有异常，返回 500 的同时把错误信息打进日志——不要让它静默失败。</p><pre><code>try { /* 业务 */ } catch (e) { console.error(&#39;api_error&#39;, url.pathname, e.message); return new Response(null, { status: 500 }); }</code></pre><p>再加一条外部探活：Uptime Kuma 或任意监控，每分钟 GET 一次 /api/ping，失败三次告警。没有这条的话，API 挂了几天你都不知道——前端通常会 catch 掉错误，页面照常显示，功能静默失效。</p></li></ol><h2 class="res-group-title">翻车了怎么办</h2><ul class="guide-fallback"><li>workers.dev 打不开：这是预期行为，不是配置错。绑自定义域，用 curl 从外网验证。</li><li>预检请求 403：OPTIONS 分支没写，或者 CORS 头没带上。抓一次 Network 面板里的 OPTIONS 请求，看响应头有没有 access-control-allow-origin。</li><li>D1 报 no such table：本地建的表没同步到远端。加 --remote 重新执行 schema，或者用 wrangler d1 migrations apply。</li><li>突然开始 500：先在 Cloudflare 后台看实时日志，注意免费版的 CPU 时间是每次 10ms——在请求里同步处理大文件或做重计算会超时，逻辑要移到前端或拆成多次请求。</li><li>想完全回退：把前端的 API 地址清空、开关关掉，站点立刻回到纯静态；Worker 不删也不会影响访问。</li></ul><h2 class="res-group-title">容易踩的坑</h2><div class="res-item"><div class="res-item-head"><b>把 API 地址写死成 workers.dev</b></div><div class="res-item-note">开发时它好用，上线后国内用户全部超时，而你在本地测不出来。第一天就绑自定义域，并且用手机流量测一次。</div></div><div class="res-item"><div class="res-item-head"><b>CORS 写 *</b></div><div class="res-item-note">看起来最省事，等于允许任何网站用访客的浏览器调用你的接口。限流是按你账号的额度算的，别人可以拿它当免费后端。写死来源域名，多一个域就多一行。</div></div><div class="res-item"><div class="res-item-head"><b>在 Worker 里做重活</b></div><div class="res-item-note">免费版每次调用只有 10ms CPU 时间（网络等待不计）。图片处理、大文件解析、复杂加密都会超时。这些活要么放前端（浏览器算力免费），要么放到有独立超时的服务里。</div></div><div class="res-item"><div class="res-item-head"><b>没有开关，也没有探活</b></div><div class="res-item-note">前端 catch 掉了错误、页面看着一切正常，而接口已经挂了三天。这不是假设——静默失败是这类架构最常见的事故形态。开关 + 探活，两样加起来不到二十行代码。</div></div><h2 class="res-group-title">这篇里用到的站内工具</h2><div class="related-row"><a class="related-chip" href="/tools/http-code/">HTTP 状态码速查 →</a><a class="related-chip" href="/tools/json-format/">JSON 格式化 →</a><a class="related-chip" href="/tools/base64-url/">Base64 / URL 编解码 →</a><a class="related-chip" href="/tools/url-kit/">URL 解析构造 →</a></div><h2 class="res-group-title">参考链接</h2><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://developers.cloudflare.com/workers/" target="_blank" rel="noopener nofollow">Cloudflare Workers 文档</a></div><div class="res-item-note">路由、绑定、部署的官方说明</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://developers.cloudflare.com/workers/platform/pricing/" target="_blank" rel="noopener nofollow">Workers 定价与免费额度</a></div><div class="res-item-note">10 万请求/天与 CPU 时间的准确口径</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://developers.cloudflare.com/d1/" target="_blank" rel="noopener nofollow">D1 文档</a></div><div class="res-item-note">建表、migrations、查询限制</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://developers.cloudflare.com/workers/wrangler/configuration/" target="_blank" rel="noopener nofollow">wrangler 配置参考</a></div><div class="res-item-note">bindings 与自定义域的写法</div></div><h2 class="res-group-title">常见问题</h2><div class="res-item"><div class="res-item-head"><b>这和把整站迁到 Cloudflare 比，哪个好？</b></div><div class="res-item-note">看你要做什么。只加一两个接口，独立 Worker 改动最小、可回滚；要做登录、要同域 cookie、要页面和 API 一起发布，整站放 Worker（静态资源 + API 同一份部署）更干净。两者成本几乎一样——静态资源请求在 Worker 上也是免费不限量。区别是运维复杂度：一个域名还是两个域名，一次部署还是两次。</div></div><div class="res-item"><div class="res-item-head"><b>国内访问真的没问题吗？</b></div><div class="res-item-note">绑了自定义域之后，访问路径是「用户 → 你的域名 → Cloudflare 边缘」，这个域名是通的。但 Cloudflare 的部分 IP 段在国内质量不稳定，晚高峰可能变慢，且免费版没有中国大陆节点（需要企业版 + 备案）。如果主要用户在国内且对速度敏感，建议实测：用手机流量和几个不同运营商各跑一次。</div></div><div class="res-item"><div class="res-item-head"><b>免费的 10 万次请求够用吗？</b></div><div class="res-item-note">按每天 3000 个访客、每人触发 2 次接口调用算，一天 6000 次，是额度的 6%。真正的风险不是正常流量，是被人刷——所以来源白名单、字段体积上限、以及按 IP 或会话的简单限流要一起做。免费额度是按账号算的，被打满时所有 Worker 一起不可用。</div></div><div class="res-item"><div class="res-item-head"><b>需要备案吗？</b></div><div class="res-item-note">服务器在境外（Cloudflare 边缘）时，通常不涉及国内 ICP 备案；但如果用国内 CDN 或国内主机做源站，就需要。这一点以服务商的实际要求为准，别照抄别人的经验——它跟着接入方式和机房位置变。</div></div><p class="guide-untested">这一篇没有实测：内容按官方文档与公开资料整理，本站没有在同一台机器上跑完整流程。你跑过的话，欢迎在<a href="/submit/">投稿</a>里贴结果，带上机器与版本，下一版会把它挂到这篇的开头。</p><div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div></div>
-    <!-- 首页 -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
     <section id="view-home">
-      <div class="home-intro">
       <div class="hero">
-        <h1 data-zh="用好 AI，省下时间和钱" data-en="Get more done with AI, for less time and money">用好 AI，省下时间和钱</h1>
-        <p data-zh="精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。" data-en="Picked AI tools, step-by-step guides, free resources and verified deals — and anything that can run locally stays on your device.">精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。</p>
+        <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
+        <p data-zh="AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。" data-en="AI tools, open resources, step-by-step guides and verified deals — conditions, evidence and where data goes, all labelled. Anything that runs locally stays on your device.">AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。</p>
         <div class="hero-search-wrap">
           <div class="hs-field">
-            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <input id="hero-search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索工具、资源、教程或优惠" data-zh-placeholder="搜索工具、资源、教程或优惠" data-en-placeholder="Search tools, resources, guides or deals" role="searchbox" />
             <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
           </div>
-          <div class="hero-search-hint">
-            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
-            <a class="hero-deal-link" href="/deals/?view=featured" data-zh="9 条已核实优惠 →" data-en="9 verified deals →">9 条已核实优惠 →</a>
-            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
-          </div>
-          <!-- v3.50：场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，
-               学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心——没有一处是为了这一行新建的空页。 -->
-          <nav class="hero-quick" aria-label="场景快捷入口">
-            <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
-            <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
-            <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
-            <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
-          </nav>
-          <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标注核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标注核实状态与条件</p>
         </div>
+        <!-- 场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心。 -->
+        <nav class="hero-quick" aria-label="场景快捷入口">
+          <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
+          <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
+          <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
+          <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
+        </nav>
+        <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标核实状态与条件</p>
+        <p class="hero-stats" id="home-hero-stats"></p>
       </div>
 
-      <div class="route-cards" id="route-cards"></div>
-      </div>
+      <div class="hm hm--updates" id="home-updates"></div>
+      <div class="hm hm--picks" id="home-picks"></div>
+      <div class="hm hm--ai" id="home-ai"></div>
+      <div class="hm hm--routes" id="home-routes"></div>
+      <div class="hm hm--deals" id="home-deals"></div>
+      <div class="hm hm--res" id="home-res"></div>
+      <div class="hm hm--toolbox" id="home-toolbox"></div>
 
-
-      <div class="featured-section" id="featured-section" style="">
-        <div class="fc fc--tools">
-          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
-          <div class="featured-list" id="featured-grid"></div>
-        </div>
-        <div class="fc fc--guides">
-          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
-          <div class="guide-list" id="home-guides"></div>
-        </div>
-      </div>
-
-      <div class="res-preview" id="res-preview" style="">
-        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
-        <div class="res-preview-grid" id="res-preview-grid"></div>
-      </div>
-
-      <div class="task-row" id="task-row"></div>
-      <div class="chips" id="chips"></div>
-      <div class="filterbar" id="filterbar"></div>
-      <div class="recent-row" id="recent-row" style="display:none"></div>
-      <div class="grid" id="grid"></div>
-      <div class="pager" id="pager"></div>
-
-      <div class="trust-section">
-        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+      <div class="trust-section" id="home-trust">
+        <div class="section-title"><span data-zh="为什么可信" data-en="Why it is trustworthy">为什么可信</span><em data-zh="标了日期、条件和证据，才敢让你照着做" data-en="Dates, conditions and evidence on everything we ask you to act on">标了日期、条件和证据，才敢让你照着做</em></div>
         <div class="trust-strip">
-          <div class="ts-stat">
-            <b>0</b>
-            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
-          </div>
-          <div>
-            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
-            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
-          </div>
-          <div>
-            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
-            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
-          </div>
-          <div>
-            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
-            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
-          </div>
+          <div><b data-zh="本地不上传" data-en="Local tools never upload">本地不上传</b><span data-zh="标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。" data-en="Tools marked local process files in your browser; tools marked online say who receives what.">标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。</span></div>
+          <div><b data-zh="无账号体系" data-en="No accounts">无账号体系</b><span data-zh="不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。" data-en="No sign-up, no email, no profiling; favourites and usage stay on this device.">不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a></div>
+          <div><b data-zh="标条件与证据" data-en="Conditions and evidence">标条件与证据</b><span data-zh="优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。" data-en="Deals list conditions, sources and verification date; guides mark lab tests or say untested.">优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。</span></div>
+          <div><b data-zh="数据年龄自曝" data-en="Data age on the page">数据年龄自曝</b><span data-zh="优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。" data-en="Deals, picks and the AI matrix show their data date; stale rows say so.">优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。</span></div>
         </div>
-        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+        <p class="trust-note"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked local; tools marked online open third-party sites under their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
       </div>
     </section>
 

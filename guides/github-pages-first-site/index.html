@@ -115,82 +115,45 @@
 &lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;我的第一个网站&lt;/title&gt;&lt;/head&gt;
 &lt;body&gt;&lt;h1&gt;你好，这是我的第一个网站&lt;/h1&gt;&lt;p&gt;用 GitHub Pages 免费发布。&lt;/p&gt;&lt;/body&gt;
 &lt;/html&gt;</code></pre><p>然后拉到页面下方，Commit changes（提交更改）区域不用改，直接点绿色的 Commit changes 按钮。成功后文件列表里出现 index.html。术语解释：index.html 是网站首页的固定文件名，浏览器打开网址时默认找的就是它；Commit（提交）就是把这次改动存成一个版本，之后随时能找回。</p></li><li><b>打开 Pages 开关</b><p>点仓库名下方的 Settings（设置）标签页。在左侧菜单找到 Code, planning, and automation 这一组，点里面的 Pages。（若界面分组名略有不同，以 Pages 为准。）页面上方 Build and deployment（构建与部署）下面，Source（来源）选 Deploy from a branch（从分支部署）。Branch（分支）那里选 main，右边文件夹选 /(root)（根目录），点 Save（保存）。术语解释：分支（branch）是仓库里的一条文件线，默认就叫 main；/(root) 意思是网站文件放在仓库最外层，不用进子文件夹。</p></li><li><b>等几分钟，打开你的网址</b><p>保存后页面上方会出现一行提示：Your site is live at https://你的用户名.github.io/仓库名/（你的网站已上线）。点这个链接打开，看到你写的页面就成功了。做完可把网址生成二维码印在名片上（ToolHub 的二维码生成工具）。如果点开是 404（找不到页面），先别慌：第一，确认文件名是 index.html 且在仓库根目录；第二，确认第 4 步的分支选的是 main；第三，等一等——官方说明改动后最多 10 分钟才生效，刷新几次或换个浏览器再试。</p></li><li><b>改一行字，验证它真的会更新</b><p>回到仓库，点开 index.html 文件，再点右上角的铅笔图标（Edit，编辑）。改一行字，比如把标题改成你的名字，拉到下方点 Commit changes。等几分钟后刷新你的网址，看到新标题，就说明你已经掌握了“改文件 → 自动发布”的完整循环。以后想换内容，重复这一步就行。</p></li><li><b>（可选）把仓库改名，做成个人主页</b><p>如果你想让地址更短，可以把仓库名改成 你的用户名.github.io（比如用户名是 xiaoming，仓库名就叫 xiaoming.github.io）。改法：Settings → General → Repository name → Rename（重命名）。改完后网址变成 https://你的用户名.github.io/，不用再带仓库名。注意：改名后旧地址会失效，已经分享出去的链接要更新；而且一个账号只能有一个这样的“用户主页”仓库。术语解释：这种叫用户主页（user site），一个账号一个；前面做的叫项目主页（project site），一个仓库一个，可以有无数个。</p></li></ol><h2 class="res-group-title">翻车了怎么办</h2><ul class="guide-fallback"><li>打开是 404：先确认文件名是 index.html（不是 index.htm、不是 Index.html，大小写敏感），且放在仓库根目录；再确认 Settings → Pages 里分支是 main、文件夹是 /(root)；最后等满 10 分钟再刷新。</li><li>页面还是旧内容：构建需要几分钟；按 Ctrl+F5（Mac 是 Command+Shift+R）强制刷新，绕开浏览器缓存。</li><li>Settings 里找不到 Pages：仓库必须是 Public（公开）；私有仓库开 Pages 要付费版——个人仓库需 Pro，组织仓库需 Team 及以上，免费账号不行。</li><li>想删掉网站：Settings → Pages → 把 Source 改回 None（不部署），或直接删除仓库。</li></ul><h2 class="res-group-title">容易踩的坑</h2><div class="res-item"><div class="res-item-head"><b>仓库名用了中文或空格</b></div><div class="res-item-note">仓库名会直接出现在网址里，中文和空格会变成一串百分号编码，又长又难看。只用小写字母、数字和连字符。</div></div><div class="res-item"><div class="res-item-head"><b>把 Pages 当成动态服务器</b></div><div class="res-item-note">Pages 只托管静态文件（HTML、CSS、JavaScript、图片），跑不了 PHP、Python、数据库，也不能收表单、做登录。想做这些要另外找后端服务，Pages 本身免费但能力边界就在这里。</div></div><div class="res-item"><div class="res-item-head"><b>公开仓库里放了隐私内容</b></div><div class="res-item-note">Public 仓库人人可见：别放密码、密钥、身份证号、手机号。只放愿意公开的东西。</div></div><div class="res-item"><div class="res-item-head"><b>一个账号的网站数没概念</b></div><div class="res-item-note">一个仓库对应一个网站，但一个账号可以建很多个仓库，也就是很多个网站。只有 用户名.github.io 那个是特殊的个人主页，一个账号只能有一个。</div></div><h2 class="res-group-title">这篇里用到的站内工具</h2><div class="related-row"><a class="related-chip" href="/tools/qrcode/">二维码生成 →</a></div><h2 class="res-group-title">参考链接</h2><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://docs.github.com/en/pages/quickstart" target="_blank" rel="noopener nofollow">GitHub Pages 快速上手（官方）</a></div><div class="res-item-note">从建仓库到上线，官方原版步骤</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits" target="_blank" rel="noopener nofollow">GitHub Pages 限额（官方）</a></div><div class="res-item-note">网站大小、流量、构建次数的官方数字</div></div><h2 class="res-group-title">常见问题</h2><div class="res-item"><div class="res-item-head"><b>真的全程免费吗？有什么限额？</b></div><div class="res-item-note">免费账号的公开仓库开 Pages 不花钱。官方限额（以官网为准）：发布后的网站不大于 1 GB，仓库建议不大于 1 GB，每月流量软限额 100 GB，每小时构建软限额 10 次（用 GitHub Actions 部署的不计这 10 次）。个人主页和作品站离这些上限远得很。</div></div><div class="res-item"><div class="res-item-head"><b>网站能用来做网店或接单吗？</b></div><div class="res-item-note">不行。GitHub 明确说明 Pages 不适合、也不允许用作在线商店、电商或主要面向商业交易的网站。个人主页、作品集、博客、文档站是它的正确用途。</div></div><div class="res-item"><div class="res-item-head"><b>改了文件多久能看到？</b></div><div class="res-item-note">官方说明最多 10 分钟，通常几分钟。一直不变就按 Ctrl+F5 强制刷新，或检查是不是改错了文件。</div></div><div class="res-item"><div class="res-item-head"><b>以后想换个好看的主题怎么办？</b></div><div class="res-item-note">GitHub Pages 内置 Jekyll 主题，在仓库里加一个 _config.yml 文件写一行 theme: jekyll-theme-minimal 就能换——但只对 Markdown 页面生效，本篇的纯 HTML index.html 不受它影响。这是进阶玩法，先把这篇跑通再说。</div></div><p class="guide-untested">这一篇没有实测：内容按官方文档与公开资料整理，本站没有在同一台机器上跑完整流程。你跑过的话，欢迎在<a href="/submit/">投稿</a>里贴结果，带上机器与版本，下一版会把它挂到这篇的开头。</p><div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div></div>
-    <!-- 首页 -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
     <section id="view-home">
-      <div class="home-intro">
       <div class="hero">
-        <h1 data-zh="用好 AI，省下时间和钱" data-en="Get more done with AI, for less time and money">用好 AI，省下时间和钱</h1>
-        <p data-zh="精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。" data-en="Picked AI tools, step-by-step guides, free resources and verified deals — and anything that can run locally stays on your device.">精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。</p>
+        <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
+        <p data-zh="AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。" data-en="AI tools, open resources, step-by-step guides and verified deals — conditions, evidence and where data goes, all labelled. Anything that runs locally stays on your device.">AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。</p>
         <div class="hero-search-wrap">
           <div class="hs-field">
-            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <input id="hero-search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索工具、资源、教程或优惠" data-zh-placeholder="搜索工具、资源、教程或优惠" data-en-placeholder="Search tools, resources, guides or deals" role="searchbox" />
             <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
           </div>
-          <div class="hero-search-hint">
-            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
-            <a class="hero-deal-link" href="/deals/?view=featured" data-zh="9 条已核实优惠 →" data-en="9 verified deals →">9 条已核实优惠 →</a>
-            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
-          </div>
-          <!-- v3.50：场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，
-               学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心——没有一处是为了这一行新建的空页。 -->
-          <nav class="hero-quick" aria-label="场景快捷入口">
-            <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
-            <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
-            <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
-            <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
-          </nav>
-          <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标注核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标注核实状态与条件</p>
         </div>
+        <!-- 场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心。 -->
+        <nav class="hero-quick" aria-label="场景快捷入口">
+          <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
+          <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
+          <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
+          <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
+        </nav>
+        <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标核实状态与条件</p>
+        <p class="hero-stats" id="home-hero-stats"></p>
       </div>
 
-      <div class="route-cards" id="route-cards"></div>
-      </div>
+      <div class="hm hm--updates" id="home-updates"></div>
+      <div class="hm hm--picks" id="home-picks"></div>
+      <div class="hm hm--ai" id="home-ai"></div>
+      <div class="hm hm--routes" id="home-routes"></div>
+      <div class="hm hm--deals" id="home-deals"></div>
+      <div class="hm hm--res" id="home-res"></div>
+      <div class="hm hm--toolbox" id="home-toolbox"></div>
 
-
-      <div class="featured-section" id="featured-section" style="">
-        <div class="fc fc--tools">
-          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
-          <div class="featured-list" id="featured-grid"></div>
-        </div>
-        <div class="fc fc--guides">
-          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
-          <div class="guide-list" id="home-guides"></div>
-        </div>
-      </div>
-
-      <div class="res-preview" id="res-preview" style="">
-        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
-        <div class="res-preview-grid" id="res-preview-grid"></div>
-      </div>
-
-      <div class="task-row" id="task-row"></div>
-      <div class="chips" id="chips"></div>
-      <div class="filterbar" id="filterbar"></div>
-      <div class="recent-row" id="recent-row" style="display:none"></div>
-      <div class="grid" id="grid"></div>
-      <div class="pager" id="pager"></div>
-
-      <div class="trust-section">
-        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+      <div class="trust-section" id="home-trust">
+        <div class="section-title"><span data-zh="为什么可信" data-en="Why it is trustworthy">为什么可信</span><em data-zh="标了日期、条件和证据，才敢让你照着做" data-en="Dates, conditions and evidence on everything we ask you to act on">标了日期、条件和证据，才敢让你照着做</em></div>
         <div class="trust-strip">
-          <div class="ts-stat">
-            <b>0</b>
-            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
-          </div>
-          <div>
-            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
-            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
-          </div>
-          <div>
-            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
-            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
-          </div>
-          <div>
-            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
-            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
-          </div>
+          <div><b data-zh="本地不上传" data-en="Local tools never upload">本地不上传</b><span data-zh="标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。" data-en="Tools marked local process files in your browser; tools marked online say who receives what.">标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。</span></div>
+          <div><b data-zh="无账号体系" data-en="No accounts">无账号体系</b><span data-zh="不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。" data-en="No sign-up, no email, no profiling; favourites and usage stay on this device.">不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a></div>
+          <div><b data-zh="标条件与证据" data-en="Conditions and evidence">标条件与证据</b><span data-zh="优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。" data-en="Deals list conditions, sources and verification date; guides mark lab tests or say untested.">优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。</span></div>
+          <div><b data-zh="数据年龄自曝" data-en="Data age on the page">数据年龄自曝</b><span data-zh="优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。" data-en="Deals, picks and the AI matrix show their data date; stale rows say so.">优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。</span></div>
         </div>
-        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+        <p class="trust-note"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked local; tools marked online open third-party sites under their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
       </div>
     </section>
 

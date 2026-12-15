@@ -164,82 +164,45 @@ tar czf /srv/backup/stack-$(date +%F).tar.gz \
 find /srv/backup -name &#39;stack-*.tar.gz&#39; -mtime +14 -delete</code></pre><p>加执行权限，用 crontab -e 每天凌晨跑一次（cron 表达式可以用站内工具先算一遍再粘）。关键是下一步：把最近的包解到 /tmp 里，确认 vaultwarden/data 下有 db.sqlite3、memos 下有 memos_prod.db。文件在，恢复路径才成立；只看到 tar 包不算。</p></li><li><b>升级与回滚：别用 latest 赌运气</b><p>第一次装用 latest 无所谓，长期跑要改成具体版本号（比如 vaultwarden/server:1.32.7），否则某天 pull 下来一个不兼容的大版本，数据迁移一旦失败就回不去了。升级流程固定三步：</p><pre><code>docker compose pull vaultwarden
 docker compose up -d vaultwarden
 docker compose logs --tail=50 vaultwarden</code></pre><p>回滚就是把镜像 tag 改回上一个版本再 up -d。所以升级前先备份，升级后先看日志再关终端——这两件事的顺序反了，出事时就没有退路。</p></li></ol><h2 class="res-group-title">翻车了怎么办</h2><ul class="guide-fallback"><li>容器起来就退出：先看 docker compose logs 服务名。最常见是数据目录权限不对（容器内用户没有写权限），chown 一下目录再试；其次是 .env 里变量名写错，日志会明确说缺哪个。</li><li>端口被占用：docker compose ps 看有没有旧容器还在跑，或者 ss -lntp 看谁占了端口。改宿主端口（左边那个数字）比杀进程安全。</li><li>磁盘满了：docker system df 看镜像和日志占多少，docker image prune 清掉没用的镜像。日志疯长的话，在 compose 里给每个服务加 logging 的 max-size 限制。</li><li>全部推倒重来：数据都在 /opt/stack 的子目录里，删掉容器和镜像不会动数据。重新 up 之前确认那三个目录还在，就丢不了。</li></ul><h2 class="res-group-title">容易踩的坑</h2><div class="res-item"><div class="res-item-head"><b>数据没挂出来</b></div><div class="res-item-note">只写了 image 和 ports，忘了 volumes。容器删掉重建，数据一起没——而且不会有任何报错提示你。判断标准很简单：这个服务一旦删掉容器，你能不能接受数据消失？不能就必须有 volumes，并且要确认宿主机上真的出现了对应目录。</div></div><div class="res-item"><div class="res-item-head"><b>把所有端口直接开到公网</b></div><div class="res-item-note">在路由器上给 3001、5230、9090 都做端口映射，图省事。结果是扫描器几小时内就会找到它们，而这类自建服务的默认配置大多没有防爆破。正确做法是只开一个入口（反向代理 + HTTPS），其余服务只监听 127.0.0.1，或者干脆走内网穿透。</div></div><div class="res-item"><div class="res-item-head"><b>备份放在同一块盘上</b></div><div class="res-item-note">tar 包写在 /srv/backup，而 /srv 就是数据盘本身。盘坏的时候，数据和备份一起没。备份至少要落到第二块物理盘、另一台机器或对象存储，三选一，异地那一份才算数。</div></div><div class="res-item"><div class="res-item-head"><b>用 latest 长期跑生产</b></div><div class="res-item-note">latest 会在某个凌晨变成一个新大版本。数据库结构迁移是不可逆的，回滚镜像不等于回滚数据。定版本号，升级前备份，这两条能把「某天早上服务打不开」变成「某天早上多花十分钟」。</div></div><h2 class="res-group-title">这篇里用到的站内工具</h2><div class="related-row"><a class="related-chip" href="/tools/password-gen/">强密码生成 →</a><a class="related-chip" href="/tools/cron-parser/">Cron 解析 →</a><a class="related-chip" href="/tools/qrcode/">二维码生成 →</a><a class="related-chip" href="/tools/json-format/">JSON 格式化 →</a></div><h2 class="res-group-title">参考链接</h2><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://docs.docker.com/compose/compose-file/" target="_blank" rel="noopener nofollow">Docker Compose 文件参考</a></div><div class="res-item-note">每个字段的官方定义，写错时来这里对</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://github.com/dani-garcia/vaultwarden/wiki" target="_blank" rel="noopener nofollow">Vaultwarden Wiki</a></div><div class="res-item-note">反向代理、备份、注册开关都在这里</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://github.com/louislam/uptime-kuma" target="_blank" rel="noopener nofollow">Uptime Kuma</a></div><div class="res-item-note">通知渠道列表和 Docker 部署说明</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://dozzle.dev/" target="_blank" rel="noopener nofollow">Dozzle</a></div><div class="res-item-note">轻量日志面板，配置项很少</div></div><h2 class="res-group-title">常见问题</h2><div class="res-item"><div class="res-item-head"><b>没有公网 IP，也能在外面用吗？</b></div><div class="res-item-note">能。用 Cloudflare Tunnel 或 Tailscale 这类内网穿透，不需要在路由器上开端口，也不需要公网 IP。Cloudflare Tunnel 的好处是顺手给了 HTTPS 和域名，站内有一篇专门讲；Tailscale 更简单，装完就是一张虚拟内网，缺点是每台设备都要装客户端。</div></div><div class="res-item"><div class="res-item-head"><b>2GB 内存的机器真的够吗？</b></div><div class="res-item-note">五个服务全开大概 600MB–1GB，2GB 能跑但没余量，系统更新或某个服务内存泄漏时会开始用 swap，反应变慢。建议 4GB 起步。不够就先只跑 Vaultwarden 和 Uptime Kuma，这两个加起来不到 200MB。</div></div><div class="res-item"><div class="res-item-head"><b>为什么不用 NAS 自带的应用商店？</b></div><div class="res-item-note">自带商店省事，但版本通常落后几个大版本，安全补丁跟得慢，而且换 NAS 品牌时数据迁移路径不透明。Compose 的好处是这套配置在哪台 Linux 上都能跑，换机器就是拷目录 + up。两者不冲突：先在 NAS 上跑 Compose，比在商店里点安装更可控。</div></div><div class="res-item"><div class="res-item-head"><b>docker.sock 挂给 dozzle，会不会有安全风险？</b></div><div class="res-item-note">有。能读 docker.sock 就等于能看所有容器信息，只读挂载能阻止它启停容器，但仍然暴露了容器的环境变量。所以 dozzle 不要直接对公网开放，放在反代后面加一层认证，或者只在内网访问。</div></div><p class="guide-untested">这一篇没有实测：内容按官方文档与公开资料整理，本站没有在同一台机器上跑完整流程。你跑过的话，欢迎在<a href="/submit/">投稿</a>里贴结果，带上机器与版本，下一版会把它挂到这篇的开头。</p><div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div></div>
-    <!-- 首页 -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
     <section id="view-home">
-      <div class="home-intro">
       <div class="hero">
-        <h1 data-zh="用好 AI，省下时间和钱" data-en="Get more done with AI, for less time and money">用好 AI，省下时间和钱</h1>
-        <p data-zh="精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。" data-en="Picked AI tools, step-by-step guides, free resources and verified deals — and anything that can run locally stays on your device.">精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。</p>
+        <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
+        <p data-zh="AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。" data-en="AI tools, open resources, step-by-step guides and verified deals — conditions, evidence and where data goes, all labelled. Anything that runs locally stays on your device.">AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。</p>
         <div class="hero-search-wrap">
           <div class="hs-field">
-            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <input id="hero-search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索工具、资源、教程或优惠" data-zh-placeholder="搜索工具、资源、教程或优惠" data-en-placeholder="Search tools, resources, guides or deals" role="searchbox" />
             <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
           </div>
-          <div class="hero-search-hint">
-            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
-            <a class="hero-deal-link" href="/deals/?view=featured" data-zh="9 条已核实优惠 →" data-en="9 verified deals →">9 条已核实优惠 →</a>
-            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
-          </div>
-          <!-- v3.50：场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，
-               学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心——没有一处是为了这一行新建的空页。 -->
-          <nav class="hero-quick" aria-label="场景快捷入口">
-            <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
-            <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
-            <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
-            <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
-          </nav>
-          <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标注核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标注核实状态与条件</p>
         </div>
+        <!-- 场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心。 -->
+        <nav class="hero-quick" aria-label="场景快捷入口">
+          <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
+          <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
+          <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
+          <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
+        </nav>
+        <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标核实状态与条件</p>
+        <p class="hero-stats" id="home-hero-stats"></p>
       </div>
 
-      <div class="route-cards" id="route-cards"></div>
-      </div>
+      <div class="hm hm--updates" id="home-updates"></div>
+      <div class="hm hm--picks" id="home-picks"></div>
+      <div class="hm hm--ai" id="home-ai"></div>
+      <div class="hm hm--routes" id="home-routes"></div>
+      <div class="hm hm--deals" id="home-deals"></div>
+      <div class="hm hm--res" id="home-res"></div>
+      <div class="hm hm--toolbox" id="home-toolbox"></div>
 
-
-      <div class="featured-section" id="featured-section" style="">
-        <div class="fc fc--tools">
-          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
-          <div class="featured-list" id="featured-grid"></div>
-        </div>
-        <div class="fc fc--guides">
-          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
-          <div class="guide-list" id="home-guides"></div>
-        </div>
-      </div>
-
-      <div class="res-preview" id="res-preview" style="">
-        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
-        <div class="res-preview-grid" id="res-preview-grid"></div>
-      </div>
-
-      <div class="task-row" id="task-row"></div>
-      <div class="chips" id="chips"></div>
-      <div class="filterbar" id="filterbar"></div>
-      <div class="recent-row" id="recent-row" style="display:none"></div>
-      <div class="grid" id="grid"></div>
-      <div class="pager" id="pager"></div>
-
-      <div class="trust-section">
-        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+      <div class="trust-section" id="home-trust">
+        <div class="section-title"><span data-zh="为什么可信" data-en="Why it is trustworthy">为什么可信</span><em data-zh="标了日期、条件和证据，才敢让你照着做" data-en="Dates, conditions and evidence on everything we ask you to act on">标了日期、条件和证据，才敢让你照着做</em></div>
         <div class="trust-strip">
-          <div class="ts-stat">
-            <b>0</b>
-            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
-          </div>
-          <div>
-            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
-            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
-          </div>
-          <div>
-            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
-            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
-          </div>
-          <div>
-            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
-            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
-          </div>
+          <div><b data-zh="本地不上传" data-en="Local tools never upload">本地不上传</b><span data-zh="标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。" data-en="Tools marked local process files in your browser; tools marked online say who receives what.">标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。</span></div>
+          <div><b data-zh="无账号体系" data-en="No accounts">无账号体系</b><span data-zh="不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。" data-en="No sign-up, no email, no profiling; favourites and usage stay on this device.">不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a></div>
+          <div><b data-zh="标条件与证据" data-en="Conditions and evidence">标条件与证据</b><span data-zh="优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。" data-en="Deals list conditions, sources and verification date; guides mark lab tests or say untested.">优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。</span></div>
+          <div><b data-zh="数据年龄自曝" data-en="Data age on the page">数据年龄自曝</b><span data-zh="优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。" data-en="Deals, picks and the AI matrix show their data date; stale rows say so.">优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。</span></div>
         </div>
-        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+        <p class="trust-note"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked local; tools marked online open third-party sites under their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
       </div>
     </section>
 

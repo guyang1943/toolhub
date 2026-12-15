@@ -140,82 +140,45 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4</code></pre></li><li><b>提交文件到 main 分支</b><p>编辑框右上角点绿色的“Commit changes”（提交更改）。在弹出的框里直接点“Commit changes”，保持默认的“Commit directly to the main branch”（直接提交到 main 分支）不动。成功标志：页面跳回仓库主页，文件列表里多了 .github 文件夹。</p></li><li><b>去 Actions 页看第一次运行</b><p>点仓库顶部菜单里的 Actions（动作）。你会看到一条名叫“Deploy to GitHub Pages”的运行记录，旁边有个转圈的黄色圆点，表示正在跑。等一两分钟，圆点变成绿色对勾，就是部署成功了。成功标志：点进这条记录，deploy 那一步显示绿色对勾，并且能看到“Deploy to GitHub Pages”这一步输出的网址。</p></li><li><b>打开线上地址，确认更新</b><p>打开 https://你的用户名.github.io/仓库名/（把“你的用户名”和“仓库名”换成你自己的）。成功标志：页面正常打开，内容和你仓库里的一致。第一次部署后，GitHub 有时要等几分钟才生效，刚部署完打不开先等 5 分钟再刷新。</p></li><li><b>改一行字、再 push 一次，看它自己更新</b><p>在仓库里打开 index.html，点右上角的铅笔图标（编辑），随便改一行看得见的文字，比如把标题改成“你好，世界 v2”，再点“Commit changes”提交。然后去 Actions 页，会自动出现一条新的运行记录。等它变绿，刷新你的网站地址，改动就上去了。成功标志：不用你再手动点任何部署按钮，网站自己更新了——这就是“推代码即上线”。</p></li><li><b>失败了怎么办：去看日志</b><p>如果 Actions 页的记录旁边是红色叉号，点进这条记录，再点变红的那一步（比如 deploy），往下翻看日志的最后 20 行，错误原因一般就写在那里。最常见的错是 permissions 里漏了 pages: write 或 id-token: write，补上再提交一次就行。另一个常见错是文件名敲错了（比如少了开头的点），检查第 2 步的文件名。修好之后再 push 一次，Actions 会重新跑。</p></li></ol><h2 class="res-group-title">翻车了怎么办</h2><ul class="guide-fallback"><li>部署失败了，旧网站还在：一次失败的运行不会把旧站弄坏，线上还是上一次成功部署的样子，修好工作流再跑一次就行。</li><li>想回到手动发布：去 Settings → Pages，把 Source 改回“Deploy from a branch”，再删掉 .github/workflows/deploy.yml 这个文件，自动部署就停用了。</li><li>只想临时停用：去 Actions 页点左边的工作流名字，再点右上角三个点，选“Disable workflow”（停用工作流），想用时再启用。</li></ul><h2 class="res-group-title">容易踩的坑</h2><div class="res-item"><div class="res-item-head"><b>permissions 里漏了 pages: write 或 id-token: write</b></div><div class="res-item-note">这是新手最常见的报错。没有这两个权限，deploy 那一步会报权限错误。照抄第 3 步的 permissions 三行，一个都不能少。</div></div><div class="res-item"><div class="res-item-head"><b>动作版本号会变</b></div><div class="res-item-note">checkout@v6、deploy-pages@v4 这种 @v 后面的数字是版本号，官方会更新。照抄本文时如果报错，先去官方部署教程核对最新版本号，不要自己猜一个数字填上去。</div></div><div class="res-item"><div class="res-item-head"><b>私有仓库有免费分钟数上限</b></div><div class="res-item-note">公开仓库的 Actions 用标准运行器是免费不限量的。私有仓库在免费账号下每月有 2000 分钟免费额度（Linux 等值分钟；Windows/macOS 消耗更快），用完当月就停了——但新账号默认有 0 元消费上限，不会偷偷扣费。个人小站一次部署只要 1 分钟左右，2000 分钟完全够用。</div></div><div class="res-item"><div class="res-item-head"><b>在别的分支上 push 不会部署</b></div><div class="res-item-note">第 3 步的工作流只监听 main 分支的 push。你在别的分支上改东西，Actions 不会跑，也不会上线。确认自己提交到了 main 分支。</div></div><h2 class="res-group-title">参考链接</h2><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://docs.github.com/en/get-started/start-your-journey/deploying-your-website-automatically" target="_blank" rel="noopener nofollow">GitHub 官方：用 Actions 自动部署网站</a></div><div class="res-item-note">第 3 步工作流的出处，版本号以这里为准</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener nofollow">GitHub 官方：配置 Pages 发布源</a></div><div class="res-item-note">第 1 步的官方说明，Source 选 GitHub Actions</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://docs.github.com/en/billing/concepts/product-billing/github-actions" target="_blank" rel="noopener nofollow">GitHub 官方：Actions 计费</a></div><div class="res-item-note">免费额度：公开仓库免费，私有仓库免费账号每月 2000 分钟</div></div><h2 class="res-group-title">常见问题</h2><div class="res-item"><div class="res-item-head"><b>每次 push 都要等多久才能看到更新？</b></div><div class="res-item-note">一般 1 到 3 分钟。去 Actions 页看运行记录变绿就是部署完了，刷新网站地址就能看到。刚部署完有时要再等几分钟才生效。</div></div><div class="res-item"><div class="res-item-head"><b>公开仓库的 Actions 真的无限免费吗？</b></div><div class="res-item-note">用标准运行器（比如 ubuntu-latest）是的，免费且不限量。但“超大运行器”（更大配置的机器）是要收费的，个人小站用默认的 ubuntu-latest 就行，不要去改 runs-on。</div></div><div class="res-item"><div class="res-item-head"><b>能不能定时自动跑，而不是每次 push 才跑？</b></div><div class="res-item-note">能。把第 3 步里的 on 那一段改成定时触发（on.schedule），比如每天凌晨跑一次。写法以 GitHub 官方文档为准，本篇先掌握 push 触发就够了。</div></div><div class="res-item"><div class="res-item-head"><b>和直接从分支发布（Deploy from a branch）有什么区别？</b></div><div class="res-item-note">分支发布是把仓库里的文件原样发出去，适合纯静态页面。Actions 发布是先“构建”再发布，适合需要构建步骤的网站（比如要先跑个生成命令）。本系列的静态小站两种都能用，Actions 的好处是流程可控、出错有日志。</div></div><div class="res-item"><div class="res-item-head"><b>GitHub Pages 免费站有什么容量限制？</b></div><div class="res-item-note">已发布的网站不能超过 1GB，具体限制以 GitHub 官方文档为准。个人小站一般只有几 MB，离上限很远，不用担心。</div></div><p class="guide-untested">这一篇没有实测：内容按官方文档与公开资料整理，本站没有在同一台机器上跑完整流程。你跑过的话，欢迎在<a href="/submit/">投稿</a>里贴结果，带上机器与版本，下一版会把它挂到这篇的开头。</p><div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div></div>
-    <!-- 首页 -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
     <section id="view-home">
-      <div class="home-intro">
       <div class="hero">
-        <h1 data-zh="用好 AI，省下时间和钱" data-en="Get more done with AI, for less time and money">用好 AI，省下时间和钱</h1>
-        <p data-zh="精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。" data-en="Picked AI tools, step-by-step guides, free resources and verified deals — and anything that can run locally stays on your device.">精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。</p>
+        <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
+        <p data-zh="AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。" data-en="AI tools, open resources, step-by-step guides and verified deals — conditions, evidence and where data goes, all labelled. Anything that runs locally stays on your device.">AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。</p>
         <div class="hero-search-wrap">
           <div class="hs-field">
-            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <input id="hero-search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索工具、资源、教程或优惠" data-zh-placeholder="搜索工具、资源、教程或优惠" data-en-placeholder="Search tools, resources, guides or deals" role="searchbox" />
             <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
           </div>
-          <div class="hero-search-hint">
-            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
-            <a class="hero-deal-link" href="/deals/?view=featured" data-zh="9 条已核实优惠 →" data-en="9 verified deals →">9 条已核实优惠 →</a>
-            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
-          </div>
-          <!-- v3.50：场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，
-               学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心——没有一处是为了这一行新建的空页。 -->
-          <nav class="hero-quick" aria-label="场景快捷入口">
-            <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
-            <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
-            <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
-            <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
-          </nav>
-          <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标注核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标注核实状态与条件</p>
         </div>
+        <!-- 场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心。 -->
+        <nav class="hero-quick" aria-label="场景快捷入口">
+          <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
+          <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
+          <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
+          <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
+        </nav>
+        <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标核实状态与条件</p>
+        <p class="hero-stats" id="home-hero-stats"></p>
       </div>
 
-      <div class="route-cards" id="route-cards"></div>
-      </div>
+      <div class="hm hm--updates" id="home-updates"></div>
+      <div class="hm hm--picks" id="home-picks"></div>
+      <div class="hm hm--ai" id="home-ai"></div>
+      <div class="hm hm--routes" id="home-routes"></div>
+      <div class="hm hm--deals" id="home-deals"></div>
+      <div class="hm hm--res" id="home-res"></div>
+      <div class="hm hm--toolbox" id="home-toolbox"></div>
 
-
-      <div class="featured-section" id="featured-section" style="">
-        <div class="fc fc--tools">
-          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
-          <div class="featured-list" id="featured-grid"></div>
-        </div>
-        <div class="fc fc--guides">
-          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
-          <div class="guide-list" id="home-guides"></div>
-        </div>
-      </div>
-
-      <div class="res-preview" id="res-preview" style="">
-        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
-        <div class="res-preview-grid" id="res-preview-grid"></div>
-      </div>
-
-      <div class="task-row" id="task-row"></div>
-      <div class="chips" id="chips"></div>
-      <div class="filterbar" id="filterbar"></div>
-      <div class="recent-row" id="recent-row" style="display:none"></div>
-      <div class="grid" id="grid"></div>
-      <div class="pager" id="pager"></div>
-
-      <div class="trust-section">
-        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+      <div class="trust-section" id="home-trust">
+        <div class="section-title"><span data-zh="为什么可信" data-en="Why it is trustworthy">为什么可信</span><em data-zh="标了日期、条件和证据，才敢让你照着做" data-en="Dates, conditions and evidence on everything we ask you to act on">标了日期、条件和证据，才敢让你照着做</em></div>
         <div class="trust-strip">
-          <div class="ts-stat">
-            <b>0</b>
-            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
-          </div>
-          <div>
-            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
-            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
-          </div>
-          <div>
-            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
-            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
-          </div>
-          <div>
-            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
-            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
-          </div>
+          <div><b data-zh="本地不上传" data-en="Local tools never upload">本地不上传</b><span data-zh="标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。" data-en="Tools marked local process files in your browser; tools marked online say who receives what.">标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。</span></div>
+          <div><b data-zh="无账号体系" data-en="No accounts">无账号体系</b><span data-zh="不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。" data-en="No sign-up, no email, no profiling; favourites and usage stay on this device.">不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a></div>
+          <div><b data-zh="标条件与证据" data-en="Conditions and evidence">标条件与证据</b><span data-zh="优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。" data-en="Deals list conditions, sources and verification date; guides mark lab tests or say untested.">优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。</span></div>
+          <div><b data-zh="数据年龄自曝" data-en="Data age on the page">数据年龄自曝</b><span data-zh="优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。" data-en="Deals, picks and the AI matrix show their data date; stale rows say so.">优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。</span></div>
         </div>
-        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+        <p class="trust-note"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked local; tools marked online open third-party sites under their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
       </div>
     </section>
 

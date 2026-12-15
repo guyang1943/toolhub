@@ -120,82 +120,45 @@ sudo systemctl enable --now syncthing@$USER</code></pre><p>然后打开 http://�
   | xargs -0 sha256sum | sort | uniq -w64 -d</code></pre><p>站内的文件哈希工具可以在浏览器里对单个文件算，适合抽查。批量清理前务必先备份——去重脚本写错一个参数就是批量删除，没有撤销。</p></li><li><b>在外面也能看：虚拟内网，不开端口</b><p>不要在路由器上给 Syncthing 或 SMB 开端口。用 Tailscale：</p><pre><code>curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up</code></pre><p>装完这台机器会拿到一个 100.x 开头的虚拟内网地址。手机装同一个客户端、登录同一账号，就能在 4G 下直接访问 http://100.x.x.x:8384，或者在手机文件管理器里挂 SMB。没有公网 IP、没有端口映射、没有暴露面——扫描器根本看不到这台机器。</p></li><li><b>备份：第二块盘，加上「能不能恢复」的验证</b><p>同步不是备份。手机误删会在几秒内同步到服务器，所以你还需要一份不会被同步改写的副本。最省事的做法是第二块盘 + rsync：</p><pre><code>rsync -a --delete /srv/photos/ /srv/backup/photos/
 smartctl -H /dev/sda</code></pre><p>注意 --delete 只在「备份盘的目标目录」上生效，源和目标写反就是灾难。smartctl 每季度看一次，出现 FAILED 或重映射扇区增长就换盘——硬盘坏之前通常有征兆，只是没人看。</p></li></ol><h2 class="res-group-title">翻车了怎么办</h2><ul class="guide-fallback"><li>手机连不上服务器：先在同一个 Wi-Fi 下用浏览器打开 http://主机IP:8384 确认服务活着；再看防火墙（ufw status）是否放行 8384 和 22000；最后检查两台设备的文件夹 ID 是否完全一致。</li><li>同步了但看不到文件：检查「仅接收」模式下对方是否还在传输，Web 界面里会显示进度。卡在 99% 通常是某个大视频的权限或磁盘空间问题。</li><li>硬盘挂载失败：dmesg | tail 看内核报错。文件系统损坏时先 umount 再做 fsck，不要在挂载状态下修。数据重要的话，先把盘接到另一台机器上只读拷贝一遍再动手。</li><li>手机端耗电明显：把同步限制为「仅充电时」和「仅 Wi-Fi」，这两个开关能解决大部分耗电投诉。</li></ul><h2 class="res-group-title">容易踩的坑</h2><div class="res-item"><div class="res-item-head"><b>把同步当成备份</b></div><div class="res-item-note">同步是「两边一样」，包括一样地被删掉。误删、勒索软件加密、脚本写错，都会在几秒内同步到每一台设备。备份必须是「只增不改」的副本：另一块盘、另一个目录、或者对象存储。</div></div><div class="res-item"><div class="res-item-head"><b>用 /dev/sda 写 fstab</b></div><div class="res-item-note">盘符由内核枚举顺序决定，插一块新硬盘或改一次 BIOS 启动顺序就可能变。写错的结果轻则开机进紧急模式，重则挂载到错误的盘上。UUID 不会变，这是唯一正确的写法。</div></div><div class="res-item"><div class="res-item-head"><b>iOS 上期待全自动</b></div><div class="res-item-note">iOS 不允许第三方应用在后台长期访问相册，所以「自动同步」在 iPhone 上做不到真正无感。要么定期手动导出，要么留一台 Android 设备或旧 iPhone 在家当同步端。先接受这个限制，再选方案，不然会在工具之间来回换。</div></div><div class="res-item"><div class="res-item-head"><b>只在局域网里能用，就以为够了</b></div><div class="res-item-note">照片服务器最大的价值在于「很多年后还打得开」。如果它只在家里的路由器后面，那么搬家换网络、路由器重置、IP 变更都会让它消失。把访问方式（Tailscale）和发现方式（固定 IP + 记号）一起写下来，贴在机器上。</div></div><h2 class="res-group-title">这篇里用到的站内工具</h2><div class="related-row"><a class="related-chip" href="/tools/file-hash/">文件哈希校验 →</a><a class="related-chip" href="/tools/image-info/">图片信息 →</a><a class="related-chip" href="/tools/exif-strip/">照片元数据剥离 →</a><a class="related-chip" href="/tools/qrcode/">二维码生成 →</a></div><h2 class="res-group-title">参考链接</h2><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://docs.syncthing.net/" target="_blank" rel="noopener nofollow">Syncthing 官方文档</a></div><div class="res-item-note">文件夹类型（仅发送/仅接收）的准确含义</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://tailscale.com/kb/1017/install" target="_blank" rel="noopener nofollow">Tailscale 快速开始</a></div><div class="res-item-note">各平台安装与虚拟内网说明</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://immich.app/" target="_blank" rel="noopener nofollow">Immich</a></div><div class="res-item-note">想要相册界面时看这个，自带人脸聚类</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://www.smartmontools.org/" target="_blank" rel="noopener nofollow">smartmontools</a></div><div class="res-item-note">硬盘健康检查工具的官方说明</div></div><h2 class="res-group-title">常见问题</h2><div class="res-item"><div class="res-item-head"><b>一定要用 Linux 吗？Windows 行不行？</b></div><div class="res-item-note">行。Windows 上装 Syncthing 一样能用，照片放在 D 盘。但 Windows 自动更新会重启、休眠会断同步、盘符会变，长期 24 小时跑没有 Linux 稳。如果这台机器只干这一件事，装 Linux 更省心；如果还想当日常电脑用，Windows 也能接受，记得关掉自动休眠。</div></div><div class="res-item"><div class="res-item-head"><b>手机照片备份完，能删掉手机里的吗？</b></div><div class="res-item-note">确认两件事再删：服务器上能看到原图（不是缩略图）、并且备份盘上也有了一份。然后建议先删一小批试试，确认恢复路径可用（从服务器拷回手机能打开），再批量清理。手机空间不够时，优先删视频，照片留着更省事。</div></div><div class="res-item"><div class="res-item-head"><b>照片要不要按人脸/地点分类？</b></div><div class="res-item-note">想要的话有现成的：Immich 提供类似 Google 相册的界面和人脸聚类，可以跑在同一台机器上。代价是它吃内存和 CPU（人脸识别首次扫描会比较久），并且它的数据库也需要一起备份。先把「照片不丢」做扎实，再考虑加界面。</div></div><div class="res-item"><div class="res-item-head"><b>旧笔记本的电池会不会鼓包？</b></div><div class="res-item-note">长期插电确实有风险，尤其是老机器。处理办法：把电池拆下来（如果可拆），或者用 BIOS 里的电池保护模式（限制充到 60%）。放在通风处、别垫在布上，每季度摸一下底面温度。这类机器当服务器，散热比性能更值得关心。</div></div><p class="guide-untested">这一篇没有实测：内容按官方文档与公开资料整理，本站没有在同一台机器上跑完整流程。你跑过的话，欢迎在<a href="/submit/">投稿</a>里贴结果，带上机器与版本，下一版会把它挂到这篇的开头。</p><div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div></div>
-    <!-- 首页 -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
     <section id="view-home">
-      <div class="home-intro">
       <div class="hero">
-        <h1 data-zh="用好 AI，省下时间和钱" data-en="Get more done with AI, for less time and money">用好 AI，省下时间和钱</h1>
-        <p data-zh="精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。" data-en="Picked AI tools, step-by-step guides, free resources and verified deals — and anything that can run locally stays on your device.">精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。</p>
+        <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
+        <p data-zh="AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。" data-en="AI tools, open resources, step-by-step guides and verified deals — conditions, evidence and where data goes, all labelled. Anything that runs locally stays on your device.">AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。</p>
         <div class="hero-search-wrap">
           <div class="hs-field">
-            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <input id="hero-search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索工具、资源、教程或优惠" data-zh-placeholder="搜索工具、资源、教程或优惠" data-en-placeholder="Search tools, resources, guides or deals" role="searchbox" />
             <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
           </div>
-          <div class="hero-search-hint">
-            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
-            <a class="hero-deal-link" href="/deals/?view=featured" data-zh="9 条已核实优惠 →" data-en="9 verified deals →">9 条已核实优惠 →</a>
-            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
-          </div>
-          <!-- v3.50：场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，
-               学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心——没有一处是为了这一行新建的空页。 -->
-          <nav class="hero-quick" aria-label="场景快捷入口">
-            <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
-            <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
-            <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
-            <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
-          </nav>
-          <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标注核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标注核实状态与条件</p>
         </div>
+        <!-- 场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心。 -->
+        <nav class="hero-quick" aria-label="场景快捷入口">
+          <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
+          <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
+          <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
+          <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
+        </nav>
+        <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标核实状态与条件</p>
+        <p class="hero-stats" id="home-hero-stats"></p>
       </div>
 
-      <div class="route-cards" id="route-cards"></div>
-      </div>
+      <div class="hm hm--updates" id="home-updates"></div>
+      <div class="hm hm--picks" id="home-picks"></div>
+      <div class="hm hm--ai" id="home-ai"></div>
+      <div class="hm hm--routes" id="home-routes"></div>
+      <div class="hm hm--deals" id="home-deals"></div>
+      <div class="hm hm--res" id="home-res"></div>
+      <div class="hm hm--toolbox" id="home-toolbox"></div>
 
-
-      <div class="featured-section" id="featured-section" style="">
-        <div class="fc fc--tools">
-          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
-          <div class="featured-list" id="featured-grid"></div>
-        </div>
-        <div class="fc fc--guides">
-          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
-          <div class="guide-list" id="home-guides"></div>
-        </div>
-      </div>
-
-      <div class="res-preview" id="res-preview" style="">
-        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
-        <div class="res-preview-grid" id="res-preview-grid"></div>
-      </div>
-
-      <div class="task-row" id="task-row"></div>
-      <div class="chips" id="chips"></div>
-      <div class="filterbar" id="filterbar"></div>
-      <div class="recent-row" id="recent-row" style="display:none"></div>
-      <div class="grid" id="grid"></div>
-      <div class="pager" id="pager"></div>
-
-      <div class="trust-section">
-        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+      <div class="trust-section" id="home-trust">
+        <div class="section-title"><span data-zh="为什么可信" data-en="Why it is trustworthy">为什么可信</span><em data-zh="标了日期、条件和证据，才敢让你照着做" data-en="Dates, conditions and evidence on everything we ask you to act on">标了日期、条件和证据，才敢让你照着做</em></div>
         <div class="trust-strip">
-          <div class="ts-stat">
-            <b>0</b>
-            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
-          </div>
-          <div>
-            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
-            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
-          </div>
-          <div>
-            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
-            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
-          </div>
-          <div>
-            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
-            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
-          </div>
+          <div><b data-zh="本地不上传" data-en="Local tools never upload">本地不上传</b><span data-zh="标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。" data-en="Tools marked local process files in your browser; tools marked online say who receives what.">标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。</span></div>
+          <div><b data-zh="无账号体系" data-en="No accounts">无账号体系</b><span data-zh="不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。" data-en="No sign-up, no email, no profiling; favourites and usage stay on this device.">不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a></div>
+          <div><b data-zh="标条件与证据" data-en="Conditions and evidence">标条件与证据</b><span data-zh="优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。" data-en="Deals list conditions, sources and verification date; guides mark lab tests or say untested.">优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。</span></div>
+          <div><b data-zh="数据年龄自曝" data-en="Data age on the page">数据年龄自曝</b><span data-zh="优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。" data-en="Deals, picks and the AI matrix show their data date; stale rows say so.">优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。</span></div>
         </div>
-        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+        <p class="trust-note"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked local; tools marked online open third-party sites under their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
       </div>
     </section>
 
