@@ -115,6 +115,9 @@ export function buildSw({ quiet = false } = {}) {
     // v3.46：精选页的数据。它不在首屏也不在启动数据里（正文几千字，只有打开那一页才需要），
     // 但离线时必须能取到——这一页的全部内容就在这份文件里，缺了就是一页「没取到」。
     '/picks.json',
+    // v3.53：首页 8 个模块的数据（从既有数据推导的摘要，约 7 KB）。它不进首屏启动数据
+    //（perf-budget 的 bootData 不含它），但离线装好后从工具页 SPA 回首页要取它，所以进 CORE。
+    '/assets/data/home.json',
     // 注意：v3.48 的优惠库数据（assets/data/deals.json，194 KB）**不在这里**。
     // 它属于「完整离线包」那一档（assets/data/ 目录扫描会收它），不进 install 的 CORE——
     // 一个优惠库的 194 KB 不该让每个只开首页的人也下。
