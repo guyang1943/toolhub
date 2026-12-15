@@ -113,82 +113,45 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>硬盘整数分区计算器</h1><p>算出 NTFS / FAT32 下显示整数 GB 分区时该填的精确 MB 值</p><h2>关于硬盘整数分区计算器</h2><p>在 Windows 磁盘管理、DiskPart 或第三方分区软件里新建分区时，容量是按 MB 填写的，可分区完成、格式化之后，「此电脑」里显示的往往不是整数，而是 99.9 GB 这类零头。原因是文件系统要占用一部分空间保存引导记录、FAT 表、MFT 等结构信息，直接按 1GB=1024MB 相乘填进去就会少显示约 0.1GB；NTFS 还要按柱面对齐，误差来源不一样。硬盘整数分区计算器就是帮你反推这件事：只要填一个想要显示的整数 GB 容量，选择 NTFS 或 FAT32，就能得到在分区工具里应输入的精确 MB 数值，NTFS 按 7.84423828125 MB 一个柱面对齐向上取整，FAT32 采用 1024×G+4×(G−1) 的经典补偿公式。结果同时给出 10GB 到 2000GB 共 21 档常用容量对照表，并高亮你所填的容量，还支持一次填写多个容量批量查询，可复制或导出成文本带到装机现场。全程在浏览器本地计算，不联网、不上传任何数据。</p><h2>使用步骤</h2><ol><li>在「想显示的整数容量（GB）」填入你希望系统里严格显示的整数，例如 100。若想一次规划多个分区，可在「批量容量」里用逗号或空格分隔写上 120, 500, 1000。</li><li>在「文件系统格式」选择「两种都要」「只要 NTFS」或「只要 FAT32」。两种格式公式不同，别混用；不确定就选「两种都要」。</li><li>点击「计算应填 MB」，顶部结果卡会给出应填的纯数字 MB 值（例如 100GB 的 NTFS 是 102407、FAT32 是 102796），把这个数字直接粘进磁盘管理的「简单卷大小(MB)」即可。</li><li>需要查常用容量时直接看下方对照表；需要带去装机现场，可用「复制结果」或「下载」导出完整的 MB 对照表文本。</li></ol><h2>常见错误</h2><h3>把结果里的数字带逗号或单位一起粘进去</h3><p>结果卡里的 102,407 只是方便阅读的千分位写法，分区工具只接受纯数字，请复制下面标注的「纯数字」102407，不要带逗号、空格或 MB。</p><h3>NTFS 和 FAT32 的补偿值混用</h3><p>两种格式公式完全不同，FAT32 的补偿量随容量线性增长（100GB 多补 396MB），NTFS 是按柱面向上取整（100GB 只多 7MB）。选错格式会得到明显偏大的分区。</p><h3>拿大容量 FAT32 值去 Windows 磁盘管理格式化</h3><p>Windows 图形界面一般限制 FAT32 单分区不超过 32GB。超过这个容量的 FAT32 数值只是公式理论值，请改用 NTFS 或 exFAT，或用支持大 FAT32 的第三方工具。</p><h3>把标称容量当成整数分区目标</h3><p>标称 1TB 不等于系统里的 1024GB 或 931GB。本工具算的是「让系统显示某个整数 GB」，与厂商标称容量无关，别把两者混为一谈。</p><h2>常见问题</h2><h3>为什么直接填 1024×G 显示不出整数 GB？</h3><p>分区工具按 MB 设容量，而文件系统会在分区里占用一部分空间存放引导记录、FAT 表或 MFT 等结构信息；系统显示的可用容量因此略小于 1024×G，100GB 填 102400 MB 往往只显示 99.9 GB，需要额外补偿几 MB 到几百 MB。</p><h3>NTFS 和 FAT32 的公式分别是什么？</h3><p>NTFS 按柱面对齐：1 柱面 = 512B×255 磁头×63 扇区 = 7.84423828125 MB，柱面数取 ceil(1024×G÷C)，应填 MB = ceil(柱面数×C)。FAT32 用经典经验公式 1024×G + 4×(G−1)，即每 GB 额外补 4MB、首 GB 不计。例如 100GB：NTFS 102407 MB，FAT32 102796 MB。</p><h3>FAT32 能分 500GB 这么大的区吗？</h3><p>不建议。Windows 磁盘管理图形界面通常只能把 FAT32 格式化到 32GB 以内，工具里大于 32GB 的 FAT32 数值是按公式算出的理论值，主要供 DiskPart 或第三方分区工具参考。大分区建议用 NTFS 或 exFAT（exFAT 一般直接填 1024×G MB）。</p><h3>算出来的值填进去，显示还是差 1–2 MB 正常吗？</h3><p>正常。GPT/MBR 分区表、4K 对齐、不同分区软件的取整策略都会带来几 MB 差异；这些公式针对的是 Windows 磁盘管理「新建简单卷」的经典场景，属于经验值而非绝对标准。以实际显示为准微调即可。</p><h3>标称 1TB 的硬盘为什么只显示 931GB？</h3><p>厂商按 1000 进制标称（1TB=1000GB），系统按 1024 进制计算，1TB 在系统里约 931GB。这是容量单位口径差异，和本工具解决的「文件系统占用导致显示零头」是两件事；本工具算的是让显示值成为整数所需的 MB 输入。</p><h3>这个工具会改动我的磁盘吗？数据安全吗？</h3><p>不会。它只做纯数值计算，不读取、不写入也不格式化任何磁盘。全部计算在浏览器本地完成，不联网、不上传数据，断网也能用。</p><p>来源：内置实现 · 纯浏览器计算（无第三方依赖） · License: MIT · 分类：<a href="/categories/productivity/">效率</a></p><h2>相关阅读</h2><ul><li><a href="/tools/timestamp/">时间戳转换</a> —— Unix 时间戳与可读时间互转，多时区支持</li><li><a href="/tools/password-gen/">强密码生成</a> —— crypto 安全随机源生成强密码，本机生成不上传</li><li><a href="/tools/tax-calc/">个税计算器</a> —— 工资薪金个税按累计预扣法逐月计算，含专项附加扣除与全年预测</li><li><a href="/tools/pairdrop/">PairDrop</a> —— 同类第三方工具（官方在线版）</li><li><a href="/tools/localsend/">LocalSend</a> —— 同类第三方工具（官方在线版）</li><li><a href="/categories/productivity/">全部效率类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-    <!-- 首页 -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
     <section id="view-home">
-      <div class="home-intro">
       <div class="hero">
-        <h1 data-zh="用好 AI，省下时间和钱" data-en="Get more done with AI, for less time and money">用好 AI，省下时间和钱</h1>
-        <p data-zh="精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。" data-en="Picked AI tools, step-by-step guides, free resources and verified deals — and anything that can run locally stays on your device.">精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。</p>
+        <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
+        <p data-zh="AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。" data-en="AI tools, open resources, step-by-step guides and verified deals — conditions, evidence and where data goes, all labelled. Anything that runs locally stays on your device.">AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。</p>
         <div class="hero-search-wrap">
           <div class="hs-field">
-            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <input id="hero-search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索工具、资源、教程或优惠" data-zh-placeholder="搜索工具、资源、教程或优惠" data-en-placeholder="Search tools, resources, guides or deals" role="searchbox" />
             <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
           </div>
-          <div class="hero-search-hint">
-            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
-            <a class="hero-deal-link" href="/deals/?view=featured" data-zh="9 条已核实优惠 →" data-en="9 verified deals →">9 条已核实优惠 →</a>
-            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
-          </div>
-          <!-- v3.50：场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，
-               学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心——没有一处是为了这一行新建的空页。 -->
-          <nav class="hero-quick" aria-label="场景快捷入口">
-            <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
-            <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
-            <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
-            <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
-          </nav>
-          <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标注核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标注核实状态与条件</p>
         </div>
+        <!-- 场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心。 -->
+        <nav class="hero-quick" aria-label="场景快捷入口">
+          <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
+          <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
+          <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
+          <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
+        </nav>
+        <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标核实状态与条件</p>
+        <p class="hero-stats" id="home-hero-stats"></p>
       </div>
 
-      <div class="route-cards" id="route-cards"></div>
-      </div>
+      <div class="hm hm--updates" id="home-updates"></div>
+      <div class="hm hm--picks" id="home-picks"></div>
+      <div class="hm hm--ai" id="home-ai"></div>
+      <div class="hm hm--routes" id="home-routes"></div>
+      <div class="hm hm--deals" id="home-deals"></div>
+      <div class="hm hm--res" id="home-res"></div>
+      <div class="hm hm--toolbox" id="home-toolbox"></div>
 
-
-      <div class="featured-section" id="featured-section" style="">
-        <div class="fc fc--tools">
-          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
-          <div class="featured-list" id="featured-grid"></div>
-        </div>
-        <div class="fc fc--guides">
-          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
-          <div class="guide-list" id="home-guides"></div>
-        </div>
-      </div>
-
-      <div class="res-preview" id="res-preview" style="">
-        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
-        <div class="res-preview-grid" id="res-preview-grid"></div>
-      </div>
-
-      <div class="task-row" id="task-row"></div>
-      <div class="chips" id="chips"></div>
-      <div class="filterbar" id="filterbar"></div>
-      <div class="recent-row" id="recent-row" style="display:none"></div>
-      <div class="grid" id="grid"></div>
-      <div class="pager" id="pager"></div>
-
-      <div class="trust-section">
-        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+      <div class="trust-section" id="home-trust">
+        <div class="section-title"><span data-zh="为什么可信" data-en="Why it is trustworthy">为什么可信</span><em data-zh="标了日期、条件和证据，才敢让你照着做" data-en="Dates, conditions and evidence on everything we ask you to act on">标了日期、条件和证据，才敢让你照着做</em></div>
         <div class="trust-strip">
-          <div class="ts-stat">
-            <b>0</b>
-            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
-          </div>
-          <div>
-            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
-            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
-          </div>
-          <div>
-            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
-            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
-          </div>
-          <div>
-            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
-            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
-          </div>
+          <div><b data-zh="本地不上传" data-en="Local tools never upload">本地不上传</b><span data-zh="标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。" data-en="Tools marked local process files in your browser; tools marked online say who receives what.">标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。</span></div>
+          <div><b data-zh="无账号体系" data-en="No accounts">无账号体系</b><span data-zh="不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。" data-en="No sign-up, no email, no profiling; favourites and usage stay on this device.">不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a></div>
+          <div><b data-zh="标条件与证据" data-en="Conditions and evidence">标条件与证据</b><span data-zh="优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。" data-en="Deals list conditions, sources and verification date; guides mark lab tests or say untested.">优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。</span></div>
+          <div><b data-zh="数据年龄自曝" data-en="Data age on the page">数据年龄自曝</b><span data-zh="优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。" data-en="Deals, picks and the AI matrix show their data date; stale rows say so.">优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。</span></div>
         </div>
-        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+        <p class="trust-note"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked local; tools marked online open third-party sites under their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
       </div>
     </section>
 

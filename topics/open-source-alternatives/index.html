@@ -110,82 +110,45 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>开源替代品清单</h1><p>不花钱、不注册、数据在自己手里——主流付费软件的开源平替都在这</p><h2>专题说明</h2><p>很多常用软件都有能打的开源替代：Notion 有 AFFiNE、AirDrop 有 LocalSend、Audition 有 AudioMass、各种「在线转换网站」有本地运行的 Vert。选开源替代品的核心判断标准只有两个：数据是否留在自己手里，停止维护了你能不能自己跑起来。下面按「笔记白板 / 文件传输 / 音视频处理 / 隐私工具」四类列出，全部点开即用。</p><h2>包含工具（按建议顺序）</h2><ol><li>AFFiNE</li><li>Excalidraw</li><li>LocalSend</li><li>PairDrop</li><li>AudioMass</li><li>BentoPDF</li><li>PrivateBin</li><li>Vert</li></ol><h2>常见问题</h2><h3>怎么判断一个开源项目靠不靠谱</h3><p>看四点：最近一次提交（超过一年动的谨慎）、Issue 响应速度、License 是否允许商用、有没有自己的部署文档。star 数只能参考，刷票项目不少。</p><h3>开源软件一定免费吗</h3><p>软件免费，但服务不一定：自托管要服务器成本，部分项目是「开源核心 + 付费增值」模式（open-core）。用之前看官网的 pricing 页，别想当然。</p><p><a href="/topics/">← 全部专题</a></p></div>
-    <!-- 首页 -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
     <section id="view-home">
-      <div class="home-intro">
       <div class="hero">
-        <h1 data-zh="用好 AI，省下时间和钱" data-en="Get more done with AI, for less time and money">用好 AI，省下时间和钱</h1>
-        <p data-zh="精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。" data-en="Picked AI tools, step-by-step guides, free resources and verified deals — and anything that can run locally stays on your device.">精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。</p>
+        <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
+        <p data-zh="AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。" data-en="AI tools, open resources, step-by-step guides and verified deals — conditions, evidence and where data goes, all labelled. Anything that runs locally stays on your device.">AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。</p>
         <div class="hero-search-wrap">
           <div class="hs-field">
-            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <input id="hero-search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索工具、资源、教程或优惠" data-zh-placeholder="搜索工具、资源、教程或优惠" data-en-placeholder="Search tools, resources, guides or deals" role="searchbox" />
             <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
           </div>
-          <div class="hero-search-hint">
-            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
-            <a class="hero-deal-link" href="/deals/?view=featured" data-zh="9 条已核实优惠 →" data-en="9 verified deals →">9 条已核实优惠 →</a>
-            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
-          </div>
-          <!-- v3.50：场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，
-               学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心——没有一处是为了这一行新建的空页。 -->
-          <nav class="hero-quick" aria-label="场景快捷入口">
-            <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
-            <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
-            <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
-            <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
-          </nav>
-          <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标注核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标注核实状态与条件</p>
         </div>
+        <!-- 场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心。 -->
+        <nav class="hero-quick" aria-label="场景快捷入口">
+          <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
+          <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
+          <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
+          <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
+        </nav>
+        <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标核实状态与条件</p>
+        <p class="hero-stats" id="home-hero-stats"></p>
       </div>
 
-      <div class="route-cards" id="route-cards"></div>
-      </div>
+      <div class="hm hm--updates" id="home-updates"></div>
+      <div class="hm hm--picks" id="home-picks"></div>
+      <div class="hm hm--ai" id="home-ai"></div>
+      <div class="hm hm--routes" id="home-routes"></div>
+      <div class="hm hm--deals" id="home-deals"></div>
+      <div class="hm hm--res" id="home-res"></div>
+      <div class="hm hm--toolbox" id="home-toolbox"></div>
 
-
-      <div class="featured-section" id="featured-section" style="">
-        <div class="fc fc--tools">
-          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
-          <div class="featured-list" id="featured-grid"></div>
-        </div>
-        <div class="fc fc--guides">
-          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
-          <div class="guide-list" id="home-guides"></div>
-        </div>
-      </div>
-
-      <div class="res-preview" id="res-preview" style="">
-        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
-        <div class="res-preview-grid" id="res-preview-grid"></div>
-      </div>
-
-      <div class="task-row" id="task-row"></div>
-      <div class="chips" id="chips"></div>
-      <div class="filterbar" id="filterbar"></div>
-      <div class="recent-row" id="recent-row" style="display:none"></div>
-      <div class="grid" id="grid"></div>
-      <div class="pager" id="pager"></div>
-
-      <div class="trust-section">
-        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+      <div class="trust-section" id="home-trust">
+        <div class="section-title"><span data-zh="为什么可信" data-en="Why it is trustworthy">为什么可信</span><em data-zh="标了日期、条件和证据，才敢让你照着做" data-en="Dates, conditions and evidence on everything we ask you to act on">标了日期、条件和证据，才敢让你照着做</em></div>
         <div class="trust-strip">
-          <div class="ts-stat">
-            <b>0</b>
-            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
-          </div>
-          <div>
-            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
-            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
-          </div>
-          <div>
-            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
-            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
-          </div>
-          <div>
-            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
-            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
-          </div>
+          <div><b data-zh="本地不上传" data-en="Local tools never upload">本地不上传</b><span data-zh="标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。" data-en="Tools marked local process files in your browser; tools marked online say who receives what.">标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。</span></div>
+          <div><b data-zh="无账号体系" data-en="No accounts">无账号体系</b><span data-zh="不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。" data-en="No sign-up, no email, no profiling; favourites and usage stay on this device.">不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a></div>
+          <div><b data-zh="标条件与证据" data-en="Conditions and evidence">标条件与证据</b><span data-zh="优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。" data-en="Deals list conditions, sources and verification date; guides mark lab tests or say untested.">优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。</span></div>
+          <div><b data-zh="数据年龄自曝" data-en="Data age on the page">数据年龄自曝</b><span data-zh="优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。" data-en="Deals, picks and the AI matrix show their data date; stale rows say so.">优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。</span></div>
         </div>
-        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+        <p class="trust-note"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked local; tools marked online open third-party sites under their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
       </div>
     </section>
 

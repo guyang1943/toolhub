@@ -1,0 +1,421 @@
+{
+  "updated": "2026-12-14",
+  "counts": {
+    "tools": 144,
+    "local": 74,
+    "resources": 64,
+    "collections": 8,
+    "guides": 30,
+    "dealsVerified": 9,
+    "dealsLive": 240,
+    "dealsPending": 205,
+    "dealsRisk": 140
+  },
+  "updates": [
+    {
+      "zh": "优惠库更新 2026-12-14 · 在库 240 条（已核实 9）",
+      "en": "Deals updated 2026-12-14 · 240 live (9 verified)",
+      "date": "2026-12-14",
+      "href": "/deals/",
+      "spa": true
+    },
+    {
+      "zh": "每周精选第 1 期 · 2026-11-29",
+      "en": "Weekly picks #1 · 2026-11-29",
+      "date": "2026-11-29",
+      "href": "/picks/",
+      "spa": true
+    },
+    {
+      "zh": "教程实测 4/30 篇 · 最近 2026-12-07",
+      "en": "Guides lab-tested 4/30 · latest 2026-12-07",
+      "date": "2026-12-07",
+      "href": "/guides/",
+      "spa": true
+    },
+    {
+      "zh": "AI 能力矩阵核查 2026-11-28",
+      "en": "AI capability matrix checked 2026-11-28",
+      "date": "2026-11-28",
+      "href": "/ai/matrix/",
+      "spa": true
+    }
+  ],
+  "picks": [
+    {
+      "title": "Get a free domain for your first year",
+      "sub": "其他 · 付费折扣",
+      "why": "注册年度网站套餐可获一个自定义域名免费一年",
+      "who": "只限：需注册年度网站计费套餐；在注册或转用符合条件的网站套餐后一年内可领取",
+      "cost": "免费 1 年自定义域名 · 期限：截止未注明",
+      "ev": "verified",
+      "evZh": "已核实 2026-12-12",
+      "evEn": "Verified 2026-12-12",
+      "date": "2026-12-12",
+      "href": "/deals/?view=featured",
+      "spa": true,
+      "tagZh": "已核实优惠",
+      "tagEn": "Verified deal",
+      "kind": "deal"
+    },
+    {
+      "title": "把一堆乱 CSV 洗成一张能用的表",
+      "sub": "编码乱码、表头不一致、日期三种格式、还要多表合并——按顺序洗一遍，比在 Excel 里手改快十倍。",
+      "why": "顺序错了会白干。先改日期再修编码，日期格式的判断会因为乱码而失效，改完还得重来一遍。",
+      "who": "图片与文档 · 入门 · 约 35 分钟",
+      "cost": "免费 · 前置 3 项 · 风险低",
+      "ev": "tested",
+      "evZh": "实测 2026-12-07",
+      "evEn": "Tested 2026-12-07",
+      "date": "2026-12-07",
+      "href": "/guides/csv-clean-merge/",
+      "spa": true,
+      "tagZh": "实测教程",
+      "tagEn": "Tested guide",
+      "kind": "guide"
+    },
+    {
+      "title": "linkding",
+      "sub": "替掉 浏览器自带的收藏夹同步 / Pocket 类稍后读",
+      "why": "一个容器带 SQLite 就能起，标签与全文快照可以分开选；导入 Netscape 书签文件即完成迁移，浏览器扩展点一下就存。",
+      "who": "收藏夹里躺着几百条再也没打开过的人",
+      "cost": "MIT 授权 · 一个容器",
+      "ev": "picks",
+      "evZh": "编辑精选 2026-11-29",
+      "evEn": "Editor's pick 2026-11-29",
+      "date": "2026-11-29",
+      "href": "/picks/#n1",
+      "spa": false,
+      "tagZh": "每周精选",
+      "tagEn": "Weekly pick",
+      "kind": "pick"
+    },
+    {
+      "title": "让 AI 读你自己的资料（本机检索，不上传）",
+      "sub": "一份 200 页的 PDF 别整本塞进上下文——先切块、建索引，只把命中的几段交给模型。",
+      "why": "整本塞上下文，模型的注意力会摊薄：几百页里找一条约定，它经常答得似是而非。",
+      "who": "AI 与效率 · 中等 · 约 45 分钟",
+      "cost": "免费 · 前置 4 项 · 风险低",
+      "ev": "tested",
+      "evZh": "实测 2026-12-07",
+      "evEn": "Tested 2026-12-07",
+      "date": "2026-12-07",
+      "href": "/guides/ai-local-rag/",
+      "spa": true,
+      "tagZh": "实测教程",
+      "tagEn": "Tested guide",
+      "kind": "guide"
+    },
+    {
+      "title": "Squarespace 免费域名首年",
+      "sub": "其他 · 付费折扣",
+      "why": "注册 Squarespace 年付网站套餐，可获一个自定义域名免费 1 年",
+      "who": "只限：需注册年付网站套餐；须在注册或切换至符合资格的套餐后 1 年内领取",
+      "cost": "免费1年自定义域名 · 期限：截止未注明",
+      "ev": "verified",
+      "evZh": "已核实 2026-12-13",
+      "evEn": "Verified 2026-12-13",
+      "date": "2026-12-13",
+      "href": "/deals/?view=featured",
+      "spa": true,
+      "tagZh": "已核实优惠",
+      "tagEn": "Verified deal",
+      "kind": "deal"
+    }
+  ],
+  "ai": {
+    "local": [
+      {
+        "id": "ai-local",
+        "name": "浏览器内置 AI：总结 / 翻译 / 改写"
+      },
+      {
+        "id": "ai-hw-check",
+        "name": "本机能跑多大模型"
+      },
+      {
+        "id": "bg-remove",
+        "name": "去背景"
+      },
+      {
+        "id": "face-blur",
+        "name": "人脸打码"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "key": "ai-zero",
+      "title": "0 成本跑 AI",
+      "titleEn": "Run AI at zero cost",
+      "desc": "本机模型、免费额度、账单减半——不先买会员",
+      "descEn": "Local models, free tiers and halved bills — before buying a subscription",
+      "count": 5,
+      "tested": 2,
+      "href": "/guides/ollama-local-ai/",
+      "spa": true,
+      "goZh": "打开代表教程 →",
+      "goEn": "Open the starting guide →"
+    },
+    {
+      "key": "site-zero",
+      "title": "零基础做网站",
+      "titleEn": "Build a site from zero",
+      "desc": "从零把一个网站发布出去：建站、绑域名、加速、自动部署",
+      "descEn": "From a GitHub account to a live site: Pages, domain, HTTPS, Cloudflare, PWA and auto-deploy",
+      "count": 9,
+      "tested": 1,
+      "href": "/guides/#gcat-site",
+      "spa": false,
+      "goZh": "看建站教程分类 →",
+      "goEn": "Open the site-building category →"
+    },
+    {
+      "key": "ai-office",
+      "title": "用 AI 提效办公",
+      "titleEn": "AI for everyday work",
+      "desc": "写简历周报、起草改稿、搭工作台、接一个 MCP",
+      "descEn": "Résumés and weekly reports, drafting, a back-office workbench and a first MCP",
+      "count": 4,
+      "tested": 0,
+      "href": "/guides/ai-prompts-resume/",
+      "spa": true,
+      "goZh": "打开代表教程 →",
+      "goEn": "Open the starting guide →"
+    },
+    {
+      "key": "media-pipe",
+      "title": "图片与 PDF 流水线",
+      "titleEn": "Image & PDF pipeline",
+      "desc": "压缩、转格式、合并——把文件处理到能上传",
+      "descEn": "Shrink to 200 KB, convert formats, make scans searchable and clean CSV",
+      "count": 4,
+      "tested": 1,
+      "href": "/guides/#gcat-media",
+      "spa": false,
+      "goZh": "看图片与文档分类 →",
+      "goEn": "Open the images & docs category →"
+    }
+  ],
+  "deals": [
+    {
+      "id": "83",
+      "title": "Claude Team科学家计划优惠",
+      "conditions": "仅限符合条件的实验室和研究团队（科学家）",
+      "period": "2026-08-27 起 · 截止未注明",
+      "value": "Standard席位免费（$0/月），Premium席位$15/月",
+      "verifiedAt": "2026-12-14"
+    },
+    {
+      "id": "66",
+      "title": "GitKraken Student Pack",
+      "conditions": "需通过 GitHub Student Developer Pack 验证学生身份",
+      "period": "截止未注明",
+      "value": "免费6个月 Pro 功能",
+      "verifiedAt": "2026-12-12"
+    },
+    {
+      "id": "125",
+      "title": "Swarms万圣节优惠：API 5折及首月免费Pro",
+      "conditions": "需为使用Swarms的开发者，使用API或订阅Pro/Premium",
+      "period": "截止未注明",
+      "value": "免费1个月Pro / API 5折",
+      "verifiedAt": "2026-12-01"
+    },
+    {
+      "id": "101",
+      "title": "Freshservice Freddy AI Agent Studio 免费使用",
+      "conditions": "仅限符合条件的 Freshservice Growth、Pro 和 Enterprise 客户",
+      "period": "至 2026-12-31",
+      "value": "免费使用，金额未知",
+      "verifiedAt": "2026-11-30"
+    },
+    {
+      "id": "239",
+      "title": "OptinFlare 2026 Launch Deal 终身授权",
+      "conditions": "官方未明确说明",
+      "period": "2026-11-25 → 2026-12-18",
+      "value": "$99一次付费，终身使用",
+      "verifiedAt": "2026-12-13"
+    }
+  ],
+  "resources": [
+    {
+      "slug": "icons",
+      "title": "免费图标库",
+      "count": 10,
+      "examples": [
+        "Lucide",
+        "Icones"
+      ],
+      "license": "逐条标注（5 种授权）"
+    },
+    {
+      "slug": "fonts",
+      "title": "免费商用字体",
+      "count": 8,
+      "examples": [
+        "阿里巴巴普惠体",
+        "MiSans"
+      ],
+      "license": "逐条标注（6 种授权）"
+    },
+    {
+      "slug": "colors",
+      "title": "配色方案与调色板",
+      "count": 8,
+      "examples": [
+        "Radix Colors",
+        "Open Color"
+      ],
+      "license": "逐条标注（4 种授权）"
+    },
+    {
+      "slug": "learning",
+      "title": "学习路线与免费课程",
+      "count": 8,
+      "examples": [
+        "roadmap.sh",
+        "freeCodeCamp"
+      ],
+      "license": "逐条标注（8 种授权）"
+    },
+    {
+      "slug": "open-source",
+      "title": "值得收藏的开源项目清单",
+      "count": 8,
+      "examples": [
+        "HelloGitHub",
+        "阮一峰的网络日志"
+      ],
+      "license": "逐条标注（5 种授权）"
+    },
+    {
+      "slug": "templates",
+      "title": "模板与设计素材站",
+      "count": 8,
+      "examples": [
+        "吾道幻灯片",
+        "稿定设计"
+      ],
+      "license": "逐条标注（8 种授权）"
+    },
+    {
+      "slug": "gov-doc-fonts",
+      "title": "公文写作字库",
+      "count": 8,
+      "examples": [
+        "方正字库·公文写作字库",
+        "方正小标宋·授权说明"
+      ],
+      "license": "逐条标注（6 种授权）"
+    },
+    {
+      "slug": "dev-clients",
+      "title": "本地优先的开发者客户端",
+      "count": 6,
+      "examples": [
+        "Bruno",
+        "Hoppscotch"
+      ],
+      "license": "逐条标注（4 种授权）"
+    }
+  ],
+  "resourcesUpdated": "2026-11-06",
+  "toolbox": {
+    "tools": [
+      {
+        "id": "image-compress",
+        "name": "图片压缩",
+        "desc": "在浏览器本地压缩 JPG/PNG/WebP，图片不上传服务器",
+        "local": true
+      },
+      {
+        "id": "pdf-merge",
+        "name": "PDF 合并拆分",
+        "desc": "多个 PDF 本地合并、按页码提取、按页数拆分，文件不上传",
+        "local": true
+      },
+      {
+        "id": "qrcode",
+        "name": "二维码生成",
+        "desc": "把文本/网址变成二维码，可下载 PNG",
+        "local": true
+      },
+      {
+        "id": "image-convert",
+        "name": "图片格式转换",
+        "desc": "PNG / JPEG / WebP 互转，可选质量与透明填充色，本地转码",
+        "local": true
+      },
+      {
+        "id": "tesseract",
+        "name": "Tesseract.js OCR",
+        "desc": "浏览器里跑 OCR，图片不上传就能提取文字；识别中文建议先选 chi_sim 语言包，准确率会明显提高。",
+        "local": false
+      },
+      {
+        "id": "ffmpeg-wasm",
+        "name": "ffmpeg.wasm",
+        "desc": "把 FFmpeg 编成 WebAssembly 塞进浏览器，视频不上传也能压、能转、能抽音轨；代价是参数得自己写命令行。",
+        "local": false
+      },
+      {
+        "id": "it-tools",
+        "name": "IT-Tools",
+        "desc": "临时要算个哈希、转个时间戳、试条正则，它的价值是不用开一堆标签页——左分类右结果，打开就是干活的地方。",
+        "local": false
+      },
+      {
+        "id": "excalidraw",
+        "name": "Excalidraw",
+        "desc": "手绘风格让草图看起来不那么\"工程化\"，讲方案时特别好用；支持协作，发给同事一个链接就能一起改。",
+        "local": false
+      }
+    ],
+    "cats": [
+      {
+        "name": "文本",
+        "href": "/categories/text/"
+      },
+      {
+        "name": "图片",
+        "href": "/categories/image/"
+      },
+      {
+        "name": "文档",
+        "href": "/categories/docs/"
+      },
+      {
+        "name": "数据",
+        "href": "/categories/data/"
+      },
+      {
+        "name": "开发",
+        "href": "/categories/dev/"
+      },
+      {
+        "name": "设计",
+        "href": "/categories/design/"
+      },
+      {
+        "name": "音视频",
+        "href": "/categories/media/"
+      },
+      {
+        "name": "效率",
+        "href": "/categories/productivity/"
+      },
+      {
+        "name": "网络",
+        "href": "/categories/web/"
+      },
+      {
+        "name": "AI",
+        "href": "/categories/ai/"
+      }
+    ]
+  },
+  "dealsUpdated": "2026-12-14",
+  "matrixUpdated": "2026-11-28"
+}

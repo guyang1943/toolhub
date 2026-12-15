@@ -341,23 +341,28 @@ async function feedFile(selector, dataUrl, name, type) {
   })()`).catch(() => 0);
   await cdp.send('Page.reload');
   if (swDropped) console.log('   （已清掉 ' + swDropped + ' 个旧 Service Worker 注册）');
-  // 等卡片真的出现再数（见 waitForCount 的注释：固定 sleep 在忙机器上会假红）
-  const cards = await waitForCount('#grid [data-id]', 24);
-  check('首页渲染工具卡片（一页 24）', cards === 24, cards + ' 张');
+  // 首页（v3.53）不再有工具网格：等「本期精选」卡出现再数（固定 sleep 在忙机器上会假红）
+  const picksN = await waitForCount('#home-picks .hp-card', 3, 8000);
+  check('首页渲染本期精选（3–5 张）', picksN >= 3 && picksN <= 5, picksN + ' 张');
   check('首页无控制台错误', pageErrors.length === 0, pageErrors.slice(0, 2).join(' | '));
   check('首页无 4xx 资源', netFails.length === 0, netFails.slice(0, 2).join(' | '));
-  const heroText = await evaluate(`(document.querySelector('.hero-search-hint') || {}).textContent || ''`);
-  // v3.20：首屏那句拆成「37 个在本机跑 · 99 个已收录」。
-  // 断言跟着意图走而不是跟着某个数走：两个数都要在、都要对，且必须同时出现——
-  // 只留总数会让访客把 62 条外链也算进「数据不出设备」，那正是要防的误读。
+  const heroText = await evaluate(`(document.getElementById('home-hero-stats') || {}).textContent || ''`);
+  const RES_ITEMS = JSON.parse(readFileSync(join(root, 'resources.json'), 'utf8')).collections.reduce((n, c) => n + c.items.length, 0);
+  const GUIDE_ALL = JSON.parse(readFileSync(join(root, 'content/guides.json'), 'utf8')).guides.length;
   check(
-    '首页计数文案正确',
-    heroText.includes(`${LOCAL_TOOLS} 个在本机跑`) && heroText.includes(`${TOTAL_TOOLS} 个已收录`),
+    '首页计数文案正确（工具 / 资源 / 教程都由数据推）',
+    heroText.includes(`${LOCAL_TOOLS} 个在本机跑`) && heroText.includes(`${TOTAL_TOOLS} 个已收录`) && heroText.includes(`${RES_ITEMS} 条资源`) && heroText.includes(`${GUIDE_ALL} 篇教程`),
     heroText.trim()
   );
   // v3.5：工具页样式拆成独立文件后，首页绝不能把它捎上——不然拆了个寂寞
   const homeHasToolCss = await evaluate(`!!document.querySelector('link[href="/assets/style.tool.css"]')`);
   check('首页不加载工具页样式', homeHasToolCss === false);
+  // v3.53：首页静态就把 8 个模块写进 HTML，不应再取 home.json / deals.json（它们不在首屏）
+  check(
+    '首页静态直开不取 home.json / deals.json',
+    !netUrls.some((u) => /assets\/data\/(home|deals)\.json/.test(u)),
+    netUrls.filter((u) => /\/assets\/data\//.test(u)).map((u) => u.replace(BASE, '')).join(',') || '无'
+  );
   // v3.36：访问统计是构建期开关（analytics.json 的 beacon），默认关。两种配置都要有断言：
   //   开 → 真的初始化并写入本机随机号；关 → 什么都不做（不发事件、不写号）。
   // 只写一个分支的话，开关被写反了没人会发现。
@@ -375,13 +380,15 @@ async function feedFile(selector, dataUrl, name, type) {
   }
   await shot('01-home');
 
-  // ---- 1.5 /?q= 搜索落地（v3.10）----
-  // 首页 ld+json 里的 SearchAction 指向 /?q=。声明了站内搜索，这个 URL 就必须真能筛出结果——
-  // 抓出来是空页会被 Search Console 判为无效结构化数据，比不声明更糟。
+  // ---- 1.5 /?q= 搜索落地（v3.10；v3.53 起转去 /tools/ 筛）----
+  // 首页 ld+json 里的 SearchAction 指向 /?q=。首页不再有网格，这个 URL 必须真的转到
+  // 工具箱页并把结果筛出来——抓出来是空页会被 Search Console 判为无效结构化数据。
   await goto('/?q=pdf');
+  await waitForCount('#grid [data-id]', 1, 8000);
   const qValue = await evaluate(`(document.getElementById('search') || {}).value || ''`);
   const qCount = await evaluate(`document.querySelectorAll('#grid [data-id]').length`);
-  check('/?q= 回填到搜索框', qValue === 'pdf', JSON.stringify(qValue));
+  const qPath = await evaluate(`location.pathname + location.search`);
+  check('/?q= 转去 /tools/ 并回填搜索框', qPath === '/tools/?q=pdf' && qValue === 'pdf', qPath + ' · ' + JSON.stringify(qValue));
   check('/?q= 真实筛出了结果', qCount > 0 && qCount < 24, qCount + ' 张');
   await goto('/');
 
@@ -389,8 +396,9 @@ async function feedFile(selector, dataUrl, name, type) {
   // 分类以前只是首页的筛选参数，点完还停在首页；现在是带正文的独立页面。
   // 这里验的是「点下去真的换了页面」，而不是「首页筛了一下」。
   const CAT_N = JSON.parse(readFileSync(join(root, 'content', 'categories.json'), 'utf8')).categories.length;
+  await goto('/tools/');
   const chipHref = await evaluate(`(document.querySelector('#chips a.chip[href^="/categories/"]') || {getAttribute: () => ''}).getAttribute('href') || ''`);
-  check('首页分类 chip 指向独立页面', /^\/categories\/[\w-]+\/$/.test(chipHref), chipHref);
+  check('工具箱页分类 chip 指向独立页面', /^\/categories\/[\w-]+\/$/.test(chipHref), chipHref);
   const chipCount = await evaluate(`document.querySelectorAll('#chips a.chip[href^="/categories/"]').length`);
   check('分类 chip 覆盖全部分类 + 总览', chipCount === CAT_N + 1, chipCount + ' 个');
   await evaluate(`document.querySelector('#chips a.chip[href="/categories/image/"]').click()`);
@@ -404,9 +412,10 @@ async function feedFile(selector, dataUrl, name, type) {
 
   // ---- 1.56 AI 分类（v3.25）----
   // 这一栏的价值全在「跑在哪」这句话上，所以验的是三件会被静默写错的事：
-  // 首页点得到、分类页列全 8 条、卡片与详情页不再把要装客户端的工具说成「在线直达」。
+  // 工具箱页点得到、分类页列全 8 条、卡片与详情页不再把要装客户端的工具说成「在线直达」。
+  await goto('/tools/');
   const aiChip = await evaluate(`!!document.querySelector('#chips a.chip[href="/categories/ai/"]')`);
-  check('首页有 AI 分类入口', aiChip);
+  check('工具箱页有 AI 分类入口', aiChip);
   await goto('/categories/ai/');
   await waitText('#page-body', '适合这些场景', 8000);
   const aiRows = await evaluate(`document.querySelectorAll('#page-body a.fl-row').length`);
@@ -429,30 +438,31 @@ async function feedFile(selector, dataUrl, name, type) {
   check('Ollama 卡片标为需安装客户端', ollamaCard.includes('需安装客户端'), ollamaCard.trim());
   await goto('/');
 
-  // ---- 1.55b 全部工具页（v3.14）----
-  // 导航「工具」和首页「99 个工具」入口卡以前都只是回首页、滚到工具区：点完地址栏没变，
-  // 也没法把这一屏发给别人。这一页是它们的落地页，验的是「真换了页面、真的列全」。
+  // ---- 1.55b 首页模块与工具箱落地（v3.14 → v3.53）----
+  // 导航、首页模块顺序与工具箱入口以前都只是回首页滚到工具区；现在首页是 8 个模块，
+  // 工具箱落地到 /tools/ 的筛选网格。验的是「顺序对、链接是真链接、点了真换页」。
   await goto('/');
-  // v3.16：导航收敛成四栏，入口卡必须与之同序——两边顺序不一致是最容易悄悄发生的错位
   const navLabels = await evaluate(`[...document.querySelectorAll('#main-nav a')].map((a) => a.textContent.trim()).join('/')`);
-  // v3.50：导航按四个重点方向重排（AI / 教程 / 资源 / 优惠 / 工具箱 / 测评）；
-  // 工作流与测评页都还在，工作流的入口降到页脚（见 9.13）。
   check('导航六栏且顺序为 AI/教程/资源/优惠/工具箱/测评', navLabels === 'AI/教程/资源/优惠/工具箱/测评', navLabels);
-  const cardOrder = await evaluate(`[...document.querySelectorAll('#route-cards .route-card')].map((a) => a.getAttribute('href')).join(',')`);
-  // v3.38 加了 AI 通栏，v3.40 起它指 /ai/（AI 中心）而不是分类页：
-  // 分类页只有 8 条外链，AI 中心才有站内工具与路径对比，入口要落在有东西的那一页。
-  // v3.50：入口区改成「工具箱 / 资源库 / 教程 / 优惠雷达」四卡 + AI 通栏；测评卡撤下但页面还在。
+  const homeOrder = await evaluate(`[...document.querySelectorAll('#view-home > [id]')].map((el) => el.id).join(',')`);
   check(
-    '入口卡顺序为 工具/资源/教程/优惠/AI',
-    cardOrder === '/tools/,/resources/,/guides/,/deals/?view=featured,/ai/',
-    cardOrder
+    '首页模块顺序为 更新/精选/AI/教程路线/优惠/资源/工具箱/信任区',
+    homeOrder === 'home-updates,home-picks,home-ai,home-routes,home-deals,home-res,home-toolbox,home-trust',
+    homeOrder
   );
   check(
-    '信任区不再是卡片',
-    await evaluate(`!!document.querySelector('.trust-strip') && !document.querySelector('.trust-item, .trust-grid')`)
+    '信任区不是卡片',
+    await evaluate(`!!document.querySelector('#home-trust .trust-strip') && !document.querySelector('.trust-item, .trust-grid')`)
+  );
+  // 本期精选只放已核实的证据态，不出现待核实 / 高风险
+  const hpEvs = await evaluate(`[...document.querySelectorAll('#home-picks .hp-card')].map((c) => c.dataset.ev + ':' + c.dataset.kind).join(',')`);
+  check(
+    '本期精选只含已核实 / 实测 / 编辑精选三态',
+    /^(verified:deal|tested:guide|picks:pick)(,(verified:deal|tested:guide|picks:pick))*$/.test(hpEvs),
+    hpEvs
   );
 
-  // ---- 1.55b2 首页双语（v3.16）----
+  // ---- 1.55b2 首页双语（v3.16 → v3.53）----
   // 语言按钮原来只翻了搜索框提示与工具卡片：导航、入口卡、信任区仍是中文。
   // 半套翻译比不翻更糟——读到第二屏突然换语言，读者会以为页面坏了。
   await evaluate(`document.querySelector('#lang-btn').click()`);
@@ -463,27 +473,34 @@ async function feedFile(selector, dataUrl, name, type) {
     if (enHome.startsWith('AI/Guides/Resources/Deals/Toolbox')) break;
   }
   check('切英文后导航变英文', enHome === 'AI/Guides/Resources/Deals/Toolbox/Reviews', enHome);
-  const enCard = await evaluate(`
-    (document.querySelector('.rc--tools .rc-tag') || {}).textContent.trim() +
-    '/' + [...document.querySelectorAll('.trust-strip span')].slice(1, 2).map((x) => x.textContent).join('')`);
-  check('切英文后入口卡与信任区也是英文', /^Toolbox\//.test(enCard) && !/[\u4e00-\u9fa5]/.test(enCard), enCard);
+  const homeEnText = await evaluate(`(() => {
+    const t = (sel) => (document.querySelector(sel) || {}).textContent || '';
+    return [t('.hero h1'), t('.hero-trust'), t('#home-ai .m-h'), t('#home-toolbox .m-h'), t('#home-trust .trust-strip b')].join('|');
+  })()`);
+  check(
+    '切英文后 Hero 与模块、信任区也是英文',
+    homeEnText.includes('Free resources and practical guides') && homeEnText.includes('Open and use') && homeEnText.includes('AI: ask first, then act') && !/[\u4e00-\u9fa5]/.test(homeEnText),
+    homeEnText.slice(0, 120)
+  );
   await shot('17-home-en');
   // 切回中文：后面的用例一律按中文文案断言，别把语言状态留给他们
   await evaluate(`document.querySelector('#lang-btn').click()`);
   await sleep(700);
   check('切回中文生效', (await evaluate(`document.querySelector('#main-nav a').textContent.trim()`)) === 'AI');
-  const toolsCardHref = await evaluate(`(document.querySelector('.route-card.rc--tools') || {getAttribute: () => ''}).getAttribute('href') || ''`);
-  check('首页工具箱卡是真链接', toolsCardHref === '/tools/', toolsCardHref);
-  await evaluate(`document.querySelector('.route-card.rc--tools').click()`);
+  const toolsCardHref = await evaluate(`(document.querySelector('#home-toolbox a.m-more') || {getAttribute: () => ''}).getAttribute('href') || ''`);
+  check('首页工具箱区有真链接去 /tools/', toolsCardHref === '/tools/', toolsCardHref);
+  await evaluate(`document.querySelector('#home-toolbox a.m-more').click()`);
   await waitText('#page-body', '全部工具', 8000);
+  await waitForCount('#grid .card', 24, 8000);
   const allToolsPath = await evaluate(`location.pathname`);
-  const allToolsRows = await evaluate(`document.querySelectorAll('#page-body a.fl-row').length`);
   const ALL_N =
     JSON.parse(readFileSync(join(root, 'tools/tools.json'), 'utf8')).tools.length +
     JSON.parse(readFileSync(join(root, 'tools/directory.json'), 'utf8')).tools.length;
-  check('点工具箱卡进入全部工具页', allToolsPath === '/tools/', allToolsPath);
-  check('全部工具页列全', allToolsRows === ALL_N, `${allToolsRows} / ${ALL_N}`);
-  check('全部工具页按分类分组', (await evaluate(`document.querySelectorAll('#page-body .res-group-title').length`)) >= 9);
+  const allToolsTotal = await evaluate(`parseInt(document.getElementById('grid').dataset.total || '0', 10)`);
+  check('点工具箱区入口进入全部工具页', allToolsPath === '/tools/', allToolsPath);
+  check('全部工具页 total 列全', allToolsTotal === ALL_N, `${allToolsTotal} / ${ALL_N}`);
+  const allToolsFilter = await evaluate(`({ rt: document.querySelectorAll('#filterbar [data-rt]').length, sort: document.querySelectorAll('#filterbar [data-sort]').length, chips: document.querySelectorAll('#chips .chip').length })`);
+  check('全部工具页筛选 / 排序 / 分类 chips 齐全', allToolsFilter.rt === 3 && allToolsFilter.sort === 3 && allToolsFilter.chips >= 10, JSON.stringify(allToolsFilter));
   await shot('16-all-tools');
 
   // ---- 1.55c 教程（v3.15；v3.16 改名）----
@@ -494,13 +511,13 @@ async function feedFile(selector, dataUrl, name, type) {
   // v3.33：首页右侧教程栏是构建期写死的静态块，app.js 只补绑一次 SPA 点击。
   // 不绑也能看：链接照样在、点了也能进——只是浏览器整页刷新，回首页时滚动位置和筛选状态全丢。
   // 所以这里既验「点得进去」，也验「没有整页刷新」（window 上的标记能活下来才算 SPA 跳转）。
-  const homeGuideRows = await waitForCount('#home-guides a.fl-row', 4, 8000);
-  check('首页有教程推荐栏', homeGuideRows >= 4, homeGuideRows + ' 条');
-  await evaluate(`window.__noReload = 1; document.querySelector('#home-guides a.fl-row').click()`);
+  const homeRouteRows = await waitForCount('#home-routes a.hr-card', 4, 8000);
+  check('首页有教程路线预览（4 条）', homeRouteRows === 4, homeRouteRows + ' 条');
+  await evaluate(`window.__noReload = 1; document.querySelector('#home-routes a.hr-card[data-spa]').click()`);
   await waitText('#page-body', '翻车了怎么办', 8000);
   const homeGuidePath = await evaluate(`location.pathname`);
-  check('首页教程栏第一条能点进详情', /^\/guides\/[\w-]+\/$/.test(homeGuidePath), homeGuidePath);
-  check('首页教程栏是 SPA 跳转（不是整页刷新）', (await evaluate(`window.__noReload === 1`)) === true);
+  check('首页路线卡第一条能点进详情', /^\/guides\/[\w-]+\/$/.test(homeGuidePath), homeGuidePath);
+  check('首页路线卡是 SPA 跳转（不是整页刷新）', (await evaluate(`window.__noReload === 1`)) === true);
   await goto('/');
   await evaluate(`document.querySelector('#main-nav a[data-nav="guides"]').click()`);
   await waitText('#page-body', '教程', 8000);
@@ -685,6 +702,14 @@ async function feedFile(selector, dataUrl, name, type) {
       el.dispatchEvent(new Event('input', { bubbles: true }));
       return el.value;
     })()`);
+  // v3.53：工具网格搬到 /tools/ 后，关键词搜索走顶栏输入框（首页 Hero 只出直达条 / 回车转工具箱）。
+  const typeTools = (text) =>
+    evaluate(`(() => {
+      const el = document.getElementById('search');
+      el.value = ${JSON.stringify(text)};
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return el.value;
+    })()`);
 
   // v3.30：别名（拼音 / 首字母 / 口语词）已从启动数据搬到 /tools/aliases.json 按需加载，
   // 首屏因此轻了 2.1 KB。代价是第一次搜拼音或口语词时，结果要多等一次本地 fetch（几十毫秒）。
@@ -698,15 +723,19 @@ async function feedFile(selector, dataUrl, name, type) {
     return false;
   };
 
-  await typeHero('瘦身');
+  await goto('/tools/');
+  await typeTools('瘦身');
   const slimmingOk = await waitGridId('image-compress');
   const slimming = await evaluate(`[...document.querySelectorAll('#grid [data-id]')].map((e) => e.dataset.id)`);
   check('口语词「瘦身」命中图片压缩', slimmingOk, slimming.slice(0, 3).join(',') || '（无结果）');
 
-  await typeHero('图片 压缩');
+  await typeTools('图片 压缩');
+  await sleep(300);
   const multiHits = await evaluate(`[...document.querySelectorAll('#grid [data-id]')].map((e) => e.dataset.id)`);
   check('多词查询（空格分隔）不再是零结果', multiHits.includes('image-compress'), multiHits.length + ' 个结果');
 
+  // 句子输入：首页 Hero 仍浮出「也许你要」直达条，并带预填参数进工具页
+  await goto('/');
   await typeHero('把图片压到 200KB');
   const intentShown = await waitEl('#hero-intent:not([hidden])', 8000);
   const intentText = await evaluate(`(document.getElementById('hero-intent') || {}).textContent || ''`);
@@ -742,14 +771,11 @@ async function feedFile(selector, dataUrl, name, type) {
   await evaluate(`document.getElementById('hero-intent').click()`);
   const flowPicked = await waitEl('[data-flow="photo-to-pdf"][aria-selected="true"]', 8000);
   const flowUrl = await evaluate('location.pathname + location.search');
-  check(
-    '流程建议直达该流程',
-    flowPicked && flowUrl === '/workflows/?flow=photo-to-pdf',
-    flowUrl
-  );
+  check('流程建议直达该流程', flowPicked && flowUrl === '/workflows/?flow=photo-to-pdf', flowUrl);
 
-  await goto('/');
-  await typeHero('图片压宿');
+  // 打错字时给出「是不是要找」（在工具箱网格里）
+  await goto('/tools/');
+  await typeTools('图片压宿');
   const typoHint = await waitText('#grid', '是不是要找', 8000);
   check('打错字时给出「是不是要找」', typoHint);
   await goto('/');
@@ -757,10 +783,10 @@ async function feedFile(selector, dataUrl, name, type) {
   // ---- 1.7 数据边界上界面（v3.19）----
   // 守三件事：目录工具不能被标成「本地」、卡片要带数据边界、死路要给出口。
   // 第一条是这次真正修掉的 bug——runtime 从 'link' 扩成 web/desktop/… 之后，
-  // 首页精选的 `runtime !== 'link'` 恒为真，Tesseract / ffmpeg.wasm / IT-Tools /
-  // Excalidraw 四个第三方站全被标成了「🔒 本地」，跟首页信任区那句承诺直接矛盾。
+  // 工具卡片曾把第三方站标成「本地」，跟信任区那句承诺直接矛盾。
+  await goto('/tools/');
   const dirCard = await evaluate(`(() => {
-    const el = document.getElementById('hero-search');
+    const el = document.getElementById('search');
     el.value = 'excalidraw';
     el.dispatchEvent(new Event('input', { bubbles: true }));
     return new Promise((r) => setTimeout(() => {
@@ -777,11 +803,10 @@ async function feedFile(selector, dataUrl, name, type) {
   await shot('09-dir-privacy');
 
   // ---- 1.7b 点对点必须与「本机处理」分开（v3.21）----
-  // PairDrop / LocalSend / FilePizza 在 v3.17 一直被标成「本机处理」，而它们传的是文件：
-  // 文件确实离开了这台电脑，只是去了另一台设备而不是厂商服务器。标错方向正好相反——
-  // 「本机处理」是对用户说「没出去」，实际是「出去了，但没给第三方」。这类错比漏标更糟。
+  // PairDrop / LocalSend / FilePizza 曾一直被标成「本机处理」，而它们传的是文件：
+  // 文件确实离开了这台电脑，只是去了另一台设备而不是厂商服务器。标错方向正好相反。
   const p2pCard = await evaluate(`(() => {
-    const el = document.getElementById('hero-search');
+    const el = document.getElementById('search');
     el.value = 'pairdrop';
     el.dispatchEvent(new Event('input', { bubbles: true }));
     return new Promise((r) => setTimeout(() => {
@@ -820,11 +845,8 @@ async function feedFile(selector, dataUrl, name, type) {
   await goto('/');
 
   // 纯乱码（连错别字建议都没有）也必须给出口，否则用户只能看到一句「没找到」
-  await evaluate(`(() => {
-    const el = document.getElementById('hero-search');
-    el.value = 'zzzqqq';
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  })()`);
+  await goto('/tools/');
+  await typeTools('zzzqqq');
   const recs = await evaluate(`(async () => {
     for (let i = 0; i < 30; i++) {
       const row = document.querySelector('#grid .rec-row');
@@ -1023,8 +1045,8 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
   const dl = await evaluate(`(document.querySelector('#tool-result a[download]') || {}).download || ''`);
   check('产物文件名正确', /\.webp$/.test(dl), dl);
 
-  // ---- 9. 搜索 ----
-  await goto('/');
+  // ---- 9. 搜索（v3.53 起在工具箱页）----
+  await goto('/tools/');
   await evaluate(`(() => {
     const s = document.getElementById('search');
     s.focus();
@@ -1036,8 +1058,8 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
   const searchHit = await evaluate(`document.getElementById('grid').textContent.includes('房贷计算器')`);
   check('搜索 fdjsq 命中房贷', searchHit);
 
-  // ---- 9.5 首页运行时筛选与排序（v2.6 A1）----
-  await goto('/');
+  // ---- 9.5 工具箱页运行时筛选与排序（v2.6 A1；v3.53 从首页搬来）----
+  await goto('/tools/');
   const rtBtns = await evaluate(`document.querySelectorAll('#filterbar [data-rt]').length`);
   check('首页运行方式筛选 3 档', rtBtns === 3, rtBtns + ' 档');
   const sortBtns = await evaluate(`document.querySelectorAll('#filterbar [data-sort]').length`);
@@ -1119,9 +1141,9 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
   await sleep(400);
   const sortQs = await evaluate(`location.search`);
   check('排序状态写入 URL', sortQs.includes('sort=used'), sortQs);
-  await goto('/');
+  await goto('/tools/');
+  await waitForCount('#grid [data-id]', 24, 8000);
 
-  // ---- 9.7 键盘全流程（v2.6 A4）----
   const KEY_J = { code: 'KeyJ', vk: 74, text: 'j' };
   const KEY_K = { code: 'KeyK', vk: 75, text: 'k' };
   const cardIds = await evaluate(`[...document.querySelectorAll('#grid > [data-id]')].map(e => e.dataset.id)`);
@@ -1961,12 +1983,12 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
   // 只测第 ② 条最容易被骗：正文文件自己加载成功、页面却渲染空段落时，页面照样「打开」。
   {
     await goto('/');
-    await waitForCount('.res-preview-card', 3);
+    await waitForCount('#home-res .hrr-row', 8);
     const onHome = netUrls.filter((u) => u.includes('resources-notes.json')).length;
     check('首页不请求资源正文', onHome === 0, onHome + ' 次');
     check('首页仍然拿条目骨架（来源数量靠它算）', netUrls.some((u) => /\/resources\.json$/.test(u)) === true);
-    const cnt = await evaluate(`(document.querySelector('.res-preview-card .rp-count') || {}).textContent || ''`);
-    check('首页合集卡仍显示来源数量', /\d+\s*个来源/.test(cnt), cnt.trim());
+    const cnt = await evaluate(`(document.querySelector('#home-res .hrr-row .hrr-n') || {}).textContent || ''`);
+    check('首页合集行仍显示来源数量', /\d+\s*条/.test(cnt), cnt.trim());
 
     await goto('/resources/icons/');
     await waitText('#page-body', '个来源', 12000);
@@ -2007,7 +2029,7 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
   // 断言改成「不出现快捷键提示且够短」，比钉死某一句更容易跟着文案走。
   check(
     '窄屏占位文案已缩短',
-    !/[Kk]|命令面板|Ctrl/.test(ph + heroPh) && ph.length <= 8 && heroPh.length <= 10,
+    !/[Kk]|命令面板|Ctrl/.test(ph + heroPh) && ph.length <= 8 && heroPh.length <= 14,
     `${ph} | ${heroPh}`
   );
   await shot('04-mobile');
@@ -2019,40 +2041,34 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
   check('375px 导航一行放得下', navFit <= 1, '溢出 ' + navFit + 'px');
   const overflow375 = await evaluate(`document.documentElement.scrollWidth - window.innerWidth`);
   check('375px 无横向溢出', overflow375 <= 1, 'overflow ' + overflow375 + 'px');
-  // v3.33 手机端整页重排：三处列数是这次改版的核心，只看截图验收不住——
-  // 断点少写一个，页面照样能开，只是又退回「工具卡一列要滑 3400px」的老样子。
+  // v3.53 手机端：首页 8 个模块单列堆叠、不横滑；工具箱网格仍是两列
   const colsOf = (sel) =>
     evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return -1;
       return getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length; })()`);
+  const hpCols = await colsOf('#home-picks .hp-grid');
+  check('手机端精选卡单列堆叠', hpCols === 1, hpCols + ' 列');
+  const haCols = await colsOf('#home-ai .ha-grid');
+  check('手机端 AI 决策卡单列', haCols === 1, haCols + ' 列');
+  const hrCols = await colsOf('#home-routes .hr-grid');
+  check('手机端教程路线单列', hrCols === 1, hrCols + ' 列');
+  const htCols = await colsOf('#home-toolbox .ht-tools');
+  check('手机端工具入口单列', htCols === 1, htCols + ' 列');
+  const moduleOver = await evaluate(`(() => {
+    const bad = [];
+    for (const id of ['home-picks', 'home-ai', 'home-routes', 'home-deals', 'home-res', 'home-toolbox']) {
+      const el = document.getElementById(id);
+      if (el && el.scrollWidth - el.clientWidth > 1) bad.push(id + ':' + (el.scrollWidth - el.clientWidth));
+    }
+    return bad.join(',');
+  })()`);
+  check('手机端各模块内部不横向溢出', moduleOver === '', moduleOver || '干净');
+  await goto('/tools/');
+  await waitForCount('#grid .card', 24, 8000);
   const gridCols = await colsOf('#grid');
-  check('手机端工具网格两列', gridCols === 2, gridCols + ' 列');
-  const routeCols = await colsOf('#route-cards');
-  check('手机端入口卡两列', routeCols === 2, routeCols + ' 列');
-  // v3.38：AI 横带在 375px 下改成了 flex row，最容易出的问题是内部挤到溢出
-  // （标签 + 数字 + 说明 + 入口四段并排）。量 scrollWidth 与 clientWidth 的差，
-  // 比看截图可靠——溢出 3px 截图上看不出来，手机上就是一条能左右拽的缝。
-  const aiBandFit = await evaluate(`(() => {
-    const band = document.querySelector('#route-cards .rc--ai');
-    if (!band || !band.offsetParent) return -1;
-    return band.scrollWidth - band.clientWidth;
-  })()`);
-  check('手机端 AI 横带不溢出', aiBandFit >= 0 && aiBandFit <= 1, '溢出 ' + aiBandFit + 'px');
-  // 跨满整行靠 grid-column: 1/-1。断点改错会退回成第五个格子（就是这次要避免的孤儿格），
-  // 那种错只有量宽度看得出来——它照样能显示，只是短了一截。
-  const aiSpanGap = await evaluate(`(() => {
-    const band = document.querySelector('#route-cards .rc--ai');
-    const box = document.querySelector('#route-cards');
-    if (!band || !box) return -1;
-    return Math.round(box.clientWidth - band.getBoundingClientRect().width);
-  })()`);
-  check('手机端 AI 通栏跨满整行', aiSpanGap >= 0 && aiSpanGap <= 4, '差 ' + aiSpanGap + 'px');
-  const featCols = await colsOf('#featured-section');
-  check('手机端推荐区堆成单列', featCols === 1, featCols + ' 列');
-  // 两栏同条数（v3.33 收尾）：桌面 8 对 8，窄屏照原样铺完不砍——砍两条会让右栏看着像没加载完
-  const shownGuides = await evaluate(
-    `[...document.querySelectorAll('#home-guides a.fl-row')].filter((e) => e.offsetParent).length`,
-  );
-  check('手机端教程栏与左栏同条数', shownGuides === 8, shownGuides + ' 条');
+  check('手机端工具箱网格两列', gridCols === 2, gridCols + ' 列');
+  const toolsOverflow = await evaluate(`document.documentElement.scrollWidth - window.innerWidth`);
+  check('375px 工具箱页无横向溢出', toolsOverflow <= 1, 'overflow ' + toolsOverflow + 'px');
+  await goto('/');
   // 步骤列带序号圆点与 40px 缩进，长段落最容易在这里把版心挤出去
   await goto('/guides/tv-box-server/');
   await waitText('#page-body', '翻车了怎么办', 8000);
@@ -2450,8 +2466,8 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
     // 首页渲染当场中断——用户看到的是白屏，而不是「收藏丢了」。
     await evaluate(`localStorage.setItem('toolhub:favs', '{broken')`);
     await goto('/');
-    const cardsN = await evaluate(`document.querySelectorAll('#main-content .card[data-id]').length`);
-    check('存储里是坏 JSON 时首页照常渲染', cardsN > 10, `${cardsN} 张卡片`);
+    const cardsN = await evaluate(`document.querySelectorAll('#home-picks .hp-card, #home-toolbox .ht-tool').length`);
+    check('存储里是坏 JSON 时首页照常渲染', cardsN > 10, `${cardsN} 张卡 / 入口`);
     check('坏 JSON 不产生未捕获异常', pageErrors.length === 0, pageErrors.slice(0, 2).join(' | '));
     await evaluate(`localStorage.removeItem('toolhub:favs')`);
 
@@ -2568,7 +2584,7 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
     // 这条不测「页面能不能开」（16d 已经直达过了），只测「从首页点得到」——
     // 两者差一个链接，而缺那个链接时所有直达测试都是绿的。
     await goto('/');
-    await waitText('body', '为什么本地执行更放心', 10000);
+    await waitForCount('#home-trust a.ts-link[href="/my/"]', 1, 8000);
     const entryBox = await evaluate(`(() => {
       const a = document.querySelector('a.ts-link[href="/my/"]');
       if (!a) return null;
@@ -2812,10 +2828,12 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
   // 再逐个填值点运行。vendor 工具必须真的把按需库加载起来才算过：只探页面 200 会漏掉
   // 「页面在、点运行没反应」这类故障。
   const TP7_IDS = ['ua-parse', 'mock-data', 'json-yaml', 'ascii-art', 'pinyin-convert'];
-  await goto('/tools/');
+  // 完整网格每页 24 条、默认按常用度排；切到「最近收录」后 5 个新工具都在第一页（卡片是 div[data-id]，点/回车进工具页）
+  await goto('/tools/?sort=new');
+  await waitForCount('#grid [data-id]', 24, 8000);
   const tp7Links = await evaluate(`(() => {
     const ids = ${JSON.stringify(TP7_IDS)};
-    return ids.filter((id) => !!document.querySelector('a[href="/tools/' + id + '/"]')).length;
+    return ids.filter((id) => !!document.querySelector('#grid [data-id="' + id + '"]')).length;
   })()`);
   check('TP7 五个工具在「全部工具」页都有入口', tp7Links === TP7_IDS.length, `${tp7Links}/${TP7_IDS.length}`);
 

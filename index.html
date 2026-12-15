@@ -109,188 +109,45 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1">
-    <!-- 首页 -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
     <section id="view-home">
-      <div class="home-intro">
       <div class="hero">
-        <h1 data-zh="用好 AI，省下时间和钱" data-en="Get more done with AI, for less time and money">用好 AI，省下时间和钱</h1>
-        <p data-zh="精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。" data-en="Picked AI tools, step-by-step guides, free resources and verified deals — and anything that can run locally stays on your device.">精选 AI 工具、手把手教程、免费资源和已验证优惠；能本地跑的，不上传。</p>
+        <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
+        <p data-zh="AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。" data-en="AI tools, open resources, step-by-step guides and verified deals — conditions, evidence and where data goes, all labelled. Anything that runs locally stays on your device.">AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。</p>
         <div class="hero-search-wrap">
           <div class="hs-field">
-            <input id="hero-search" type="text" placeholder="搜索工具或资源" aria-label="搜索工具或资源" data-zh-placeholder="搜索工具或资源" data-en-placeholder="Search tools or resources" />
+            <input id="hero-search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索工具、资源、教程或优惠" data-zh-placeholder="搜索工具、资源、教程或优惠" data-en-placeholder="Search tools, resources, guides or deals" role="searchbox" />
             <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
           </div>
-          <div class="hero-search-hint">
-            <span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册" data-en="74 run in your browser · 144 listed · 64 resources · no sign-up">74 个在本机跑 · 144 个已收录 · 64 条资源 · 无需注册</span>
-            <a class="hero-deal-link" href="/deals/?view=featured" data-zh="9 条已核实优惠 →" data-en="9 verified deals →">9 条已核实优惠 →</a>
-            <button class="random-btn" id="random-btn" title="随机发现一个工具" data-zh="随便看看" data-en="Surprise me">随便看看</button>
-          </div>
-          <!-- v3.50：场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，
-               学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心——没有一处是为了这一行新建的空页。 -->
-          <nav class="hero-quick" aria-label="场景快捷入口">
-            <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
-            <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
-            <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
-            <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
-          </nav>
-          <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标注核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标注核实状态与条件</p>
         </div>
+        <!-- 场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心。 -->
+        <nav class="hero-quick" aria-label="场景快捷入口">
+          <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
+          <a href="/topics/image-workflow/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
+          <a href="/guides/#gcat-site" data-zh="学编程建站" data-en="Build a site">学编程建站</a>
+          <a href="/ai/" data-zh="跑本地 AI" data-en="Run AI locally">跑本地 AI</a>
+        </nav>
+        <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标核实状态与条件</p>
+        <p class="hero-stats" id="home-hero-stats"><!--hs:home-hero-stats--><span data-zh="74 个在本机跑 · 144 个已收录 · 64 条资源 · 30 篇教程" data-en="74 run in your browser · 144 listed · 64 resources · 30 guides">74 个在本机跑 · 144 个已收录 · 64 条资源 · 30 篇教程</span><!--/hs:home-hero-stats--></p>
       </div>
 
-      <div class="route-cards" id="route-cards"><!--hs:route-cards-->
-    <a class="route-card rc--tools" href="/tools/">
-      <span class="rc-tag" data-zh="工具箱" data-en="Toolbox">工具箱</span>
-      <b><span class="rc-num">144</span><span data-zh="个工具" data-en="tools">个工具</span></b>
-      <span class="rc-desc" data-zh="74 个纯本地执行 · 10 个分类" data-en="74 run fully in-browser · 10 categories">74 个纯本地执行 · 10 个分类</span>
-      <em data-zh="浏览工具 →" data-en="Browse tools →">浏览工具 →</em>
-    </a>
-    <a class="route-card rc--res" href="/resources/">
-      <span class="rc-tag" data-zh="资源库" data-en="Library">资源库</span>
-      <b><span class="rc-num">64</span><span data-zh="条资源" data-en="links">条资源</span></b>
-      <span class="rc-desc" data-zh="8 个合集：图标、字体、配色、学习路线" data-en="8 collections: icons, fonts, palettes, learning paths">8 个合集：图标、字体、配色、学习路线</span>
-      <em data-zh="逛资源库 →" data-en="Open the library →">逛资源库 →</em>
-    </a>
-    <a class="route-card rc--guide" href="/guides/" data-guides="30" data-steps="238">
-      <span class="rc-tag" data-zh="教程" data-en="Guides">教程</span>
-      <b><span class="rc-num">30</span><span data-zh="篇教程" data-en="guides">篇教程</span></b>
-      <span class="rc-desc" data-zh="238 个步骤 · 前置条件、风险标注、回退路径" data-en="238 steps · prerequisites, risk labels and a way back">238 个步骤 · 前置条件、风险标注、回退路径</span>
-      <em data-zh="看教程 →" data-en="Read the guide →">看教程 →</em>
-    </a>
-    <a class="route-card rc--deal" href="/deals/?view=featured" data-spa data-deals-verified="9" data-deals-live="240" data-deals-pending="205" data-deals-updated="2026-12-14">
-      <span class="rc-tag" data-zh="优惠雷达" data-en="Deals">优惠雷达</span>
-      <b><span class="rc-num">9</span><span data-zh="条已核实" data-en="verified">条已核实</span></b>
-      <span class="rc-desc" data-zh="在库 240 条 · 待核实 205 条 · 更新 2026-12-14" data-en="240 live · 205 unverified · updated 2026-12-14">在库 240 条 · 待核实 205 条 · 更新 2026-12-14</span>
-      <em data-zh="看已核实精选 →" data-en="Open verified picks →">看已核实精选 →</em>
-    </a>
-    <a class="route-card rc--ai" href="/ai/" data-ai="4" data-ai-dir="8">
-      <span class="rc-tag" data-zh="AI 中心" data-en="AI centre">AI 中心</span>
-      <b><span class="rc-num">4</span><span data-zh="个站内 AI" data-en="on-device AIs">个站内 AI</span></b>
-      <span class="rc-desc" data-zh="浏览器内跑；另有 8 个可自建" data-en="In-browser; 8 more to self-host">浏览器内跑；另有 8 个可自建</span>
-      <em data-zh="进 AI 中心 →" data-en="Open AI centre →">进 AI 中心 →</em>
-    </a><!--/hs:route-cards--></div>
-      </div>
+      <div class="hm hm--updates" id="home-updates"><!--hs:home-updates--><div class="hu" data-updated="2026-12-14"><span class="hu-lbl" data-zh="最近更新" data-en="Latest">最近更新</span><ul class="hu-list"><li><a href="/deals/" data-spa><span data-zh="优惠库更新 2026-12-14 · 在库 240 条（已核实 9）" data-en="Deals updated 2026-12-14 · 240 live (9 verified)">优惠库更新 2026-12-14 · 在库 240 条（已核实 9）</span></a></li><li><a href="/picks/" data-spa><span data-zh="每周精选第 1 期 · 2026-11-29" data-en="Weekly picks #1 · 2026-11-29">每周精选第 1 期 · 2026-11-29</span></a></li><li><a href="/guides/" data-spa><span data-zh="教程实测 4/30 篇 · 最近 2026-12-07" data-en="Guides lab-tested 4/30 · latest 2026-12-07">教程实测 4/30 篇 · 最近 2026-12-07</span></a></li><li><a href="/ai/matrix/" data-spa><span data-zh="AI 能力矩阵核查 2026-11-28" data-en="AI capability matrix checked 2026-11-28">AI 能力矩阵核查 2026-11-28</span></a></li></ul></div><!--/hs:home-updates--></div>
+      <div class="hm hm--picks" id="home-picks"><!--hs:home-picks--><div class="m-shead"><h2 class="m-h"><span data-zh="本期精选" data-en="Editor&#39;s picks">本期精选</span></h2><em data-zh="跨方向挑几条，每条写清为什么推、适合谁、代价与证据" data-en="A few picks across directions — why, who it is for, cost and evidence">跨方向挑几条，每条写清为什么推、适合谁、代价与证据</em><a class="m-more" href="/picks/" data-spa data-zh="每周精选全览 →" data-en="All weekly picks →">每周精选全览 →</a></div><div class="hp-grid" data-count="5"><a class="hp-card" href="/deals/?view=featured" data-spa data-kind="deal" data-ev="verified" data-date="2026-12-12"><span class="hp-top"><span class="hp-k" data-zh="已核实优惠" data-en="Verified deal">已核实优惠</span><span class="hp-ev" data-zh="已核实 2026-12-12" data-en="Verified 2026-12-12">已核实 2026-12-12</span></span><span class="hp-t">Get a free domain for your first year</span><span class="hp-sub">其他 · 付费折扣</span><span class="hp-why">注册年度网站套餐可获一个自定义域名免费一年</span><span class="hp-dl"><span class="hp-row"><span class="hp-dt" data-zh="适合谁" data-en="Best for">适合谁</span><span class="hp-dd">只限：需注册年度网站计费套餐；在注册或转用符合条件的网站套餐后一年内可领取</span></span><span class="hp-row"><span class="hp-dt" data-zh="条件 / 成本" data-en="Terms / cost">条件 / 成本</span><span class="hp-dd">免费 1 年自定义域名 · 期限：截止未注明</span></span></span></a><a class="hp-card" href="/guides/csv-clean-merge/" data-spa data-kind="guide" data-ev="tested" data-date="2026-12-07"><span class="hp-top"><span class="hp-k" data-zh="实测教程" data-en="Tested guide">实测教程</span><span class="hp-ev" data-zh="实测 2026-12-07" data-en="Tested 2026-12-07">实测 2026-12-07</span></span><span class="hp-t">把一堆乱 CSV 洗成一张能用的表</span><span class="hp-sub">编码乱码、表头不一致、日期三种格式、还要多表合并——按顺序洗一遍，比在 Excel 里手改快十倍。</span><span class="hp-why">顺序错了会白干。先改日期再修编码，日期格式的判断会因为乱码而失效，改完还得重来一遍。</span><span class="hp-dl"><span class="hp-row"><span class="hp-dt" data-zh="适合谁" data-en="Best for">适合谁</span><span class="hp-dd">图片与文档 · 入门 · 约 35 分钟</span></span><span class="hp-row"><span class="hp-dt" data-zh="条件 / 成本" data-en="Terms / cost">条件 / 成本</span><span class="hp-dd">免费 · 前置 3 项 · 风险低</span></span></span></a><a class="hp-card" href="/picks/#n1" data-kind="pick" data-ev="picks" data-date="2026-11-29"><span class="hp-top"><span class="hp-k" data-zh="每周精选" data-en="Weekly pick">每周精选</span><span class="hp-ev" data-zh="编辑精选 2026-11-29" data-en="Editor&#39;s pick 2026-11-29">编辑精选 2026-11-29</span></span><span class="hp-t">linkding</span><span class="hp-sub">替掉 浏览器自带的收藏夹同步 / Pocket 类稍后读</span><span class="hp-why">一个容器带 SQLite 就能起，标签与全文快照可以分开选；导入 Netscape 书签文件即完成迁移，浏览器扩展点一下就存。</span><span class="hp-dl"><span class="hp-row"><span class="hp-dt" data-zh="适合谁" data-en="Best for">适合谁</span><span class="hp-dd">收藏夹里躺着几百条再也没打开过的人</span></span><span class="hp-row"><span class="hp-dt" data-zh="条件 / 成本" data-en="Terms / cost">条件 / 成本</span><span class="hp-dd">MIT 授权 · 一个容器</span></span></span></a><a class="hp-card" href="/guides/ai-local-rag/" data-spa data-kind="guide" data-ev="tested" data-date="2026-12-07"><span class="hp-top"><span class="hp-k" data-zh="实测教程" data-en="Tested guide">实测教程</span><span class="hp-ev" data-zh="实测 2026-12-07" data-en="Tested 2026-12-07">实测 2026-12-07</span></span><span class="hp-t">让 AI 读你自己的资料（本机检索，不上传）</span><span class="hp-sub">一份 200 页的 PDF 别整本塞进上下文——先切块、建索引，只把命中的几段交给模型。</span><span class="hp-why">整本塞上下文，模型的注意力会摊薄：几百页里找一条约定，它经常答得似是而非。</span><span class="hp-dl"><span class="hp-row"><span class="hp-dt" data-zh="适合谁" data-en="Best for">适合谁</span><span class="hp-dd">AI 与效率 · 中等 · 约 45 分钟</span></span><span class="hp-row"><span class="hp-dt" data-zh="条件 / 成本" data-en="Terms / cost">条件 / 成本</span><span class="hp-dd">免费 · 前置 4 项 · 风险低</span></span></span></a><a class="hp-card" href="/deals/?view=featured" data-spa data-kind="deal" data-ev="verified" data-date="2026-12-13"><span class="hp-top"><span class="hp-k" data-zh="已核实优惠" data-en="Verified deal">已核实优惠</span><span class="hp-ev" data-zh="已核实 2026-12-13" data-en="Verified 2026-12-13">已核实 2026-12-13</span></span><span class="hp-t">Squarespace 免费域名首年</span><span class="hp-sub">其他 · 付费折扣</span><span class="hp-why">注册 Squarespace 年付网站套餐，可获一个自定义域名免费 1 年</span><span class="hp-dl"><span class="hp-row"><span class="hp-dt" data-zh="适合谁" data-en="Best for">适合谁</span><span class="hp-dd">只限：需注册年付网站套餐；须在注册或切换至符合资格的套餐后 1 年内领取</span></span><span class="hp-row"><span class="hp-dt" data-zh="条件 / 成本" data-en="Terms / cost">条件 / 成本</span><span class="hp-dd">免费1年自定义域名 · 期限：截止未注明</span></span></span></a></div><!--/hs:home-picks--></div>
+      <div class="hm hm--ai" id="home-ai"><!--hs:home-ai--><div class="m-shead"><h2 class="m-h"><span data-zh="AI 的事，先问清楚再动手" data-en="AI: ask first, then act">AI 的事，先问清楚再动手</span></h2><em data-zh="四个问题各有一页，不列热门榜" data-en="Four questions, one page each — no trending shelf">四个问题各有一页，不列热门榜</em><a class="m-more" href="/ai/" data-spa data-zh="AI 中心 →" data-en="AI centre →">AI 中心 →</a></div><div class="ha-grid"><div class="ha-card" data-ha="where"><span class="ha-q" data-zh="问 01" data-en="Q1">问 01</span><b class="ha-t"><a href="/ai/where/" data-spa data-zh="这件事该在哪跑？" data-en="Where should this run?">这件事该在哪跑？</a></b><span class="ha-a" data-zh="按任务 × 数据敏感度查：合同走本机、周报随便；四条路的代价摆在一起。" data-en="Look it up by task and data sensitivity: contracts stay local, weekly reports do not care. All four routes and their costs side by side.">按任务 × 数据敏感度查：合同走本机、周报随便；四条路的代价摆在一起。</span><em class="ha-go" data-zh="查决策表 →" data-en="Open the decision table →">查决策表 →</em></div><div class="ha-card" data-ha="cost"><span class="ha-q" data-zh="问 02" data-en="Q2">问 02</span><b class="ha-t"><a href="/ai/cost/" data-spa data-zh="这要花多少钱？" data-en="What does it cost?">这要花多少钱？</a></b><span class="ha-a" data-zh="一个公式、三个反直觉的点、一个换算器；不给会过期的价格表。" data-en="One formula, three counter-intuitive points and a converter — no price list that rots.">一个公式、三个反直觉的点、一个换算器；不给会过期的价格表。</span><em class="ha-go" data-zh="算一下 →" data-en="Do the math →">算一下 →</em></div><div class="ha-card" data-ha="matrix"><span class="ha-q" data-zh="问 03" data-en="Q3">问 03</span><b class="ha-t"><a href="/ai/matrix/" data-spa data-zh="这些说法凭什么？" data-en="What backs these claims?">这些说法凭什么？</a></b><span class="ha-a" data-zh="七项能力逐条查官方文档；文档没说的留问号，不替厂商下结论。" data-en="Seven capabilities checked against official docs one by one; a question mark where docs are silent.">七项能力逐条查官方文档；文档没说的留问号，不替厂商下结论。</span><em class="ha-go" data-zh="打开能力矩阵 →" data-en="Open the capability matrix →">打开能力矩阵 →</em></div><div class="ha-card" data-ha="local"><span class="ha-q" data-zh="问 04" data-en="Q4">问 04</span><b class="ha-t"><a href="/ai/" data-spa data-zh="本机现在能跑什么？" data-en="What can run on this machine?">本机现在能跑什么？</a></b><span class="ha-a" data-zh="去背景、人脸打码、硬件检测——站内 4 个本地 AI 工具，图片不出浏览器。" data-en="Background removal, face blurring and a hardware check — 4 on-device AI tools on this site; images never leave your browser.">去背景、人脸打码、硬件检测——站内 4 个本地 AI 工具，图片不出浏览器。</span><span class="ha-tools"><a href="/tools/ai-local/" data-spa>浏览器内置 AI：总结 / 翻译 / 改写</a><a href="/tools/ai-hw-check/" data-spa>本机能跑多大模型</a><a href="/tools/bg-remove/" data-spa>去背景</a><a href="/tools/face-blur/" data-spa>人脸打码</a></span><em class="ha-go"><a href="/ai/" data-spa data-zh="去 AI 中心 →" data-en="Open the AI centre →">去 AI 中心 →</a></em></div></div><!--/hs:home-ai--></div>
+      <div class="hm hm--routes" id="home-routes"><!--hs:home-routes--><div class="m-shead"><h2 class="m-h"><span data-zh="照着做，能成" data-en="Guides that get you there">照着做，能成</span></h2><em data-zh="4 条路线，按任务排；每条标篇数与实测进度" data-en="Four task-based routes, with guide counts and lab-test progress">4 条路线，按任务排；每条标篇数与实测进度</em><a class="m-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 30 guides →">全部 30 篇教程 →</a></div><div class="hr-grid"><a class="hr-card" href="/guides/ollama-local-ai/" data-spa data-route="ai-zero" data-count="5" data-tested="2"><span class="hr-t" data-zh="0 成本跑 AI" data-en="Run AI at zero cost">0 成本跑 AI</span><span class="hr-desc" data-zh="本机模型、免费额度、账单减半——不先买会员" data-en="Local models, free tiers and halved bills — before buying a subscription">本机模型、免费额度、账单减半——不先买会员</span><span class="hr-meta"><span class="hr-n" data-zh="5 篇" data-en="5 guides">5 篇</span><span class="hr-tst" data-zh="实测 2/5" data-en="tested 2/5">实测 2/5</span></span><em class="hr-go" data-zh="打开代表教程 →" data-en="Open the starting guide →">打开代表教程 →</em></a><a class="hr-card" href="/guides/#gcat-site" data-route="site-zero" data-count="9" data-tested="1"><span class="hr-t" data-zh="零基础做网站" data-en="Build a site from zero">零基础做网站</span><span class="hr-desc" data-zh="从零把一个网站发布出去：建站、绑域名、加速、自动部署" data-en="From a GitHub account to a live site: Pages, domain, HTTPS, Cloudflare, PWA and auto-deploy">从零把一个网站发布出去：建站、绑域名、加速、自动部署</span><span class="hr-meta"><span class="hr-n" data-zh="9 篇" data-en="9 guides">9 篇</span><span class="hr-tst" data-zh="实测 1/9" data-en="tested 1/9">实测 1/9</span></span><em class="hr-go" data-zh="看建站教程分类 →" data-en="Open the site-building category →">看建站教程分类 →</em></a><a class="hr-card" href="/guides/ai-prompts-resume/" data-spa data-route="ai-office" data-count="4" data-tested="0"><span class="hr-t" data-zh="用 AI 提效办公" data-en="AI for everyday work">用 AI 提效办公</span><span class="hr-desc" data-zh="写简历周报、起草改稿、搭工作台、接一个 MCP" data-en="Résumés and weekly reports, drafting, a back-office workbench and a first MCP">写简历周报、起草改稿、搭工作台、接一个 MCP</span><span class="hr-meta"><span class="hr-n" data-zh="4 篇" data-en="4 guides">4 篇</span><span class="hr-tst" data-zh="实测 0/4" data-en="tested 0/4">实测 0/4</span></span><em class="hr-go" data-zh="打开代表教程 →" data-en="Open the starting guide →">打开代表教程 →</em></a><a class="hr-card" href="/guides/#gcat-media" data-route="media-pipe" data-count="4" data-tested="1"><span class="hr-t" data-zh="图片与 PDF 流水线" data-en="Image &amp; PDF pipeline">图片与 PDF 流水线</span><span class="hr-desc" data-zh="压缩、转格式、合并——把文件处理到能上传" data-en="Shrink to 200 KB, convert formats, make scans searchable and clean CSV">压缩、转格式、合并——把文件处理到能上传</span><span class="hr-meta"><span class="hr-n" data-zh="4 篇" data-en="4 guides">4 篇</span><span class="hr-tst" data-zh="实测 1/4" data-en="tested 1/4">实测 1/4</span></span><em class="hr-go" data-zh="看图片与文档分类 →" data-en="Open the images &amp; docs category →">看图片与文档分类 →</em></a></div><!--/hs:home-routes--></div>
+      <div class="hm hm--deals" id="home-deals"><!--hs:home-deals--><div class="hd" data-verified="9" data-live="240" data-pending="205" data-risk="140" data-updated="2026-12-14"><div class="m-shead"><h2 class="m-h"><span data-zh="省钱之前，先核实" data-en="Verify before you save">省钱之前，先核实</span></h2><em data-zh="只放已核实精选；每条写清条件、期限与核实日期" data-en="Only verified picks — terms, deadline and verification date on each">只放已核实精选；每条写清条件、期限与核实日期</em><a class="m-more" href="/deals/?view=featured" data-spa data-zh="全部 9 条已核实 →" data-en="All 9 verified →">全部 9 条已核实 →</a></div><div class="hd-list"><a class="hd-row" href="/deals/?view=featured" data-spa data-deal="83" data-verified-at="2026-12-14"><span class="hd-main"><b>Claude Team科学家计划优惠</b><span class="hd-cond"><span class="hd-lb" data-zh="条件" data-en="Terms">条件</span>：仅限符合条件的实验室和研究团队（科学家） · <span class="hd-lb" data-zh="期限" data-en="Ends">期限</span>：2026-08-27 起 · 截止未注明</span></span><span class="hd-side"><span class="hd-val">Standard席位免费（$0/月），Premium席位$15/月</span><span class="hd-ev"><i data-zh="已核实" data-en="Verified">已核实</i> · 2026-12-14</span></span></a><a class="hd-row" href="/deals/?view=featured" data-spa data-deal="66" data-verified-at="2026-12-12"><span class="hd-main"><b>GitKraken Student Pack</b><span class="hd-cond"><span class="hd-lb" data-zh="条件" data-en="Terms">条件</span>：需通过 GitHub Student Developer Pack 验证学生身份 · <span class="hd-lb" data-zh="期限" data-en="Ends">期限</span>：截止未注明</span></span><span class="hd-side"><span class="hd-val">免费6个月 Pro 功能</span><span class="hd-ev"><i data-zh="已核实" data-en="Verified">已核实</i> · 2026-12-12</span></span></a><a class="hd-row" href="/deals/?view=featured" data-spa data-deal="125" data-verified-at="2026-12-01"><span class="hd-main"><b>Swarms万圣节优惠：API 5折及首月免费Pro</b><span class="hd-cond"><span class="hd-lb" data-zh="条件" data-en="Terms">条件</span>：需为使用Swarms的开发者，使用API或订阅Pro/Premium · <span class="hd-lb" data-zh="期限" data-en="Ends">期限</span>：截止未注明</span></span><span class="hd-side"><span class="hd-val">免费1个月Pro / API 5折</span><span class="hd-ev"><i data-zh="已核实" data-en="Verified">已核实</i> · 2026-12-01</span></span></a><a class="hd-row" href="/deals/?view=featured" data-spa data-deal="101" data-verified-at="2026-11-30"><span class="hd-main"><b>Freshservice Freddy AI Agent Studio 免费使用</b><span class="hd-cond"><span class="hd-lb" data-zh="条件" data-en="Terms">条件</span>：仅限符合条件的 Freshservice Growth、Pro 和 Enterprise 客户 · <span class="hd-lb" data-zh="期限" data-en="Ends">期限</span>：至 2026-12-31</span></span><span class="hd-side"><span class="hd-val">免费使用，金额未知</span><span class="hd-ev"><i data-zh="已核实" data-en="Verified">已核实</i> · 2026-11-30</span></span></a><a class="hd-row" href="/deals/?view=featured" data-spa data-deal="239" data-verified-at="2026-12-13"><span class="hd-main"><b>OptinFlare 2026 Launch Deal 终身授权</b><span class="hd-cond"><span class="hd-lb" data-zh="条件" data-en="Terms">条件</span>：官方未明确说明 · <span class="hd-lb" data-zh="期限" data-en="Ends">期限</span>：2026-11-25 → 2026-12-18</span></span><span class="hd-side"><span class="hd-val">$99一次付费，终身使用</span><span class="hd-ev"><i data-zh="已核实" data-en="Verified">已核实</i> · 2026-12-13</span></span></a></div><div class="hd-links"><a href="/deals/?view=featured" data-spa data-zh="已核实精选 9 条" data-en="Verified picks (9)">已核实精选 9 条</a><a href="/deals/?view=all" data-spa data-zh="全部在库 240 条" data-en="All live (240)">全部在库 240 条</a><a href="/deals/?view=risk" data-spa data-zh="高风险 140 条" data-en="High risk (140)">高风险 140 条</a><a href="/feed.xml" data-zh="RSS 订阅 →" data-en="RSS feed →">RSS 订阅 →</a></div><p class="hd-note" data-zh="只展示人工核过来源与条件的条目；待核实 205 条不进首页。核实超过 30 天会标「可能已变」，过期自动撤下；数据更新于 2026-12-14。" data-en="Only manually checked entries appear here; 205 unverified entries stay off the home page. Older than 30 days is marked as possibly changed; expired entries are dropped. Data updated 2026-12-14.">只展示人工核过来源与条件的条目；待核实 205 条不进首页。核实超过 30 天会标「可能已变」，过期自动撤下；数据更新于 2026-12-14。</p></div><!--/hs:home-deals--></div>
+      <div class="hm hm--res" id="home-res"><!--hs:home-res--><div class="hrr" data-updated="2026-11-06" data-count="8"><div class="m-shead"><h2 class="m-h"><span data-zh="资源清单" data-en="Resource list">资源清单</span></h2><em data-zh="8 个合集：免费可用、授权写清，先收着迟早用得上" data-en="8 collections: free to use, licences spelled out">8 个合集：免费可用、授权写清，先收着迟早用得上</em><a class="m-more" href="/resources/" data-spa data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div><div class="hrr-list"><a class="hrr-row" href="/resources/icons/" data-spa data-count="10"><span class="hrr-name">免费图标库</span><span class="hrr-n" data-zh="10 条" data-en="10 links">10 条</span><span class="hrr-ex">Lucide、Icones</span><span class="hrr-lic" data-zh="授权：逐条标注（5 种授权）" data-en="License: 逐条标注（5 种授权）">授权：逐条标注（5 种授权）</span></a><a class="hrr-row" href="/resources/fonts/" data-spa data-count="8"><span class="hrr-name">免费商用字体</span><span class="hrr-n" data-zh="8 条" data-en="8 links">8 条</span><span class="hrr-ex">阿里巴巴普惠体、MiSans</span><span class="hrr-lic" data-zh="授权：逐条标注（6 种授权）" data-en="License: 逐条标注（6 种授权）">授权：逐条标注（6 种授权）</span></a><a class="hrr-row" href="/resources/colors/" data-spa data-count="8"><span class="hrr-name">配色方案与调色板</span><span class="hrr-n" data-zh="8 条" data-en="8 links">8 条</span><span class="hrr-ex">Radix Colors、Open Color</span><span class="hrr-lic" data-zh="授权：逐条标注（4 种授权）" data-en="License: 逐条标注（4 种授权）">授权：逐条标注（4 种授权）</span></a><a class="hrr-row" href="/resources/learning/" data-spa data-count="8"><span class="hrr-name">学习路线与免费课程</span><span class="hrr-n" data-zh="8 条" data-en="8 links">8 条</span><span class="hrr-ex">roadmap.sh、freeCodeCamp</span><span class="hrr-lic" data-zh="授权：逐条标注（8 种授权）" data-en="License: 逐条标注（8 种授权）">授权：逐条标注（8 种授权）</span></a><a class="hrr-row" href="/resources/open-source/" data-spa data-count="8"><span class="hrr-name">值得收藏的开源项目清单</span><span class="hrr-n" data-zh="8 条" data-en="8 links">8 条</span><span class="hrr-ex">HelloGitHub、阮一峰的网络日志</span><span class="hrr-lic" data-zh="授权：逐条标注（5 种授权）" data-en="License: 逐条标注（5 种授权）">授权：逐条标注（5 种授权）</span></a><a class="hrr-row" href="/resources/templates/" data-spa data-count="8"><span class="hrr-name">模板与设计素材站</span><span class="hrr-n" data-zh="8 条" data-en="8 links">8 条</span><span class="hrr-ex">吾道幻灯片、稿定设计</span><span class="hrr-lic" data-zh="授权：逐条标注（8 种授权）" data-en="License: 逐条标注（8 种授权）">授权：逐条标注（8 种授权）</span></a><a class="hrr-row" href="/resources/gov-doc-fonts/" data-spa data-count="8"><span class="hrr-name">公文写作字库</span><span class="hrr-n" data-zh="8 条" data-en="8 links">8 条</span><span class="hrr-ex">方正字库·公文写作字库、方正小标宋·授权说明</span><span class="hrr-lic" data-zh="授权：逐条标注（6 种授权）" data-en="License: 逐条标注（6 种授权）">授权：逐条标注（6 种授权）</span></a><a class="hrr-row" href="/resources/dev-clients/" data-spa data-count="6"><span class="hrr-name">本地优先的开发者客户端</span><span class="hrr-n" data-zh="6 条" data-en="6 links">6 条</span><span class="hrr-ex">Bruno、Hoppscotch</span><span class="hrr-lic" data-zh="授权：逐条标注（4 种授权）" data-en="License: 逐条标注（4 种授权）">授权：逐条标注（4 种授权）</span></a></div><p class="hrr-note" data-zh="合集数据更新于 2026-11-06（数据文件日期）；每个来源的授权以来源页为准。" data-en="Collection data updated 2026-11-06 (file date); each source's licence is authoritative on its own page.">合集数据更新于 2026-11-06（数据文件日期）；每个来源的授权以来源页为准。</p></div><!--/hs:home-res--></div>
+      <div class="hm hm--toolbox" id="home-toolbox"><!--hs:home-toolbox--><div class="ht" data-total="144" data-local="74"><div class="m-shead"><h2 class="m-h"><span data-zh="打开就能用" data-en="Open and use">打开就能用</span></h2><em data-zh="74 个纯本机运行 · 10 个分类 · 共 144 个工具" data-en="74 run fully in your browser · 10 categories · 144 tools">74 个纯本机运行 · 10 个分类 · 共 144 个工具</em><a class="m-more" href="/tools/" data-spa data-zh="全部 144 个工具 →" data-en="All 144 tools →">全部 144 个工具 →</a></div><div class="ht-tools"><a class="ht-tool" href="/tools/image-compress/" data-spa data-local="1"><span class="ht-ix">01</span><span class="ht-bd"><span class="ht-name">图片压缩<i data-zh="本机" data-en="local">本机</i></span><span class="ht-desc">在浏览器本地压缩 JPG/PNG/WebP，图片不上传服务器</span></span><span class="ht-go" data-zh="打开 →" data-en="Open →">打开 →</span></a><a class="ht-tool" href="/tools/pdf-merge/" data-spa data-local="1"><span class="ht-ix">02</span><span class="ht-bd"><span class="ht-name">PDF 合并拆分<i data-zh="本机" data-en="local">本机</i></span><span class="ht-desc">多个 PDF 本地合并、按页码提取、按页数拆分，文件不上传</span></span><span class="ht-go" data-zh="打开 →" data-en="Open →">打开 →</span></a><a class="ht-tool" href="/tools/qrcode/" data-spa data-local="1"><span class="ht-ix">03</span><span class="ht-bd"><span class="ht-name">二维码生成<i data-zh="本机" data-en="local">本机</i></span><span class="ht-desc">把文本/网址变成二维码，可下载 PNG</span></span><span class="ht-go" data-zh="打开 →" data-en="Open →">打开 →</span></a><a class="ht-tool" href="/tools/image-convert/" data-spa data-local="1"><span class="ht-ix">04</span><span class="ht-bd"><span class="ht-name">图片格式转换<i data-zh="本机" data-en="local">本机</i></span><span class="ht-desc">PNG / JPEG / WebP 互转，可选质量与透明填充色，本地转码</span></span><span class="ht-go" data-zh="打开 →" data-en="Open →">打开 →</span></a><a class="ht-tool" href="/tools/tesseract/" data-spa data-local="0"><span class="ht-ix">05</span><span class="ht-bd"><span class="ht-name">Tesseract.js OCR</span><span class="ht-desc">浏览器里跑 OCR，图片不上传就能提取文字；识别中文建议先选 chi_sim 语言包，准确率会明显提高。</span></span><span class="ht-go" data-zh="打开 →" data-en="Open →">打开 →</span></a><a class="ht-tool" href="/tools/ffmpeg-wasm/" data-spa data-local="0"><span class="ht-ix">06</span><span class="ht-bd"><span class="ht-name">ffmpeg.wasm</span><span class="ht-desc">把 FFmpeg 编成 WebAssembly 塞进浏览器，视频不上传也能压、能转、能抽音轨；代价是参数得自己写命令行。</span></span><span class="ht-go" data-zh="打开 →" data-en="Open →">打开 →</span></a><a class="ht-tool" href="/tools/it-tools/" data-spa data-local="0"><span class="ht-ix">07</span><span class="ht-bd"><span class="ht-name">IT-Tools</span><span class="ht-desc">临时要算个哈希、转个时间戳、试条正则，它的价值是不用开一堆标签页——左分类右结果，打开就是干活的地方。</span></span><span class="ht-go" data-zh="打开 →" data-en="Open →">打开 →</span></a><a class="ht-tool" href="/tools/excalidraw/" data-spa data-local="0"><span class="ht-ix">08</span><span class="ht-bd"><span class="ht-name">Excalidraw</span><span class="ht-desc">手绘风格让草图看起来不那么&quot;工程化&quot;，讲方案时特别好用；支持协作，发给同事一个链接就能一起改。</span></span><span class="ht-go" data-zh="打开 →" data-en="Open →">打开 →</span></a></div><div class="ht-cats"><span class="ht-cats-l" data-zh="按分类找" data-en="By category">按分类找</span><a href="/categories/text/" data-spa>文本</a><a href="/categories/image/" data-spa>图片</a><a href="/categories/docs/" data-spa>文档</a><a href="/categories/data/" data-spa>数据</a><a href="/categories/dev/" data-spa>开发</a><a href="/categories/design/" data-spa>设计</a><a href="/categories/media/" data-spa>音视频</a><a href="/categories/productivity/" data-spa>效率</a><a href="/categories/web/" data-spa>网络</a><a href="/categories/ai/" data-spa>AI</a><a href="/categories/" data-spa data-zh="分类总览 →" data-en="All categories →">分类总览 →</a></div></div><!--/hs:home-toolbox--></div>
 
-
-      <div class="featured-section" id="featured-section" style="">
-        <div class="fc fc--tools">
-          <div class="section-title"><span data-zh="高频推荐" data-en="Popular picks">高频推荐</span><em data-zh="大家都在用 · 优先试试这些" data-en="Most used · start here">大家都在用 · 优先试试这些</em></div>
-          <div class="featured-list" id="featured-grid"><!--hs:featured-grid--><div class="fl-row" data-id="image-compress" data-link="">
-        <span class="rank">01</span>
-        <div class="f-body"><div class="f-name">图片压缩</div><div class="f-desc">在浏览器本地压缩 JPG/PNG/WebP，图片不上传服务器</div></div>
-        <span class="f-meta">本地 · 图片</span>
-      </div><div class="fl-row" data-id="pdf-merge" data-link="">
-        <span class="rank">02</span>
-        <div class="f-body"><div class="f-name">PDF 合并拆分</div><div class="f-desc">多个 PDF 本地合并、按页码提取、按页数拆分，文件不上传</div></div>
-        <span class="f-meta">本地 · 文档</span>
-      </div><div class="fl-row" data-id="qrcode" data-link="">
-        <span class="rank">03</span>
-        <div class="f-body"><div class="f-name">二维码生成</div><div class="f-desc">把文本/网址变成二维码，可下载 PNG</div></div>
-        <span class="f-meta">本地 · 开发</span>
-      </div><div class="fl-row" data-id="image-convert" data-link="">
-        <span class="rank">04</span>
-        <div class="f-body"><div class="f-name">图片格式转换</div><div class="f-desc">PNG / JPEG / WebP 互转，可选质量与透明填充色，本地转码</div></div>
-        <span class="f-meta">本地 · 图片</span>
-      </div><div class="fl-row" data-id="tesseract" data-link="https://tesseract.projectnaptha.com">
-        <span class="rank">05</span>
-        <div class="f-body"><div class="f-name">Tesseract.js OCR</div><div class="f-desc">浏览器本地图片文字识别（OCR）官方演示</div></div>
-        <span class="f-meta">在线 · 本机处理 · 图片</span>
-      </div><div class="fl-row" data-id="ffmpeg-wasm" data-link="https://ffmpegwasm.netlify.app">
-        <span class="rank">06</span>
-        <div class="f-body"><div class="f-name">ffmpeg.wasm</div><div class="f-desc">浏览器里跑 FFmpeg：视频压缩、转码、抽音轨、转 GIF</div></div>
-        <span class="f-meta">在线 · 本机处理 · 音视频</span>
-      </div><div class="fl-row" data-id="it-tools" data-link="https://it-tools.tech">
-        <span class="rank">07</span>
-        <div class="f-body"><div class="f-name">IT-Tools</div><div class="f-desc">几十个开发者小工具的集合页：哈希、时间戳、UUID、正则、编解码</div></div>
-        <span class="f-meta">在线 · 本机处理 · 开发</span>
-      </div><div class="fl-row" data-id="excalidraw" data-link="https://excalidraw.com">
-        <span class="rank">08</span>
-        <div class="f-body"><div class="f-name">Excalidraw</div><div class="f-desc">手绘风格白板画图，协作绘图神器</div></div>
-        <span class="f-meta">在线 · 看用法 · 设计</span>
-      </div><!--/hs:featured-grid--></div>
-        </div>
-        <div class="fc fc--guides">
-          <div class="section-title"><span data-zh="教程推荐" data-en="Guides to start with">教程推荐</span><a class="sec-more" href="/guides/" data-spa data-zh="全部 30 篇教程 →" data-en="All 16 guides →">全部 30 篇教程 →</a></div>
-          <div class="guide-list" id="home-guides"><!--hs:home-guides--><a class="fl-row" href="/guides/toolhub-image-pipeline/" data-spa>
-        <span class="rank">01</span>
-        <div class="f-body"><div class="f-name">把一张图压到 200KB，再转成要的格式</div><div class="f-desc">用本站的工作流和图片工具，全程在本机跑完，不装软件、不上传。</div></div>
-        <span class="f-meta" data-zh="入门 · 15 分钟" data-en="Beginner · 15 min">入门 · 15 分钟</span>
-      </a><a class="fl-row" href="/guides/ai-model-pick/" data-spa>
-        <span class="rank">02</span>
-        <div class="f-body"><div class="f-name">按你的机器选一个能跑的模型</div><div class="f-desc">别问「哪个模型最强」，先问「我这张卡放得下谁」。一条公式、三个参数、十分钟试跑。</div></div>
-        <span class="f-meta" data-zh="入门 · 30 分钟" data-en="Beginner · 30 min">入门 · 30 分钟</span>
-      </a><a class="fl-row" href="/guides/github-pages-first-site/" data-spa>
-        <span class="rank">03</span>
-        <div class="f-body"><div class="f-name">零基础发布第一个网站（GitHub Pages 篇）</div><div class="f-desc">注册 GitHub、建仓库、传一个 HTML 文件，45 分钟让网站在网上能打开，全程免费、不碰命令行。</div></div>
-        <span class="f-meta" data-zh="入门 · 45 分钟" data-en="Beginner · 45 min">入门 · 45 分钟</span>
-      </a><a class="fl-row" href="/guides/custom-domain/" data-spa>
-        <span class="rank">04</span>
-        <div class="f-body"><div class="f-name">给网站绑一个自己的域名</div><div class="f-desc">免费域名、改 DNS 解析、打开 HTTPS，告别 github.io 的长地址。</div></div>
-        <span class="f-meta" data-zh="入门 · 30 分钟" data-en="Beginner · 30 min">入门 · 30 分钟</span>
-      </a><a class="fl-row" href="/guides/ollama-local-ai/" data-spa>
-        <span class="rank">05</span>
-        <div class="f-body"><div class="f-name">在自己电脑上跑一个离线 AI 对话（Ollama 篇）</div><div class="f-desc">免费开源模型本地跑，聊天记录不出设备；旧电脑也能跑小模型。</div></div>
-        <span class="f-meta" data-zh="中等 · 60 分钟" data-en="Intermediate · 60 min">中等 · 60 分钟</span>
-      </a><a class="fl-row" href="/guides/ai-local-rag/" data-spa>
-        <span class="rank">06</span>
-        <div class="f-body"><div class="f-name">让 AI 读你自己的资料（本机检索，不上传）</div><div class="f-desc">一份 200 页的 PDF 别整本塞进上下文——先切块、建索引，只把命中的几段交给模型。</div></div>
-        <span class="f-meta" data-zh="中等 · 45 分钟" data-en="Intermediate · 45 min">中等 · 45 分钟</span>
-      </a><a class="fl-row" href="/guides/pwa-install/" data-spa>
-        <span class="rank">07</span>
-        <div class="f-body"><div class="f-name">把网站变成手机 App（PWA 篇）</div><div class="f-desc">加三样东西，网站就能安装到手机桌面、离线打开、像原生 App 一样全屏。</div></div>
-        <span class="f-meta" data-zh="中等 · 45 分钟" data-en="Intermediate · 45 min">中等 · 45 分钟</span>
-      </a><a class="fl-row" href="/guides/ai-prompts-resume/" data-spa>
-        <span class="rank">08</span>
-        <div class="f-body"><div class="f-name">零基础用 AI 写简历、周报和方案</div><div class="f-desc">提示词模板直接抄，改三处就能用；附 Token 成本估算。</div></div>
-        <span class="f-meta" data-zh="入门 · 30 分钟" data-en="Beginner · 30 min">入门 · 30 分钟</span>
-      </a><!--/hs:home-guides--></div>
-        </div>
-      </div>
-
-      <div class="res-preview" id="res-preview" style="">
-        <div class="section-title"><span data-zh="资源库精选" data-en="Picked from the library">资源库精选</span><em data-zh="免费可用的图标、字体、配色与学习资源" data-en="Free icons, fonts, palettes and learning material">免费可用的图标、字体、配色与学习资源</em><a class="sec-more" href="/resources/" data-zh="全部 8 个合集 →" data-en="All 8 collections →">全部 8 个合集 →</a></div>
-        <div class="res-preview-grid" id="res-preview-grid"><!--hs:res-preview-grid--><a class="res-preview-card" href="/resources/icons/">
-        <span class="rp-title">免费图标库</span>
-        <span class="rp-desc">做界面最常用的图标来源，全部免费可用、授权清晰</span>
-        <span class="rp-count">10 个来源 →</span>
-      </a><a class="res-preview-card" href="/resources/fonts/">
-        <span class="rp-title">免费商用字体</span>
-        <span class="rp-desc">中文与西文免费商用字体，附授权类型说明</span>
-        <span class="rp-count">8 个来源 →</span>
-      </a><a class="res-preview-card" href="/resources/colors/">
-        <span class="rp-title">配色方案与调色板</span>
-        <span class="rp-desc">成套配色系统、数据可视化色板与配色灵感</span>
-        <span class="rp-count">8 个来源 →</span>
-      </a><!--/hs:res-preview-grid--></div>
-      </div>
-
-      <div class="task-row" id="task-row"></div>
-      <div class="chips" id="chips"><!--hs:chips--><button class="chip active" data-cat="全部">全部</button><a class="chip" href="/categories/text/">文本</a><a class="chip" href="/categories/image/">图片</a><a class="chip" href="/categories/docs/">文档</a><a class="chip" href="/categories/data/">数据</a><a class="chip" href="/categories/dev/">开发</a><a class="chip" href="/categories/design/">设计</a><a class="chip" href="/categories/media/">音视频</a><a class="chip" href="/categories/productivity/">效率</a><a class="chip" href="/categories/web/">网络</a><a class="chip" href="/categories/ai/">AI</a><a class="chip" href="/categories/">分类总览 →</a><!--/hs:chips--></div>
-      <div class="filterbar" id="filterbar"><!--hs:filterbar--><span class="fb-label">运行方式</span><button type="button" class="chip active" data-rt="all">全部</button><button type="button" class="chip " data-rt="local">仅本机执行</button><button type="button" class="chip " data-rt="offline">断网也能用</button><span class="fb-sep"></span><span class="fb-label">排序</span><button type="button" class="chip active" data-sort="default">默认</button><button type="button" class="chip " data-sort="used">最常用</button><button type="button" class="chip " data-sort="new">最近收录</button><span class="fb-count" id="fb-count">共 144 个</span><!--/hs:filterbar--></div>
-      <div class="recent-row" id="recent-row" style="display:none"></div>
-      <div class="grid" id="grid"></div>
-      <div class="pager" id="pager"></div>
-
-      <div class="trust-section">
-        <div class="section-title"><span data-zh="为什么本地执行更放心" data-en="Why local execution is safer">为什么本地执行更放心</span><em data-zh="这一条是我们和多数工具站的根本区别" data-en="This is the real difference from most tool sites">这一条是我们和多数工具站的根本区别</em></div>
+      <div class="trust-section" id="home-trust">
+        <div class="section-title"><span data-zh="为什么可信" data-en="Why it is trustworthy">为什么可信</span><em data-zh="标了日期、条件和证据，才敢让你照着做" data-en="Dates, conditions and evidence on everything we ask you to act on">标了日期、条件和证据，才敢让你照着做</em></div>
         <div class="trust-strip">
-          <div class="ts-stat">
-            <b>0</b>
-            <span data-zh="字节上传服务器（本地工具）" data-en="bytes uploaded (local tools)">字节上传服务器（本地工具）</span>
-          </div>
-          <div>
-            <b data-zh="数据不出设备" data-en="Data never leaves">数据不出设备</b>
-            <span data-zh="图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入" data-en="Images, tokens and spreadsheets are processed in your browser; the server never sees them">图片、Token、表格都在你的浏览器内处理，服务端不接触你的输入</span>
-          </div>
-          <div>
-            <b data-zh="没有账号体系" data-en="No accounts">没有账号体系</b>
-            <span data-zh="不注册、不收邮箱、不做用户画像，收藏与记录只存在本机" data-en="No sign-up, no email, no profiling — favourites stay on this device">不注册、不收邮箱、不做用户画像，收藏与记录只存在本机</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a>
-          </div>
-          <div>
-            <b data-zh="可离线使用" data-en="Works offline">可离线使用</b>
-            <span data-zh="安装为桌面/手机应用后，断网也能运行全部本地工具" data-en="Install it as an app and every local tool keeps working offline">安装为桌面/手机应用后，断网也能运行全部本地工具</span>
-          </div>
+          <div><b data-zh="本地不上传" data-en="Local tools never upload">本地不上传</b><span data-zh="标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。" data-en="Tools marked local process files in your browser; tools marked online say who receives what.">标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。</span></div>
+          <div><b data-zh="无账号体系" data-en="No accounts">无账号体系</b><span data-zh="不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。" data-en="No sign-up, no email, no profiling; favourites and usage stay on this device.">不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a></div>
+          <div><b data-zh="标条件与证据" data-en="Conditions and evidence">标条件与证据</b><span data-zh="优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。" data-en="Deals list conditions, sources and verification date; guides mark lab tests or say untested.">优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。</span></div>
+          <div><b data-zh="数据年龄自曝" data-en="Data age on the page">数据年龄自曝</b><span data-zh="优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。" data-en="Deals, picks and the AI matrix show their data date; stale rows say so.">优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。</span></div>
         </div>
-        <p class="trust-note" style="margin-top:10px;font-size:13px;opacity:.85"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked “local”; tools marked “external” open third-party sites governed by their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+        <p class="trust-note"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked local; tools marked online open third-party sites under their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
       </div>
     </section>
 

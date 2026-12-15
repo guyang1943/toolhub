@@ -20,6 +20,10 @@ import { validateIo, PORTS } from '../assets/lib/tool-io.js';
 import { COVERAGE_FLOOR } from './lib/evidence.mjs';
 // 教程分类与静态页共用同一份定义（v3.34）：分类名写错、锚点对不上，两者都会红。
 import { GUIDE_CATEGORIES, groupGuides, guideAnchor } from '../assets/lib/guide-meta.js';
+import { featuredDeals, isRisk, notStarted, fmtDate } from '../assets/lib/deals.js';
+import { loadHomeData } from './lib/home-data.mjs';
+import { homeSections, HOME_ORDER } from '../assets/lib/home-view.js';
+import { todayISO } from '../assets/lib/ai-matrix.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -1662,125 +1666,110 @@ check('教程实测（v3.47）', () => {
   return `${withLab.length} 篇有实测（脚本 ${withLab.filter((g) => g.testedBy.kind !== 'manual').length} · 手工 ${withLab.filter((g) => g.testedBy.kind === 'manual').length}）· ${without.length} 篇明说没测`;
 });
 
-// ---------- v3.33：首页教程栏与入口卡的数字口径 ----------
-// 这一版把「教程」从入口卡上的一个数字，变成首页右侧一栏真实可点的篇目。
-// 三件容易悄悄坏掉的事各钉一条：picks 里写了不存在的 slug（首页会静默少一条）、
-// 静态注入与数据不同步（改完 guides.json 忘了重建）、入口卡又退回「步骤数当主数字」
-// （这是这次改版的核心口径：篇数是「有多少条路」，步数是「每篇多长」，两个都得有，但主次不能反）。
-check('首页教程栏与数据一致（v3.33）', () => {
-  const gf = JSON.parse(readFileSync(join(root, 'content', 'guides.json'), 'utf8'));
-  const guides = gf.guides || [];
+// ---------- v3.53：首页重构后，精选卡与统计仍必须从数据推出来 ----------
+// 旧版（v3.33）钉的是「教程栏 + 入口卡」；首页改成「本期精选 3–5 张 + 各模块」后，同样的风险还在：
+// 精选里写了不存在的 slug、混进待核实优惠或没实测的教程、改了数据忘了重建、手写死数字。
+// 这里直接读磁盘上的首页注入块，再逐项回查源数据（deals / guides / picks）：
+// 任何一项对不上都说明「页面上的东西不是这份数据推出来的」。
+check('首页精选与数据同源（v3.53）', () => {
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  const block = home.match(/<!--hs:home-picks-->([\s\S]*?)<!--\/hs:home-picks-->/);
+  assert(block && block[1].trim(), '首页没有 #home-picks 本期精选（或它是空的）');
+  const unesc = (s) =>
+    String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  const cards = [...block[1].matchAll(/<a class="hp-card" href="([^"]+)"([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
+    href: m[1],
+    attrs: m[2],
+    title: unesc(((m[3].match(/<span class="hp-t">([\s\S]*?)<\/span>/) || [])[1] || '').trim()),
+  }));
+  assert(cards.length >= 3 && cards.length <= 5, `本期精选 ${cards.length} 张，应为 3–5 张（凑不满宁可少放，不拿待核实凑）`);
+  assert(block[1].includes(`data-count="${cards.length}"`), '精选容器 data-count 与卡片数不一致');
+  const kinds = cards.map((c) => (c.attrs.match(/data-kind="([^"]+)"/) || [])[1]);
+  assert(kinds.every(Boolean), '精选卡缺 data-kind');
+  assert(new Set(kinds).size >= 2, `本期精选只有一种方向（${kinds.join('、')}）——要求跨方向混排`);
+  for (let i = 1; i < kinds.length; i++) assert(kinds[i] !== kinds[i - 1], `精选第 ${i} 与第 ${i + 1} 张同方向（${kinds[i]}）——未混排`);
+
+  const guides = read('content/guides.json').guides || [];
   const bySlug = new Map(guides.map((g) => [g.slug, g]));
-  const home = readFileSync(join(root, 'index.html'), 'utf8');
-
-  // 用静态化的区块标记取，不用 div 配对：行内还有 .f-body 两层 div，配对会在第一行就收尾
-  const block = home.match(/<!--hs:home-guides-->([\s\S]*?)<!--\/hs:home-guides-->/);
-  assert(block && block[1].trim(), '首页没有 #home-guides 教程栏（或它是空的）');
-  const rows = [...block[1].matchAll(/class="fl-row" href="\/guides\/([\w-]+)\/"/g)].map((m) => m[1]);
-  assert(rows.length >= 4, `首页教程栏只有 ${rows.length} 条，至少要 4 条`);
-
-  const picks = gf.picks || [];
-  const badPicks = picks.filter((s) => !bySlug.has(s));
-  assert(!badPicks.length, `guides.json 的 picks 里有不存在的 slug：${badPicks.join('、')}（首页会静默少一条）`);
-  assert(picks.length, 'guides.json 缺 picks——首页教程栏的顺序是编辑定的，不该由数组顺序决定');
-  assert(
-    rows.every((s) => bySlug.has(s)),
-    `首页教程栏出现了 guides.json 里没有的篇目：${rows.filter((s) => !bySlug.has(s)).join('、')}`
-  );
-
-  // v3.50：首屏第一句改成收益导向（「用好 AI，省下时间和钱」），家底数字挪到搜索框下的提示行，
-  // 仍由数据推导（上面「N 个在本机跑 / N 个已收录」那条闸门盯着）。这里钉住两件事：
-  // 新标题在，而旧的那句手写死数字的文案不许回来——它曾经抄在全部静态页上说假话。
-  assert(home.includes('用好 AI，省下时间和钱'), '首页 H1 不是 v3.50 定的收益导向口径');
-  assert(!/\d+ 个工具，\d+ 个断网也能用/.test(home), '首页又出现手写死数字的旧首句（数字该从数据推）');
-  for (const kw of ['能本地跑的，不上传', '无需注册 · 本地工具不上传']) {
-    assert(home.includes(kw), `首页信任文案缺「${kw}」`);
+  const picksData = read('picks.json');
+  const latest = (picksData.issues || []).slice().sort((a, b) => b.no - a.no)[0];
+  const data = read('assets/data/deals.json');
+  const today = todayISO();
+  const now = Date.parse(today + 'T12:00:00+08:00');
+  const feat = featuredDeals(data, now);
+  const featByTitle = new Map(feat.map((x) => [x.title, x]));
+  for (const c of cards) {
+    const kind = (c.attrs.match(/data-kind="([^"]+)"/) || [])[1];
+    const ev = (c.attrs.match(/data-ev="([^"]+)"/) || [])[1];
+    const date = (c.attrs.match(/data-date="([^"]+)"/) || [])[1];
+    assert(date && /^\d{4}-\d{2}-\d{2}$/.test(date), `精选卡日期不合法：${c.href}`);
+    assert(c.title, `精选卡缺标题：${c.href}`);
+    if (kind === 'deal') {
+      assert(ev === 'verified', `优惠精选卡的证据态是 ${ev}，应为 verified`);
+      assert(c.href === '/deals/?view=featured', `优惠精选卡应指向精选视图，实际 ${c.href}`);
+      const hit = featByTitle.get(c.title);
+      assert(hit, `优惠精选「${c.title}」不在已核实精选里（待核实 / 高风险 / 未开始 / 已过期都不许上首页）`);
+      assert(fmtDate(hit.lastVerifiedAt) === date, `优惠精选「${hit.title}」日期应为 ${fmtDate(hit.lastVerifiedAt)}，页面写 ${date}`);
+      assert(hit.verification === 'verified' && !isRisk(hit) && !notStarted(hit, now), `优惠精选「${hit.title}」不是已核实、非高风险、已开始`);
+    } else if (kind === 'guide') {
+      assert(ev === 'tested', `教程精选卡的证据态是 ${ev}，应为 tested`);
+      const m = c.href.match(/^\/guides\/([\w-]+)\/$/);
+      assert(m, `教程精选卡链接不是教程页：${c.href}`);
+      const g = bySlug.get(m[1]);
+      assert(g, `精选里的教程 ${m[1]} 在 guides.json 里不存在`);
+      assert(g.testedBy, `教程精选「${g.title}」没有 testedBy——未实测的教程不许标实测上首页`);
+      assert(g.testedBy.at === date, `教程精选「${g.title}」日期应为 ${g.testedBy.at}，页面写 ${date}`);
+      assert(existsSync(join(root, 'guides', m[1], 'index.html')), `教程精选指向的 ${m[1]} 没有生成页面`);
+    } else if (kind === 'pick') {
+      assert(ev === 'picks', `每周精选卡的证据态是 ${ev}，应为 picks`);
+      assert(latest, 'picks.json 没有任何一期');
+      const mm = c.href.match(/^\/picks\/#n(\d+)$/);
+      assert(mm && Number(mm[1]) === latest.no, `每周精选卡应指向最新一期 #n${latest.no}，实际 ${c.href}`);
+      assert(date === latest.date, `每周精选卡日期应为 ${latest.date}，页面写 ${date}`);
+      assert((latest.items || []).some((it) => it.name === c.title), `每周精选卡「${c.title}」不在第 ${latest.no} 期条目里`);
+      assert(existsSync(join(root, 'picks', 'index.html')), '/picks/ 没有产物');
+    } else {
+      assert(false, `精选卡出现未知方向：${kind}`);
+    }
+    const clean = c.href.split('#')[0].split('?')[0].replace(/\/+$/, '');
+    assert(existsSync(join(root, clean.slice(1), 'index.html')), `精选卡指向的 ${c.href} 没有产物`);
   }
-  // 顺序必须与 picks 一致：改了 picks 不重建，首页就会显示上一版的推荐
-  const want = picks.slice(0, rows.length);
-  assert(rows.join(',') === want.join(','), `首页教程栏顺序 ${rows.slice(0, 3).join(',')}… 与 picks ${want.slice(0, 3).join(',')}… 不一致`);
-  for (const s of rows) assert(existsSync(join(root, 'guides', s, 'index.html')), `首页教程栏指向的 ${s} 没有生成页面`);
-
-  // 入口卡：主数字是篇数，步数在说明里
-  const steps = guides.reduce((n, g) => n + (g.steps || []).length, 0);
-  assert(
-    home.includes(`data-guides="${guides.length}" data-steps="${steps}"`),
-    `入口卡教程数据应为 ${guides.length} 篇 / ${steps} 步（data-guides / data-steps）`
-  );
-  assert(
-    home.includes(`<span class="rc-num">${guides.length}</span><span data-zh="篇教程"`),
-    `入口卡教程主数字应显示「${guides.length} 篇教程」，不能退回步数`
-  );
-  assert(new RegExp(`>${steps} 个步骤 · 前置条件`).test(home), `入口卡说明里应有「${steps} 个步骤」`);
-
-  // 两栏条数必须相等（v3.33 收尾）：行高一样，条数一多一少就会有一栏提前收在半空。
-  // 这个数只在 build-pages.mjs 的 FEATURED_MAX / HOME_GUIDE_MAX 里，改了没重建也会在这里露出来。
-  const featBlock = home.match(/<!--hs:featured-grid-->([\s\S]*?)<!--\/hs:featured-grid-->/);
-  assert(featBlock, '首页没有 #featured-grid 高频推荐栏（或它是空的）');
-  const featRows = (featBlock[1].match(/class="fl-row"/g) || []).length;
-  assert(featRows >= 6, `首页高频推荐只有 ${featRows} 条，至少 6 条`);
-  assert(
-    featRows === rows.length,
-    `两栏条数不一致：高频推荐 ${featRows} 条 / 教程推荐 ${rows.length} 条（两栏行高相同，条数不等会有一栏提前收尾）`
-  );
-  return `${rows.length} 条推荐（两栏同数） / 入口卡 ${guides.length} 篇 · ${steps} 步`;
+  return `${cards.length} 张精选（${kinds.join(' / ')}），证据态与日期全部回查通过`;
 });
-
-// ---------- v3.38：AI 在首页要有位置 ----------
-// 背景：AI 一直是第 10 个分类里的一栏，首页与导航都没有它。用户提过「主页几乎看不到影子」。
-// 做法是入口容器里的一条通栏（跨整行），不是第五张卡——两列栅格里五格必留孤儿，
-// 而且 8 条外链与 140 个工具并排会被读成同一量级。
-// 这条检查钉四件事：它在、指对地方、条数与目录一致、两份渲染（构建期 / app.js）文案没走形。
-checkAsync('首页 AI 横带指向 AI 中心（v3.40）', async () => {
+// ---------- v3.53：首页 AI 决策区（四个问题卡，不列热门榜） ----------
+// v3.40 的「AI 通栏」在 v3.53 首页重构里升级成 AI 决策区：三个问题卡（在哪跑 / 花多少钱 / 凭什么）
+// 加一张站内本地 AI 工具卡（数量与工具 id 都从 tools.json 推）。入口卡整体撤下。
+check('首页 AI 决策区（v3.53）', () => {
   const home = readFileSync(join(root, 'index.html'), 'utf8');
-  // 站内 AI 的口径只有一处：pages.js 的 countLocalAi。这里 import 而不是抄一遍规则，
-  // 抄一份就等于埋一个「横带说 2 个、AI 中心页说 3 个」的将来。
-  const { countLocalAi } = await import(pathToFileURL(join(root, 'assets', 'lib', 'pages.js')).href);
-  const localTools = JSON.parse(readFileSync(join(root, 'tools', 'tools.json'), 'utf8')).tools || [];
-  const dirTools = JSON.parse(readFileSync(join(root, 'tools', 'directory.json'), 'utf8')).tools || [];
-  const localAi = countLocalAi(localTools);
-  const dirAi = dirTools.filter((t) => t.category === 'AI').length;
-  assert(localAi > 0, '站内一个 AI 工具都没有——横带主数字会是 0');
-
-  const box = home.match(/<div class="route-cards" id="route-cards">([\s\S]*?)<\/div>/);
-  assert(box, '首页找不到 #route-cards 容器');
-  const band = box[1].match(/<a class="route-card rc--ai" href="([^"]+)"([^>]*)>([\s\S]*?)<\/a>/);
-  assert(band, '入口容器里没有 AI 横带（rc--ai）——构建期注入失败或被删了');
-  assert(band[1] === '/ai/', `AI 横带应指向 /ai/（AI 中心），实际是 ${band[1]}`);
-  assert(
-    new RegExp(`data-ai="${localAi}"`).test(band[2]),
-    `横带主数字应为 ${localAi}（tags 含 ai 的本地工具数），实际标记：${band[2].trim()}`
-  );
-  assert(
-    new RegExp(`data-ai-dir="${dirAi}"`).test(band[2]),
-    `横带外链条数应为 ${dirAi}，实际标记：${band[2].trim()}`
-  );
-  assert(
-    new RegExp(`<span class="rc-num">${localAi}</span>`).test(band[3]),
-    `横带显示的站内 AI 数应为 ${localAi}——改完工具忘了重建就会显示上一版的数`
-  );
-  assert(
-    band[3].includes(`${dirAi} 个可自建`),
-    '横带说明里应写明外链数量（它是横带与分类页之间的桥，删了就只剩一个数字）'
-  );
-  // 位置：必须是容器里最后一个 route-card。插在中间会把「四个入口 + 一条维度」读成五张并列卡。
-  const cards = box[1].match(/class="route-card rc--[a-z]+"/g) || [];
-  assert(cards.length === 5, `入口容器里应有 5 个 route-card（4 入口 + AI），实际 ${cards.length}`);
-  assert(/rc--ai"$/.test(cards[cards.length - 1]), 'AI 横带必须是最后一个入口卡');
-
-  // 两份渲染的文案必须同源。构建期一份、app.js 一份，改一处忘另一处，切语言或 SPA 回首页就会露馅。
-  const appJs = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
-  assert(/rc--ai/.test(appJs), 'app.js 没有渲染 AI 横带——从别的页面 SPA 回首页时它会消失');
-  for (const word of ['AI 中心', '个站内 AI', '进 AI 中心 →', 'Open AI centre →']) {
-    assert(home.includes(word) && appJs.includes(word), `AI 横带文案「${word}」在两份渲染里不一致`);
+  const block = home.match(/<!--hs:home-ai-->([\s\S]*?)<!--\/hs:home-ai-->/);
+  assert(block && block[1].trim(), '首页没有 AI 决策区（#home-ai）');
+  const b = block[1];
+  const ha = [...b.matchAll(/<div class="ha-card" data-ha="([^"]+)"/g)].map((m) => m[1]);
+  assert(ha.join(',') === 'where,cost,matrix,local', `AI 决策区四张卡是 ${ha.join(',')}，应为 where,cost,matrix,local`);
+  for (const p of ['ai/where/index.html', 'ai/cost/index.html', 'ai/matrix/index.html', 'ai/index.html']) {
+    const href = '/' + p.replace('index.html', '');
+    assert(b.includes(`href="${href}"`), `AI 决策区缺 ${href} 入口`);
+    assert(existsSync(join(root, p)), `${href} 没有产物`);
   }
-  const zh = (band[3].match(/data-zh=/g) || []).length;
-  const en = (band[3].match(/data-en=/g) || []).length;
-  assert(zh === 4 && en === 4, `AI 横带应有 4 组 data-zh / data-en，实际 ${zh} / ${en}`);
-
-  return `指向 /ai/，站内 ${localAi} 个 / 外链 ${dirAi} 个，通栏，两份文案一致`;
+  const localTools = read('tools/tools.json').tools.filter((t) => (t.tags || []).includes('ai'));
+  assert(localTools.length > 0, '站内一个 AI 工具都没有——本地 AI 卡会是空的');
+  assert(b.includes(`${localTools.length} 个本地 AI 工具`), `本地 AI 卡没写「${localTools.length} 个本地 AI 工具」`);
+  assert(b.includes(`${localTools.length} on-device AI tools`), `本地 AI 卡缺英文数量（${localTools.length} on-device AI tools）`);
+  for (const t of localTools) {
+    assert(b.includes(`href="/tools/${t.id}/"`), `本地 AI 卡缺站内工具 ${t.id}`);
+    assert(existsSync(join(root, 'tools', t.id, 'index.html')), `本地 AI 工具 ${t.id} 没有产物`);
+  }
+  // 决策区不是热门榜 / 选型货架：卡片不链分类页、不出现工具卡片
+  assert(!/href="\/categories\//.test(b) && !/class="card"|data-id=/.test(b), 'AI 决策区出现了分类链接或工具货架——这里只放四个问题卡');
+  const app = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+  assert(!/rc--ai|rc--deal|route-cards/.test(home), '旧入口卡（route-cards / rc--ai / rc--deal）又回到了首页');
+  assert(!/rc--ai|rc--deal|route-cards/.test(app), 'app.js 里还留着旧入口卡渲染代码');
+  assert(app.includes('/assets/data/home.json') && app.includes('homeSections('), 'app.js 没取 home.json / 没复用 homeSections()——SPA 回首页不会与静态页同构');
+  const zh = (b.match(/data-zh=/g) || []).length;
+  const en = (b.match(/data-en=/g) || []).length;
+  assert(zh === en && zh >= 10, `AI 决策区双语字段不成对：data-zh ${zh} / data-en ${en}`);
+  return `四张卡（${ha.join(' / ')}），站内本地 AI ${localTools.length} 个，链接全部有产物`;
 });
-
 checkAsync('AI 中心页（v3.40）', async () => {
   const pagePath = join(root, 'ai', 'index.html');
   assert(existsSync(pagePath), '/ai/ 没有产物——注册表加了页面，但 build-pages 没生成');
@@ -2441,21 +2430,32 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   assert(!coreList.includes('/assets/data/deals.json'), '194 KB 的优惠数据进了首屏预缓存——只开首页的人不该付它');
   assert(sw.includes('assets\\/data\\/deals\\.json'), '优惠数据没走网络优先——第二次打开会看到上一批条目');
 
-  // 7) 入口：首屏有链接，且那个数字是数据推的。v3.50 起卖点换成「已核实数」并指向精选视图——
-  //    在库 202 条里有 173 条没核过，拿总数当卖点等于把「核没核」这件事藏起来。
+  // 7) 首页入口（v3.53）：首页优惠雷达只放已核实精选（最多 5 条），卖点仍是「已核实数」并指向精选视图。
+  //    旧的 hero-deal-link / rc--deal 入口卡随首页重构撤下，改钉 #home-deals 模块：
+  //    dataset 四个数 + 更新日期都必须由数据推；每行 data-deal 必须落在 featuredDeals 里。
   const home = readFileSync(join(root, 'index.html'), 'utf8');
-  assert(/class="hero-deal-link"[^>]*href="\/deals\/\?view=featured"/.test(home), '首屏优惠入口没指向精选视图');
-  assert(home.includes(`${feat.length} 条已核实优惠`), `首屏那句「${feat.length} 条已核实优惠」不是从数据推的`);
-  assert(!home.includes(`${live.length} 条优惠`), `首屏还在用在库总数 ${live.length} 当卖点`);
-  // 入口卡：主数字是已核实数，说明行给在库 / 待核实 / 更新日期；四个数都由构建期算好写进 dataset。
-  const dCard = home.match(/<a class="route-card rc--deal"([^>]*)>([\s\S]*?)<\/a>/);
-  assert(dCard, '首页入口区没有优惠卡（rc--deal）');
-  assert(/href="\/deals\/\?view=featured"/.test(dCard[0]), '优惠卡没指向精选视图');
-  assert(new RegExp(`data-deals-verified="${feat.length}"`).test(dCard[1]), '优惠卡的已核实数没写进 dataset');
-  assert(new RegExp(`data-deals-live="${live.length}"`).test(dCard[1]), '优惠卡的在库数没写进 dataset');
-  assert(new RegExp(`<span class="rc-num">${feat.length}</span>`).test(dCard[2]), '优惠卡主数字不是已核实数');
-  assert(dCard[2].includes(`在库 ${live.length} 条`), '优惠卡说明行没写在库总数');
-
+  const hd = home.match(/<!--hs:home-deals-->([\s\S]*?)<!--\/hs:home-deals-->/);
+  assert(hd && hd[1].includes('class="hd"'), '首页没有优惠雷达模块（#home-deals）');
+  const hdBody = hd[1];
+  assert(new RegExp(`data-verified="${feat.length}"`).test(hdBody), `首页优惠雷达 data-verified 应为 ${feat.length}`);
+  assert(new RegExp(`data-live="${live.length}"`).test(hdBody), `首页优惠雷达 data-live 应为 ${live.length}`);
+  assert(new RegExp(`data-pending="${np}"`).test(hdBody), `首页优惠雷达 data-pending 应为 ${np}`);
+  const riskLive = live.filter((x) => mod.isRisk(x)).length;
+  assert(new RegExp(`data-risk="${riskLive}"`).test(hdBody), `首页优惠雷达 data-risk 应为 ${riskLive}`);
+  assert(hdBody.includes(`data-updated="${mod.fmtDate(data.updated_at)}"`), '首页优惠雷达 data-updated 没写数据日期');
+  assert(hdBody.includes(`全部 ${feat.length} 条已核实`), `首页优惠雷达没写「全部 ${feat.length} 条已核实」`);
+  assert(hdBody.includes('href="/deals/?view=featured"'), '首页优惠入口没指向精选视图');
+  assert(!hdBody.includes(`${live.length} 条优惠`), `首页优惠模块还在用在库总数 ${live.length} 当卖点`);
+  const hdRows = [...hdBody.matchAll(/class="hd-row"[^>]*data-deal="(\d+)"[^>]*data-verified-at="([^"]+)"/g)];
+  assert(hdRows.length > 0 && hdRows.length <= 5, `首页优惠雷达 ${hdRows.length} 条，应为 1–5 条`);
+  const featIdSet = new Set(feat.map((x) => String(x.id)));
+  for (const m of hdRows) {
+    assert(featIdSet.has(m[1]), `首页优惠雷达里出现不在已核实精选里的 id=${m[1]}`);
+    const d = data.deals.find((x) => String(x.id) === m[1]);
+    assert(d, `首页优惠雷达里出现数据中没有的 id=${m[1]}`);
+    assert(d.verification === 'verified' && !mod.isRisk(d) && !mod.notStarted(d, now), `首页优惠雷达混进了待核实 / 高风险 / 未开始条目 id=${m[1]}`);
+    assert(mod.fmtDate(d.lastVerifiedAt) === m[2], `${d.title} 的核实日期与数据不一致`);
+  }
   // 8) RSS（v3.50）：最多 5 条精选优惠排在最前，且不许混进待核实 / 高风险 / 还没开始的条目。
   const feed = readFileSync(join(root, 'feed.xml'), 'utf8');
   assert(feed.includes('已核实优惠'), 'feed 的 channel description 没提优惠');
@@ -2486,7 +2486,7 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
 });
 
 // ---------- v3.50：四重点方向（AI / 教程 / 资源 / 优惠）的入口、导航与 SEO ----------
-check('四方向入口与导航（v3.50）', () => {
+check('四方向入口与导航（v3.53）', () => {
   const home = readFileSync(join(root, 'index.html'), 'utf8');
   // 1) 主导航顺序：AI / 教程 / 资源 / 优惠 / 工具箱 / 测评。顺序就是优先级，改顺序等于改主张。
   const nav = home.match(/<nav class="main-nav"[\s\S]*?<\/nav>/);
@@ -2505,10 +2505,12 @@ check('四方向入口与导航（v3.50）', () => {
     assert(nav[0].includes(`data-en="${en}"`), `导航缺英文「${en}」——只翻一半比不翻更糟`);
   }
 
-  // 2) Hero：收益导向标题 + 信任条 + 四个场景入口，每个都必须真能打开（不许为一行入口造空页）。
-  assert(home.includes('用好 AI，省下时间和钱'), 'H1 不是 v3.50 的口径');
-  assert(home.includes('Get more done with AI, for less time and money'), 'H1 缺英文');
-  assert(home.includes('无需注册 · 本地工具不上传'), '信任条缺「本地工具不上传」');
+  // 2) Hero：定位句 + 信任条 + 四个场景入口（只链现有页面，每个都真有产物）
+  assert(home.includes('免费资源与实用教程，先查清再动手'), 'H1 不是 v3.53 定位句');
+  assert(home.includes('Free resources and practical guides — check first, then act'), 'H1 缺英文');
+  assert(home.includes('能本地跑的，不上传'), '副标题缺「能本地跑的，不上传」');
+  assert(home.includes('无需注册 · 本地工具不上传 · 优惠标核实状态与条件'), '信任条缺「本地工具不上传」');
+  assert(!home.includes('用好 AI，省下时间和钱'), 'v3.50 的收益导向旧 H1 又回来了');
   const quick = home.match(/<nav class="hero-quick"[\s\S]*?<\/nav>/);
   assert(quick, 'Hero 搜索框下没有场景快捷入口（hero-quick）');
   const qLinks = [...quick[0].matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
@@ -2524,35 +2526,195 @@ check('四方向入口与导航（v3.50）', () => {
     assert(quick[0].includes(kw), `场景入口缺「${kw}」`);
   }
 
-  // 3) 入口卡：四张 + AI 通栏；测评卡撤下，但页面与页脚入口都得在
-  const box = home.match(/<div class="route-cards" id="route-cards">([\s\S]*?)<\/div>/);
-  assert(box, '找不到 #route-cards');
-  const cards = [...box[1].matchAll(/class="route-card rc--([a-z]+)"/g)].map((m) => m[1]);
-  assert(cards.join(',') === 'tools,res,guide,deal,ai', `入口卡是 ${cards.join(',')}，应为 tools,res,guide,deal,ai`);
-  assert(!/rc--eval/.test(box[1]), '测评卡还在首页入口区——v3.50 撤下来了');
+  // 3) 四个方向各自有入口，链接目标在磁盘上有产物；旧入口卡与「热门工具货架」不许回来
+  const dirs = { AI: '/ai/', 教程: '/guides/', 资源: '/resources/', 优惠: '/deals/' };
+  for (const [name, href] of Object.entries(dirs)) {
+    assert(new RegExp(`href="${href.replace(/\//g, '\\/')}"`).test(home), `首页没有指向 ${href} 的入口（${name}）`);
+    assert(existsSync(join(root, href.slice(1), 'index.html')), `${href} 没有产物`);
+  }
+  assert(!/id="route-cards"|class="route-card/.test(home), '旧入口卡（#route-cards / .route-card）又回到了首页');
   assert(existsSync(join(root, 'evaluations', 'index.html')), '/evaluations/ 被删了——只许降级，不许删页');
   assert(/href="\/evaluations\/"/.test(home), '首页（含页脚）没有 /evaluations/ 入口——页面变孤岛');
-  // 构建期一份、app.js 一份：文案、href、dataset 四样都要同构，否则切语言或回首页就露馅
-  const app = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
-  for (const piece of ['rc--deal', 'data-deals-verified', 'data-deals-live', '/deals/?view=featured', '条已核实', '看已核实精选 →']) {
-    assert(box[1].includes(piece) && app.includes(piece), `优惠卡的「${piece}」在构建期与 app.js 里不一致`);
-  }
-  assert(app.includes('dVer'), 'app.js 没读回优惠卡的 dataset——从内页 SPA 回首页时数字会变成 0');
 
-  // 4) 命令面板：四个栏目入口；RSS 不是页面地址，不能走 SPA 路由
+  // 4) 命令面板四栏目入口；RSS 不是页面地址，不能走 SPA 路由
+  const app = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
   for (const kw of ["name: 'AI 中心'", "name: '教程'", "name: '优惠雷达'", "name: 'RSS 订阅'"]) {
     assert(app.includes(kw), `命令面板缺入口 ${kw}`);
   }
   assert(app.includes('location.href = target.url'), 'RSS 这类非页面地址没交给浏览器——SPA 会把它送回首页');
 
-  // 5) head 与页脚的 RSS 入口
+  // 5) head 与页脚的 RSS 入口；页脚补齐次级入口（工作流 / 专题 / 测评 / 投稿 / GitHub）
   assert(
     /<link rel="alternate" type="application\/rss\+xml"[^>]*href="\/feed\.xml"/.test(home),
     'head 里没有 feed.xml 的 alternate——浏览器与阅读器发现不了订阅'
   );
-  assert(/<footer>[\s\S]*href="\/feed\.xml"[\s\S]*<\/footer>/.test(home), '页脚没有 RSS 入口');
+  const foot = (home.match(/<footer>[\s\S]*<\/footer>/) || [''])[0];
+  assert(foot.includes('href="/feed.xml"'), '页脚没有 RSS 入口');
+  for (const href of ['/workflows/', '/topics/', '/evaluations/', '/submit/', '/resources/', '/deals/', '/picks/']) {
+    assert(foot.includes(`href="${href}"`), `页脚缺 ${href} 入口`);
+    assert(existsSync(join(root, href.slice(1), 'index.html')), `页脚入口 ${href} 没有产物`);
+  }
+  assert(/href="https:\/\/github\.com\/guyang1943\/toolhub"/.test(foot), '页脚缺 GitHub 仓库链接');
 
-  return `导航 ${labels.length} 栏 · 场景入口 ${qLinks.length} 个 · 入口卡 ${cards.length} 张`;
+  return `导航 ${labels.length} 栏 · 场景入口 ${qLinks.length} 个 · 四方向入口与页脚目标全部有产物`;
+});
+// ---------- v3.53：首页重构的整页闸门 ----------
+// 这一版改了首页的 8 个模块、把工具网格搬去 /tools/、把首屏资产重新分账。这里钉的是改版后
+// 最容易悄悄退化的六件事：
+//   1. 数据同源：用构建期同一份 loadHomeData 重算，落盘 home.json 与首页每个注入块逐字一致
+//      ——改了数据不重建、手改了产物都会红（「首页所有计数与日期可由数据推导」）；
+//   2. 模块顺序：home-hero-stats → updates → picks → ai → routes → deals → res → toolbox → trust → footer；
+//   3. 工具全量网格不在首页产物（筛选/排序/分页能力在 /tools/ 与 tools-page.js 里）；
+//   4. 无 JS 可读：精选卡、路线卡、优惠、资源、工具入口都在静态 HTML 里；
+//   5. 首页站内链接全部有产物（场景入口 + 模块链接，没有空链）；
+//   6. 预算与离线包：首屏上限未抬，home.json 不进启动数据/进离线包，deals.json 不进 CORE。
+check('首页模块重构（v3.53）', () => {
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  const app = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+  const today = todayISO();
+
+  // 1) 重算 HOME：落盘 JSON 与 8 个静态注入块必须逐字一致
+  const HOME = loadHomeData(root, { today });
+  const diskJson = readFileSync(join(root, 'assets', 'data', 'home.json'), 'utf8');
+  assert(diskJson === JSON.stringify(HOME, null, 2) + '\n', 'assets/data/home.json 与当前数据重算结果不一致——改数据后没重建');
+  const secs = homeSections(HOME);
+  for (const id of HOME_ORDER) {
+    const m = home.match(new RegExp(`<!--hs:${id}-->([\\s\\S]*?)<!--/hs:${id}-->`));
+    assert(m, `首页缺少模块 ${id} 的静态注入块`);
+    assert(m[1] === secs[id], `首页模块 ${id} 与 homeSections(HOME) 不一致——手改了产物或数据改了没重建`);
+  }
+  // 计数/日期由数据推，不是写死的：换一份输入，输出必须跟着变
+  const probe = loadHomeData(root, { today });
+  probe.counts.tools += 1000;
+  probe.counts.dealsLive += 1000;
+  probe.dealsUpdated = '2099-01-01';
+  const probeSecs = homeSections(probe);
+  assert(probeSecs['home-hero-stats'] !== secs['home-hero-stats'] && probeSecs['home-hero-stats'].includes(String(probe.counts.tools)), 'hero 统计行没跟着 counts 变——数字是写死的');
+  assert(probeSecs['home-deals'] !== secs['home-deals'] && probeSecs['home-deals'].includes(String(probe.counts.dealsLive)) && probeSecs['home-deals'].includes('2099-01-01'), '优惠雷达没跟着数据变——数字/日期是写死的');
+
+  // 2) 模块顺序（Hero 统计行 → 7 个模块 → 信任区 → 页脚）
+  const order = [...HOME_ORDER, 'home-trust'];
+  let pos = -1;
+  for (const id of order) {
+    const p = home.indexOf(`id="${id}"`);
+    assert(p > pos, `首页模块顺序不对：${id} 应排在前一块之后（位置 ${p}）`);
+    pos = p;
+  }
+  assert(home.indexOf('<footer>') > pos, '页脚不在首页所有模块之后');
+  assert((home.match(/<section id="view-home">/g) || []).length === 1, '首页应恰好有一个 view-home 容器');
+  // 工具全量网格 / 筛选 / 分页 / 旧首页模块容器不在首页产物
+  assert(
+    !/id="grid"|id="chips"|id="filterbar"|id="pager"|id="home-guides"|id="featured-grid"|id="featured-section"|id="route-cards"/.test(home),
+    '首页产物里又出现了全量工具网格 / 旧首页模块容器'
+  );
+  assert(!/class="card" data-id="/.test(home), '首页产物里出现了工具卡片网格（class="card" data-id）');
+
+  // 3) 无 JS 可读：Hero、精选、路线、优惠、资源、工具入口都在静态 HTML 里
+  const viewHome = home.slice(home.indexOf('<section id="view-home">'), home.indexOf('<section id="view-tool"'));
+  assert(/<h1[^>]*>免费资源与实用教程，先查清再动手<\/h1>/.test(viewHome), '无 JS 时 Hero H1 不可读');
+  assert((viewHome.match(/<p class="hero-trust"/g) || []).length === 1, '无 JS 时 Hero 信任条不可读');
+  const counts = {
+    picks: (viewHome.match(/class="hp-card"/g) || []).length,
+    routes: (viewHome.match(/class="hr-card"/g) || []).length,
+    deals: (viewHome.match(/class="hd-row"/g) || []).length,
+    res: (viewHome.match(/class="hrr-row"/g) || []).length,
+    tools: (viewHome.match(/class="ht-tool"/g) || []).length,
+  };
+  assert(counts.picks >= 3 && counts.picks <= 5, `静态精选卡 ${counts.picks} 张，应为 3–5`);
+  assert(counts.routes === 4, `静态路线卡 ${counts.routes} 张，应为 4`);
+  assert(counts.deals >= 1 && counts.deals <= 5, `静态优惠行 ${counts.deals} 条，应为 1–5`);
+  assert(counts.res === HOME.resources.length, `静态资源行 ${counts.res} 条，应为 ${HOME.resources.length}`);
+  assert(counts.tools === 8, `静态工具入口 ${counts.tools} 个，应为 8（全量 144 个不在首页）`);
+  assert(/class="hu-list"[\s\S]*?<li>/.test(viewHome), '无 JS 时「最近更新」条不可读');
+  assert(/class="ha-grid"[\s\S]*?data-ha="local"/.test(viewHome), '无 JS 时 AI 决策区不可读');
+
+  // 4) 首页内所有站内链接（不含 # 锚点与 query 差异）在磁盘都有产物
+  const missing = [];
+  for (const m of viewHome.matchAll(/href="(\/[^"]*)"/g)) {
+    const raw = m[1];
+    if (raw.startsWith('//')) continue;
+    const clean = raw.split('#')[0].split('?')[0];
+    if (!clean || clean === '/') continue;
+    const f = clean.endsWith('/') ? join(root, clean.slice(1), 'index.html') : join(root, clean.slice(1));
+    if (!existsSync(f)) missing.push(raw);
+  }
+  assert(!missing.length, `首页有 ${missing.length} 条站内链接没有产物：${[...new Set(missing)].slice(0, 5).join('、')}`);
+
+  // 5) 首页优惠只出现已核实精选（与 deals.json 交叉核对）；精选只允许 verified / tested / picks 三态
+  const dealsData = read('assets/data/deals.json');
+  const now = Date.parse(today + 'T12:00:00+08:00');
+  const feat = featuredDeals(dealsData, now);
+  const featIds = new Set(feat.map((x) => String(x.id)));
+  const hdBlock = (home.match(/<!--hs:home-deals-->([\s\S]*?)<!--\/hs:home-deals-->/) || [])[1] || '';
+  const dealRows = [...hdBlock.matchAll(/data-deal="(\d+)"/g)].map((m) => m[1]);
+  assert(dealRows.length >= 1 && dealRows.length <= 5, `首页优惠雷达 ${dealRows.length} 条，应为 1–5`);
+  for (const id of dealRows) {
+    assert(featIds.has(id), `首页优惠雷达出现不在已核实精选里的 id=${id}`);
+    const x = dealsData.deals.find((d) => String(d.id) === id);
+    assert(x && x.verification === 'verified' && !isRisk(x) && !notStarted(x, now), `首页优惠雷达混进非已核实 / 高风险 / 未开始条目 id=${id}`);
+  }
+  const hpBlock = (home.match(/<!--hs:home-picks-->([\s\S]*?)<!--\/hs:home-picks-->/) || [])[1] || '';
+  const evs = [...hpBlock.matchAll(/data-ev="([^"]+)"/g)].map((m) => m[1]);
+  assert(evs.length === HOME.picks.length, `精选证据态数量 ${evs.length} 与卡片数 ${HOME.picks.length} 不一致`);
+  assert(evs.every((e) => ['verified', 'tested', 'picks'].includes(e)), `本期精选出现不允许的证据态：${evs.filter((e) => !['verified', 'tested', 'picks'].includes(e)).join(',')}`);
+  assert(!/pending|待核实|高风险/.test(hpBlock), '本期精选出现待核实 / 高风险字样');
+
+  // 6) 预算未抬 + 启动数据与离线包分工
+  const perf = read('perf-budget.json');
+  assert(perf.budgets.total === 98304, `首屏 total 预算被改了（${perf.budgets.total}）——v3.53 不靠抬预算过关`);
+  assert(perf.budgets.styles === 14848 && perf.budgets.scripts === 31744, 'styles / scripts 首屏预算被改了');
+  assert(!perf.bootData.some((f) => /home\.json|deals\.json/.test(f)), 'home.json / deals.json 被塞进了启动数据——该按需取');
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  const coreList = JSON.parse(sw.match(/const CORE = (\[[\s\S]*?\]);/)[1]);
+  const fullList = JSON.parse(sw.match(/const FULL = (\[[\s\S]*?\]);/)[1]);
+  assert(coreList.includes('/assets/data/home.json'), '离线包 CORE 缺首页模块数据 home.json——断网首开首页模块会空');
+  assert(fullList.includes('/assets/data/home.json'), '离线包 FULL 缺 home.json');
+  assert(fullList.includes('/assets/lib/home-view.js') && fullList.includes('/assets/lib/tools-page.js') && fullList.includes('/assets/style.tools.css'), '离线包缺首页渲染模块 / 工具箱承接模块');
+  assert(!coreList.includes('/assets/data/deals.json'), 'deals.json 进了 CORE——只开首页的人不该付它');
+  assert(!coreList.includes('/assets/lib/tools-page.js'), 'tools-page.js 进了首屏预缓存——首页不用它');
+
+  // 7) 工具箱页承接：静态直开就有全量清单与样式；SPA 筛选/排序/分页/键盘选卡能力在 tools-page.js
+  const toolsHtml = readFileSync(join(root, 'tools', 'index.html'), 'utf8');
+  assert(toolsHtml.includes('/assets/style.tools.css'), '/tools/ 静态页没引 style.tools.css');
+  assert(toolsHtml.includes('id="seo-static"'), '/tools/ 静态页没有静态清单（无 JS 时只剩空壳）');
+  const allTools = [...read('tools/tools.json').tools, ...read('tools/directory.json').tools];
+  const staticRows = (toolsHtml.match(/class="fl-row" href="\/tools\//g) || []).length;
+  assert(staticRows === allTools.length, `/tools/ 静态清单 ${staticRows} 条，应为 ${allTools.length} 条（全量工具网格在工具箱页承接）`);
+  const tp = readFileSync(join(root, 'assets', 'lib', 'tools-page.js'), 'utf8');
+  for (const fn of ['renderChips(', 'renderFilterbar(', 'renderPager(', 'renderGrid(', 'syncUrlState(', 'kbMove(', 'suggestFix(', 'ensureAliases(', 'PAGE_SIZE = 24']) {
+    assert(tp.includes(fn), `tools-page.js 缺 ${fn}——筛选/排序/分页能力没搬全`);
+  }
+  assert(tp.includes('data-rt') && tp.includes('data-sort'), 'tools-page.js 缺运行方式 / 排序筛选');
+  assert(readFileSync(join(root, 'assets', 'content-pages.js'), 'utf8').includes("import('./lib/tools-page.js')"), 'content-pages.js 没按需加载 tools-page.js');
+  assert(app.includes("tools: '/assets/style.tools.css'"), 'app.js 的 PAGE_CSS 缺 tools —— SPA 进 /tools/ 没样式');
+  for (const old of ['renderGrid(', 'renderChips(', 'renderFilterbar(', 'renderPager(']) {
+    assert(!app.includes(old), `app.js 里还留着旧首页网格代码 ${old}——首屏为首页不再用的能力付字节`);
+  }
+  for (const route of ['/topics/writing-toolkit/', '/topics/image-workflow/', '/guides/#gcat-site', '/ai/']) {
+    const clean = route.split('#')[0].replace(/\/+$/, '');
+    assert(existsSync(join(root, clean.slice(1), 'index.html')), `hero 场景入口 ${route} 没有产物`);
+  }
+
+  // 样式表结构（v3.53）：普通规则块里不能再嵌规则。CSS Nesting 会让漏掉的一个右花括号
+  // 把后面整半张表吞成子规则——页面像「样式全丢」，audit 却只报按钮太小这种远症状。
+  for (const f of ['assets/style.css', 'assets/style.tools.css']) {
+    const css = readFileSync(join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const stack = [];
+    for (let i = 0; i < css.length; i++) {
+      const ch = css[i];
+      if (ch === '{') {
+        const head = css.slice(0, i).split(/[;{}]/).pop().trim();
+        const top = stack[stack.length - 1] || '';
+        assert(!stack.length || top.startsWith('@'), `${f} 有嵌套规则（缺右花括号？）：${head.slice(0, 50)}`);
+        stack.push(head);
+      } else if (ch === '}') {
+        assert(stack.length, `${f} 多了一个右花括号`);
+        stack.pop();
+      }
+    }
+    assert(!stack.length, `${f} 有 ${stack.length} 个未闭合的块：${stack.join(' | ').slice(0, 80)}`);
+  }
+  return `8 模块逐字同源（${HOME.picks.length} 精选 / ${HOME.routes.length} 路线 / ${HOME.deals.length} 优惠 / ${HOME.resources.length} 合集 / ${HOME.toolbox.tools.length} 工具入口）· 静态链接全部有产物 · 预算未抬 · /tools/ 承接 ${staticRows} 条`;
 });
 
 check('SEO 基础（v3.50）', () => {
@@ -2765,31 +2927,34 @@ check('README 头部数字与数据一致（v3.22.1）', () => {
   return `${totalN} 收录 / ${localN} 本地，三处一致`;
 });
 
-// ---------- v3.29.1：页脚合集数由数据推导 ----------
-// 页脚那句「全部 N 个合集 →」一直写死在 index.html（构建把它当模板读），第 8 个合集进来后
-// 全站 200 个页面的页脚都停在 6。这类数字最难受的地方是：它出现在每一页，却没有任何人核对，
-// 而「全部 6 个合集」下面正好列着 8 个。现在构建按 resources.collections.length 归一，
-// 这里反过来验产物——只验首页不够，模板一歪，歪的是 200 页。
-check('页脚合集数与资源数据一致（v3.29.1）', () => {
+// ---------- v3.29.1 → v3.53：合集数由数据推导（文案搬进首页资源清单区） ----------
+// v3.53 首页重构后页脚不再写「全部 N 个合集」，完整清单在首页「资源清单」区（#home-res）。
+// 口径没有放宽：全站任何页面（changelog 的历史正文除外）只要写出「N 个合集 / N collections」，
+// 数字就必须等于资源数据里的合集数；首页必须出现，且 data-count 由数据推。
+check('合集数与资源数据一致（v3.29.1 → v3.53）', () => {
   const n = res.collections.length;
-  const probe = ['index.html', 'about/index.html', 'categories/index.html', 'resources/index.html', 'tools/index.html'];
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  const hb = home.match(/<!--hs:home-res-->([\s\S]*?)<!--\/hs:home-res-->/);
+  assert(hb && hb[1].trim(), '首页没有资源清单区（#home-res）');
+  assert(new RegExp(`class="hrr"[^>]*data-count="${n}"`).test(hb[1]), `首页资源清单 data-count 应为 ${n}`);
+  assert(hb[1].includes(`${n} 个合集`), `首页资源清单没写「${n} 个合集」`);
+  assert(hb[1].includes(`${n} collections`), `首页资源清单缺英文「${n} collections」`);
   const bad = [];
-  for (const p of probe) {
-    const f = join(root, p);
-    if (!existsSync(f)) continue;
-    const h = readFileSync(f, 'utf8');
-    // v3.30：不只页脚那句「全部 N 个合集」。首页资源卡还写着一句「N 个合集：图标、字体、配色…」，
-    // 它同样由构建归一，同样没人会去核对——只匹配「全部 N」的话，这里写歪了照样全绿。
-    const zh = [...h.matchAll(/(\d+) 个合集/g)].map((m) => Number(m[1]));
-    const en = [...h.matchAll(/(\d+) collections/g)].map((m) => Number(m[1]));
-    if (!zh.length) bad.push(`${p} 找不到「N 个合集」`);
-    for (const v of zh) if (v !== n) bad.push(`${p} 写「${v} 个合集」`);
-    for (const v of en) if (v !== n) bad.push(`${p} 写「${v} collections」`);
+  let pages = 0;
+  for (const p of HTML_FILES) {
+    if (!existsSync(p)) continue;
+    const rel = p.slice(root.length + 1).replace(/\\/g, '/');
+    if (rel.startsWith('changelog/') || rel.startsWith('_out/')) continue; // 更新日志是历史正文，数字是当时的事实
+    const h = readFileSync(p, 'utf8');
+    if (!/\d+ 个合集|\d+ collections/.test(h)) continue;
+    pages++;
+    for (const m of h.matchAll(/(\d+) 个合集/g)) if (Number(m[1]) !== n) bad.push(`${rel} 写「${m[1]} 个合集」`);
+    for (const m of h.matchAll(/(\d+) collections/g)) if (Number(m[1]) !== n) bad.push(`${rel} 写「${m[1]} collections」`);
   }
   assert(!bad.length, `合集数写成死数（数据是 ${n} 个）：${bad.slice(0, 4).join('；')}`);
-  return `${n} 个合集，${probe.length} 个页面一致（中英双语）`;
+  assert(pages >= 1, '全站没有任何页面写出合集数——资源清单区文案丢了');
+  return `${n} 个合集：首页资源清单 + 其余 ${pages - 1} 页出现处全部一致`;
 });
-
 // ---------- v3.24：llms.txt 不能漂 ----------
 // llms.txt 是给 AI 抓取的「一页说清」，它和站点数据是两份东西——不做闸门就一定会漂：
 // 加了一条工具、忘了重建，链接里少一条，而页面上完全看不出来（AI 拿到的就是缺的）。

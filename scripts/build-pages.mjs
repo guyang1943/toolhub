@@ -19,7 +19,7 @@ import { matchPage } from './lib/pages-registry.mjs';
 import { renderKeyTable } from '../assets/lib/store-keys.js';
 // v3.40：/ai/ 的正文只写一份，静态页与 SPA（pages.js 的 ai()）调同一个 aiBody()。
 // 静态页与站内跳转看到的段落必须逐字相同，否则「爬虫读到的」和「用户看到的」会慢慢分叉。
-import { aiBody, countLocalAi } from '../assets/lib/pages.js';
+import { aiBody } from '../assets/lib/pages.js';
 // v3.43：/ai/matrix/ 的正文与保鲜判定。静态页与 SPA 都调这一份，谁都不许另写一张表。
 import { matrixBody, validateMatrix, todayISO, MATRIX_LEAD } from '../assets/lib/ai-matrix.js';
 // v3.44：决策表与成本页。同样只有一份正文——静态页与 SPA 调同一个 whereBody() / costBody()。
@@ -46,6 +46,10 @@ import {
 import { guideText, labHTML, untestedNote } from '../assets/lib/guide-text.js';
 // 教程分类：分类名、顺序、锚点只在这个模块里定义一次（v3.34）。
 import { groupGuides, guideNavHTML, guideAnchor } from '../assets/lib/guide-meta.js';
+// v3.53：首页静态化与数据。正文只在 assets/lib/home-view.js 写一次；数据由 scripts/lib/home-data.mjs
+// 从 tools/resources/guides/picks/deals/ai-matrix 推导，verify 用同一个函数重算对账。
+import { homeSections } from '../assets/lib/home-view.js';
+import { loadHomeData } from './lib/home-data.mjs';
 
 // 模块级 HTML 转义。注意本文件内部还有几处**函数内局部**的 `esc`（如目录页那个），
 // 它们在各自作用域里有效，模块级代码里直接用会 ReferenceError——v3.21 就踩了这一次。
@@ -315,17 +319,6 @@ const DIR_COPY = existsSync(dirCopyPath) ? JSON.parse(readFileSync(dirCopyPath, 
 // 计数归一：模板里的工具数/资源数一律由数据推导，避免每加一个工具就要手改多处 meta
 const TOTAL_TOOLS = tools.length + dirTools.length;
 const TOTAL_RES = resources.collections.reduce((n, c) => n + c.items.length, 0);
-// 上限不是「越多越好」的旋钮，而是「多少条还算精选」的判断：再多就和下方网格
-// 抢同一份注意力了。v3.33 跟着右栏教程一起定在 8：两栏行式列表的行高完全一样
-// （图标 + 标题 + 一句说明 + 右端元信息），条数相等才收在同一条底边上。
-// 这个数字必须与 assets/app.js 的 FEATURED_MAX 一致。
-const FEATURED_MAX = 8;
-// 首页「教程推荐」栏的条数（v3.33）：与左栏同数。两栏行结构相同，8 对 8 底边齐。
-// picks 里失效的 slug 会被跳过，条数不够就自然变短，不补位不重复。
-const HOME_GUIDE_MAX = 8;
-// 难度只有三档，英译放在这里而不是塞进 guides.json：它是展示层的翻译，不是内容本身。
-const GUIDE_DIFF_EN = { 入门: 'Beginner', 中等: 'Intermediate', 进阶: 'Advanced' };
-
 // v3.5：工具页专用样式拆到独立文件，首页不为它付字节。
 // 工具页在构建期就把这张表引进 <head>（整页加载无闪烁）；从首页点卡片进工具的
 // SPA 路径由 app.js 的 ensureCss() 先取到再画——两条路径都靠「rel + href」认亲。
@@ -1290,6 +1283,8 @@ for (const p of staticPages) {
         '<p><a href="/categories/">按分类浏览 →</a> · <a href="/">← 返回首页</a></p>',
     })}`
   );
+  // v3.53：工具箱页的筛选网格样式单独一片，首页不为它付字节；静态直开就带上，避免首帧无样式。
+  html = html.replace('</head>', '  <link rel="stylesheet" href="/assets/style.tools.css" />\n</head>');
   writeFileSync(join(root, 'tools', 'index.html'), html, 'utf8');
   count++;
   console.log(`   ↻ 全部工具页：${TOTAL_TOOLS} 个工具 / ${groups.length} 组`);
@@ -1798,163 +1793,29 @@ ${urls
 writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`, 'utf8');
 
 
-// 6) 首页静态化（v3.0 E/D4）
-// 背景：首页内容一直由 JS 渲染，route-cards / featured / res-preview 在首帧后才插入，
-// 把它们下面的 trust-section 与 footer 整体下推，实测 CLS 0.249（预算 0.05）。
-// 做法：把这四块 + 分类芯片 + 筛选栏在构建期直接写进 index.html。
-// v3.9：原来单独注入的 hero 统计条已撤销，六个数并进入口卡（见 routeCards）。
-// 收益：首帧即最终布局（CLS≈0），首页对爬虫可见，且只有首页背这份体积（工具页仍用模板生成）。
-// 注意：这里的 HTML 必须与 assets/app.js 里对应渲染函数输出一致，否则 JS 重新渲染时又会位移一次。
+// 6) 首页静态化（v3.53）
+// 首页的 8 个模块由 assets/lib/home-view.js 的 homeSections(HOME) 一次渲染：
+//   · 构建期（这里）把 HTML 写进 index.html 的空容器——无 JS 可读、爬虫可见、首帧即最终布局（CLS≈0）；
+//   · 浏览器端从别的页面 SPA 回首页时，app.js 取 /assets/data/home.json 再调同一个函数，输出逐字相同。
+// HOME 由 scripts/lib/home-data.mjs 从既有数据文件推导（不新增条目、不写死数字/日期），
+// 同时落盘 assets/data/home.json。data-zh/data-en 双写，切语言时 applyBilingual() 批量替换。
 {
-  const registry = JSON.parse(readFileSync(join(root, 'tools', 'registry.json'), 'utf8'));
-  const cats = registry.categories || [];
-  const allTools = [...tools, ...dirTools];
-  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-  // --- 各区块 HTML（与 app.js 输出保持同构） ---
-  // v3.9：原来的「一行统计数字 + 一行入口卡」是两块说同一件事的皮（97 出现两次），
-  // 现在合成一行：每张卡以一个数字打头，精选工具/本地执行/分类/资源/数据上传/评测
-  // 六个数全部落进卡片，不再单独占一行。
-  // v3.16：导航收敛为「工具 / 资源 / 教程 / 测评」四栏，入口卡按同一顺序排。
-  // 对比台不再是独立入口——它挪到了测评页第一屏（见 content-pages.js 的 openEvaluations）。
-  const guideSteps = GUIDES.reduce((a, g) => a + g.steps.length, 0);
-  // v3.38：AI 一直在分类页里，首页没有它的位置（用户原话：主页几乎看不到影子）。
-  // 做法不是第五张卡——两列栅格里五格必留一个孤儿；也不是容器外的独立一条——那会被写进
-  // 全部 208 个页面的模板，而只有首页会被构建期填满，从别的页面 SPA 回首页时它会是个空盒子。
-  // 所以它留在容器内、用 grid-column 跨满整行：读作「四个入口 + 一条横切维度」，
-  // 且与四张卡共用同一条 1px 细线，视觉上是一体的。
-  const aiCount = dirTools.filter((t) => t.category === 'AI').length;
-  // v3.40：横带指向 /ai/（AI 中心），数字换成「站内 AI 有几个」——外链数量留在说明里。
-  // 两个数都从数据算，不写死：加一个站内 AI 工具，横带与 /ai/ 页会同时变。
-  const localAiCount = countLocalAi(tools);
-  const routeCards = `
-    <a class="route-card rc--tools" href="/tools/">
-      <span class="rc-tag" data-zh="工具箱" data-en="Toolbox">工具箱</span>
-      <b><span class="rc-num">${TOTAL_TOOLS}</span><span data-zh="个工具" data-en="tools">个工具</span></b>
-      <span class="rc-desc" data-zh="${tools.length} 个纯本地执行 · ${cats.length} 个分类" data-en="${tools.length} run fully in-browser · ${cats.length} categories">${tools.length} 个纯本地执行 · ${cats.length} 个分类</span>
-      <em data-zh="浏览工具 →" data-en="Browse tools →">浏览工具 →</em>
-    </a>
-    <a class="route-card rc--res" href="/resources/">
-      <span class="rc-tag" data-zh="资源库" data-en="Library">资源库</span>
-      <b><span class="rc-num">${TOTAL_RES}</span><span data-zh="条资源" data-en="links">条资源</span></b>
-      <span class="rc-desc" data-zh="${resources.collections.length} 个合集：图标、字体、配色、学习路线" data-en="${resources.collections.length} collections: icons, fonts, palettes, learning paths">${resources.collections.length} 个合集：图标、字体、配色、学习路线</span>
-      <em data-zh="逛资源库 →" data-en="Open the library →">逛资源库 →</em>
-    </a>
-    <a class="route-card rc--guide" href="/guides/" data-guides="${GUIDES.length}" data-steps="${guideSteps}">
-      <span class="rc-tag" data-zh="教程" data-en="Guides">教程</span>
-      <b><span class="rc-num">${GUIDES.length}</span><span data-zh="篇教程" data-en="guides">篇教程</span></b>
-      <span class="rc-desc" data-zh="${guideSteps} 个步骤 · 前置条件、风险标注、回退路径" data-en="${guideSteps} steps · prerequisites, risk labels and a way back">${guideSteps} 个步骤 · 前置条件、风险标注、回退路径</span>
-      <em data-zh="看教程 →" data-en="Read the guide →">看教程 →</em>
-    </a>
-    <a class="route-card rc--deal" href="/deals/?view=featured" data-spa data-deals-verified="${DEALS_FEATURED.length}" data-deals-live="${DEALS_LIVE.length}" data-deals-pending="${DEALS_PENDING}" data-deals-updated="${fmtDate(DEALS.updated_at)}">
-      <span class="rc-tag" data-zh="优惠雷达" data-en="Deals">优惠雷达</span>
-      <b><span class="rc-num">${DEALS_FEATURED.length}</span><span data-zh="条已核实" data-en="verified">条已核实</span></b>
-      <span class="rc-desc" data-zh="在库 ${DEALS_LIVE.length} 条 · 待核实 ${DEALS_PENDING} 条 · 更新 ${fmtDate(DEALS.updated_at)}" data-en="${DEALS_LIVE.length} live · ${DEALS_PENDING} unverified · updated ${fmtDate(DEALS.updated_at)}">在库 ${DEALS_LIVE.length} 条 · 待核实 ${DEALS_PENDING} 条 · 更新 ${fmtDate(DEALS.updated_at)}</span>
-      <em data-zh="看已核实精选 →" data-en="Open verified picks →">看已核实精选 →</em>
-    </a>
-    <a class="route-card rc--ai" href="/ai/" data-ai="${localAiCount}" data-ai-dir="${aiCount}">
-      <span class="rc-tag" data-zh="AI 中心" data-en="AI centre">AI 中心</span>
-      <b><span class="rc-num">${localAiCount}</span><span data-zh="个站内 AI" data-en="on-device AIs">个站内 AI</span></b>
-      <span class="rc-desc" data-zh="浏览器内跑；另有 ${aiCount} 个可自建" data-en="In-browser; ${aiCount} more to self-host">浏览器内跑；另有 ${aiCount} 个可自建</span>
-      <em data-zh="进 AI 中心 →" data-en="Open AI centre →">进 AI 中心 →</em>
-    </a>`;
-
-  // v3.4：13 → 8 条，并改成行式列表（卡片形式与下方工具网格太像，会被误认成同一份列表）
-  const featuredIds = (registry.featured || [])
-    .filter((id) => allTools.some((x) => x.id === id))
-    .slice(0, FEATURED_MAX);
-  const featuredHTML = featuredIds
-    .map((id, i) => {
-      const tool = allTools.find((x) => x.id === id);
-      // 注意：这里的 allTools 是 tools + dirTools 的原样合并，目录工具的 runtime
-      // 是 web/desktop… 而不是 'link'，不能用 runtime !== 'link' 判本地——否则目录工具
-      // 会被标成 🔒 本地（P0-1 口径红线）。用 dirById 判定才是对的。
-      const isLocal = !dirById.has(tool.id);
-      const priv = isLocal ? '' : ` · ${PRIVACY_LABEL[tool.privacy] || '未核实'}`;
-      return `<div class="fl-row" data-id="${tool.id}" data-link="${isLocal ? '' : esc(tool.url)}">
-        <span class="rank">${String(i + 1).padStart(2, '0')}</span>
-        <div class="f-body"><div class="f-name">${esc(tool.name)}</div><div class="f-desc">${esc(tool.desc)}</div></div>
-        <span class="f-meta">${isLocal ? '本地' : '在线'}${priv} · ${tool.category}</span>
-      </div>`;
-    })
-    .join('');
-
-  // 首页「教程推荐」栏（v3.33）：与左栏的高频工具并排，两栏各是一个「先看什么」的入口。
-  // 顺序由 content/guides.json 的 picks 定，失效的 slug 直接跳过——教程改名/下线时
-  // 首页宁可少一条，也不能留一条 404 或者指向别的篇目。
-  const guideBySlug = new Map(GUIDES.map((g) => [g.slug, g]));
-  const picks = (GUIDE_FILE.picks || []).map((s) => guideBySlug.get(s)).filter(Boolean).slice(0, HOME_GUIDE_MAX);
-  const homeGuides = picks
-    .map(
-      (g, i) => `<a class="fl-row" href="/guides/${g.slug}/" data-spa>
-        <span class="rank">${String(i + 1).padStart(2, '0')}</span>
-        <div class="f-body"><div class="f-name">${esc(g.title)}</div><div class="f-desc">${esc(g.tagline)}</div></div>
-        <span class="f-meta" data-zh="${g.difficulty} · ${g.minutes} 分钟" data-en="${GUIDE_DIFF_EN[g.difficulty] || g.difficulty} · ${g.minutes} min">${g.difficulty} · ${g.minutes} 分钟</span>
-      </a>`
-    )
-    .join('');
-
-  const resPreview = resources.collections
-    .slice(0, 3)
-    .map(
-      (c) => `<a class="res-preview-card" href="/resources/${c.slug}/">
-        <span class="rp-title">${esc(c.title)}</span>
-        <span class="rp-desc">${esc(c.desc)}</span>
-        <span class="rp-count">${c.items.length} 个来源 →</span>
-      </a>`
-    )
-    .join('');
-
-  // v3.13：分类不再只是筛选按钮，改成指向 /categories/<slug>/ 的链接。
-  // 「全部」仍是按钮（它就是「不筛选」），分类则是有正文的独立页面。
-  const chips =
-    `<button class="chip active" data-cat="全部">全部</button>` +
-    CATS.map((c) => `<a class="chip" href="${CAT_URL(c.name)}">${esc(c.name)}</a>`).join('') +
-    `<a class="chip" href="/categories/">分类总览 →</a>`;
-
-  const filterbar =
-    `<span class="fb-label">运行方式</span>` +
-    ['全部', '仅本机执行', '断网也能用']
-      .map((x, i) => `<button type="button" class="chip ${i === 0 ? 'active' : ''}" data-rt="${['all', 'local', 'offline'][i]}">${x}</button>`)
-      .join('') +
-    `<span class="fb-sep"></span><span class="fb-label">排序</span>` +
-    ['默认', '最常用', '最近收录']
-      .map((x, i) => `<button type="button" class="chip ${i === 0 ? 'active' : ''}" data-sort="${['default', 'used', 'new'][i]}">${x}</button>`)
-      .join('') +
-    `<span class="fb-count" id="fb-count">共 ${TOTAL_TOOLS} 个</span>`;
-
-  // --- 注入 ---
+  const HOME = loadHomeData(root, { today: TODAY });
+  writeFileSync(join(root, 'assets', 'data', 'home.json'), JSON.stringify(HOME, null, 2) + '\n', 'utf8');
+  const secs = homeSections(HOME);
   let html = tpl;
-  // 先清掉上一次注入的内容，保证反复构建结果一致
-  html = html.replace(/<!--hs:[\w-]+-->[\s\S]*?<!--\/hs:[\w-]+-->/g, '');
-  // 两个默认隐藏的区块复位，避免上一次的 display:'' 残留
-  html = html.replace(/(<div class="featured-section" id="featured-section" style=")[^"]*(")/, '$1display:none$2');
-  html = html.replace(/(<div class="res-preview" id="res-preview" style=")[^"]*(")/, '$1display:none$2');
-
   const put = (cls, id, tag, inner) => {
     const from = `<${tag} class="${cls}" id="${id}"></${tag}>`;
     if (!html.includes(from)) throw new Error(`首页静态化失败：找不到空容器 ${tag}#${id}`);
     html = html.replace(from, `<${tag} class="${cls}" id="${id}"><!--hs:${id}-->${inner}<!--/hs:${id}--></${tag}>`);
   };
-  put('route-cards', 'route-cards', 'div', routeCards);
-  put('featured-list', 'featured-grid', 'div', featuredHTML);
-  put('guide-list', 'home-guides', 'div', homeGuides);
-  put('res-preview-grid', 'res-preview-grid', 'div', resPreview);
-  put('chips', 'chips', 'div', chips);
-  put('filterbar', 'filterbar', 'div', filterbar);
-  // 教程栏标题右侧的「全部 N 篇教程 →」也在归一化里：这个数由数据推导，
-  // 手写死一个，加教程那天它就开始说假话，而它藏在标题右端，没人会去核。
-  html = html.replace(/全部 \d+ 篇教程 →/g, `全部 ${GUIDES.length} 篇教程 →`);
+  put('hero-stats', 'home-hero-stats', 'p', secs['home-hero-stats']);
+  for (const id of ['home-updates', 'home-picks', 'home-ai', 'home-routes', 'home-deals', 'home-res', 'home-toolbox']) {
+    put('hm hm--' + id.replace('home-', ''), id, 'div', secs[id]);
+  }
 
-  if (featuredIds.length) html = html.replace(/(<div class="featured-section" id="featured-section" style=")[^"]*(")/, '$1$2');
-  html = html.replace(/(<div class="res-preview" id="res-preview" style=")[^"]*(")/, '$1$2');
-
-  // v3.10：首页补结构化数据。全站 131 页里唯独首页是 0 个 ld+json——工具页早有
-  // SoftwareApplication / FAQPage / HowTo，首页却什么都没有，所以「ToolHub」这个
-  // 品牌词拿不到 sitelinks，也拿不到搜索结果里的站内搜索框。
-  // SearchAction 指向 /?q=，这个参数在 app.js 的 renderHome 里真的会筛出结果；
-  // 先让功能存在再声明——写一个抓出来是空页的 URL，Search Console 会判无效。
-  // 用 <!--hs:--> 包住，复用上面的清理逻辑，保证反复构建不叠加。
+  // v3.10：首页结构化数据（WebSite + Organization + SearchAction）。SearchAction 指向 /?q=，
+  // 落进 route() 后转成 /tools/?q= 由工具箱网格真的筛出结果；先有功能再声明。
   const homeLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -1978,12 +1839,7 @@ writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${B
         '@id': `${BASE}/#org`,
         name: 'ToolHub',
         url: `${BASE}/`,
-        logo: {
-          '@type': 'ImageObject',
-          url: `${BASE}/assets/icon-512.png`,
-          width: 512,
-          height: 512,
-        },
+        logo: { '@type': 'ImageObject', url: `${BASE}/assets/icon-512.png`, width: 512, height: 512 },
       },
     ],
   };
@@ -1991,13 +1847,13 @@ writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${B
     '</head>',
     `  <!--hs:home-ld--><script type="application/ld+json">${JSON.stringify(homeLd)}</script><!--/hs:home-ld-->\n</head>`
   );
-
   // v3.51.1：首页不走 fillMeta（它只换 title/desc/og），canonical 得在这儿补一条。
-  // 由 BASE 拼，不手写域名——手写的那条在换域名后会把每页都指回旧站。
   html = html.replace('</head>', `  <link rel="canonical" href="${BASE}/" />\n</head>`);
 
   writeFileSync(join(root, 'index.html'), html, 'utf8');
-  console.log(`   ↻ 首页静态化：${featuredIds.length} 个推荐 / ${cats.length} 个分类 / ${resources.collections.length} 个合集（CLS 由 0.25 → ~0）`);
+  console.log(
+    `   ↻ 首页静态化：${secs['home-picks'].match(/class="hp-card"/g)?.length || 0} 张精选 / ${HOME.routes.length} 条路线 / ${HOME.deals.length} 条已核实优惠 / ${HOME.resources.length} 个合集（数据 → home.json）`
+  );
 }
 
 // 7) 生成 Service Worker（v3.0 E1），并把离线包的真实规模回填到 /offline/ 页。

@@ -1,0 +1,133 @@
+/* 工具箱页（/tools/）专用样式：v3.53 从 style.css 搬来
+   原因：首页改成资源/教程聚合后，工具卡片网格、分页、筛选栏只在 /tools/ 用；
+   首页不再为这些字节买单（首屏样式预算 14,848 B）。静态 /tools/index.html 在 <head> 直接引，
+   SPA 进 /tools/ 由 tools-page.js 的 ensureCss() 补上。 */
+
+/* ===== 工具箱页头 ===== */
+.tools-page .lead { margin: 0 0 14px; }
+.tools-page .chips { justify-content: flex-start; margin: 0 0 14px; }
+
+/* 运行时筛选 + 排序：与分类 chip 区分开，弱化为工具栏 */
+.filterbar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin: 0 0 18px; padding: 8px 12px; border: 1px solid var(--border);
+  border-radius: 10px; background: var(--panel);
+}
+.filterbar .fb-label { font-size: 12px; color: var(--muted); }
+.filterbar .fb-sep { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
+.filterbar .chip { padding: 4px 11px; font-size: 12.5px; }
+.filterbar .fb-count { margin-left: auto; font-size: 12px; color: var(--muted); }
+[data-theme='dark'] .filterbar { background: var(--panel); }
+
+/* ===== 工具列表：宽屏 4 列 =====
+   5 列时单卡 210px，名字稍长就折行；4 列 272px 正好放得下徽标与两行描述。 */
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; scroll-margin-top: 76px; }
+@media (max-width: 1080px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 860px)  { .grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* ===== 分页条（v3.4） ===== */
+.pager {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 6px; margin: 26px 0 4px;
+}
+.pager:empty { display: none; }
+.pg-btn {
+  min-width: 34px; min-height: 34px; padding: 0 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: 9px; background: var(--panel);
+  color: var(--text); font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: border-color .12s, background .12s, color .12s;
+}
+.pg-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.pg-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.pg-btn:disabled { opacity: .45; cursor: not-allowed; }
+.pg-gap { min-width: 20px; text-align: center; color: var(--muted); font-size: 13px; }
+.pg-info { flex-basis: 100%; text-align: center; font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* ===== 工具卡 ===== */
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; cursor: pointer; transition: border-color .12s var(--ease), background .12s var(--ease);
+  display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden;
+}
+/* 悬停只换一层表面色，不抬不发光：整屏 24 张卡同时「浮起来」是最典型的模板动效 */
+.card:hover { border-color: #c9c1b4; background: #fdfcfa; }
+.card-name { font-size: 14.5px; font-weight: 500; line-height: 1.35; }
+.card .desc { color: var(--muted); font-size: 12.5px; flex: 1; line-height: 1.55; }
+/* 一行元信息，用间隔点分开，不再是一串糖果色徽标。 */
+.card .meta { display: flex; gap: 0; font-size: 11.5px; flex-wrap: wrap; color: var(--muted); }
+.card .meta > * + *::before { content: '·'; margin: 0 6px; color: #b9b0a2; }
+.badge { color: var(--muted); }
+.badge.local { color: var(--secondary); }
+.card .desc {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; min-height: 38px;
+}
+/* 卡片使用角标 */
+.used-tag { font-size: 10.5px; color: var(--muted); background: var(--bg); border-radius: 6px; padding: 2px 6px; }
+/* 空态与热门推荐 */
+.empty { color: var(--muted); text-align: center; padding: 40px 0; }
+.rec-title { margin-top: 14px; font-size: 13px; }
+.rec-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+/* 收藏星标 */
+.star {
+  position: absolute; top: 10px; right: 10px; border: none; background: transparent;
+  font-size: 16px; color: #cbd2dc; cursor: pointer; line-height: 1; padding: 2px 4px;
+  transition: color .12s, transform .12s;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; min-height: 24px;
+}
+.star:hover { color: #f59e0b; transform: scale(1.15); }
+.star.on { color: #f59e0b; }
+/* 目录工具右侧「直接打开官网」 */
+.go-btn {
+  position: absolute; top: 9px; right: 9px; width: 24px; height: 24px; border-radius: 7px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; color: var(--accent); background: var(--accent-soft); text-decoration: none;
+  transition: background .12s, color .12s;
+}
+.go-btn:hover { background: var(--accent); color: #fff; }
+
+/* ===== 最近使用 ===== */
+.recent-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.recent-label { font-size: 12.5px; color: var(--muted); margin-right: 2px; }
+
+/* ===== 任务导向入口 ===== */
+.task-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; margin-bottom: 14px; }
+.task-label { font-size: 12.5px; color: var(--muted); align-self: center; margin-right: 2px; }
+.task-chip {
+  border: 1px solid var(--border); background: var(--panel); color: var(--secondary);
+  border-radius: 8px; padding: 6px 12px; font-size: 12.5px; cursor: pointer;
+  transition: border-color .12s var(--ease), color .12s var(--ease);
+}
+.task-chip:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* 键盘选卡焦点环：比 :focus-visible 更明显，避免用户找不到当前位置 */
+.card.kb-focus { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: 0 0 0 4px var(--accent-soft); }
+
+/* ===== 深色 ===== */
+[data-theme='dark'] .card:hover { border-color: #3d372d; background: #1f1b17; }
+[data-theme='dark'] .badge { background: none; color: var(--muted); }
+[data-theme='dark'] .used-tag { background: #10141b; }
+[data-theme='dark'] .task-chip { background: var(--panel); border-color: var(--border); color: var(--secondary); }
+[data-theme='dark'] .task-chip:hover { background: var(--accent); color: #111; }
+
+/* ===== 窄屏（≤600px） ===== */
+@media (max-width: 600px) {
+  .filterbar { justify-content: flex-start; gap: 6px; padding: 8px 10px; margin: 0 0 14px; }
+  .filterbar .fb-label, .filterbar .fb-sep { display: none; }
+  .filterbar .fb-count { margin-left: auto; width: auto; text-align: right; }
+}
+@media (max-width: 560px) {
+  /* chips 在工具箱页换行堆叠，不做横向滚动条 */
+  .tools-page .chips { flex-wrap: wrap; overflow-x: visible; margin: 0 0 14px; padding: 0; }
+  .tools-page .chips .chip { flex: 0 0 auto; }
+  /* 工具卡：两列后单卡只有 ~168px，字号、内边距、徽标全部降一档 */
+  .grid { gap: 10px; scroll-margin-top: 96px; }
+  .card { padding: 12px; gap: 8px; border-radius: 10px; }
+  .card-name { font-size: 13.5px; line-height: 1.35; }
+  .card .desc { font-size: 11.5px; line-height: 1.5; min-height: 0; }
+  .card .meta { gap: 4px; font-size: 10.5px; }
+  .badge { font-size: 10.5px; }
+  .star { min-width: 28px; min-height: 28px; top: 8px; right: 8px; }
+}
