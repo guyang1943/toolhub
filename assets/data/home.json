@@ -1,5 +1,12 @@
 {
   "updated": "2026-12-14",
+  "hot": [
+    "图片压缩",
+    "PDF",
+    "简历",
+    "图标",
+    "免费"
+  ],
   "counts": {
     "tools": 144,
     "local": 74,
@@ -7,14 +14,14 @@
     "collections": 8,
     "guides": 30,
     "dealsVerified": 9,
-    "dealsLive": 240,
-    "dealsPending": 205,
+    "dealsLive": 238,
+    "dealsPending": 203,
     "dealsRisk": 140
   },
   "updates": [
     {
-      "zh": "优惠库更新 2026-12-14 · 在库 240 条（已核实 9）",
-      "en": "Deals updated 2026-12-14 · 240 live (9 verified)",
+      "zh": "优惠库更新 2026-12-14 · 在库 238 条（已核实 9）",
+      "en": "Deals updated 2026-12-14 · 238 live (9 verified)",
       "date": "2026-12-14",
       "href": "/deals/",
       "spa": true

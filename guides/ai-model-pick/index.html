@@ -100,9 +100,8 @@
       <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
       <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
     </nav>
-    <input id="search" type="text" placeholder="搜索工具…" aria-label="搜索工具" role="searchbox" />
+    <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
-      <button id="search-open" class="icon-btn" type="button" title="搜索全站（Ctrl/⌘ K）" aria-label="搜索全站（工具、资源、专题、测评、页面）">搜索</button>
       <button id="lang-btn" class="icon-btn" title="Switch language" aria-label="切换语言 / Switch language">EN</button>
       <button id="theme-btn" class="icon-btn" title="切换主题" aria-label="切换深色/浅色主题" data-zh-aria="切换深色/浅色主题" data-en-aria="Toggle light / dark theme">深色</button>
       <a class="icon-btn" href="/about/" title="关于" aria-label="关于 ToolHub" data-zh-aria="关于 ToolHub" data-en-aria="About ToolHub">关于</a>
@@ -126,6 +125,7 @@ ollama run qwen2.5-coder:7b</code></pre><p>然后用同一段真实材料问同�
             <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
           </div>
         </div>
+        <nav class="hero-hot" id="hero-hot" aria-label="热搜"></nav>
         <!-- 场景入口只链已经存在的页面。做图与 PDF / 写作办公 落在专题，学编程建站落在教程分类锚点，跑本地 AI 落在 AI 中心。 -->
         <nav class="hero-quick" aria-label="场景快捷入口">
           <a href="/topics/writing-toolkit/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
@@ -170,13 +170,7 @@ ollama run qwen2.5-coder:7b</code></pre><p>然后用同一段真实材料问同�
     </section>
   </main>
 
-  <div id="palette" role="dialog" aria-modal="true" aria-label="命令面板" aria-hidden="true">
-    <div class="pal-box">
-      <input id="palette-input" type="text" placeholder="搜索工具、资源、页面…" autocomplete="off" aria-label="搜索工具、资源、页面" />
-      <div id="palette-results"></div>
-      <div class="pal-foot">↑↓ 选择 · Enter 打开 · Esc 关闭</div>
-    </div>
-  </div>
+  <div id="gsearch" class="gs-panel" role="dialog" aria-modal="false" aria-label="站内搜索" aria-hidden="true" hidden></div>
 
   <div id="kbd-help" role="dialog" aria-modal="true" aria-label="键盘快捷键" aria-hidden="true">
     <div class="kbd-box">
@@ -187,13 +181,13 @@ ollama run qwen2.5-coder:7b</code></pre><p>然后用同一段真实材料问同�
       <table class="kbd-table">
         <tbody>
           <tr><td><kbd>/</kbd></td><td data-zh="聚焦搜索框" data-en="Focus the search box">聚焦搜索框</td></tr>
-          <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd></td><td data-zh="打开命令面板（搜索工具、资源、页面）" data-en="Open the command palette (tools, resources, pages)">打开命令面板（搜索工具、资源、页面）</td></tr>
+          <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd></td><td data-zh="聚焦站内搜索（工具 / 资源 / 教程 / 优惠 / 专题）" data-en="Focus site search (tools, resources, guides, deals, topics)">聚焦站内搜索（工具 / 资源 / 教程 / 优惠 / 专题）</td></tr>
           <tr><td><kbd>j</kbd> / <kbd>k</kbd></td><td data-zh="在首页工具列表中向下 / 向上移动选中项" data-en="Move the selection down / up in the tool grid">在首页工具列表中向下 / 向上移动选中项</td></tr>
           <tr><td><kbd>Enter</kbd></td><td data-zh="打开当前选中的工具" data-en="Open the selected tool">打开当前选中的工具</td></tr>
           <tr><td><kbd>g</kbd> <kbd>h</kbd></td><td data-zh="回到首页" data-en="Go back home">回到首页</td></tr>
           <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td data-zh="在工具表单里运行（多行输入框内）" data-en="Run from inside a multi-line field">在工具表单里运行（多行输入框内）</td></tr>
           <tr><td><kbd>t</kbd></td><td data-zh="切换浅色 / 深色主题" data-en="Toggle light / dark theme">切换浅色 / 深色主题</td></tr>
-          <tr><td><kbd>Esc</kbd></td><td data-zh="关闭弹层、清空搜索、取消选中" data-en="Close overlays, clear search, drop selection">关闭弹层、清空搜索、取消选中</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td data-zh="关闭搜索结果 / 清空搜索 / 取消选中" data-en="Close search results, clear search, drop selection">关闭搜索结果 / 清空搜索 / 取消选中</td></tr>
           <tr><td><kbd>?</kbd></td><td data-zh="打开这个帮助面板" data-en="Open this help panel">打开这个帮助面板</td></tr>
         </tbody>
       </table>

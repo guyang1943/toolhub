@@ -1,6 +1,6 @@
 // 由 scripts/gen-sw.mjs 生成，请勿手改（改模板请改脚本）
-// 版本：toolhub-v3.53 · 预缓存 425 个地址 · 约 7.7 MB
-const VERSION = "toolhub-v3.53";
+// 版本：toolhub-v3.54 · 预缓存 429 个地址 · 约 7.9 MB
+const VERSION = "toolhub-v3.54";
 const CORE = [
   "/",
   "/offline/",
@@ -23,6 +23,10 @@ const CORE = [
   "/resources-notes.json",
   "/picks.json",
   "/assets/data/home.json",
+  "/assets/data/search-index.json",
+  "/assets/lib/search-core.js",
+  "/assets/lib/global-search.js",
+  "/assets/style.search.css",
   "/analytics.json"
 ];
 const FULL = [
@@ -47,6 +51,10 @@ const FULL = [
   "/resources-notes.json",
   "/picks.json",
   "/assets/data/home.json",
+  "/assets/data/search-index.json",
+  "/assets/lib/search-core.js",
+  "/assets/lib/global-search.js",
+  "/assets/style.search.css",
   "/analytics.json",
   "/tools/json-format/",
   "/tools/json-format/run.js",
@@ -524,7 +532,7 @@ self.addEventListener('fetch', (e) => {
   // 逻辑与数据：网络优先，确保部署后立即生效（离线时回退缓存）
   // v3.48：优惠库数据也走这一档。它一周一同步，缓存优先会让第二次打开看到上一批条目
   // （页面按本地时间过滤，数据本身却是旧的）；ai-matrix.json 是季度数据，留在下面的缓存优先档。
-  const isDynamic = /\/(assets\/app\.js|assets\/data\/deals\.json|analytics\.json|i18n(-detail)?\.json|resources\.json|articles\.json|tools\/(tools|directory(-boot)?)\.json)$/.test(url.pathname);
+  const isDynamic = /\/(assets\/app\.js|assets\/data\/deals\.json|assets\/data\/search-index\.json|analytics\.json|i18n(-detail)?\.json|resources\.json|articles\.json|tools\/(tools|directory(-boot)?)\.json)$/.test(url.pathname);
   if (isDynamic) {
     e.respondWith(
       fetch(req)
