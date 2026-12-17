@@ -22,7 +22,9 @@ import { COVERAGE_FLOOR } from './lib/evidence.mjs';
 import { GUIDE_CATEGORIES, groupGuides, guideAnchor } from '../assets/lib/guide-meta.js';
 import { featuredDeals, isRisk, notStarted, fmtDate } from '../assets/lib/deals.js';
 import { loadHomeData } from './lib/home-data.mjs';
-import { homeSections, HOME_ORDER } from '../assets/lib/home-view.js';
+import { homeSections, HOME_ORDER, heroHot } from '../assets/lib/home-view.js';
+import { searchIndex } from '../assets/lib/search-core.js';
+import { loadSearchIndex } from './lib/search-index.mjs';
 import { todayISO } from '../assets/lib/ai-matrix.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -680,7 +682,7 @@ check('无障碍基础（skip link / 地标 / aria）', () => {
   if (!/id="main-content"/.test(home)) bad.push('main 缺 id');
   if (!/<nav[^>]+aria-label=/.test(home)) bad.push('nav 缺 aria-label');
   if (!/id="search"[^>]+aria-label=/.test(home)) bad.push('搜索框缺 aria-label');
-  if (!/id="palette"[^>]+role="dialog"/.test(home)) bad.push('命令面板缺 dialog 语义');
+  if (!/id="gsearch"[^>]+role="dialog"/.test(home)) bad.push('搜索面板 #gsearch 缺 dialog 语义');
   // 工具页（由模板生成）同样具备
   const sample = all.slice(0, 6);
   const miss = sample.filter((t) => {
@@ -2308,7 +2310,8 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   }
   assert(/id="dl-views"[^>]*hidden/.test(html), '视图切换条在静态页里没有 hidden——没脚本时它按不动，画出来等于骗人');
   const dealsSrc = readFileSync(join(root, 'assets', 'lib', 'deals.js'), 'utf8');
-  assert(dealsSrc.includes("new URLSearchParams(location.search).get('view')"), 'deals.js 没读 ?view= 参数——直达 ?view=all 会停在精选');
+  assert(dealsSrc.includes('new URLSearchParams(location.search)') && dealsSrc.includes("qs.get('view')"), 'deals.js 没读 ?view= 参数——直达 ?view=all 会停在精选');
+  assert(dealsSrc.includes("qs.get('q')") && dealsSrc.includes("qs.get('ver')"), 'deals.js 没读 ?q= / ?ver= 初值——站内搜索点优惠进不去筛选态');
   assert(dealsSrc.includes("DEAL_VIEW_IDS.includes(want) ? want : 'featured'"), '非法 ?view= 没有回退到 featured');
   // v3.51 把「每个视图的底表只算一次」抽成 baseOf()，筛选仍然从当前视图的底表出发——
   // 钉的是这个语义，不是原来那行字面写法（形状变了、行为没变，断言不该因此变红）。
@@ -2536,12 +2539,10 @@ check('四方向入口与导航（v3.53）', () => {
   assert(existsSync(join(root, 'evaluations', 'index.html')), '/evaluations/ 被删了——只许降级，不许删页');
   assert(/href="\/evaluations\/"/.test(home), '首页（含页脚）没有 /evaluations/ 入口——页面变孤岛');
 
-  // 4) 命令面板四栏目入口；RSS 不是页面地址，不能走 SPA 路由
+  // 4) 统一搜索入口（v3.54 起旧命令面板并入站内搜索，首页不再有 #palette）
   const app = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
-  for (const kw of ["name: 'AI 中心'", "name: '教程'", "name: '优惠雷达'", "name: 'RSS 订阅'"]) {
-    assert(app.includes(kw), `命令面板缺入口 ${kw}`);
-  }
-  assert(app.includes('location.href = target.url'), 'RSS 这类非页面地址没交给浏览器——SPA 会把它送回首页');
+  assert(app.includes("import('/assets/lib/global-search.js')"), '首页没接统一搜索模块');
+  assert(!/id="palette"/.test(home), '旧命令面板 #palette 又回了首页——首页应只有一个搜索入口');
 
   // 5) head 与页脚的 RSS 入口；页脚补齐次级入口（工作流 / 专题 / 测评 / 投稿 / GitHub）
   assert(
@@ -3015,6 +3016,90 @@ check('llms.txt 与工具/流程数据一致（v3.24）', () => {
   }
   assert(!bad.length, 'llms.txt 里的 URL 对不上页面注册表：' + bad.slice(0, 5).join(' / '));
   return `本地 ${want.local} / 目录 ${want.dir} / 流程 ${want.flows}，${n} 条 URL 全部可对上`;
+});
+
+// ---------- v3.54：统一站内搜索 ----------
+// 这一版最容易悄悄退化的是四件事：
+//   1. 索引与数据同源：search-index.json 必须是 loadSearchIndex(今天) 的结果，改数据不重建会红；
+//   2. 五类结果真的各有命中，且「本机 / 已核实 / 实测」标记来自数据而不是画上去的；
+//   3. 热搜词是人工清单，但每个词都必须真能搜出东西（不然就是死链）；
+//   4. 首页只有一个搜索输入，索引不进启动数据，搜索模块 / 索引进离线包。
+check('统一站内搜索（v3.54）', () => {
+  const today = todayISO();
+  const HOME = loadHomeData(root, { today });
+  const SEARCH = loadSearchIndex(root, { today });
+  const disk = readFileSync(join(root, 'assets', 'data', 'search-index.json'), 'utf8').replace(/\r\n/g, '\n');
+  assert(disk === JSON.stringify(SEARCH) + '\n', 'assets/data/search-index.json 与当前数据重算结果不一致——改数据后没重建');
+
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  // 首页可见搜索输入只剩 hero 大框：没有旧命令面板 / 顶栏切换按钮；#search 仅由 CSS 在 home 收起
+  assert(!/id="palette"/.test(home) && !/id="search-open"/.test(home), '首页还有旧命令面板 #palette 或 #search-open');
+  assert((home.match(/<input[^>]+role="searchbox"/g) || []).length === 2, '首页应有且只有顶栏 + hero 两个搜索输入（顶栏在 home 收起）');
+  assert(/id="search"[^>]*type="text"/.test(home) && /id="hero-search"/.test(home), '缺统一搜索入口 #search / #hero-search');
+  assert(/<nav class="hero-hot" id="hero-hot"/.test(home) && home.includes('class="hot-term"'), '首页热搜条缺失或为空');
+  assert(home.includes(`<!--hs:hero-hot-->${heroHot(HOME)}<!--/hs:hero-hot-->`), '首页热搜静态块与 heroHot(HOME) 不一致');
+
+  const app = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+  assert(app.includes("import('/assets/lib/global-search.js')"), 'app.js 没按需接统一搜索模块');
+  assert(app.includes("for (const id of ['hero-search', 'search'])"), 'app.js 没给两个搜索入口接线');
+  assert(!/openPalette|buildPaletteItems|initPalette|PALETTE/.test(app), 'app.js 还留着旧命令面板代码——首屏为已撤入口付字节');
+
+  const gs = readFileSync(join(root, 'assets', 'lib', 'global-search.js'), 'utf8');
+  assert(gs.includes("fetch('/assets/data/search-index.json')") && gs.includes("import('/assets/lib/search-core.js')"), 'global-search.js 没有按需取索引 / 检索核心');
+  assert(gs.includes('data-group="'), 'global-search.js 缺分组结果渲染');
+  for (const mk of ['本机', '在线', '已核实', '待核实', '实测']) assert(gs.includes(mk), `搜索结果标记缺「${mk}」`);
+  assert(gs.includes('tools-q'), 'global-search.js 没把 /tools/ 上的回车交给页内 #tools-q');
+
+  const tp = readFileSync(join(root, 'assets', 'lib', 'tools-page.js'), 'utf8');
+  assert(tp.includes('id="tools-q"') && !tp.includes("$('#search')"), 'tools-page.js 还没改用页内 #tools-q');
+  const dl = readFileSync(join(root, 'assets', 'lib', 'deals.js'), 'utf8');
+  assert(dl.includes("qs.get('q')") && dl.includes("qs.get('ver')"), 'deals.js 没读 ?q= / ?ver= 初值');
+
+  // 2) 五类查询各有命中；同分时教程实测在前、优惠已核实在前
+  const probes = { tools: '图片压缩', resources: '图标', guides: '简历', deals: 'GitKraken', topics: '前端调试' };
+  for (const [key, q] of Object.entries(probes)) {
+    const r = searchIndex(SEARCH, q);
+    const g = r.groups.find((x) => x.key === key);
+    assert(g && g.items.length > 0, `「${q}」没搜出 ${key} 结果`);
+  }
+  for (const [q, want] of [['fdjsq', '房贷计算器'], ['qmmsc', '强密码生成'], ['excalidraw', 'Excalidraw']]) {
+    const items = searchIndex(SEARCH, q).groups.flatMap((g) => g.items);
+    assert(items.some((x) => x.title === want), `别名「${q}」没命中「${want}」`);
+  }
+  // 3) 标记来自数据：本地工具 local=true；已核实优惠带 ver=verified，待核实优惠不带
+  const rTools = searchIndex(SEARCH, '图片压缩').groups.find((g) => g.key === 'tools');
+  const localHit = rTools.items.find((x) => x.id === 'image-compress');
+  assert(localHit && localHit.local === true && localHit.online === false && localHit.href === '/tools/image-compress/', '本地工具结果没带本机标记或工具页链接');
+  const dirHit = searchIndex(SEARCH, 'excalidraw').groups.find((g) => g.key === 'tools').items.find((x) => x.id === 'excalidraw');
+  assert(dirHit && dirHit.local === false && dirHit.online === true, '目录工具结果没带在线标记');
+  const rDeals = searchIndex(SEARCH, 'GitKraken').groups.find((g) => g.key === 'deals');
+  assert(rDeals && rDeals.items.length && rDeals.items.every((x) => x.verified === true && x.href.startsWith('/deals/?view=all&ver=verified&q=')), '已核实优惠没带已核实标记或筛选链接');
+  const pendingDeal = SEARCH.deals.find((d) => !d.verified);
+  assert(pendingDeal, '索引里没有任何待核实优惠——标记无法验');
+  const rp = searchIndex(SEARCH, pendingDeal.title).groups.find((g) => g.key === 'deals');
+  assert(rp && rp.items.some((x) => x.id === pendingDeal.id && x.pending === true && !x.href.includes('ver=verified')), '待核实优惠被标成已核实或链接带了 ver=verified');
+
+  // 4) 热搜词条条有结果
+  assert(SEARCH.hot.length >= 1, '热搜词为空');
+  for (const term of SEARCH.hot) {
+    assert(searchIndex(SEARCH, term).total > 0, `热搜词「${term}」搜不出任何结果`);
+  }
+
+  // 5) 预算与离线包：索引不进启动数据；进 CORE / FULL；旧面板样式不留首屏
+  const perf = read('perf-budget.json');
+  assert(!perf.bootData.some((f) => /search-index/.test(f)), 'search-index.json 被塞进了首屏启动数据');
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  const coreList = JSON.parse(sw.match(/const CORE = (\[[\s\S]*?\]);/)[1]);
+  const fullList = JSON.parse(sw.match(/const FULL = (\[[\s\S]*?\]);/)[1]);
+  for (const f of ['/assets/data/search-index.json', '/assets/lib/search-core.js', '/assets/lib/global-search.js', '/assets/style.search.css']) {
+    assert(existsSync(join(root, f)), `缺产物 ${f}`);
+    assert(coreList.includes(f), `离线 CORE 缺 ${f}——断网首次搜索会空`);
+    assert(fullList.includes(f), `离线 FULL 缺 ${f}`);
+  }
+  assert(sw.includes('assets\\/data\\/search-index\\.json'), 'sw.js 的 isDynamic 没把 search-index.json 放进网络优先档');
+  const css = readFileSync(join(root, 'assets', 'style.css'), 'utf8');
+  assert(!/#palette|\.pal-box|\.pal-item/.test(css) && !/\.hero-intent/.test(css), '旧命令面板 / hero-intent 样式还留在首屏 style.css');
+  return `索引 ${SEARCH.tools.length} 工具 / ${SEARCH.resources.length} 资源 / ${SEARCH.guides.length} 教程 / ${SEARCH.deals.length} 优惠 / ${SEARCH.topics.length} 专题 · 热搜 ${SEARCH.hot.length} 词全部有结果 · 五类各有命中`;
 });
 
 // ---------- 输出 ----------

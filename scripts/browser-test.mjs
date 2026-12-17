@@ -385,10 +385,10 @@ async function feedFile(selector, dataUrl, name, type) {
   // 工具箱页并把结果筛出来——抓出来是空页会被 Search Console 判为无效结构化数据。
   await goto('/?q=pdf');
   await waitForCount('#grid [data-id]', 1, 8000);
-  const qValue = await evaluate(`(document.getElementById('search') || {}).value || ''`);
+  const qValue = await evaluate(`(document.getElementById('tools-q') || {}).value || ''`);
   const qCount = await evaluate(`document.querySelectorAll('#grid [data-id]').length`);
   const qPath = await evaluate(`location.pathname + location.search`);
-  check('/?q= 转去 /tools/ 并回填搜索框', qPath === '/tools/?q=pdf' && qValue === 'pdf', qPath + ' · ' + JSON.stringify(qValue));
+  check('/?q= 转去 /tools/ 并回填页内筛选框', qPath === '/tools/?q=pdf' && qValue === 'pdf', qPath + ' · ' + JSON.stringify(qValue));
   check('/?q= 真实筛出了结果', qCount > 0 && qCount < 24, qCount + ' 张');
   await goto('/');
 
@@ -702,10 +702,10 @@ async function feedFile(selector, dataUrl, name, type) {
       el.dispatchEvent(new Event('input', { bubbles: true }));
       return el.value;
     })()`);
-  // v3.53：工具网格搬到 /tools/ 后，关键词搜索走顶栏输入框（首页 Hero 只出直达条 / 回车转工具箱）。
+  // v3.54：顶栏 #search 是站内统一搜索（与 hero 同一套面板）；工具网格自己的筛选在页内 #tools-q。
   const typeTools = (text) =>
     evaluate(`(() => {
-      const el = document.getElementById('search');
+      const el = document.getElementById('tools-q');
       el.value = ${JSON.stringify(text)};
       el.dispatchEvent(new Event('input', { bubbles: true }));
       return el.value;
@@ -737,8 +737,8 @@ async function feedFile(selector, dataUrl, name, type) {
   // 句子输入：首页 Hero 仍浮出「也许你要」直达条，并带预填参数进工具页
   await goto('/');
   await typeHero('把图片压到 200KB');
-  const intentShown = await waitEl('#hero-intent:not([hidden])', 8000);
-  const intentText = await evaluate(`(document.getElementById('hero-intent') || {}).textContent || ''`);
+  const intentShown = await waitEl('#gsearch .gs-item--intent', 8000);
+  const intentText = await evaluate(`(document.querySelector('#gsearch .gs-item--intent') || {}).textContent || ''`);
   check(
     '句子输入浮出「也许你要」直达条',
     intentShown && intentText.includes('图片压缩'),
@@ -746,7 +746,7 @@ async function feedFile(selector, dataUrl, name, type) {
   );
   await shot('08-intent');
 
-  await evaluate(`document.getElementById('hero-intent').click()`);
+  await evaluate(`document.querySelector('#gsearch .gs-item--intent').click()`);
   await waitEl('#f-quality', 8000);
   await sleep(300);
   const landPath = await evaluate(`location.pathname`);
@@ -761,14 +761,14 @@ async function feedFile(selector, dataUrl, name, type) {
   // 「把照片转成 PDF」漏了先限边长——转出来还是手机原图尺寸的 PDF，发不出去。
   await goto('/');
   await typeHero('把照片转成 pdf');
-  const flowShown = await waitEl('#hero-intent:not([hidden])', 8000);
-  const flowText = await evaluate(`(document.getElementById('hero-intent') || {}).textContent || ''`);
+  const flowShown = await waitEl('#gsearch .gs-item--intent', 8000);
+  const flowText = await evaluate(`(document.querySelector('#gsearch .gs-group--intent') || {}).textContent || ''`);
   check(
     '指向流程后半段时推整条流程',
     flowShown && flowText.includes('照片成 PDF') && flowText.includes('建议走这条流程'),
     flowText.replace(/\s+/g, ' ').trim().slice(0, 40)
   );
-  await evaluate(`document.getElementById('hero-intent').click()`);
+  await evaluate(`document.querySelector('#gsearch .gs-item--intent').click()`);
   const flowPicked = await waitEl('[data-flow="photo-to-pdf"][aria-selected="true"]', 8000);
   const flowUrl = await evaluate('location.pathname + location.search');
   check('流程建议直达该流程', flowPicked && flowUrl === '/workflows/?flow=photo-to-pdf', flowUrl);
@@ -786,7 +786,7 @@ async function feedFile(selector, dataUrl, name, type) {
   // 工具卡片曾把第三方站标成「本地」，跟信任区那句承诺直接矛盾。
   await goto('/tools/');
   const dirCard = await evaluate(`(() => {
-    const el = document.getElementById('search');
+    const el = document.getElementById('tools-q');
     el.value = 'excalidraw';
     el.dispatchEvent(new Event('input', { bubbles: true }));
     return new Promise((r) => setTimeout(() => {
@@ -806,7 +806,7 @@ async function feedFile(selector, dataUrl, name, type) {
   // PairDrop / LocalSend / FilePizza 曾一直被标成「本机处理」，而它们传的是文件：
   // 文件确实离开了这台电脑，只是去了另一台设备而不是厂商服务器。标错方向正好相反。
   const p2pCard = await evaluate(`(() => {
-    const el = document.getElementById('search');
+    const el = document.getElementById('tools-q');
     el.value = 'pairdrop';
     el.dispatchEvent(new Event('input', { bubbles: true }));
     return new Promise((r) => setTimeout(() => {
@@ -872,41 +872,55 @@ async function feedFile(selector, dataUrl, name, type) {
   const slashFocus = await evaluate(`document.activeElement.id`);
   // v3.4：首页头部输入框已收起，/ 落到 hero 大框上
   check('按 / 聚焦搜索框', slashFocus === 'hero-search', String(slashFocus));
+  // v3.54：/ 直接打开统一搜索面板；先按 Esc 收起，再验 Ctrl+K 的打开路径
+  check('按 / 同时打开统一搜索面板', (await evaluate(`!document.getElementById('gsearch').hidden`)) === true);
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await sleep(200);
+  check('Esc 关闭统一搜索面板', (await evaluate(`document.getElementById('gsearch').hidden`)) === true);
 
-  // Ctrl+K 打开命令面板
+  // Ctrl+K 打开统一搜索面板（v3.54：首页聚焦 hero 大框，面板是 #gsearch，不再是 #palette）
   await evaluate(`document.activeElement.blur()`);
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'k', code: 'KeyK', windowsVirtualKeyCode: 75, modifiers: 2 });
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'k', code: 'KeyK', windowsVirtualKeyCode: 75, modifiers: 2 });
   await sleep(400);
-  const paletteOpen = await evaluate(`document.getElementById('palette').classList.contains('show')`);
-  check('Ctrl+K 打开命令面板', paletteOpen);
-  const ariaHidden = await evaluate(`document.getElementById('palette').getAttribute('aria-hidden')`);
-  check('命令面板 aria-hidden 同步', ariaHidden === 'false', String(ariaHidden));
-  // 面板里输入拼音应命中
+  const paletteOpen = await evaluate(`!document.getElementById('gsearch').hidden`);
+  check('Ctrl+K 打开统一搜索', paletteOpen);
+  const ariaHidden = await evaluate(`document.getElementById('gsearch').getAttribute('aria-hidden')`);
+  check('搜索面板 aria-hidden 同步', ariaHidden === 'false', String(ariaHidden));
+  const activeAfterK = await evaluate(`document.activeElement && document.activeElement.id`);
+  check('Ctrl+K 聚焦首屏搜索框', activeAfterK === 'hero-search', String(activeAfterK));
+  // 面板里输入拼音应命中（与 hero 输入框同一个入口）
   await evaluate(`(() => {
-    const i = document.getElementById('palette-input');
+    const i = document.getElementById('hero-search');
     i.value = 'fdjsq';
     i.dispatchEvent(new Event('input', { bubbles: true }));
     return true;
   })()`);
-  await sleep(300);
-  const paletteHit = await evaluate(`document.getElementById('palette-results').textContent.includes('房贷计算器')`);
-  check('命令面板拼音命中', paletteHit === true);
-  // v3.34：面板此前一条教程都搜不到——导航里有「教程」，搜索里却没有，读者只能猜。
-  // 教程索引是打开面板后才按需取的，所以要等它到货再断言（不是放宽，是等异步）。
+  await sleep(500);
+  const paletteHit = await evaluate(`document.getElementById('gsearch').textContent.includes('房贷计算器')`);
+  check('统一搜索拼音命中', paletteHit === true);
+  // v3.54：五类分组。搜「域名」应出现教程组（v3.34 的「搜索不到教程」并入统一搜索后仍要成立）
   await evaluate(`(() => {
-    const i = document.getElementById('palette-input');
+    const i = document.getElementById('hero-search');
     i.value = '域名';
     i.dispatchEvent(new Event('input', { bubbles: true }));
     return true;
   })()`);
-  const guideInPalette = await waitText('#palette-results', '教程', 8000);
+  const guideInPalette = await waitText('#gsearch [data-group="guides"]', '域名', 8000);
   const paletteGuidePath = await evaluate(`(() => {
-    const el = [...document.querySelectorAll('#palette-results .pal-item')].find((x) => x.textContent.includes('教程'));
+    const el = document.querySelector('#gsearch [data-group="guides"] .gs-item');
     return el ? el.textContent.replace(/\\s+/g, ' ') : '';
   })()`);
-  check('命令面板能搜到教程', guideInPalette === true, paletteGuidePath.slice(0, 40));
+  check('统一搜索能搜到教程', guideInPalette === true, paletteGuidePath.slice(0, 40));
+  // 优惠结果必须带核实标记，且点进去落到筛选态（href 带 view=all 与已核实时的 ver=verified）
+  const dealMark = await evaluate(`(() => {
+    const el = document.querySelector('#gsearch [data-group="deals"] .gs-item');
+    return el ? { text: el.textContent.replace(/\\s+/g, ' '), href: el.getAttribute('href') } : null;
+  })()`);
+  check('优惠结果带核实标记与筛选链接', !!dealMark && /已核实|待核实/.test(dealMark.text) && /^\/deals\/\?view=all/.test(dealMark.href), dealMark ? dealMark.text.slice(0, 36) : '无');
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await sleep(250);
 
   // ---- 3. Tab 焦点可达（skip link → 导航 → 卡片）----
@@ -1045,10 +1059,10 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
   const dl = await evaluate(`(document.querySelector('#tool-result a[download]') || {}).download || ''`);
   check('产物文件名正确', /\.webp$/.test(dl), dl);
 
-  // ---- 9. 搜索（v3.53 起在工具箱页）----
+  // ---- 9. 搜索（v3.53 起在工具箱页；v3.54 起筛选框是页内 #tools-q）----
   await goto('/tools/');
   await evaluate(`(() => {
-    const s = document.getElementById('search');
+    const s = document.getElementById('tools-q');
     s.focus();
     s.value = 'fdjsq';
     s.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1102,7 +1116,7 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
   await evaluate(`document.querySelector('#pager .pg-btn[data-page="2"]').click()`);
   await sleep(500);
   await evaluate(`(() => {
-    const s = document.getElementById('search');
+    const s = document.getElementById('tools-q');
     s.focus(); s.value = 'pdf';
     s.dispatchEvent(new Event('input', { bubbles: true }));
     return true;
@@ -1111,7 +1125,7 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
   const qsAfterSearch = await evaluate(`location.search`);
   check('搜索后 URL 不残留 page', !qsAfterSearch.includes('page='), qsAfterSearch || '(空)');
   await evaluate(`(() => {
-    const s = document.getElementById('search');
+    const s = document.getElementById('tools-q');
     s.value = '';
     s.dispatchEvent(new Event('input', { bubbles: true }));
     s.blur();
@@ -1986,7 +2000,8 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
     await waitForCount('#home-res .hrr-row', 8);
     const onHome = netUrls.filter((u) => u.includes('resources-notes.json')).length;
     check('首页不请求资源正文', onHome === 0, onHome + ' 次');
-    check('首页仍然拿条目骨架（来源数量靠它算）', netUrls.some((u) => /\/resources\.json$/.test(u)) === true);
+    // v3.54：资源骨架以前是给命令面板铺全量条目的，面板撤了之后首页不再取它
+    check('首页不再为搜索面板预取资源骨架', netUrls.some((u) => /\/resources\.json$/.test(u)) === false);
     const cnt = await evaluate(`(document.querySelector('#home-res .hrr-row .hrr-n') || {}).textContent || ''`);
     check('首页合集行仍显示来源数量', /\d+\s*条/.test(cnt), cnt.trim());
 
@@ -2079,7 +2094,7 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
   await goto('/');
   // v3.11：直达条是首屏最新的浮动块，窄屏最容易把它撑破——单独量一次
   await typeHero('把图片压到 200KB');
-  await waitEl('#hero-intent:not([hidden])', 8000);
+  await waitEl('#gsearch .gs-item--intent', 8000);
   const intentOverflow = await evaluate(`document.documentElement.scrollWidth - window.innerWidth`);
   check('移动端直达条不撑破布局', intentOverflow <= 1, 'overflow ' + intentOverflow + 'px');
   await shot('04b-intent-mobile');
@@ -2287,19 +2302,19 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
     check('口令错误时不泄露链接内容', !/"x"/.test(String(noFill)), 'field=' + String(noFill).slice(0, 30));
   }
 
-  // 15d. 命令面板：一句中文直接给出工具并带上参数
+  // 15d. 统一搜索：一句中文直接给出工具并带上参数（v3.54 起面板 #gsearch）
   {
     await goto('/');
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'k', code: 'KeyK', windowsVirtualKeyCode: 75, modifiers: 2 });
     await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'k', code: 'KeyK', windowsVirtualKeyCode: 75, modifiers: 2 });
     await sleep(400);
-    await evaluate(`(() => { const i = document.getElementById('palette-input'); i.value = '帮我把这张图压到 200KB'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    const intentReady = await waitText('#palette-results', '也许你要', 8000);
-    check('命令面板识别自然语言', intentReady === true);
-    const firstItem = await evaluate(`(() => { const el = document.querySelector('#palette-results .pal-item'); return el ? el.textContent.replace(/\\s+/g, ' ') : ''; })()`);
+    await evaluate(`(() => { const i = document.getElementById('hero-search'); i.value = '帮我把这张图压到 200KB'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    const intentReady = await waitText('#gsearch', '也许你要', 8000);
+    check('统一搜索识别自然语言', intentReady === true);
+    const firstItem = await evaluate(`(() => { const el = document.querySelector('#gsearch .gs-item'); return el ? el.textContent.replace(/\\s+/g, ' ') : ''; })()`);
     check('意图项排在第一位且带参数', /图片压缩/.test(firstItem) && /quality=60/.test(firstItem), firstItem.slice(0, 50));
     // 回车直接进工具，且参数已预填
-    await evaluate(`(() => { const i = document.getElementById('palette-input'); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()`);
+    await evaluate(`(() => { const i = document.getElementById('hero-search'); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); })()`);
     const landed = await waitEl('#f-quality', 12000);
     check('回车跳转到意图指向的工具', landed === true);
     const q = await evaluate(`document.getElementById('f-quality') ? document.getElementById('f-quality').value : ''`);

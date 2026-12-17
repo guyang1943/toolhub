@@ -378,12 +378,13 @@ check('工具页含使用步骤', docsHtml.includes('使用步骤') && docsHtml.
 check('工具页含常见错误', docsHtml.includes('常见错误') && docsHtml.includes('pitfall-item'));
 check('教程正文排在输入区之后', formHtml.indexOf('run-btn') > -1 && !formHtml.includes('tut-steps'));
 
-// 7) 站内搜索增强（v3.53 起在 /tools/ 的筛选网格上）：拼音首字母 / 全拼 / 英文别名 / 权重排序 / 命令面板
-const searchEl = document.getElementById('search');
+// 7) 站内搜索（v3.54 统一入口）：工具箱页内筛选框 #tools-q + 五类统一结果面板 #gsearch
+// 顶栏 #search 现在是站内统一搜索（与首页 hero 大框同一套面板）；工具箱自己的筛选独立成 #tools-q。
+const toolsQ = document.getElementById('tools-q');
 async function searchTools(q) {
   await go('/tools');
-  searchEl.value = q;
-  fire(searchEl, 'input');
+  toolsQ.value = q;
+  fire(toolsQ, 'input');
   await sleep(80);
 }
 await searchTools('qmmsc');
@@ -406,20 +407,41 @@ gridHtml = document.getElementById('grid').innerHTML;
 const iJson = gridHtml.indexOf('JSON 格式化');
 const iCsv = gridHtml.indexOf('CSV ↔ JSON');
 check('名称匹配权重最高（搜 json 时 JSON 格式化排最前）', iJson >= 0 && (iCsv < 0 || iJson < iCsv), `格式化@${iJson} CSV@${iCsv}`);
+toolsQ.value = '';
 
-// 命令面板：aliases 进入 keywords（打开面板时按需取 /tools/aliases.json）
-searchEl.value = '';
+// 统一搜索面板：首页 hero 大框输入 → #gsearch 按五类分组，且带「本机 / 已核实」等数据标记
+const heroInput = document.getElementById('hero-search');
+const gsHtml = () => document.getElementById('gsearch').innerHTML || '';
+async function typeHero(q) {
+  heroInput.value = q;
+  fire(heroInput, 'input');
+  await sleep(150);
+}
 await go('/');
-const searchOpen = document.getElementById('search-open');
-searchOpen.onclick && searchOpen.onclick();
-await sleep(80);
-const palInput = document.getElementById('palette-input');
-palInput.value = 'hxjs';
-fire(palInput, 'input');
-await waitFor(() => (document.getElementById('palette-results').innerHTML || '').includes('哈希计算'), 40);
-const palHtml = document.getElementById('palette-results').innerHTML;
-check('命令面板支持拼音首字母', palHtml.includes('哈希计算'), `${palHtml.length} 字符`);
-searchEl.value = '';
+await sleep(200);
+await typeHero('');
+await waitFor(() => gsHtml().includes('gs-hot-btn'), 40);
+check('空查询时面板给出热搜词与可搜范围', gsHtml().includes('data-q="图片压缩"') && gsHtml().includes('可搜'), gsHtml().slice(0, 80));
+await typeHero('hxjs');
+await waitFor(() => gsHtml().includes('哈希计算'), 120);
+check('统一搜索支持拼音首字母（hxjs → 哈希计算）', gsHtml().includes('哈希计算'), `${gsHtml().length} 字符`);
+check('工具结果带「本机」标记', gsHtml().includes('data-group="tools"') && gsHtml().includes('本机'));
+const groupsHit = {};
+for (const [q, key] of [['图标', 'resources'], ['简历', 'guides'], ['GitKraken', 'deals'], ['前端调试', 'topics']]) {
+  await typeHero(q);
+  const ok = await waitFor(() => gsHtml().includes(`data-group="${key}"`), 120);
+  groupsHit[key] = ok;
+  if (key === 'deals') check('已核实优惠带「已核实」标记与筛选链接', ok && gsHtml().includes('已核实') && gsHtml().includes('ver=verified'));
+}
+check(
+  '统一搜索五类分组都能搜出结果',
+  groupsHit.resources && groupsHit.guides && groupsHit.deals && groupsHit.topics,
+  JSON.stringify(groupsHit)
+);
+await typeHero('没有这个词zzz');
+await sleep(150);
+check('无结果时给出出口（去工具页筛选）', gsHtml().includes('gs-all') && gsHtml().includes('data-all'), gsHtml().slice(0, 60));
+await typeHero('');
 
 // 8) 新工具：页面渲染 + onForm 联动 + 多文件输入 + 端到端运行链路
 // 8a. 个税计算器页渲染（10 个输入）
@@ -665,27 +687,28 @@ await waitFor(() => (document.getElementById('page-body').innerHTML || '').inclu
   location.search = '';
 }
 
-// 9c. 命令面板：一句中文 → 「也许你要」+ 预填参数
+// 9c. 统一搜索：一句中文 → 「也许你要」排在最前 + 预填参数（v3.54 并入 #gsearch 面板）
 await go('/');
-searchEl.value = '';
-const palIn = document.getElementById('palette-input');
-palIn.value = '把这张图压到 200KB';
-fire(palIn, 'input');
-await waitFor(() => (document.getElementById('palette-results').innerHTML || '').includes('也许你要'), 20);
+await sleep(200);
+const heroIn = document.getElementById('hero-search');
+const gsHtml2 = () => document.getElementById('gsearch').innerHTML || '';
+heroIn.value = '把这张图压到 200KB';
+fire(heroIn, 'input');
+await waitFor(() => gsHtml2().includes('也许你要'), 160);
 {
-  const ip = document.getElementById('palette-results').innerHTML;
-  check('命令面板给出「也许你要」', ip.includes('也许你要') && ip.includes('图片压缩'), `${ip.length} 字符`);
+  const ip = gsHtml2();
+  check('统一搜索给出「也许你要」', ip.includes('也许你要') && ip.includes('图片压缩'), `${ip.length} 字符`);
   check('意图项带出预填参数', ip.includes('quality=60'), '压到 200KB → 质量 60');
-  // 第一条必须是意图项，而不是被普通搜索结果淹没
-  check('意图项排在最前', ip.indexOf('也许你要') < (ip.indexOf('pal-name') || 1e9) || ip.indexOf('也许你要') < ip.indexOf('图片压缩'));
+  // 第一行必须是意图项，而不是被普通搜索结果淹没
+  check('意图项排在最前', ip.indexOf('也许你要') >= 0 && (ip.indexOf('data-group=') < 0 || ip.indexOf('也许你要') < ip.indexOf('data-group=')), `意图@${ip.indexOf('也许你要')} 工具组@${ip.indexOf('data-group="tools"')}`);
 }
 
 // 9d. 不像句子的输入不该硬套意图（避免每次搜索都多出一行噪音）
-palIn.value = 'json';
-fire(palIn, 'input');
-await sleep(150);
-check('短关键词不触发意图', !(document.getElementById('palette-results').innerHTML || '').includes('也许你要'));
-palIn.value = '';
+heroIn.value = 'json';
+fire(heroIn, 'input');
+await sleep(300);
+check('短关键词不触发意图', !gsHtml2().includes('也许你要'));
+heroIn.value = '';
 await go('/');
 
 // 9e. 投稿页（v3.18）：一个入口，四类体例
