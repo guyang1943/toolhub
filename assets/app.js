@@ -91,11 +91,9 @@ async function switchLang() {
   route();
 }
 function applyStaticText() {
-  const ph = t('搜索工具…', 'searchPlaceholder');
-  // 窄屏放不下括号提示，截断会在半个括号处断开，直接去掉
-  const cut = Math.min(...[ph.indexOf('（'), ph.indexOf('(')].filter((i) => i > 0));
-  const short = Number.isFinite(cut) ? ph.slice(0, cut).trim() : ph;
-  $('#search').placeholder = window.innerWidth < 600 ? short : ph;
+  // v3.54：顶栏与 hero 是同一个搜索入口；窄屏换成短占位，不再截括号
+  const ph = t('搜索工具、资源、教程或优惠', 'searchPlaceholder');
+  $('#search').placeholder = window.innerWidth < 600 ? t('搜索全站…', 'searchShort') : ph;
   $('#foot-note').innerHTML = t(
     '本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片',
     'footerNote'
@@ -241,37 +239,6 @@ async function loadRegistry() {
   return REGISTRY;
 }
 
-/* ---------- 搜索别名：按需加载（v3.30，还 v3.27 欠下的那 2.1 KB） ----------
-   别名（拼音全拼 / 首字母 / 英文词）不再压首屏，搬进 /tools/aliases.json；第一次「要搜」时才取，
-   取完补触发一次筛选——不补的话，第一次搜拼音会先看到空结果，用户以为搜不到。 */
-let ALIAS_PROMISE = null;
-let ALIAS_READY = false; // 到货（含失败）就置真：空态据此区分「还没有」和「没有」
-function loadAliases() {
-  if (!ALIAS_PROMISE) {
-    ALIAS_PROMISE = fetch('/tools/aliases.json')
-      .then((r) => (r.ok ? r.json() : {}))
-      .then((map) => {
-        // haystack() 把结果缓存在 __hay 上，换别名必须一起清掉
-        for (const t of REGISTRY ? REGISTRY.tools : []) if (map[t.id]) (t.aliases = map[t.id]), (t.__hay = null);
-        ALIAS_READY = true;
-        return true;
-      })
-      .catch(() => ((ALIAS_READY = true), false)); // 失败也置真：空态不再显示「加载中」，也别每次按键都打一轮请求
-  }
-  return ALIAS_PROMISE;
-}
-function ensureAliases() {
-  if (ALIAS_PROMISE) return;
-  loadAliases().then((ok) => {
-    if (!ok || !REGISTRY || !RES) return;
-    PALETTE.items = buildPaletteItems(REGISTRY, RES, EVALDATA);
-    // 面板已经打开、并且用户抢在别名到货前敲了字：用带别名的条目重画一次，否则第一次搜拼音会显示「没有匹配」
-    const el = document.getElementById('palette');
-    const inp = document.getElementById('palette-input');
-    if (el && el.classList.contains('show') && inp && inp.value) renderPaletteResults(inp.value);
-  });
-}
-
 // v3.35：分类图标退场（分类名已在卡片元信息里）；空表保留只为 tool-page.js 入参不破。
 const CAT_ICONS = {};
 
@@ -323,57 +290,10 @@ function bindSpaLinks(scope) {
   });
 }
 
-/* ---------- 命令面板（⌘K / Ctrl+K） ---------- */
-let PALETTE = { items: [], idx: 0, open: false };
-
-function buildPaletteItems(reg, res, evals) {
-  const items = [];
-  // 页面
-  items.push({ type: '页面', name: '资源库', desc: '图标 / 字体 / 配色 / 学习资源', url: '/resources/' });
-  items.push({ type: '页面', name: '工具对比', desc: '同类工具并排比较', url: '/compare/' });
-  items.push({ type: '页面', name: '更新日志', desc: '看看最近改了什么', url: '/changelog/' });
-  items.push({ type: '页面', name: '专题合集', desc: '按场景打包好的工具组合', url: '/topics/' });
-  items.push({ type: '页面', name: '工具评测', desc: '同类工具横向实测', url: '/evaluations/' });
-  // v3.50：四个顶级栏目的入口。命令面板一直是「不进导航也能到」的那条路，
-  // 之前缺了 AI 中心、教程与优惠——搜「优惠」只能搜到工具，搜不到那一页。
-  items.push({ type: '页面', name: 'AI 中心', desc: '能不能用、免费吗、要不要自建', url: '/ai/' });
-  items.push({ type: '页面', name: '教程', desc: '按想达成的事分组，带前置与回退', url: '/guides/' });
-  items.push({ type: '页面', name: '优惠雷达', desc: '先看已核实的免费额度与试用', url: '/deals/?view=featured' });
-  items.push({ type: '页面', name: 'RSS 订阅', desc: '精选优惠、每周精选与新工具', url: '/feed.xml' });
-  // 评测文章
-  for (const ev of evals?.evaluations || []) {
-    items.push({ type: '评测', name: ev.title, desc: ev.summary, url: '/evaluations/' + ev.slug + '/' });
-  }
-  // 工具
-  for (const tool of reg.tools) {
-    const m = toolMeta(tool);
-    items.push({
-      type: tool.runtime === 'link' ? '在线工具' : '本地工具',
-      name: m.name,
-      desc: m.desc,
-      url: '/tools/' + tool.id + '/',
-      external: false,
-      keywords: (tool.tags || []).join(' ') + ' ' + tool.name + ' ' + (tool.aliases || []).join(' '),
-    });
-  }
-  // 资源合集
-  for (const c of res.collections || []) {
-    items.push({ type: '资源', name: c.title, desc: c.desc, url: '/resources/' + c.slug + '/' });
-  }
-  return items;
-}
-
-/* ---------- 浮层兜底 ----------
-   /tools/<id>/ 这类静态页是构建产物，构建滞后时会缺刚加的弹层（命令面板、快捷键帮助）。
+/* ---------- 弹层兜底（v3.54：命令面板并入统一搜索，浮层只剩快捷键帮助） ----------
+   /tools/<id>/ 这类静态页是构建产物，构建滞后时会缺刚加的弹层（快捷键帮助）。
    这里按需补齐，避免「首页有、工具页没有」这种半残状态。 */
 const OVERLAY_HTML = {
-  palette: `<div id="palette" role="dialog" aria-modal="true" aria-label="命令面板" aria-hidden="true">
-    <div class="pal-box">
-      <input id="palette-input" type="text" placeholder="搜索工具、资源、页面…" autocomplete="off" aria-label="搜索工具、资源、页面" />
-      <div id="palette-results"></div>
-      <div class="pal-foot">↑↓ 选择 · Enter 打开 · Esc 关闭</div>
-    </div>
-  </div>`,
   kbd: `<div id="kbd-help" role="dialog" aria-modal="true" aria-label="键盘快捷键" aria-hidden="true">
     <div class="kbd-box">
       <div class="kbd-head">
@@ -382,13 +302,13 @@ const OVERLAY_HTML = {
       </div>
       <table class="kbd-table"><tbody>
         <tr><td><kbd>/</kbd></td><td data-zh="聚焦搜索框" data-en="Focus the search box">聚焦搜索框</td></tr>
-        <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd></td><td data-zh="打开命令面板（搜索工具、资源、页面）" data-en="Open the command palette (tools, resources, pages)">打开命令面板（搜索工具、资源、页面）</td></tr>
+        <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd></td><td data-zh="聚焦站内搜索（工具 / 资源 / 教程 / 优惠 / 专题）" data-en="Focus site search (tools, resources, guides, deals, topics)">聚焦站内搜索（工具 / 资源 / 教程 / 优惠 / 专题）</td></tr>
         <tr><td><kbd>j</kbd> / <kbd>k</kbd></td><td data-zh="在工具箱工具列表中向下 / 向上移动选中项" data-en="Move the selection down / up in the tool grid">在工具箱工具列表中向下 / 向上移动选中项</td></tr>
         <tr><td><kbd>Enter</kbd></td><td data-zh="打开当前选中的工具" data-en="Open the selected tool">打开当前选中的工具</td></tr>
         <tr><td><kbd>g</kbd> <kbd>h</kbd></td><td data-zh="回到首页" data-en="Go back home">回到首页</td></tr>
         <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td data-zh="在工具表单里运行（多行输入框内）" data-en="Run from inside a multi-line field">在工具表单里运行（多行输入框内）</td></tr>
         <tr><td><kbd>t</kbd></td><td data-zh="切换浅色 / 深色主题" data-en="Toggle light / dark theme">切换浅色 / 深色主题</td></tr>
-        <tr><td><kbd>Esc</kbd></td><td data-zh="关闭弹层、清空搜索、取消选中" data-en="Close overlays, clear search, drop selection">关闭弹层、清空搜索、取消选中</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td data-zh="关闭搜索结果 / 清空搜索 / 取消选中" data-en="Close search results, clear search, drop selection">关闭搜索结果 / 清空搜索 / 取消选中</td></tr>
         <tr><td><kbd>?</kbd></td><td data-zh="打开这个帮助面板" data-en="Open this help panel">打开这个帮助面板</td></tr>
       </tbody></table>
       <p class="kbd-note" data-zh="全部功能都能用键盘完成：搜索 → 进入工具 → 填参数 → 运行 → 复制结果。" data-en="Everything works from the keyboard: search → open a tool → fill in the form → run → copy the result.">全部功能都能用键盘完成：搜索 → 进入工具 → 填参数 → 运行 → 复制结果。</p>
@@ -396,186 +316,10 @@ const OVERLAY_HTML = {
   </div>`,
 };
 function ensureOverlays() {
-  const add = (id, html) => {
-    if (document.getElementById(id)) return;
-    const wrap = document.createElement('div');
-    wrap.innerHTML = html;
-    document.body.appendChild(wrap.firstElementChild);
-  };
-  add('palette', OVERLAY_HTML.palette);
-  add('kbd-help', OVERLAY_HTML.kbd);
-}
-
-/* 意图解析模块按需加载：只有真的打开命令面板 / 在搜索框回车时才拉 6KB 规则表 */
-let INTENT_MOD = null;
-let INTENT_PROMISE = null;
-let INTENT_RETRY_DONE = false;
-function ensureIntent() {
-  if (!INTENT_PROMISE)
-    INTENT_PROMISE = import('/assets/lib/intent.js')
-      .then((m) => (INTENT_MOD = m))
-      .catch(() => null);
-  return INTENT_PROMISE;
-}
-
-function openPalette() {
-  const el = document.getElementById('palette');
-  if (!el) return;
-  ensureAliases(); // 面板搜的是全站条目，同样吃别名
-  el.classList.add('show');
-  el.setAttribute('aria-hidden', 'false'); // 面板可见后必须对辅助技术开放
-  PALETTE.open = true;
-  const input = el.querySelector('#palette-input');
-  input.value = '';
-  PALETTE.idx = 0;
-  renderPaletteResults('');
-  ensureIntent().then(() => renderPaletteResults(input.value)); // 规则表就绪后补一次
-  ensureGuides().then(() => renderPaletteResults(input.value)); // 教程索引同理
-  setTimeout(() => input.focus(), 30);
-}
-
-function closePalette() {
-  const el = document.getElementById('palette');
-  if (!el) return;
-  el.classList.remove('show');
-  el.setAttribute('aria-hidden', 'true');
-  PALETTE.open = false;
-}
-
-/* 教程条目（v3.34）：面板此前只收工具/资源/页面/评测，16 篇教程一条都搜不到——
-   导航里有「教程」，搜索里却没有，读者只能猜。
-   按需取：不打开面板就不下载；到货后补一次渲染（与规则表同一套做法）。 */
-let GUIDE_PALETTE = null;
-let GUIDE_PROMISE = null;
-function ensureGuides() {
-  if (GUIDE_PALETTE) return Promise.resolve(GUIDE_PALETTE);
-  if (!GUIDE_PROMISE) {
-    GUIDE_PROMISE = fetch('/guides/index.json')
-      .then((r) => (r.ok ? r.json() : { guides: [] }))
-      .then(
-        (j) =>
-          (GUIDE_PALETTE = (j.guides || []).map((g) => ({
-            type: '教程',
-            name: g.title,
-            desc: g.tagline,
-            keywords: g.title + ' ' + g.tagline + ' ' + (g.category || ''),
-            url: '/guides/' + g.slug + '/',
-          })))
-      )
-      .catch(() => (GUIDE_PALETTE = []));
-  }
-  return GUIDE_PROMISE;
-}
-
-function paletteScore(x, kw) {
-  const name = (x.name || '').toLowerCase();
-  let s = 0;
-  if (name.includes(kw)) s += name.startsWith(kw) ? 100 : 60;
-  if ((x.keywords || '').toLowerCase().includes(kw)) s += 40;
-  if ((x.desc || '').toLowerCase().includes(kw)) s += 10;
-  return s;
-}
-
-function renderPaletteResults(q) {
-  const kw = (q || '').trim().toLowerCase();
-  const pool = GUIDE_PALETTE ? PALETTE.items.concat(GUIDE_PALETTE) : PALETTE.items;
-  const list = pool
-    .map((x) => [x, kw ? paletteScore(x, kw) : 1])
-    .filter(([, s]) => s > 0)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 12)
-    .map(([x]) => x);
-
-  // 自然语言意图（v3.0 E4）：像句子的输入优先给一条「也许你要」
-  let intentItem = null;
-  const sentence = kw.length >= 4 && /[\u4e00-\u9fa5]/.test(kw);
-  if (!INTENT_MOD && sentence && !INTENT_RETRY_DONE) {
-    // 规则表还在路上：先给普通结果，到货后自动补一条「也许你要」。
-    // 用一次性开关避免加载失败时反复自我触发。
-    INTENT_RETRY_DONE = true;
-    ensureIntent().then(() => renderPaletteResults(q));
-  }
-  if (INTENT_MOD && sentence) {
-    const hit = INTENT_MOD.parseIntent(kw);
-    if (hit) {
-      const reg = REGISTRY && REGISTRY.tools.find((x) => x.id === hit.id);
-      // 只推荐确实存在的本地工具，避免规则表与工具列表脱节
-      if (reg && reg.runtime !== 'link') {
-        const p = Object.entries(hit.params || {})
-          .map(([k, v]) => `${k}=${v}`)
-          .join(' · ');
-        intentItem = {
-          type: '也许你要',
-          name: toolMeta(reg).name,
-          desc: (p ? p + ' · ' : '') + '识别自「' + hit.matched.slice(0, 18) + '」',
-          url: INTENT_MOD.intentUrl(hit),
-        };
-      }
-    }
-  }
-  if (intentItem) list.unshift(intentItem);
-
-  PALETTE.filtered = list;
-  PALETTE.idx = Math.min(PALETTE.idx, Math.max(0, list.length - 1));
-  const box = document.getElementById('palette-results');
-  box.innerHTML = list.length
-    ? list
-        .map(
-          (x, i) => `<div class="pal-item ${i === PALETTE.idx ? 'active' : ''}" data-i="${i}">
-            <span class="pal-type">${x.type}</span>
-            <span class="pal-name">${x.name}</span>
-            <span class="pal-desc">${x.desc || ''}</span>
-          </div>`
-        )
-        .join('')
-    : '<div class="pal-empty">没有匹配项</div>';
-  box.querySelectorAll('.pal-item').forEach((el) => {
-    el.onmouseenter = () => {
-      PALETTE.idx = Number(el.dataset.i);
-      box.querySelectorAll('.pal-item').forEach((p) => p.classList.toggle('active', p === el));
-    };
-    el.onclick = () => goPalette(Number(el.dataset.i));
-  });
-}
-
-function goPalette(i) {
-  const target = (PALETTE.filtered || [])[i];
-  if (!target) return;
-  closePalette();
-  // v3.50：RSS 这类非页面地址不能走 SPA 路由——pushState 之后 route() 认不出它，
-  // 会把读者送回首页。交给浏览器直接取。
-  if (/\.(xml|json|txt)$/.test(target.url)) {
-    location.href = target.url;
-    return;
-  }
-  navigate(target.url);
-}
-
-function initPalette() {
-  const el = document.getElementById('palette');
-  if (!el) return;
-  const input = el.querySelector('#palette-input');
-  input.addEventListener('input', () => renderPaletteResults(input.value));
-  input.addEventListener('keydown', (e) => {
-    const list = PALETTE.filtered || [];
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      PALETTE.idx = Math.min(list.length - 1, PALETTE.idx + 1);
-      renderPaletteResults(input.value);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      PALETTE.idx = Math.max(0, PALETTE.idx - 1);
-      renderPaletteResults(input.value);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      goPalette(PALETTE.idx);
-    } else if (e.key === 'Escape') {
-      closePalette();
-    }
-  });
-  el.addEventListener('click', (e) => {
-    if (e.target === el) closePalette();
-  });
+  if (document.getElementById('kbd-help')) return;
+  const wrap = document.createElement('div');
+  wrap.innerHTML = OVERLAY_HTML.kbd;
+  document.body.appendChild(wrap.firstElementChild);
 }
 
 /* ---------- 快捷键帮助面板 ---------- */
@@ -630,7 +374,7 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (PALETTE.open || isTyping(e.target)) return;
+  if (isTyping(e.target)) return;
 
   if (e.key === '?') {
     e.preventDefault();
@@ -918,9 +662,6 @@ async function renderHome() {
       ? `${reg.counts.local + reg.counts.dir} ${t('tools curated', 'footerCount')}`
       : `已收录 ${reg.counts.local + reg.counts.dir} 个工具`;
   renderNavActive('/');
-  const res = await loadResources();
-  const evals = await loadEvaluations();
-  PALETTE.items = buildPaletteItems(reg, res, evals);
   const stat = document.getElementById('home-hero-stats');
   if (stat && !stat.firstElementChild) {
     try {
@@ -1126,15 +867,58 @@ function route() {
   return renderHome();
 }
 
-// /tools/ 之外的页面没有工具网格：顶栏搜索回车直接去工具箱筛；/tools/ 上的输入由 tools-page.js 接管。
-$('#search').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && REGISTRY && !document.getElementById('grid')) {
-    const q = $('#search').value.trim();
-    navigate('/tools/' + (q ? '?q=' + encodeURIComponent(q) : ''));
+/* ---------- 统一站内搜索（v3.54）----------
+   首页 hero 大框 #hero-search 与顶栏 #search 是同一个入口的两种位置；面板、索引与键盘都在
+   assets/lib/global-search.js（第一次聚焦 / 输入才 import），这里只留「首次触发 → 懒加载 → 打开」
+   与 Ctrl/⌘+K。首页不再有第二个搜索输入（旧命令面板 #palette 与 #search-open 已撤）。 */
+let GSEARCH = null;
+let GSEARCH_PROMISE = null;
+function ensureGlobalSearch() {
+  if (GSEARCH) return Promise.resolve(GSEARCH);
+  if (!GSEARCH_PROMISE) {
+    GSEARCH_PROMISE = import('/assets/lib/global-search.js')
+      .then((m) => {
+        m.initGlobalSearch({
+          $, $$, esc, t, navigate, ensureCss,
+          getLang: () => LANG,
+          getRegistry: () => REGISTRY,
+          toolMeta,
+        });
+        GSEARCH = m;
+        return m;
+      })
+      .catch(() => {
+        GSEARCH_PROMISE = null;
+        return null;
+      });
   }
+  return GSEARCH_PROMISE;
+}
+function openSearchFor(input) {
+  if (!input) return;
+  if (GSEARCH) GSEARCH.openForInput(input);
+  else
+    ensureGlobalSearch().then((m) => {
+      if (m) m.openForInput(input);
+    });
+}
+for (const id of ['hero-search', 'search']) {
+  const el = document.getElementById(id);
+  if (!el) continue;
+  el.addEventListener('focus', () => openSearchFor(el));
+  el.addEventListener('input', () => {
+    if (!GSEARCH) openSearchFor(el);
+  });
+}
+document.addEventListener('keydown', (e) => {
+  if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k') return;
+  e.preventDefault();
+  if (GSEARCH && GSEARCH.isOpen()) {
+    GSEARCH.close();
+    return;
+  }
+  openSearchFor(document.body.dataset.view === 'home' ? $('#hero-search') : $('#search'));
 });
-// 头部输入框收起后，这里换成「打开命令面板」——它搜全站。
-$('#search-open').onclick = () => openPalette();
 $('#home-btn').onclick = () => navigate('/');
 // role="link" 的 div 需要手动响应键盘激活
 $('#home-btn').addEventListener('keydown', (e) => {
@@ -1148,23 +932,12 @@ $('#page-crumb').onclick = () => navigate('/');
 window.addEventListener('popstate', route);
 window.addEventListener('hashchange', route);
 
-// 快捷键：/ 聚焦搜索，Esc 清空
+// 快捷键：/ 聚焦搜索（首页落 hero 大框；面板由 global-search 打开）
 document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
-    e.preventDefault();
-    // 首页头部输入框是隐藏的，聚焦它等于丢进虚空——要落到 hero 框上。
-    const target = document.body.dataset.view === 'home' ? $('#hero-search') : $('#search');
-    if (target && target.offsetParent !== null) target.focus();
-    else openPalette();
-  }
-  if (e.key === 'Escape' && (document.activeElement === $('#search') || document.activeElement === $('#hero-search'))) {
-    // 首页大框会镜像进 #search；清空后发一次 input，让当前所在页的监听方（home 的直达条 / 工具箱网格）自己复位
-    const heroActive = document.activeElement === $('#hero-search');
-    ['#search', '#hero-search'].forEach((q) => { const el = $(q); if (el) el.value = ''; });
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    const src = heroActive ? $('#hero-search') : $('#search');
-    if (src && REGISTRY) src.dispatchEvent(new Event('input'));
-  }
+  if (e.key !== '/' || document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+  e.preventDefault();
+  const target = document.body.dataset.view === 'home' ? $('#hero-search') : $('#search');
+  if (target && target.offsetParent !== null) openSearchFor(target);
 });
 
 // 回到顶部
@@ -1181,7 +954,6 @@ if (new URLSearchParams(location.search).get('embed') === '1') {
 
 // 命令面板与 hero 搜索
 ensureOverlays();
-initPalette();
 initKbdHelp();
 
 /* ---------- 拖进来就能用（v3.1） ----------
@@ -1262,7 +1034,7 @@ function bindPasteRoute(input, host) {
   });
 }
 bindPasteRoute(document.getElementById('hero-search'), document.querySelector('.hero-search-wrap'));
-bindPasteRoute(document.getElementById('palette-input'), document.querySelector('#palette .pal-box'));
+bindPasteRoute(document.getElementById('search'), document.querySelector('.site-header'));
 
 // 占位文案按视口宽度取舍：窄屏放不下长提示，会被截成半个括号
 // 顶部搜索框的文案由 applyStaticText() 负责（要跟语言切换联动），这里只处理首页大搜索框
@@ -1272,90 +1044,6 @@ bindPasteRoute(document.getElementById('palette-input'), document.querySelector(
   // 快捷键提示已经做成输入框右侧的键帽，文案里不再重复一遍
   hero.placeholder = document.documentElement.lang === 'en' ? 'Search tools, resources, guides or deals' : '搜索工具、资源、教程或优惠';
 })();
-document.addEventListener('keydown', (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    PALETTE.open ? closePalette() : openPalette();
-  }
-});
-/* ---------- 首页搜索框的「也许你要」直达条（v3.11） ---------- */
-// 首页大框改成边打边认（规则表按需加载）。
-let heroIntentBox = null;
-let heroIntentTimer = 0;
-
-function hideHeroIntent() {
-  if (heroIntentBox) heroIntentBox.hidden = true;
-}
-
-function ensureHeroIntentBox() {
-  if (heroIntentBox) return heroIntentBox;
-  const field = document.querySelector('.hs-field');
-  if (!field) return null;
-  heroIntentBox = document.createElement('div');
-  heroIntentBox.className = 'hero-intent';
-  heroIntentBox.id = 'hero-intent';
-  heroIntentBox.hidden = true;
-  field.after(heroIntentBox);
-  return heroIntentBox;
-}
-
-async function showHeroIntent(q) {
-  const box = ensureHeroIntentBox();
-  if (!box) return;
-  const mod = await ensureIntent();
-  const ctx = await mod.loadContext();
-  // 等待期间用户可能已经改了输入或换了页面，回来先确认还是同一句话
-  const live = document.getElementById('hero-search');
-  if (!mod || !live || live.value.trim() !== q) return;
-  // 命中工具是某条流程的后半段时推整条流程（理由见 intent.js 的 recommend）
-  const nameOf = (id) => {
-    const x = REGISTRY && REGISTRY.tools.find((r) => r.id === id);
-    return x && isLocalTool(x) ? toolMeta(x).name : null;
-  };
-  const sug = mod.recommend(q, { ...ctx, nameOf, t });
-  if (!sug) return hideHeroIntent();
-  box.innerHTML = `<span class="hi-tag">${esc(sug.tag)}</span>
-    <b>${esc(sug.name)}</b>
-    ${sug.desc ? `<span class="hi-params">${esc(sug.desc)}</span>` : ''}
-    <span class="hi-go">${esc(sug.go)}</span>`;
-  box.hidden = false;
-  box.onclick = () => navigate(sug.url);
-}
-
-// 只有「像句子」的输入才值得拉规则表：太短（≤3 字）或纯英文/拼音的，交给普通搜索
-function scheduleHeroIntent(raw) {
-  clearTimeout(heroIntentTimer);
-  const q = (raw || '').trim();
-  if (q.length < 4 || !/[\u4e00-\u9fa5]/.test(q)) return hideHeroIntent();
-  heroIntentTimer = setTimeout(() => showHeroIntent(q), 180);
-}
-
-(function bindHeroSearch() {
-  const heroInput = document.getElementById('hero-search');
-  if (!heroInput) return;
-  // 首页不再有工具网格：输入时只做「也许你要」直达条；回车去 /tools/?q= 交给工具箱页筛。
-  heroInput.addEventListener('input', () => {
-    const v = heroInput.value;
-    const s = $('#search');
-    if (s) s.value = v;
-    scheduleHeroIntent(v);
-  });
-  heroInput.addEventListener('keydown', async (e) => {
-    if (e.key !== 'Enter') return;
-    const q = heroInput.value.trim();
-    if (q.length >= 4) {
-      const mod = await ensureIntent();
-      const hit = mod && mod.parseIntent(q);
-      if (hit) {
-        hideHeroIntent();
-        navigate(mod.intentUrl(hit));
-        return;
-      }
-    }
-    navigate('/tools/' + (q ? '?q=' + encodeURIComponent(q) : ''));
-  });
-})();
-
 // SW + PWA：beforeinstallprompt 要极早捕获（否则被丢弃），存全局给 /offline/。
 window.__INSTALL_PROMPT__ = null;
 window.addEventListener('beforeinstallprompt', (e) => {

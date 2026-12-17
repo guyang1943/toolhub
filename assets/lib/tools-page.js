@@ -68,7 +68,7 @@ function ensureAliases() {
   if (ALIAS_PROMISE) return;
   loadAliases().then((ok) => {
     if (!ok || !reg()) return;
-    const q = ($('#search') ? $('#search').value : '').trim();
+    const q = ($('#tools-q') ? $('#tools-q').value : '').trim();
     if (q && $('#grid')) renderGrid(reg().tools, q);
   });
 }
@@ -231,7 +231,7 @@ function syncUrlState() {
   else url.searchParams.set('cat', activeCategory);
   if (curPage <= 1) url.searchParams.delete('page');
   else url.searchParams.set('page', String(curPage));
-  const q = ($('#search') ? $('#search').value : '').trim();
+  const q = ($('#tools-q') ? $('#tools-q').value : '').trim();
   if (q) url.searchParams.set('q', q);
   else url.searchParams.delete('q');
   history.replaceState(null, '', url);
@@ -261,7 +261,7 @@ function renderChips(categories) {
       activeCategory = el.dataset.cat;
       curPage = 1;
       syncUrlState();
-      renderGrid(reg().tools, $('#search').value);
+      renderGrid(reg().tools, $('#tools-q').value);
       renderChips(reg().categories);
     };
   });
@@ -292,7 +292,7 @@ function renderFilterbar() {
       activeRuntime = el.dataset.rt;
       curPage = 1;
       syncUrlState();
-      renderGrid(reg().tools, $('#search').value);
+      renderGrid(reg().tools, $('#tools-q').value);
       renderFilterbar();
     };
   });
@@ -301,7 +301,7 @@ function renderFilterbar() {
       activeSort = el.dataset.sort;
       curPage = 1;
       syncUrlState();
-      renderGrid(reg().tools, $('#search').value);
+      renderGrid(reg().tools, $('#tools-q').value);
       renderFilterbar();
     };
   });
@@ -338,7 +338,7 @@ function renderTasks() {
   $$('#task-row .task-chip').forEach((el) => {
     el.onclick = () => {
       const kw = el.dataset.kw;
-      $('#search').value = kw;
+      $('#tools-q').value = kw;
       activeCategory = '全部';
       activeRuntime = 'all';
       curPage = 1;
@@ -442,7 +442,7 @@ function renderGrid(tools, keyword) {
     if (fixBtn)
       fixBtn.onclick = () => {
         const v = fixBtn.dataset.kw;
-        $('#search').value = v;
+        $('#tools-q').value = v;
         curPage = 1;
         renderGrid(reg().tools, v);
       };
@@ -453,7 +453,7 @@ function renderGrid(tools, keyword) {
         activeCategory = '全部';
         activeRuntime = 'all';
         curPage = 1;
-        $('#search').value = '';
+        $('#tools-q').value = '';
         syncUrlState();
         renderChips(reg().categories);
         renderFilterbar();
@@ -512,7 +512,7 @@ function goPage(n) {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   curPage = Math.min(Math.max(1, n), pages);
   syncUrlState();
-  renderGrid(reg().tools, $('#search').value);
+  renderGrid(reg().tools, $('#tools-q').value);
   if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -521,7 +521,7 @@ function boot() {
   if (booted) return;
   booted = true;
   // 顶栏搜索框：在 /tools/ 上输入即筛；其它页面没有 #grid，由 app.js 的回车跳转负责
-  const search = $('#search');
+  const search = $('#tools-q');
   if (search) {
     search.addEventListener('input', () => {
       if (!reg() || !$('#grid')) return;
@@ -592,8 +592,6 @@ export async function openToolsPage(deps) {
   activeSort = ['used', 'new'].includes(qs.get('sort')) ? qs.get('sort') : 'default';
   curPage = Math.max(1, parseInt(qs.get('page') || '1', 10) || 1);
   const q0 = (qs.get('q') || '').trim();
-  const sBox = $('#search');
-  if (sBox) sBox.value = q0;
 
   const body = $('#page-body');
   body.innerHTML = `
@@ -601,6 +599,7 @@ export async function openToolsPage(deps) {
       <div class="crumb" style="margin-bottom:10px"><a data-spa href="/">首页</a> / 全部工具</div>
       <h1>${tr('全部工具', 'allToolsTitle')}</h1>
       <p class="lead">${R.tools.length} ${tr('个工具，按用途分成', 'allToolsLeadA')} ${R.categories.length} ${tr('类。标「本地」的在浏览器里执行，文件不出你的电脑；标「在线」的写明会传给谁。', 'allToolsLeadB')}</p>
+      <div class="tools-search"><input id="tools-q" type="search" placeholder="${tr('筛选当前列表：名称、标签或拼音', 'toolsFilter')}" aria-label="${tr('筛选当前工具列表', 'toolsFilterAria')}" autocomplete="off" /></div>
       <div class="chips" id="chips"></div>
       <div class="filterbar" id="filterbar"></div>
       <div class="recent-row" id="recent-row" style="display:none"></div>
@@ -610,6 +609,8 @@ export async function openToolsPage(deps) {
       <div class="crumb" style="margin-top:24px"><a data-spa href="/categories/">按分类浏览</a> · <a data-spa href="/">← 返回首页</a></div>
     </div>`;
   boot();
+  const sBox = $('#tools-q');
+  if (sBox) sBox.value = q0;
   renderChips(R.categories);
   renderFilterbar();
   renderRecent(R.tools);

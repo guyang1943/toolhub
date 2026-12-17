@@ -6,6 +6,13 @@
 /* ===== 工具箱页头 ===== */
 .tools-page .lead { margin: 0 0 14px; }
 .tools-page .chips { justify-content: flex-start; margin: 0 0 14px; }
+/* v3.54：顶栏 #search 改成站内统一搜索后，工具箱自己的筛选框独立成 #tools-q（只在 /tools/ 上筛当前网格） */
+.tools-search { max-width: 420px; margin: 0 0 12px; }
+#tools-q {
+  width: 100%; padding: 9px 12px; font-size: 14px; color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px; background: var(--panel); outline: none;
+}
+#tools-q:focus { border-color: var(--text); box-shadow: 0 0 0 3px var(--accent-soft); }
 
 /* 运行时筛选 + 排序：与分类 chip 区分开，弱化为工具栏 */
 .filterbar {

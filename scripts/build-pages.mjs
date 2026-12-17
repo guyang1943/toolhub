@@ -48,8 +48,9 @@ import { guideText, labHTML, untestedNote } from '../assets/lib/guide-text.js';
 import { groupGuides, guideNavHTML, guideAnchor } from '../assets/lib/guide-meta.js';
 // v3.53：首页静态化与数据。正文只在 assets/lib/home-view.js 写一次；数据由 scripts/lib/home-data.mjs
 // 从 tools/resources/guides/picks/deals/ai-matrix 推导，verify 用同一个函数重算对账。
-import { homeSections } from '../assets/lib/home-view.js';
+import { homeSections, heroHot } from '../assets/lib/home-view.js';
 import { loadHomeData } from './lib/home-data.mjs';
+import { loadSearchIndex } from './lib/search-index.mjs';
 
 // 模块级 HTML 转义。注意本文件内部还有几处**函数内局部**的 `esc`（如目录页那个），
 // 它们在各自作用域里有效，模块级代码里直接用会 ReferenceError——v3.21 就踩了这一次。
@@ -1793,6 +1794,16 @@ ${urls
 writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`, 'utf8');
 
 
+// 5b) 站内搜索索引（v3.54）：五类结果统一数据源，构建期从既有数据推导一次。
+// 不进首屏启动数据；首次使用搜索时按需取（scripts/lib/search-index.mjs 的 buildSearchIndex 可被 verify 重算比对）。
+{
+  const SEARCH = loadSearchIndex(root, { today: TODAY });
+  writeFileSync(join(root, 'assets', 'data', 'search-index.json'), JSON.stringify(SEARCH) + '\n', 'utf8');
+  console.log(
+    `   ↻ 搜索索引：${SEARCH.tools.length} 工具 / ${SEARCH.resources.length} 资源 / ${SEARCH.guides.length} 教程 / ${SEARCH.deals.length} 优惠 / ${SEARCH.topics.length} 专题 · ${SEARCH.hot.length} 个热搜词`
+  );
+}
+
 // 6) 首页静态化（v3.53）
 // 首页的 8 个模块由 assets/lib/home-view.js 的 homeSections(HOME) 一次渲染：
 //   · 构建期（这里）把 HTML 写进 index.html 的空容器——无 JS 可读、爬虫可见、首帧即最终布局（CLS≈0）；
@@ -1813,6 +1824,9 @@ writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${B
   for (const id of ['home-updates', 'home-picks', 'home-ai', 'home-routes', 'home-deals', 'home-res', 'home-toolbox']) {
     put('hm hm--' + id.replace('home-', ''), id, 'div', secs[id]);
   }
+  const hotEmpty = '<nav class="hero-hot" id="hero-hot" aria-label="热搜"></nav>';
+  if (!html.includes(hotEmpty)) throw new Error('首页静态化失败：找不到空的热搜容器 #hero-hot');
+  html = html.replace(hotEmpty, `<nav class="hero-hot" id="hero-hot" aria-label="热搜"><!--hs:hero-hot-->${heroHot(HOME)}<!--/hs:hero-hot--></nav>`);
 
   // v3.10：首页结构化数据（WebSite + Organization + SearchAction）。SearchAction 指向 /?q=，
   // 落进 route() 后转成 /tools/?q= 由工具箱网格真的筛出结果；先有功能再声明。

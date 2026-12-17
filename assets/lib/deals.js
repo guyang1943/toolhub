@@ -514,9 +514,13 @@ export async function mountDeals(box) {
 
   const now = Date.now();
   const all = sortDeals(liveDeals(data, now));
+  const qs = new URLSearchParams(location.search);
   // 视图来自 URL（?view=featured|all|risk），非法值回退精选：
   // 地址栏能被手改，页面不能因此白屏，也不能把「全部」当成默认。
-  const want = new URLSearchParams(location.search).get('view');
+  const want = qs.get('view');
+  // v3.54：站内搜索点进来时带 ?q=&ver=，初始就落在筛选态（而不是词丢了只显示全量列表）。
+  const q0 = (qs.get('q') || '').trim();
+  const ver0 = qs.get('ver') === 'verified' || qs.get('ver') === 'pending' ? qs.get('ver') : '';
   // 选项按「数据里实际有的」生成，并带上条数：新增一个类别不需要改这里，也不会有空筛选项。
   const opts = (pairs) => pairs.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
   const { cats, costs } = filterOptions(all);
@@ -540,9 +544,11 @@ export async function mountDeals(box) {
     `<button type="button" class="dl-reset" id="dl-reset">重置</button>`;
   bar.hidden = false;
   if (line) line.hidden = false;
+  if (q0) bar.querySelector('#dl-q').value = q0;
+  if (ver0) bar.querySelector('#dl-ver').value = ver0;
 
   // 状态里带视图；筛选只在当前视图内生效，重置只清筛选、不换视图。
-  const state = { view: DEAL_VIEW_IDS.includes(want) ? want : 'featured', q: '', cat: '', cost: '', ver: '', due: '', sort: 'score' };
+  const state = { view: DEAL_VIEW_IDS.includes(want) ? want : 'featured', q: q0, cat: '', cost: '', ver: ver0, due: '', sort: 'score' };
 
   const markTabs = () => {
     if (!tabs) return;

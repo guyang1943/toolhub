@@ -1,7 +1,10 @@
 {
   "en": {
     "ui": {
-      "searchPlaceholder": "Search tools…",
+      "searchPlaceholder": "Search tools, resources, guides or deals",
+      "searchShort": "Search…",
+      "toolsFilter": "Filter this list: name, tag or pinyin",
+      "toolsFilterAria": "Filter the current tool list",
       "heroTitle1": "No installs, no uploads",
       "heroTitle2": "open-source tools & resources",
       "heroDesc": "Pick a tool, fill in the args, get the result. Your files stay on this machine.",

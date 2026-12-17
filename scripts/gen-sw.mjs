@@ -118,6 +118,12 @@ export function buildSw({ quiet = false } = {}) {
     // v3.53：首页 8 个模块的数据（从既有数据推导的摘要，约 7 KB）。它不进首屏启动数据
     //（perf-budget 的 bootData 不含它），但离线装好后从工具页 SPA 回首页要取它，所以进 CORE。
     '/assets/data/home.json',
+    // v3.54：站内搜索索引（约 110 KB）。首屏不取，但离线装好后搜索要能用，所以进 CORE。
+    '/assets/data/search-index.json',
+    // v3.54：搜索面板 / 检索核心 / 面板样式也进 CORE——离线装好后第一次用搜索就缺它们。
+    '/assets/lib/search-core.js',
+    '/assets/lib/global-search.js',
+    '/assets/style.search.css',
     // 注意：v3.48 的优惠库数据（assets/data/deals.json，194 KB）**不在这里**。
     // 它属于「完整离线包」那一档（assets/data/ 目录扫描会收它），不进 install 的 CORE——
     // 一个优惠库的 194 KB 不该让每个只开首页的人也下。
@@ -302,7 +308,7 @@ self.addEventListener('fetch', (e) => {
   // 逻辑与数据：网络优先，确保部署后立即生效（离线时回退缓存）
   // v3.48：优惠库数据也走这一档。它一周一同步，缓存优先会让第二次打开看到上一批条目
   // （页面按本地时间过滤，数据本身却是旧的）；ai-matrix.json 是季度数据，留在下面的缓存优先档。
-  const isDynamic = /\\/(assets\\/app\\.js|assets\\/data\\/deals\\.json|analytics\\.json|i18n(-detail)?\\.json|resources\\.json|articles\\.json|tools\\/(tools|directory(-boot)?)\\.json)$/.test(url.pathname);
+  const isDynamic = /\\/(assets\\/app\\.js|assets\\/data\\/deals\\.json|assets\\/data\\/search-index\\.json|analytics\\.json|i18n(-detail)?\\.json|resources\\.json|articles\\.json|tools\\/(tools|directory(-boot)?)\\.json)$/.test(url.pathname);
   if (isDynamic) {
     e.respondWith(
       fetch(req)

@@ -279,6 +279,19 @@ function toolbox(d) {
   );
 }
 
+/** 首页热搜词（v3.54）：人工清单由 content/search-hot.json 维护，点击后由 global-search 接管为统一搜索。
+    无 JS 时退化为 /tools/?q= 的工具筛选链接，不是死链。 */
+export function heroHot(d) {
+  const terms = (d && d.hot) || [];
+  if (!terms.length) return '';
+  return (
+    bi('span', '热搜', 'Trending', 'hh-lbl') +
+    terms
+      .map((term) => `<a class="hot-term" href="/tools/?q=${encodeURIComponent(term)}" data-hot="${at(term)}">${esc(term)}</a>`)
+      .join('')
+  );
+}
+
 /** 首页 8 个模块的 HTML。每个键对应 index.html 里一个空容器；数据缺项时返回空串。 */
 export function homeSections(d) {
   const data = d || {};

@@ -48,7 +48,7 @@ const firstSentence = (s) => {
  * @param {string} input.today 构建日 YYYY-MM-DD（过期判定按当天中午 +08:00）
  */
 export function buildHomeData(input) {
-  const { tools = [], dirTools = [], registry = {}, categories = [], resources = {}, guides = [], picks = {}, deals = {}, matrix = {}, today } = input;
+  const { tools = [], dirTools = [], registry = {}, categories = [], resources = {}, guides = [], picks = {}, deals = {}, matrix = {}, hot = [], today } = input;
   const now = Date.parse(today + 'T12:00:00+08:00');
 
   const localIds = new Set(tools.map((t) => t.id));
@@ -291,6 +291,7 @@ export function buildHomeData(input) {
 
   return {
     updated,
+    hot,
     counts,
     updates,
     picks: homePicks,
@@ -317,5 +318,6 @@ export function loadHomeData(root, { today } = {}) {
   const picks = read('picks.json');
   const deals = read('assets/data/deals.json');
   const matrix = read('assets/data/ai-matrix.json');
-  return buildHomeData({ tools, dirTools, registry, categories, resources, guides, picks, deals, matrix, today });
+  const hot = read('content/search-hot.json').terms || [];
+  return buildHomeData({ tools, dirTools, registry, categories, resources, guides, picks, deals, matrix, hot, today });
 }
