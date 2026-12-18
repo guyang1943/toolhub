@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数据表格 · 场景 · ToolHub</title>
+  <meta name="description" content="洗 CSV、选列重排、看 JSON 结构、生成测试数据：表格与结构化数据在本地处理，行数不上传。" />
+  <meta name="theme-color" content="#f4f1eb" />
+  <meta name="color-scheme" content="light dark" />
+  <!-- 首帧前定主题：避免深色模式下加载时先闪一下白屏。
+       这里是**唯一**不能走 store 的地方：store 是 ES module，要等下载解析完才执行，
+       而这段必须在 CSS 画出第一帧之前同步跑完，否则防闪白就没意义了。
+       代价是要自己兼容两种存量格式——v3.22 起存 JSON（"dark"），之前是裸字符串（dark）。
+       少兼容任何一种，对应那批用户升级当天都会看到一次白闪。 -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('toolhub:theme');
+        if (t) {
+          try {
+            t = JSON.parse(t);
+          } catch (e) {
+            /* 裸字符串（v3.22 之前的存量）：保持原值，下面照常判断 */
+          }
+        }
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#0f1219' : '#2563eb');
+      } catch (e) {}
+    })();
+  </script>
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://toolhub.bot.cd/scenes/data-table/" />
+  <link rel="canonical" href="https://toolhub.bot.cd/scenes/data-table/" />
+  <meta property="og:title" content="数据表格 · 场景 · ToolHub" />
+  <meta property="og:description" content="洗 CSV、选列重排、看 JSON 结构、生成测试数据：表格与结构化数据在本地处理，行数不上传。" />
+  <meta property="og:image" content="https://toolhub.bot.cd/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ToolHub · 本地执行的开源在线工具" />
+  <meta name="twitter:description" content="精选 144 个开源工具，本地执行保护隐私，打开网页就能用。" />
+  <meta name="twitter:image" content="/assets/og.png" />
+  <link rel="apple-touch-icon" href="/assets/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/icon-512.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext y='72' x='50' font-size='58' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E2%9A%99%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <!-- v3.50：RSS 之前只有页面正文里一条文字链接，浏览器与阅读器发现不了。 -->
+  <link rel="alternate" type="application/rss+xml" title="ToolHub · 开源工具、精选与已核实优惠" href="/feed.xml" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%232563eb'/%3E%3Ctext y='360' x='256' font-size='300' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E2%9A%99%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+
+
+
+
+
+
+
+
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"数据表格 · 场景 · ToolHub","description":"洗 CSV、选列重排、看 JSON 结构、生成测试数据：表格与结构化数据在本地处理，行数不上传。","url":"https://toolhub.bot.cd/scenes/data-table/"}</script>
+  <link rel="stylesheet" href="/assets/style.scenes.css" />
+</head>
+<body data-view="page">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <header class="site-header">
+    <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
+    <nav class="main-nav" id="main-nav" aria-label="主导航">
+      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
+      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+    </nav>
+    <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
+    <div class="header-actions">
+      <button id="lang-btn" class="icon-btn" title="Switch language" aria-label="切换语言 / Switch language">EN</button>
+      <button id="theme-btn" class="icon-btn" title="切换主题" aria-label="切换深色/浅色主题" data-zh-aria="切换深色/浅色主题" data-en-aria="Toggle light / dark theme">深色</button>
+      <a class="icon-btn" href="/about/" title="关于" aria-label="关于 ToolHub" data-zh-aria="关于 ToolHub" data-en-aria="About ToolHub">关于</a>
+      <a class="icon-btn" href="/submit/" title="投稿" aria-label="投稿：资源、工具、教程、测评" data-zh-aria="投稿：资源、工具、教程、测评" data-en-aria="Contribute: resources, tools, guides, reviews">投稿</a>
+    </div>
+  </header>
+
+  <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>数据表格</h1><p>洗 CSV、选列重排、看 JSON 结构、生成测试数据：表格与结构化数据在本地处理，行数不上传。</p><div class="sc-grid" data-scene="data-table"><section class="sc-col" data-col="tools"><h2>工具 <span class="sc-n">19</span></h2><ul class="sc-list"><li class="sc-row"><a href="/tools/csv-json/"><b>CSV ↔ JSON</b><i class="sc-tag">本机</i></a><span class="sc-desc">CSV 与 JSON 数组互转，正确处理引号与换行</span></li><li class="sc-row"><a href="/tools/csv-columns/"><b>CSV 选列与重排</b><i class="sc-tag">本机</i></a><span class="sc-desc">CSV 列太多？选列、拖动排序、按列值过滤后导出新表</span></li><li class="sc-row"><a href="/tools/py-stats/"><b>数值统计</b><i class="sc-tag">本机</i></a><span class="sc-desc">用 Python statistics 计算均值/中位数/标准差/四分位</span></li><li class="sc-row"><a href="/tools/pandas-csv/"><b>CSV 数据体检</b><i class="sc-tag">本机</i></a><span class="sc-desc">pandas 自动分析 CSV：行列数、类型、缺失值、统计摘要</span></li><li class="sc-row"><a href="/tools/json-format/"><b>JSON 格式化</b><i class="sc-tag">本机</i></a><span class="sc-desc">美化/压缩 JSON，自动校验语法错误</span></li><li class="sc-row"><a href="/tools/json-diff/"><b>JSON 语义对比</b><i class="sc-tag">本机</i></a><span class="sc-desc">按路径比两个 JSON 的增删改，不是比文本行</span></li><li class="sc-row"><a href="/tools/json-yaml/"><b>JSON ⇄ YAML</b><i class="sc-tag">本机</i></a><span class="sc-desc">JSON 与 YAML 互转，锚点与多文档给人话提示</span></li><li class="sc-row"><a href="/tools/xml-format/"><b>XML 格式化</b><i class="sc-tag">本机</i></a><span class="sc-desc">XML 美化压缩并校验合法性，报错给出行号</span></li><li class="sc-row"><a href="/tools/mock-data/"><b>测试假数据</b><i class="sc-tag">本机</i></a><span class="sc-desc">造姓名、手机号、邮箱、地址与带校验位的身份证号</span></li><li class="sc-row"><a href="/tools/radix-convert/"><b>进制转换</b><i class="sc-tag">本机</i></a><span class="sc-desc">2/8/10/16/36 进制批量互转，大数不丢精度</span></li><li class="sc-row"><a href="/tools/expense-aa/"><b>AA 分摊</b><i class="sc-tag">本机</i></a><span class="sc-desc">聚餐 AA 算出最少转账笔数，谁转谁多少钱一次说清</span></li><li class="sc-row"><a href="/tools/markdown-table/"><b>Markdown 表格生成器</b><i class="sc-tag">本机</i></a><span class="sc-desc">按行列数生成可直接粘贴的 Markdown 表格源码</span></li><li class="sc-row"><a href="/tools/duckdb/"><b>DuckDB Shell</b><i class="sc-tag sc-tag-on">在线</i></a><span class="sc-desc">浏览器里直接跑 DuckDB SQL 分析</span></li><li class="sc-row"><a href="/tools/rawgraphs/"><b>RAWGraphs</b><i class="sc-tag sc-tag-on">在线</i></a><span class="sc-desc">拖拽生成数据可视化图表（开源数据工具）</span></li><li class="sc-row"><a href="/tools/quicktype/"><b>quicktype</b><i class="sc-tag sc-tag-on">在线</i></a><span class="sc-desc">JSON 一键生成 TypeScript/Java/Go 等类型定义</span></li><li class="sc-row"><a href="/tools/transform/"><b>Transform</b><i class="sc-tag sc-tag-on">在线</i></a><span class="sc-desc">JSON/YAML/TOML/TS 等几十种格式互转</span></li><li class="sc-row"><a href="/tools/jsoncrack/"><b>JSON Crack</b><i class="sc-tag sc-tag-on">在线</i></a><span class="sc-desc">JSON 转成可视化节点图谱，结构一眼看穿</span></li><li class="sc-row"><a href="/tools/jsonhero/"><b>JSON Hero</b><i class="sc-tag sc-tag-on">在线</i></a><span class="sc-desc">高颜值 JSON 浏览器，结构一目了然</span></li><li class="sc-row"><a href="/tools/cyberchef/"><b>CyberChef</b><i class="sc-tag sc-tag-on">在线</i></a><span class="sc-desc">GCHQ 出品的数据解码/加密/转换瑞士军刀</span></li></ul><p class="sc-more"><a href="/tools/">全部工具 →</a></p></section><section class="sc-col" data-col="resources"><h2>资源 <span class="sc-n">2</span></h2><ul class="sc-list"><li class="sc-row"><a href="/resources/learning/"><b>学习路线与免费课程</b><i class="sc-tag">8 条</i></a></li><li class="sc-row"><a href="/resources/open-source/"><b>值得收藏的开源项目清单</b><i class="sc-tag">8 条</i></a></li></ul><p class="sc-more"><a href="/resources/">资源库 →</a></p></section><section class="sc-col" data-col="guides"><h2>教程 <span class="sc-n">2</span></h2><ul class="sc-list"><li class="sc-row"><a href="/guides/csv-clean-merge/"><b>把一堆乱 CSV 洗成一张能用的表</b><i class="sc-tag sc-tag-ok">实测</i></a><span class="sc-desc">图片与文档</span></li><li class="sc-row"><a href="/guides/ai-batch-media/"><b>免费 AI 工具批量处理图片和文档</b></a><span class="sc-desc">图片与文档</span></li></ul><p class="sc-more"><a href="/guides/">全部教程 →</a></p></section><section class="sc-col" data-col="deals"><h2>优惠 <span class="sc-n">4</span></h2><ul class="sc-list"><li class="sc-row"><a href="/deals/?view=featured"><b>OptinFlare 2026 Launch Deal 终身授权</b><i class="sc-tag sc-tag-ok">已核实 · 2026-12-12T17:29:42.815Z</i></a><span class="sc-desc">$99一次付费，终身使用 · 截止 2026-12-18</span></li><li class="sc-row"><a href="/deals/?view=all"><b>GitHub Student Developer Pack</b><i class="sc-tag sc-tag-warn">待核实</i></a><span class="sc-desc">未知</span></li><li class="sc-row"><a href="/deals/?view=all"><b>JetBrains 教育免费许可</b><i class="sc-tag sc-tag-warn">待核实</i></a><span class="sc-desc">免费教育许可，具体价值未知</span></li><li class="sc-row"><a href="/deals/?view=all"><b>Student Discounts on Tech: Every Deal Computer Science Students Should Know</b><i class="sc-tag sc-tag-warn">待核实</i></a><span class="sc-desc">每年超$1,000免费/折扣软件与服务，包括免费JetBrains IDEs、GitHub Copilot、$100 Azure积分和1年Google AI Pro</span></li></ul><p class="sc-more"><a href="/deals/">优惠库（标核实状态）→</a></p></section></div><p class="sc-note">四栏都只列站内已有条目；优惠只从优惠库按 id 取，核实状态与日期照原样标出，待核实的不会写成已核实。</p></div>
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+    <section id="view-home">
+      <div class="hero">
+        <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
+        <p data-zh="AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。" data-en="AI tools, open resources, step-by-step guides and verified deals — conditions, evidence and where data goes, all labelled. Anything that runs locally stays on your device.">AI 工具、开源资源、手把手教程和已核实优惠；标条件、标证据、标数据去向。能本地跑的，不上传。</p>
+        <div class="hero-search-wrap">
+          <div class="hs-field">
+            <input id="hero-search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索工具、资源、教程或优惠" data-zh-placeholder="搜索工具、资源、教程或优惠" data-en-placeholder="Search tools, resources, guides or deals" role="searchbox" />
+            <kbd class="hs-kbd" aria-hidden="true">Ctrl K</kbd>
+          </div>
+        </div>
+        <nav class="hero-hot" id="hero-hot" aria-label="热搜"></nav>
+        <!-- v3.55：六个场景入口，各自落一个场景 Hub（/scenes/<slug>/），四栏都是站内已有条目 -->
+        <nav class="hero-quick" aria-label="场景快捷入口">
+          <a href="/scenes/image-pdf/" data-zh="做图与 PDF" data-en="Images &amp; PDF">做图与 PDF</a>
+          <a href="/scenes/site-build/" data-zh="建站上线" data-en="Build a site">建站上线</a>
+          <a href="/scenes/writing-office/" data-zh="写作办公" data-en="Writing &amp; office">写作办公</a>
+          <a href="/scenes/data-table/" data-zh="数据表格" data-en="Data &amp; tables">数据表格</a>
+          <a href="/scenes/local-ai/" data-zh="本地 AI" data-en="Local AI">本地 AI</a>
+          <a href="/scenes/save-money/" data-zh="省钱" data-en="Save money">省钱</a>
+        </nav>
+        <p class="hero-trust" data-zh="无需注册 · 本地工具不上传 · 优惠标核实状态与条件" data-en="No sign-up · local tools never upload · deals show verification and conditions">无需注册 · 本地工具不上传 · 优惠标核实状态与条件</p>
+        <p class="hero-stats" id="home-hero-stats"></p>
+      </div>
+
+      <div class="hm hm--updates" id="home-updates"></div>
+      <div class="hm hm--picks" id="home-picks"></div>
+      <div class="hm hm--ai" id="home-ai"></div>
+      <div class="hm hm--routes" id="home-routes"></div>
+      <div class="hm hm--deals" id="home-deals"></div>
+      <div class="hm hm--res" id="home-res"></div>
+      <div class="hm hm--toolbox" id="home-toolbox"></div>
+
+      <div class="trust-section" id="home-trust">
+        <div class="section-title"><span data-zh="为什么可信" data-en="Why it is trustworthy">为什么可信</span><em data-zh="标了日期、条件和证据，才敢让你照着做" data-en="Dates, conditions and evidence on everything we ask you to act on">标了日期、条件和证据，才敢让你照着做</em></div>
+        <div class="trust-strip">
+          <div><b data-zh="本地不上传" data-en="Local tools never upload">本地不上传</b><span data-zh="标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。" data-en="Tools marked local process files in your browser; tools marked online say who receives what.">标「本地」的工具在浏览器里处理，文件不出你的设备；标「在线」的写明会传给谁。</span></div>
+          <div><b data-zh="无账号体系" data-en="No accounts">无账号体系</b><span data-zh="不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。" data-en="No sign-up, no email, no profiling; favourites and usage stay on this device.">不注册、不收邮箱、不做用户画像；收藏与使用记录只存在本机。</span><a class="ts-link" href="/my/" data-zh="在哪、怎么删 →" data-en="Where it lives, how to delete →">在哪、怎么删 →</a></div>
+          <div><b data-zh="标条件与证据" data-en="Conditions and evidence">标条件与证据</b><span data-zh="优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。" data-en="Deals list conditions, sources and verification date; guides mark lab tests or say untested.">优惠写清条件、来源与核实日期；教程标实测，没测的明说没测。</span></div>
+          <div><b data-zh="数据年龄自曝" data-en="Data age on the page">数据年龄自曝</b><span data-zh="优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。" data-en="Deals, picks and the AI matrix show their data date; stale rows say so.">优惠库、每周精选与 AI 矩阵都标数据日期；超龄会明说「可能已变」。</span></div>
+        </div>
+        <p class="trust-note"><span data-zh="以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。" data-en="These promises apply to tools marked local; tools marked online open third-party sites under their own privacy policies.">以上承诺适用于标「本地」的工具；标「在线」的为第三方官网直达，跳转后适用对方隐私政策。</span> <a href="/privacy/" data-zh="查看数据边界说明 →" data-en="Data boundary details →">查看数据边界说明 →</a></p>
+      </div>
+    </section>
+
+    <!-- 工具页 -->
+    <section id="view-tool" style="display:none">
+      <div class="crumb" id="crumb">← 返回工具列表</div>
+      <div id="tool-body"></div>
+    </section>
+
+    <!-- 静态内容页（关于 / 投稿） -->
+    <section id="view-page" style="display:none">
+      <div class="crumb" id="page-crumb">← 返回首页</div>
+      <div id="page-body"></div>
+    </section>
+  </main>
+
+  <div id="gsearch" class="gs-panel" role="dialog" aria-modal="false" aria-label="站内搜索" aria-hidden="true" hidden></div>
+
+  <div id="kbd-help" role="dialog" aria-modal="true" aria-label="键盘快捷键" aria-hidden="true">
+    <div class="kbd-box">
+      <div class="kbd-head">
+        <b data-zh="键盘快捷键" data-en="Keyboard shortcuts">键盘快捷键</b>
+        <button type="button" class="kbd-close" id="kbd-close" aria-label="关闭快捷键帮助" data-zh-aria="关闭快捷键帮助" data-en-aria="Close shortcuts help">✕</button>
+      </div>
+      <table class="kbd-table">
+        <tbody>
+          <tr><td><kbd>/</kbd></td><td data-zh="聚焦搜索框" data-en="Focus the search box">聚焦搜索框</td></tr>
+          <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd></td><td data-zh="聚焦站内搜索（工具 / 资源 / 教程 / 优惠 / 专题）" data-en="Focus site search (tools, resources, guides, deals, topics)">聚焦站内搜索（工具 / 资源 / 教程 / 优惠 / 专题）</td></tr>
+          <tr><td><kbd>j</kbd> / <kbd>k</kbd></td><td data-zh="在首页工具列表中向下 / 向上移动选中项" data-en="Move the selection down / up in the tool grid">在首页工具列表中向下 / 向上移动选中项</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td data-zh="打开当前选中的工具" data-en="Open the selected tool">打开当前选中的工具</td></tr>
+          <tr><td><kbd>g</kbd> <kbd>h</kbd></td><td data-zh="回到首页" data-en="Go back home">回到首页</td></tr>
+          <tr><td><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd></td><td data-zh="在工具表单里运行（多行输入框内）" data-en="Run from inside a multi-line field">在工具表单里运行（多行输入框内）</td></tr>
+          <tr><td><kbd>t</kbd></td><td data-zh="切换浅色 / 深色主题" data-en="Toggle light / dark theme">切换浅色 / 深色主题</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td data-zh="关闭搜索结果 / 清空搜索 / 取消选中" data-en="Close search results, clear search, drop selection">关闭搜索结果 / 清空搜索 / 取消选中</td></tr>
+          <tr><td><kbd>?</kbd></td><td data-zh="打开这个帮助面板" data-en="Open this help panel">打开这个帮助面板</td></tr>
+        </tbody>
+      </table>
+      <p class="kbd-note" data-zh="全部功能都能用键盘完成：搜索 → 进入工具 → 填参数 → 运行 → 复制结果。" data-en="Everything works from the keyboard: search → open a tool → fill in the form → run → copy the result.">全部功能都能用键盘完成：搜索 → 进入工具 → 填参数 → 运行 → 复制结果。</p>
+    </div>
+  </div>
+
+  <div id="cmp-bar" class="cmp-bar"></div>
+  <button id="to-top" class="to-top" title="回到顶部" aria-label="回到页面顶部">↑</button>
+
+  <footer>
+    <div>ToolHub · <span data-zh="开源项目工具化平台" data-en="open-source tools, made usable">开源项目工具化平台</span> · <span id="foot-count"></span></div>
+    <div class="foot-note" id="foot-note">
+      本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
+    </div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+  </footer>
+
+  <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，
+       首屏不再为少数工具背着 90KB 的解析成本（v2.9 D4） -->
+  <script>window.__PAGE__="scenes/data-table";</script>
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>

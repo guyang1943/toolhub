@@ -4,6 +4,8 @@
  * 正文由常量拼出，唯一的注册表依赖是「已收录 N 个工具」。
  */
 import { renderKeyTable } from './store-keys.js';
+// v3.55：场景 Hub 的正文只在 scenes.js 写一次；这里六个键对应 /scenes/<slug>/。
+import { scenePage } from './scenes.js';
 
 /* ---------- AI 中心（v3.40） ----------
    站内 AI 的口径只有一处：本地工具里 tags 含 'ai' 的那些。首页横带的数字、/ai/ 页的列表、
@@ -242,6 +244,13 @@ export function makePages(reg, { analyticsOptedOut = () => false } = {}) {
       }
     </div>`;
   },
+  // v3.55：六个场景 Hub。数据按需取 assets/data/scenes.json（不进启动数据、进离线包）。
+  'scene-image-pdf': () => scenePage('image-pdf'),
+  'scene-site-build': () => scenePage('site-build'),
+  'scene-writing-office': () => scenePage('writing-office'),
+  'scene-data-table': () => scenePage('data-table'),
+  'scene-local-ai': () => scenePage('local-ai'),
+  'scene-save-money': () => scenePage('save-money'),
   about: () => `
     <div class="page">
       <h1>关于 ToolHub</h1>

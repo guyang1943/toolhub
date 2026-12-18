@@ -1,6 +1,16 @@
 {
   "entries": [
   {
+   "date": "2026-12-18",
+   "version": "v3.55",
+   "items": [
+    "新增六个场景 Hub：/scenes/image-pdf/（做图与 PDF）、/scenes/site-build/（建站上线）、/scenes/writing-office/（写作办公）、/scenes/data-table/（数据表格）、/scenes/local-ai/（本地 AI）、/scenes/save-money/（省钱）。每页四栏——工具 / 资源 / 教程 / 优惠——全部引用站内已有条目，不新造数据：归属写在 content/scenes.json，构建期 scripts/lib/scene-data.mjs 解析成 assets/data/scenes.json（不进启动数据、进离线包）；四栏为空、引用不存在的 id、优惠已过期或 slug 顺序不对都会让构建失败。",
+    "首页 Hero 场景快捷入口从 4 条改成 6 条，各落一个 Hub（做图与 PDF / 建站上线 / 写作办公 / 数据表格 / 本地 AI / 省钱）；静态页与 SPA 共用 assets/lib/scenes.js 的 sceneBody()，样式拆 assets/style.scenes.css 按需加载，SPA 路由 /scenes/<slug>/ → openPage(\"scene-<slug>\")，数据按需取 scenes.json。",
+    "本地 AI 场景收编 /ai/：页内子页条给出 AI 中心 / 这件事该在哪跑 / AI 要花多少钱 / AI 能力矩阵 / AI 教程 五个入口，原有页面与路由不动；优惠栏照原样标「已核实 · 日期」或「待核实」，待核实的不写成已核实。",
+    "verify 新增「场景 Hub（v3.55）」断言（数据重算逐字比对、四栏非空、每条链接磁盘有产物、首页 6 入口、不进首屏 / 不在 CORE、进 FULL 离线包）；SPA 渲染测试与真浏览器套件各加场景 Hub 用例。"
+   ]
+  },
+  {
    "date": "2026-12-17",
    "version": "v3.54",
    "items": [

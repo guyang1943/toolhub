@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "note": "场景 Hub（v3.55）：六个场景页，每页四栏（工具 / 资源 / 教程 / 优惠）全部引用既有条目，不新造数据。改这里只改「谁属于这个场景」，条目本身仍在 tools.json / resources.json / guides.json / deals.json 里。",
+  "scenes": [
+    {
+      "slug": "image-pdf",
+      "zh": "做图与 PDF",
+      "en": "Images & PDF",
+      "lead": "压图、转格式、拼图、去背景，以及把扫描件做成能搜索的 PDF——图片和文档在浏览器里处理完，不上传。",
+      "tools": [
+        "image-compress", "image-resize", "image-convert", "img-crop", "exif-strip",
+        "image-watermark", "image-merge", "image-round", "image-filter", "image-info",
+        "palette-extract", "bg-remove", "face-blur",
+        "pdf-merge", "img-to-pdf", "text-to-pdf",
+        "squoosh", "svgomg", "tesseract", "bentopdf", "stirlingpdf", "pdfjs"
+      ],
+      "resources": ["icons", "fonts", "colors", "templates"],
+      "guides": ["toolhub-image-pipeline", "pdf-scan-searchable", "ai-batch-media"],
+      "deals": [47, 43, 188]
+    },
+    {
+      "slug": "site-build",
+      "zh": "建站上线",
+      "en": "Build a site",
+      "lead": "从零把网站发出去：建仓库、绑域名、上 HTTPS、接 Cloudflare、配自动部署，顺带把配色、图标与占位图备齐。",
+      "tools": [
+        "qrcode", "color-convert", "color-contrast", "gradient-gen", "shadow-gen", "css-unit",
+        "layoutit", "flexbox-froggy", "carbon", "placehold", "dicebear", "simpleicons"
+      ],
+      "resources": ["templates", "colors", "icons", "fonts", "learning"],
+      "guides": [
+        "github-pages-first-site", "custom-domain", "https-cert-free", "cloudflare-free",
+        "github-actions-deploy", "pwa-install", "github-first-lesson", "workers-api-static"
+      ],
+      "deals": [63, 72, 119, 17, 23]
+    },
+    {
+      "slug": "writing-office",
+      "zh": "写作办公",
+      "en": "Writing & office",
+      "lead": "写文档、改 Markdown、做表格、写周报：文本工具在本机跑，起草与改写可以交给浏览器内置 AI。",
+      "tools": [
+        "markdown-preview", "text-diff", "word-count", "case-convert", "text-dedupe",
+        "lorem-kit", "markdown-table", "pinyin-convert", "ascii-art", "text-encrypt", "ai-local",
+        "stackedit", "dillinger", "cryptpad", "affine", "wisemapping", "excalidraw", "mermaid", "markmap"
+      ],
+      "resources": ["templates", "gov-doc-fonts", "fonts"],
+      "guides": ["ai-prompts-resume", "ai-write-draft", "ai-mcp-first", "workbuddy-workbench"],
+      "deals": [28, 38, 130, 222]
+    },
+    {
+      "slug": "data-table",
+      "zh": "数据表格",
+      "en": "Data & tables",
+      "lead": "洗 CSV、选列重排、看 JSON 结构、生成测试数据：表格与结构化数据在本地处理，行数不上传。",
+      "tools": [
+        "csv-json", "csv-columns", "py-stats", "pandas-csv", "json-format", "json-diff",
+        "json-yaml", "xml-format", "mock-data", "radix-convert", "expense-aa", "markdown-table",
+        "duckdb", "rawgraphs", "quicktype", "transform", "jsoncrack", "jsonhero", "cyberchef"
+      ],
+      "resources": ["learning", "open-source"],
+      "guides": ["csv-clean-merge", "ai-batch-media"],
+      "deals": [239, 26, 222, 192]
+    },
+    {
+      "slug": "local-ai",
+      "zh": "本地 AI",
+      "en": "Local AI",
+      "lead": "能在你这台机器上跑的 AI：浏览器内置模型做摘要翻译、去背景、人脸打码；要更强的模型就装到本机。四问四页（在哪跑 / 花多少钱 / 能力矩阵 / 教程）都从这里进。",
+      "tools": [
+        "ai-local", "ai-hw-check", "bg-remove", "face-blur", "token-counter",
+        "ollama", "gpt4all", "anythingllm", "comfyui", "open-webui", "dify", "webllm", "cline"
+      ],
+      "resources": ["open-source", "learning"],
+      "guides": [
+        "ollama-local-ai", "ai-local-rag", "ai-model-pick", "local-ai-coding",
+        "ai-cost-control", "ai-team-gateway", "ai-mcp-first", "ai-write-draft"
+      ],
+      "deals": [83, 101, 125, 259, 247],
+      "subpages": [
+        { "href": "/ai/", "zh": "AI 中心" },
+        { "href": "/ai/where/", "zh": "这件事该在哪跑" },
+        { "href": "/ai/cost/", "zh": "AI 要花多少钱" },
+        { "href": "/ai/matrix/", "zh": "AI 能力矩阵" },
+        { "href": "/ai/how/", "zh": "AI 教程" }
+      ]
+    },
+    {
+      "slug": "save-money",
+      "zh": "省钱",
+      "en": "Save money",
+      "lead": "学生与开发者优惠、免费额度、能省一笔的本地工具——先看已核实，待核实的会标出来，去优惠库看全部。",
+      "tools": [
+        "tax-calc", "mortgage-calc", "expense-aa", "disk-partition", "unit-convert", "date-calc"
+      ],
+      "resources": ["open-source", "learning", "dev-clients"],
+      "guides": ["ai-cost-control", "ollama-local-ai", "docker-selfhost-stack", "tv-box-server"],
+      "deals": [66, 26, 259, 105, 222, 187]
+    }
+  ]
+}

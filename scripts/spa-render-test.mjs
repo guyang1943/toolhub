@@ -687,6 +687,29 @@ await waitFor(() => (document.getElementById('page-body').innerHTML || '').inclu
   location.search = '';
 }
 
+// 9b6. v3.55：场景 Hub。数据按需取 /assets/data/scenes.json；取不到会画「没取到」而静态页是好的。
+{
+  const SC = JSON.parse(readFileSync(new URL('../assets/data/scenes.json', import.meta.url), 'utf8'));
+  for (const slug of ['image-pdf', 'local-ai', 'save-money']) {
+    await go('/scenes/' + slug + '/');
+    await waitFor(() => (document.getElementById('page-body').innerHTML || '').includes('sc-grid'));
+    const h = document.getElementById('page-body').innerHTML;
+    const sc = SC.scenes.find((x) => x.slug === slug);
+    const n = sc.tools.length + sc.resources.length + sc.guides.length + sc.deals.length;
+    check(`/scenes/${slug}/ 页渲染`, h.includes('sc-grid') && h.includes(sc.zh) && h.includes('class="lead"'), `#page-body ${h.length} 字符`);
+    check(`${slug} 四栏齐全`, ['tools', 'resources', 'guides', 'deals'].every((c) => h.includes(`data-col="${c}"`)), '缺栏');
+    check(`${slug} 条目数与数据一致`, (h.match(/class="sc-row"/g) || []).length === n, `${(h.match(/class="sc-row"/g) || []).length} 行 / ${n} 条`);
+    check(
+      `${slug} 四栏链接落点就位`,
+      sc.tools.every((t) => h.includes(`href="/tools/${t.id}/"`)) &&
+        sc.resources.every((r) => h.includes(`href="/resources/${r.slug}/"`)) &&
+        sc.guides.every((g) => h.includes(`href="/guides/${g.slug}/"`)) &&
+        h.includes('href="/deals/?view=featured"'),
+      '有链接没渲染出来'
+    );
+  }
+}
+
 // 9c. 统一搜索：一句中文 → 「也许你要」排在最前 + 预填参数（v3.54 并入 #gsearch 面板）
 await go('/');
 await sleep(200);

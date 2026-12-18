@@ -789,6 +789,8 @@ const PAGE_CSS = {
   submit: '/assets/style.submit.css',
   compare: '/assets/style.compare.css',
   workflows: '/assets/style.workflows.css',
+  // v3.55：六个场景 Hub 共用一片按需样式
+  scenes: '/assets/style.scenes.css',
 };
 
 // v3.32：页面型路由搬到 open-page.js，首屏只留薄壳。
@@ -862,6 +864,9 @@ function route() {
   // v3.43–44：/ai/ 的子页先于下面那条单段路由判断（否则会被兜底成首页）
   const aiSub = p.match(/^\/ai\/(matrix|where|cost|how)$/);
   if (aiSub) return openPage('ai-' + aiSub[1]);
+  // v3.55：六个场景 Hub（/scenes/<slug>/），正文与数据都按需加载
+  const scene = p.match(/^\/scenes\/([\w-]+)$/);
+  if (scene) return openPage('scene-' + scene[1]);
   const page = p.match(/^\/(about|submit|feedback|privacy|batch|offline|my|workflows|ai|picks|deals)$/);
   if (page) return openPage(page[1]);
   return renderHome();

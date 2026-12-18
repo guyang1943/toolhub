@@ -51,6 +51,9 @@ import { groupGuides, guideNavHTML, guideAnchor } from '../assets/lib/guide-meta
 import { homeSections, heroHot } from '../assets/lib/home-view.js';
 import { loadHomeData } from './lib/home-data.mjs';
 import { loadSearchIndex } from './lib/search-index.mjs';
+// v3.55：场景 Hub。四栏只引用既有条目；正文与 SPA 共用 assets/lib/scenes.js 的 sceneBody()。
+import { sceneBody } from '../assets/lib/scenes.js';
+import { loadScenes } from './lib/scene-data.mjs';
 
 // 模块级 HTML 转义。注意本文件内部还有几处**函数内局部**的 `esc`（如目录页那个），
 // 它们在各自作用域里有效，模块级代码里直接用会 ReferenceError——v3.21 就踩了这一次。
@@ -313,6 +316,10 @@ const DEAL_COST_LABEL = Object.fromEntries(DEAL_COSTS.map((c) => [c.id, c.label]
   const stale = DEALS.deals.length - DEALS_LIVE.length;
   if (stale) console.log(`   ⚠️ 优惠库里有 ${stale} 条已过截止时间，已从页面过滤（数据留档，下次同步时会被导出端剔除）`);
 }
+// v3.55：场景 Hub。content/scenes.json 只写「谁属于这个场景」，loadScenes 解析成展示数据并跑闸门
+// （四栏不许空、引用的 id 必须存在、六个 slug 顺序固定）。数据落盘 assets/data/scenes.json 供 SPA 按需取。
+const SCENES_DATA = loadScenes(root, { today: TODAY });
+writeFileSync(join(root, 'assets', 'data', 'scenes.json'), JSON.stringify(SCENES_DATA, null, 2) + '\n', 'utf8');
 const changelog = JSON.parse(readFileSync(join(root, 'changelog.json'), 'utf8'));
 // 目录工具正文（人工撰写，每篇 ≥400 字）：与目录数据分离，改文案不用碰代码
 const dirCopyPath = join(root, 'content', 'directory-copy.json');
@@ -956,6 +963,19 @@ const staticPages = [
       '<h2>反馈模板（复制可用）</h2><pre>【类型】报错 / 新功能 / 收录建议 / 文案问题\n【工具】（哪个工具的页面，如 /tools/json-format/）\n【现象】（发生了什么；期望发生什么）\n【复现步骤】1. 2. 3.\n【环境】浏览器版本 / 手机或电脑 / 是否离线包</pre>',
   },
 ];
+
+// v3.55：六个场景 Hub（/scenes/<slug>/）。正文来自 sceneBody()，静态页与 SPA 同一份。
+for (const s of SCENES_DATA.scenes) {
+  staticPages.push({
+    path: 'scenes/' + s.slug,
+    title: `${s.zh} · 场景 · ToolHub`,
+    desc: s.lead,
+    h1: s.zh,
+    extraCss: '/assets/style.scenes.css',
+    pri: '0.6',
+    content: sceneBody(s),
+  });
+}
 
 for (const p of staticPages) {
   const dir = join(root, p.path);

@@ -15,10 +15,12 @@ export async function openPage(name, deps) {
   // 隐私页只需要知道「本机是否已关闭统计」。键名与清单由 pages.js 自己从 store-keys 取，
   // 不再由这里注入——v3.22 之前注入的是一个键名常量，而清单本体在另外两处各写了一遍。
   const PAGES = makePages(reg, { analyticsOptedOut });
-  if (PAGE_CSS[name]) ensureCss(PAGE_CSS[name]);
+  // v3.55：scene-* 六个键共用一片按需样式（PAGE_CSS.scenes），不必在首屏表里写六遍
+  const css = PAGE_CSS[name] || (name.startsWith('scene-') ? PAGE_CSS.scenes : '');
+  if (css) ensureCss(css);
   const fn = PAGES[name];
   setView('page');
-  const titles = { ai: 'AI 中心', 'ai-matrix': 'AI 能力矩阵', 'ai-where': '这件事该在哪跑', 'ai-cost': 'AI 要花多少钱', 'ai-how': 'AI 教程', picks: '每周精选', deals: '优惠库', about: '关于', submit: '投稿', feedback: '意见反馈', privacy: '隐私说明', batch: '批量处理', offline: '离线包与安装', my: '我的数据', workflows: '工作流' };
+  const titles = { ai: 'AI 中心', 'ai-matrix': 'AI 能力矩阵', 'ai-where': '这件事该在哪跑', 'ai-cost': 'AI 要花多少钱', 'ai-how': 'AI 教程', picks: '每周精选', deals: '优惠库', about: '关于', submit: '投稿', feedback: '意见反馈', privacy: '隐私说明', batch: '批量处理', offline: '离线包与安装', my: '我的数据', workflows: '工作流', 'scene-image-pdf': '做图与 PDF', 'scene-site-build': '建站上线', 'scene-writing-office': '写作办公', 'scene-data-table': '数据表格', 'scene-local-ai': '本地 AI', 'scene-save-money': '省钱' };
   document.title = `${titles[name] || '页面'} · ${SITE}`;
   // v3.43：页面函数可以是 async（能力矩阵要先取那份 JSON）。await 一个字符串是合法的，
   // 所以已有页面一行都不用改；抛错也只降级成错误态，不会把整页留在空壳。

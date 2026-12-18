@@ -503,6 +503,20 @@ async function feedFile(selector, dataUrl, name, type) {
   check('全部工具页筛选 / 排序 / 分类 chips 齐全', allToolsFilter.rt === 3 && allToolsFilter.sort === 3 && allToolsFilter.chips >= 10, JSON.stringify(allToolsFilter));
   await shot('16-all-tools');
 
+  // ---- 1.55b3 场景 Hub（v3.55）：首页 6 个场景入口各落一个四栏页 ----
+  await goto('/');
+  const quickLinks = await evaluate(`[...document.querySelectorAll('.hero-quick a')].map(a => a.getAttribute('href'))`);
+  check('首页 6 个场景入口各指向一个 Hub', quickLinks.length === 6 && quickLinks.every((h) => /^\/scenes\/[\w-]+\/$/.test(h)), quickLinks.join(','));
+  await evaluate(`document.querySelector('.hero-quick a[href="/scenes/local-ai/"]').click()`);
+  await waitText('#page-body', '本地 AI', 8000);
+  const hubCols = await waitForCount('#page-body .sc-col', 4, 8000);
+  const hub = await evaluate(`({ path: location.pathname, cols: [...document.querySelectorAll('#page-body .sc-col')].map(c => c.dataset.col + ':' + c.querySelectorAll('.sc-row').length) })`);
+  check('首页点「本地 AI」进入场景 Hub', hub.path === '/scenes/local-ai/', hub.path);
+  check('场景 Hub 四栏都有条目', hubCols === 4 && hub.cols.length === 4 && hub.cols.every((x) => parseInt(x.split(':')[1], 10) > 0), hub.cols.join(' '));
+  const hubAiSub = await evaluate(`[...document.querySelectorAll('#page-body .sc-subs a')].map(a => a.getAttribute('href'))`);
+  check('本地 AI 场景保留 /ai/ 子页入口', hubAiSub.includes('/ai/') && hubAiSub.includes('/ai/matrix/'), hubAiSub.join(','));
+  await shot('16-scene-hub');
+
   // ---- 1.55c 教程（v3.15；v3.16 改名）----
   // 第三层内容：和「点开即用」的工具分开，验的是「导航点得到、页面真的渲染出步骤与回退」。
   await goto('/');

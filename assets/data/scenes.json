@@ -1,0 +1,1198 @@
+{
+  "version": 1,
+  "updated": "2026-12-18",
+  "scenes": [
+    {
+      "slug": "image-pdf",
+      "zh": "做图与 PDF",
+      "en": "Images & PDF",
+      "lead": "压图、转格式、拼图、去背景，以及把扫描件做成能搜索的 PDF——图片和文档在浏览器里处理完，不上传。",
+      "tools": [
+        {
+          "id": "image-compress",
+          "name": "图片压缩",
+          "desc": "在浏览器本地压缩 JPG/PNG/WebP，图片不上传服务器",
+          "local": true
+        },
+        {
+          "id": "image-resize",
+          "name": "图片缩放",
+          "desc": "按最大边长等比缩放图片，生成头像/封面尺寸",
+          "local": true
+        },
+        {
+          "id": "image-convert",
+          "name": "图片格式转换",
+          "desc": "PNG / JPEG / WebP 互转，可选质量与透明填充色，本地转码",
+          "local": true
+        },
+        {
+          "id": "img-crop",
+          "name": "图片裁剪",
+          "desc": "拖出选区或填空坐标裁剪图片，支持等比锁定与圆角",
+          "local": true
+        },
+        {
+          "id": "exif-strip",
+          "name": "照片元数据剥离",
+          "desc": "查看并删除照片里的 GPS 定位、机型与拍摄时间，无损不重编码",
+          "local": true
+        },
+        {
+          "id": "image-watermark",
+          "name": "图片水印",
+          "desc": "给图片加文字水印，位置透明度大小可调",
+          "local": true
+        },
+        {
+          "id": "image-merge",
+          "name": "图片拼接",
+          "desc": "多张图片横向纵向或网格拼成一张",
+          "local": true
+        },
+        {
+          "id": "image-round",
+          "name": "图片圆角",
+          "desc": "图片一键变圆角或圆形，可加描边",
+          "local": true
+        },
+        {
+          "id": "image-filter",
+          "name": "图片滤镜",
+          "desc": "预设滤镜叠加亮度对比度饱和度，本地调色",
+          "local": true
+        },
+        {
+          "id": "image-info",
+          "name": "图片信息",
+          "desc": "查看图片尺寸格式体积与 EXIF 关键字段",
+          "local": true
+        },
+        {
+          "id": "palette-extract",
+          "name": "图片取色",
+          "desc": "从图片提取主色板，输出 HEX 与 RGB",
+          "local": true
+        },
+        {
+          "id": "bg-remove",
+          "name": "去背景",
+          "desc": "用站内 U²-Net 模型在浏览器里抠图，输出透明 PNG，图片不上传",
+          "local": true
+        },
+        {
+          "id": "face-blur",
+          "name": "人脸打码",
+          "desc": "自动找到照片里的人脸并打码，模型在浏览器里跑，图片不上传",
+          "local": true
+        },
+        {
+          "id": "pdf-merge",
+          "name": "PDF 合并拆分",
+          "desc": "多个 PDF 本地合并、按页码提取、按页数拆分，文件不上传",
+          "local": true
+        },
+        {
+          "id": "img-to-pdf",
+          "name": "图片转 PDF",
+          "desc": "多张图片合成一个 PDF，A4 或适应图片，本地生成不上传",
+          "local": true
+        },
+        {
+          "id": "text-to-pdf",
+          "name": "文本转 PDF",
+          "desc": "纯文本排成 PDF，内置字体不嵌字，字节全在本机生成",
+          "local": true
+        },
+        {
+          "id": "squoosh",
+          "name": "Squoosh",
+          "desc": "Google 出品的图片压缩，对比预览效果极佳",
+          "local": false
+        },
+        {
+          "id": "svgomg",
+          "name": "SVGOMG",
+          "desc": "SVG 优化压缩 GUI（SVGO 的可视化界面）",
+          "local": false
+        },
+        {
+          "id": "tesseract",
+          "name": "Tesseract.js OCR",
+          "desc": "浏览器本地图片文字识别（OCR）官方演示",
+          "local": false
+        },
+        {
+          "id": "bentopdf",
+          "name": "BentoPDF",
+          "desc": "PDF 合并/拆分/压缩，全部本地处理",
+          "local": false
+        },
+        {
+          "id": "stirlingpdf",
+          "name": "Stirling-PDF",
+          "desc": "功能最全的开源 PDF 工具箱（官方演示站）",
+          "local": false
+        },
+        {
+          "id": "pdfjs",
+          "name": "PDF.js Viewer",
+          "desc": "Mozilla 官方 PDF 阅读器在线演示",
+          "local": false
+        }
+      ],
+      "resources": [
+        {
+          "slug": "icons",
+          "title": "免费图标库",
+          "count": 10
+        },
+        {
+          "slug": "fonts",
+          "title": "免费商用字体",
+          "count": 8
+        },
+        {
+          "slug": "colors",
+          "title": "配色方案与调色板",
+          "count": 8
+        },
+        {
+          "slug": "templates",
+          "title": "模板与设计素材站",
+          "count": 8
+        }
+      ],
+      "guides": [
+        {
+          "slug": "toolhub-image-pipeline",
+          "title": "把一张图压到 200KB，再转成要的格式",
+          "category": "图片与文档",
+          "tested": false
+        },
+        {
+          "slug": "pdf-scan-searchable",
+          "title": "把扫描件做成能搜索的 PDF",
+          "category": "图片与文档",
+          "tested": false
+        },
+        {
+          "slug": "ai-batch-media",
+          "title": "免费 AI 工具批量处理图片和文档",
+          "category": "图片与文档",
+          "tested": false
+        }
+      ],
+      "deals": [
+        {
+          "id": 47,
+          "title": "SnipMark 限时免费：终身版免费领取",
+          "valueText": "约 $9.99 / 免费终身版",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": false,
+          "verifiedAt": "2026-11-19T23:29:10.948Z",
+          "endAt": ""
+        },
+        {
+          "id": 43,
+          "title": "Deal Reminder — 100% OFF 免费音频插件套装",
+          "valueText": "免费，$0（原价未知）",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": false,
+          "verifiedAt": "2026-11-19T23:29:10.999Z",
+          "endAt": ""
+        },
+        {
+          "id": 188,
+          "title": "WASDEV 终身许可限时优惠",
+          "valueText": "节省约$300，$699终身许可",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": true,
+          "verifiedAt": "2026-12-06T01:30:47.627Z",
+          "endAt": ""
+        }
+      ]
+    },
+    {
+      "slug": "site-build",
+      "zh": "建站上线",
+      "en": "Build a site",
+      "lead": "从零把网站发出去：建仓库、绑域名、上 HTTPS、接 Cloudflare、配自动部署，顺带把配色、图标与占位图备齐。",
+      "tools": [
+        {
+          "id": "qrcode",
+          "name": "二维码生成",
+          "desc": "把文本/网址变成二维码，可下载 PNG",
+          "local": true
+        },
+        {
+          "id": "color-convert",
+          "name": "颜色格式转换",
+          "desc": "HEX / RGB / HSL 互转，附色块预览与 CSS 变量",
+          "local": true
+        },
+        {
+          "id": "color-contrast",
+          "name": "颜色对比度检查",
+          "desc": "按 WCAG 标准检查文字与背景的对比度是否达标",
+          "local": true
+        },
+        {
+          "id": "gradient-gen",
+          "name": "CSS 渐变生成器",
+          "desc": "可视化调 CSS 渐变，复制即用的 background",
+          "local": true
+        },
+        {
+          "id": "shadow-gen",
+          "name": "CSS 阴影生成器",
+          "desc": "可视化调 box-shadow 与 text-shadow",
+          "local": true
+        },
+        {
+          "id": "css-unit",
+          "name": "CSS 单位换算",
+          "desc": "px/rem/em/vw/vh 互转，基准字号可设",
+          "local": true
+        },
+        {
+          "id": "layoutit",
+          "name": "Layoutit Grid",
+          "desc": "可视化拖拽生成 CSS Grid 布局代码",
+          "local": false
+        },
+        {
+          "id": "flexbox-froggy",
+          "name": "Flexbox Froggy",
+          "desc": "玩游戏学会 Flex 布局（经典教学）",
+          "local": false
+        },
+        {
+          "id": "carbon",
+          "name": "Carbon",
+          "desc": "把代码变成漂亮的分享图片，配主题/配色",
+          "local": false
+        },
+        {
+          "id": "placehold",
+          "name": "Placehold",
+          "desc": "一行 URL 生成占位图，开发测试利器",
+          "local": false
+        },
+        {
+          "id": "dicebear",
+          "name": "DiceBear",
+          "desc": "自动生成可爱头像，无需注册",
+          "local": false
+        },
+        {
+          "id": "simpleicons",
+          "name": "Simple Icons",
+          "desc": "3000+ 品牌 SVG 图标库（含国内主流 App）",
+          "local": false
+        }
+      ],
+      "resources": [
+        {
+          "slug": "templates",
+          "title": "模板与设计素材站",
+          "count": 8
+        },
+        {
+          "slug": "colors",
+          "title": "配色方案与调色板",
+          "count": 8
+        },
+        {
+          "slug": "icons",
+          "title": "免费图标库",
+          "count": 10
+        },
+        {
+          "slug": "fonts",
+          "title": "免费商用字体",
+          "count": 8
+        },
+        {
+          "slug": "learning",
+          "title": "学习路线与免费课程",
+          "count": 8
+        }
+      ],
+      "guides": [
+        {
+          "slug": "github-pages-first-site",
+          "title": "零基础发布第一个网站（GitHub Pages 篇）",
+          "category": "建站与上线",
+          "tested": false
+        },
+        {
+          "slug": "custom-domain",
+          "title": "给网站绑一个自己的域名",
+          "category": "建站与上线",
+          "tested": false
+        },
+        {
+          "slug": "https-cert-free",
+          "title": "免费 HTTPS 三条路，按你的情况选一条",
+          "category": "建站与上线",
+          "tested": false
+        },
+        {
+          "slug": "cloudflare-free",
+          "title": "Cloudflare 免费套餐：给网站加速和挡爬虫",
+          "category": "建站与上线",
+          "tested": false
+        },
+        {
+          "slug": "github-actions-deploy",
+          "title": "用 GitHub Actions 实现推代码即上线",
+          "category": "建站与上线",
+          "tested": false
+        },
+        {
+          "slug": "pwa-install",
+          "title": "把网站变成手机 App（PWA 篇）",
+          "category": "建站与上线",
+          "tested": true
+        },
+        {
+          "slug": "github-first-lesson",
+          "title": "GitHub 新手第一课：注册、建仓库、传文件、提 PR",
+          "category": "建站与上线",
+          "tested": false
+        },
+        {
+          "slug": "workers-api-static",
+          "title": "静态站也能有自己的 API",
+          "category": "建站与上线",
+          "tested": false
+        }
+      ],
+      "deals": [
+        {
+          "id": 63,
+          "title": "Get a free domain for your first year",
+          "valueText": "免费 1 年自定义域名",
+          "category": "other",
+          "categoryLabel": "其他",
+          "verified": true,
+          "verifiedAt": "2026-12-11T21:29:41.802Z",
+          "endAt": ""
+        },
+        {
+          "id": 72,
+          "title": "Squarespace 免费域名首年",
+          "valueText": "免费1年自定义域名",
+          "category": "other",
+          "categoryLabel": "其他",
+          "verified": true,
+          "verifiedAt": "2026-12-12T23:31:05.759Z",
+          "endAt": ""
+        },
+        {
+          "id": 119,
+          "title": "Northwest 首个域名注册及续费免费最高$25",
+          "valueText": "注册及续费各最高$25",
+          "category": "other",
+          "categoryLabel": "其他",
+          "verified": false,
+          "verifiedAt": "2026-11-22T23:29:58.562Z",
+          "endAt": ""
+        },
+        {
+          "id": 17,
+          "title": "Domain.com 优惠：主机首年 $35.88，.com 首年 $5",
+          "valueText": ".com 首年 $5；主机首年 $35.88；Google Workspace 免费 1 个月",
+          "category": "other",
+          "categoryLabel": "其他",
+          "verified": false,
+          "verifiedAt": "2026-11-19T23:28:08.403Z",
+          "endAt": ""
+        },
+        {
+          "id": 23,
+          "title": "Oracle Cloud Always Free 免费VPS",
+          "valueText": "2核12GB+200GB存储+每月10TB流量，永久免费",
+          "category": "vps",
+          "categoryLabel": "云主机 / VPS",
+          "verified": false,
+          "verifiedAt": "2026-12-12T23:30:24.657Z",
+          "endAt": ""
+        }
+      ]
+    },
+    {
+      "slug": "writing-office",
+      "zh": "写作办公",
+      "en": "Writing & office",
+      "lead": "写文档、改 Markdown、做表格、写周报：文本工具在本机跑，起草与改写可以交给浏览器内置 AI。",
+      "tools": [
+        {
+          "id": "markdown-preview",
+          "name": "Markdown 预览",
+          "desc": "实时渲染 Markdown，输出经 DOMPurify 消毒防 XSS",
+          "local": true
+        },
+        {
+          "id": "text-diff",
+          "name": "文本对比",
+          "desc": "两段文本行级差异对比，新增/删除一目了然",
+          "local": true
+        },
+        {
+          "id": "word-count",
+          "name": "字数统计",
+          "desc": "中英文字数、字符、段落与阅读时长统计",
+          "local": true
+        },
+        {
+          "id": "case-convert",
+          "name": "命名风格转换",
+          "desc": "camelCase / snake_case / kebab-case 等命名互转",
+          "local": true
+        },
+        {
+          "id": "text-dedupe",
+          "name": "文本去重排序",
+          "desc": "按行去重、排序、去空行，适合清洗名单与日志",
+          "local": true
+        },
+        {
+          "id": "lorem-kit",
+          "name": "占位文本生成",
+          "desc": "中英文占位文本，Mock 页面不用再敲测试测试",
+          "local": true
+        },
+        {
+          "id": "markdown-table",
+          "name": "Markdown 表格生成器",
+          "desc": "按行列数生成可直接粘贴的 Markdown 表格源码",
+          "local": true
+        },
+        {
+          "id": "pinyin-convert",
+          "name": "汉字转拼音",
+          "desc": "汉字转全拼或首字母，注明多音字与声调口径",
+          "local": true
+        },
+        {
+          "id": "ascii-art",
+          "name": "ASCII 艺术字",
+          "desc": "英文转 ASCII 艺术字，三种字体、长文本自动折行",
+          "local": true
+        },
+        {
+          "id": "text-encrypt",
+          "name": "文本加解密",
+          "desc": "AES 加密解密文本，密码派生密钥，全程本地",
+          "local": true
+        },
+        {
+          "id": "ai-local",
+          "name": "浏览器内置 AI：总结 / 翻译 / 改写",
+          "desc": "用浏览器自带的本地模型做摘要、翻译与改写，权重不经过本站，文本不出你的机器",
+          "local": true
+        },
+        {
+          "id": "stackedit",
+          "name": "StackEdit",
+          "desc": "浏览器内 Markdown 编辑器，支持云同步",
+          "local": false
+        },
+        {
+          "id": "dillinger",
+          "name": "Dillinger",
+          "desc": "简洁的在线 Markdown 编辑器",
+          "local": false
+        },
+        {
+          "id": "cryptpad",
+          "name": "CryptPad",
+          "desc": "端到端加密的在线文档/表格/看板，无需注册即可协作",
+          "local": false
+        },
+        {
+          "id": "affine",
+          "name": "AFFiNE",
+          "desc": "开源 Notion 替代品：文档+白板+表格一体",
+          "local": false
+        },
+        {
+          "id": "wisemapping",
+          "name": "WiseMapping",
+          "desc": "在线思维导图，支持快捷键与分享",
+          "local": false
+        },
+        {
+          "id": "excalidraw",
+          "name": "Excalidraw",
+          "desc": "手绘风格白板画图，协作绘图神器",
+          "local": false
+        },
+        {
+          "id": "mermaid",
+          "name": "Mermaid Live",
+          "desc": "用文本语法画流程图/时序图，实时预览",
+          "local": false
+        },
+        {
+          "id": "markmap",
+          "name": "Markmap",
+          "desc": "把 Markdown 变成互动思维导图",
+          "local": false
+        }
+      ],
+      "resources": [
+        {
+          "slug": "templates",
+          "title": "模板与设计素材站",
+          "count": 8
+        },
+        {
+          "slug": "gov-doc-fonts",
+          "title": "公文写作字库",
+          "count": 8
+        },
+        {
+          "slug": "fonts",
+          "title": "免费商用字体",
+          "count": 8
+        }
+      ],
+      "guides": [
+        {
+          "slug": "ai-prompts-resume",
+          "title": "零基础用 AI 写简历、周报和方案",
+          "category": "AI 与效率",
+          "tested": false
+        },
+        {
+          "slug": "ai-write-draft",
+          "title": "用 AI 起草，再把它改回自己的话",
+          "category": "AI 与效率",
+          "tested": false
+        },
+        {
+          "slug": "ai-mcp-first",
+          "title": "第一次给编辑器接一个 MCP",
+          "category": "AI 与效率",
+          "tested": false
+        },
+        {
+          "slug": "workbuddy-workbench",
+          "title": "用 WorkBuddy 搭一个带后台的工作台",
+          "category": "AI 与效率",
+          "tested": false
+        }
+      ],
+      "deals": [
+        {
+          "id": 28,
+          "title": "Office 365 Education",
+          "valueText": "未知",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": false,
+          "verifiedAt": "2026-12-13T01:30:28.339Z",
+          "endAt": ""
+        },
+        {
+          "id": 38,
+          "title": "Microsoft 365 教育版",
+          "valueText": "未知",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": false,
+          "verifiedAt": "2026-11-19T11:27:51.549Z",
+          "endAt": ""
+        },
+        {
+          "id": 130,
+          "title": "Gamma年付优惠最高28% Off",
+          "valueText": "最高28% Off",
+          "category": "ai",
+          "categoryLabel": "AI / 模型额度",
+          "verified": false,
+          "verifiedAt": "2026-11-25T21:30:18.459Z",
+          "endAt": ""
+        },
+        {
+          "id": 222,
+          "title": "JetBrains 教育免费许可",
+          "valueText": "免费教育许可，具体价值未知",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": false,
+          "verifiedAt": "2026-12-13T15:28:08.048Z",
+          "endAt": ""
+        }
+      ]
+    },
+    {
+      "slug": "data-table",
+      "zh": "数据表格",
+      "en": "Data & tables",
+      "lead": "洗 CSV、选列重排、看 JSON 结构、生成测试数据：表格与结构化数据在本地处理，行数不上传。",
+      "tools": [
+        {
+          "id": "csv-json",
+          "name": "CSV ↔ JSON",
+          "desc": "CSV 与 JSON 数组互转，正确处理引号与换行",
+          "local": true
+        },
+        {
+          "id": "csv-columns",
+          "name": "CSV 选列与重排",
+          "desc": "CSV 列太多？选列、拖动排序、按列值过滤后导出新表",
+          "local": true
+        },
+        {
+          "id": "py-stats",
+          "name": "数值统计",
+          "desc": "用 Python statistics 计算均值/中位数/标准差/四分位",
+          "local": true
+        },
+        {
+          "id": "pandas-csv",
+          "name": "CSV 数据体检",
+          "desc": "pandas 自动分析 CSV：行列数、类型、缺失值、统计摘要",
+          "local": true
+        },
+        {
+          "id": "json-format",
+          "name": "JSON 格式化",
+          "desc": "美化/压缩 JSON，自动校验语法错误",
+          "local": true
+        },
+        {
+          "id": "json-diff",
+          "name": "JSON 语义对比",
+          "desc": "按路径比两个 JSON 的增删改，不是比文本行",
+          "local": true
+        },
+        {
+          "id": "json-yaml",
+          "name": "JSON ⇄ YAML",
+          "desc": "JSON 与 YAML 互转，锚点与多文档给人话提示",
+          "local": true
+        },
+        {
+          "id": "xml-format",
+          "name": "XML 格式化",
+          "desc": "XML 美化压缩并校验合法性，报错给出行号",
+          "local": true
+        },
+        {
+          "id": "mock-data",
+          "name": "测试假数据",
+          "desc": "造姓名、手机号、邮箱、地址与带校验位的身份证号",
+          "local": true
+        },
+        {
+          "id": "radix-convert",
+          "name": "进制转换",
+          "desc": "2/8/10/16/36 进制批量互转，大数不丢精度",
+          "local": true
+        },
+        {
+          "id": "expense-aa",
+          "name": "AA 分摊",
+          "desc": "聚餐 AA 算出最少转账笔数，谁转谁多少钱一次说清",
+          "local": true
+        },
+        {
+          "id": "markdown-table",
+          "name": "Markdown 表格生成器",
+          "desc": "按行列数生成可直接粘贴的 Markdown 表格源码",
+          "local": true
+        },
+        {
+          "id": "duckdb",
+          "name": "DuckDB Shell",
+          "desc": "浏览器里直接跑 DuckDB SQL 分析",
+          "local": false
+        },
+        {
+          "id": "rawgraphs",
+          "name": "RAWGraphs",
+          "desc": "拖拽生成数据可视化图表（开源数据工具）",
+          "local": false
+        },
+        {
+          "id": "quicktype",
+          "name": "quicktype",
+          "desc": "JSON 一键生成 TypeScript/Java/Go 等类型定义",
+          "local": false
+        },
+        {
+          "id": "transform",
+          "name": "Transform",
+          "desc": "JSON/YAML/TOML/TS 等几十种格式互转",
+          "local": false
+        },
+        {
+          "id": "jsoncrack",
+          "name": "JSON Crack",
+          "desc": "JSON 转成可视化节点图谱，结构一眼看穿",
+          "local": false
+        },
+        {
+          "id": "jsonhero",
+          "name": "JSON Hero",
+          "desc": "高颜值 JSON 浏览器，结构一目了然",
+          "local": false
+        },
+        {
+          "id": "cyberchef",
+          "name": "CyberChef",
+          "desc": "GCHQ 出品的数据解码/加密/转换瑞士军刀",
+          "local": false
+        }
+      ],
+      "resources": [
+        {
+          "slug": "learning",
+          "title": "学习路线与免费课程",
+          "count": 8
+        },
+        {
+          "slug": "open-source",
+          "title": "值得收藏的开源项目清单",
+          "count": 8
+        }
+      ],
+      "guides": [
+        {
+          "slug": "csv-clean-merge",
+          "title": "把一堆乱 CSV 洗成一张能用的表",
+          "category": "图片与文档",
+          "tested": true
+        },
+        {
+          "slug": "ai-batch-media",
+          "title": "免费 AI 工具批量处理图片和文档",
+          "category": "图片与文档",
+          "tested": false
+        }
+      ],
+      "deals": [
+        {
+          "id": 239,
+          "title": "OptinFlare 2026 Launch Deal 终身授权",
+          "valueText": "$99一次付费，终身使用",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": true,
+          "verifiedAt": "2026-12-12T17:29:42.815Z",
+          "endAt": "2026-12-18"
+        },
+        {
+          "id": 26,
+          "title": "GitHub Student Developer Pack",
+          "valueText": "未知",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": false,
+          "verifiedAt": "2026-12-14T13:28:13.782Z",
+          "endAt": ""
+        },
+        {
+          "id": 222,
+          "title": "JetBrains 教育免费许可",
+          "valueText": "免费教育许可，具体价值未知",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": false,
+          "verifiedAt": "2026-12-13T15:28:08.048Z",
+          "endAt": ""
+        },
+        {
+          "id": 192,
+          "title": "Student Discounts on Tech: Every Deal Computer Science Students Should Know",
+          "valueText": "每年超$1,000免费/折扣软件与服务，包括免费JetBrains IDEs、GitHub Copilot、$100 Azure积分和1年Google AI Pro",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": false,
+          "verifiedAt": "2026-12-14T03:30:28.877Z",
+          "endAt": ""
+        }
+      ]
+    },
+    {
+      "slug": "local-ai",
+      "zh": "本地 AI",
+      "en": "Local AI",
+      "lead": "能在你这台机器上跑的 AI：浏览器内置模型做摘要翻译、去背景、人脸打码；要更强的模型就装到本机。四问四页（在哪跑 / 花多少钱 / 能力矩阵 / 教程）都从这里进。",
+      "subpages": [
+        {
+          "href": "/ai/",
+          "zh": "AI 中心"
+        },
+        {
+          "href": "/ai/where/",
+          "zh": "这件事该在哪跑"
+        },
+        {
+          "href": "/ai/cost/",
+          "zh": "AI 要花多少钱"
+        },
+        {
+          "href": "/ai/matrix/",
+          "zh": "AI 能力矩阵"
+        },
+        {
+          "href": "/ai/how/",
+          "zh": "AI 教程"
+        }
+      ],
+      "tools": [
+        {
+          "id": "ai-local",
+          "name": "浏览器内置 AI：总结 / 翻译 / 改写",
+          "desc": "用浏览器自带的本地模型做摘要、翻译与改写，权重不经过本站，文本不出你的机器",
+          "local": true
+        },
+        {
+          "id": "ai-hw-check",
+          "name": "本机能跑多大模型",
+          "desc": "当场检测 WebGPU、内存与核数，算出你的机器能跑多大的本地模型（3B 到 70B、四档量化）",
+          "local": true
+        },
+        {
+          "id": "bg-remove",
+          "name": "去背景",
+          "desc": "用站内 U²-Net 模型在浏览器里抠图，输出透明 PNG，图片不上传",
+          "local": true
+        },
+        {
+          "id": "face-blur",
+          "name": "人脸打码",
+          "desc": "自动找到照片里的人脸并打码，模型在浏览器里跑，图片不上传",
+          "local": true
+        },
+        {
+          "id": "token-counter",
+          "name": "Token 估算",
+          "desc": "估算提示词的 Token 消耗，调用 AI 前先看成本",
+          "local": true
+        },
+        {
+          "id": "ollama",
+          "name": "Ollama",
+          "desc": "一条命令在本机跑开源大模型",
+          "local": false
+        },
+        {
+          "id": "gpt4all",
+          "name": "GPT4All",
+          "desc": "全本地的桌面 AI 客户端，文档问答也在本机",
+          "local": false
+        },
+        {
+          "id": "anythingllm",
+          "name": "AnythingLLM",
+          "desc": "全本地的 AI 助手，文档问答与会议记录都在本机跑",
+          "local": false
+        },
+        {
+          "id": "comfyui",
+          "name": "ComfyUI",
+          "desc": "节点式图像生成工作流，本地跑扩散模型",
+          "local": false
+        },
+        {
+          "id": "open-webui",
+          "name": "Open WebUI",
+          "desc": "自托管的 AI 对话界面，可接本地或云端模型",
+          "local": false
+        },
+        {
+          "id": "dify",
+          "name": "Dify",
+          "desc": "自托管的工作流与智能体平台，可视化搭 AI 应用",
+          "local": false
+        },
+        {
+          "id": "webllm",
+          "name": "WebLLM",
+          "desc": "在浏览器里跑大模型，WebGPU 加速，不用装东西",
+          "local": false
+        },
+        {
+          "id": "cline",
+          "name": "Cline",
+          "desc": "编辑器里的编码智能体，自带 Key 或接本地模型",
+          "local": false
+        }
+      ],
+      "resources": [
+        {
+          "slug": "open-source",
+          "title": "值得收藏的开源项目清单",
+          "count": 8
+        },
+        {
+          "slug": "learning",
+          "title": "学习路线与免费课程",
+          "count": 8
+        }
+      ],
+      "guides": [
+        {
+          "slug": "ollama-local-ai",
+          "title": "在自己电脑上跑一个离线 AI 对话（Ollama 篇）",
+          "category": "自建与内网",
+          "tested": false
+        },
+        {
+          "slug": "ai-local-rag",
+          "title": "让 AI 读你自己的资料（本机检索，不上传）",
+          "category": "AI 与效率",
+          "tested": true
+        },
+        {
+          "slug": "ai-model-pick",
+          "title": "按你的机器选一个能跑的模型",
+          "category": "AI 与效率",
+          "tested": false
+        },
+        {
+          "slug": "local-ai-coding",
+          "title": "本地模型写代码：补全不出本机",
+          "category": "AI 与效率",
+          "tested": false
+        },
+        {
+          "slug": "ai-cost-control",
+          "title": "把 API 账单砍一半，不改代码的那种",
+          "category": "AI 与效率",
+          "tested": true
+        },
+        {
+          "slug": "ai-team-gateway",
+          "title": "团队共用一套模型入口：Key 不进个人电脑",
+          "category": "自建与内网",
+          "tested": false
+        },
+        {
+          "slug": "ai-mcp-first",
+          "title": "第一次给编辑器接一个 MCP",
+          "category": "AI 与效率",
+          "tested": false
+        },
+        {
+          "slug": "ai-write-draft",
+          "title": "用 AI 起草，再把它改回自己的话",
+          "category": "AI 与效率",
+          "tested": false
+        }
+      ],
+      "deals": [
+        {
+          "id": 83,
+          "title": "Claude Team科学家计划优惠",
+          "valueText": "Standard席位免费（$0/月），Premium席位$15/月",
+          "category": "ai",
+          "categoryLabel": "AI / 模型额度",
+          "verified": true,
+          "verifiedAt": "2026-12-13T23:29:51.758Z",
+          "endAt": ""
+        },
+        {
+          "id": 101,
+          "title": "Freshservice Freddy AI Agent Studio 免费使用",
+          "valueText": "免费使用，金额未知",
+          "category": "ai",
+          "categoryLabel": "AI / 模型额度",
+          "verified": true,
+          "verifiedAt": "2026-11-30T01:31:52.694Z",
+          "endAt": "2026-12-31"
+        },
+        {
+          "id": 125,
+          "title": "Swarms万圣节优惠：API 5折及首月免费Pro",
+          "valueText": "免费1个月Pro / API 5折",
+          "category": "ai",
+          "categoryLabel": "AI / 模型额度",
+          "verified": true,
+          "verifiedAt": "2026-11-30T21:29:03.409Z",
+          "endAt": ""
+        },
+        {
+          "id": 259,
+          "title": "Google AI学生优惠：符合条件大学生免费1年",
+          "valueText": "免费1年；美国Google AI Pro标价$19.99/月",
+          "category": "ai",
+          "categoryLabel": "AI / 模型额度",
+          "verified": false,
+          "verifiedAt": "2026-12-13T23:29:51.745Z",
+          "endAt": ""
+        },
+        {
+          "id": 247,
+          "title": "Google Gemini API 免费层级",
+          "valueText": "可续期免费层级，额度未知",
+          "category": "ai",
+          "categoryLabel": "AI / 模型额度",
+          "verified": false,
+          "verifiedAt": "2026-12-14T09:54:01.653Z",
+          "endAt": ""
+        }
+      ]
+    },
+    {
+      "slug": "save-money",
+      "zh": "省钱",
+      "en": "Save money",
+      "lead": "学生与开发者优惠、免费额度、能省一笔的本地工具——先看已核实，待核实的会标出来，去优惠库看全部。",
+      "tools": [
+        {
+          "id": "tax-calc",
+          "name": "个税计算器",
+          "desc": "工资薪金个税按累计预扣法逐月计算，含专项附加扣除与全年预测",
+          "local": true
+        },
+        {
+          "id": "mortgage-calc",
+          "name": "房贷计算器",
+          "desc": "等额本息与等额本金月供、总利息对比，含逐年还款明细表",
+          "local": true
+        },
+        {
+          "id": "expense-aa",
+          "name": "AA 分摊",
+          "desc": "聚餐 AA 算出最少转账笔数，谁转谁多少钱一次说清",
+          "local": true
+        },
+        {
+          "id": "disk-partition",
+          "name": "硬盘整数分区计算器",
+          "desc": "算出 NTFS / FAT32 下显示整数 GB 分区时该填的精确 MB 值",
+          "local": true
+        },
+        {
+          "id": "unit-convert",
+          "name": "单位换算",
+          "desc": "长度/面积/体积/质量/温度/速度/时间/数据/压力/功率/能量/角度互转",
+          "local": true
+        },
+        {
+          "id": "date-calc",
+          "name": "日期计算器",
+          "desc": "算日期间隔天数，或加减天数与工作日",
+          "local": true
+        }
+      ],
+      "resources": [
+        {
+          "slug": "open-source",
+          "title": "值得收藏的开源项目清单",
+          "count": 8
+        },
+        {
+          "slug": "learning",
+          "title": "学习路线与免费课程",
+          "count": 8
+        },
+        {
+          "slug": "dev-clients",
+          "title": "本地优先的开发者客户端",
+          "count": 6
+        }
+      ],
+      "guides": [
+        {
+          "slug": "ai-cost-control",
+          "title": "把 API 账单砍一半，不改代码的那种",
+          "category": "AI 与效率",
+          "tested": true
+        },
+        {
+          "slug": "ollama-local-ai",
+          "title": "在自己电脑上跑一个离线 AI 对话（Ollama 篇）",
+          "category": "自建与内网",
+          "tested": false
+        },
+        {
+          "slug": "docker-selfhost-stack",
+          "title": "一台小主机跑起五个自建服务",
+          "category": "自建与内网",
+          "tested": false
+        },
+        {
+          "slug": "tv-box-server",
+          "title": "旧电视盒子改成小型服务器",
+          "category": "自建与内网",
+          "tested": false
+        }
+      ],
+      "deals": [
+        {
+          "id": 66,
+          "title": "GitKraken Student Pack",
+          "valueText": "免费6个月 Pro 功能",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": true,
+          "verifiedAt": "2026-12-12T11:29:02.789Z",
+          "endAt": ""
+        },
+        {
+          "id": 26,
+          "title": "GitHub Student Developer Pack",
+          "valueText": "未知",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": false,
+          "verifiedAt": "2026-12-14T13:28:13.782Z",
+          "endAt": ""
+        },
+        {
+          "id": 259,
+          "title": "Google AI学生优惠：符合条件大学生免费1年",
+          "valueText": "免费1年；美国Google AI Pro标价$19.99/月",
+          "category": "ai",
+          "categoryLabel": "AI / 模型额度",
+          "verified": false,
+          "verifiedAt": "2026-12-13T23:29:51.745Z",
+          "endAt": ""
+        },
+        {
+          "id": 105,
+          "title": "GitHub Copilot 学生/教师免费（GitHub Education）",
+          "valueText": "未知",
+          "category": "ai",
+          "categoryLabel": "AI / 模型额度",
+          "verified": false,
+          "verifiedAt": "2026-11-21T17:27:57.991Z",
+          "endAt": ""
+        },
+        {
+          "id": 222,
+          "title": "JetBrains 教育免费许可",
+          "valueText": "免费教育许可，具体价值未知",
+          "category": "software",
+          "categoryLabel": "软件订阅",
+          "verified": false,
+          "verifiedAt": "2026-12-13T15:28:08.048Z",
+          "endAt": ""
+        },
+        {
+          "id": 187,
+          "title": "Azure for Students 学生免费方案",
+          "valueText": "未知",
+          "category": "vps",
+          "categoryLabel": "云主机 / VPS",
+          "verified": false,
+          "verifiedAt": "2026-12-14T01:32:24.479Z",
+          "endAt": ""
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

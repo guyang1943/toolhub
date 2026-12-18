@@ -1,6 +1,6 @@
 // 由 scripts/gen-sw.mjs 生成，请勿手改（改模板请改脚本）
-// 版本：toolhub-v3.54 · 预缓存 429 个地址 · 约 7.9 MB
-const VERSION = "toolhub-v3.54";
+// 版本：toolhub-v3.55 · 预缓存 438 个地址 · 约 8.1 MB
+const VERSION = "toolhub-v3.55";
 const CORE = [
   "/",
   "/offline/",
@@ -237,6 +237,12 @@ const FULL = [
   "/batch/",
   "/my/",
   "/workflows/",
+  "/scenes/image-pdf/",
+  "/scenes/site-build/",
+  "/scenes/writing-office/",
+  "/scenes/data-table/",
+  "/scenes/local-ai/",
+  "/scenes/save-money/",
   "/assets/batch.js",
   "/assets/content-pages.js",
   "/assets/drop.js",
@@ -255,6 +261,7 @@ const FULL = [
   "/assets/lib/json-schema.js",
   "/assets/lib/pages.js",
   "/assets/lib/picks.js",
+  "/assets/lib/scenes.js",
   "/assets/lib/secure-share.js",
   "/assets/lib/store-keys.js",
   "/assets/lib/tool-io.js",
@@ -278,12 +285,14 @@ const FULL = [
   "/assets/style.my.css",
   "/assets/style.offline.css",
   "/assets/style.picks.css",
+  "/assets/style.scenes.css",
   "/assets/style.submit.css",
   "/assets/style.tool.css",
   "/assets/style.tools.css",
   "/assets/style.workflows.css",
   "/assets/data/ai-matrix.json",
   "/assets/data/deals.json",
+  "/assets/data/scenes.json",
   "/articles/ai-hw-check.json",
   "/articles/ai-local.json",
   "/articles/ascii-art.json",

@@ -65,6 +65,15 @@ export const STATIC_PAGES = [
   // v3.23：工作流页。它跑的全是本地工具，断网时更该能用——所以整条链（页面 + 引擎 +
   // workflows.json + 每一步的 run.js）都进离线包，见 gen-sw.mjs。
   { path: '/workflows/', title: '工作流', offline: 'full', audit: true, smoke: true },
+  // v3.55：六个场景 Hub（做图与 PDF / 建站上线 / 写作办公 / 数据表格 / 本地 AI / 省钱）。
+  // 进完整离线包（四栏数据在 assets/data/scenes.json，由 gen-sw 扫 assets/data 收进包），
+  // 但不进首屏 CORE——首页只放 6 条链接，不为场景页付一个字节。
+  { path: '/scenes/image-pdf/', title: '场景 · 做图与 PDF', offline: 'full', audit: true, smoke: true },
+  { path: '/scenes/site-build/', title: '场景 · 建站上线', offline: 'full', audit: true, smoke: true },
+  { path: '/scenes/writing-office/', title: '场景 · 写作办公', offline: 'full', audit: true, smoke: true },
+  { path: '/scenes/data-table/', title: '场景 · 数据表格', offline: 'full', audit: true, smoke: true },
+  { path: '/scenes/local-ai/', title: '场景 · 本地 AI', offline: 'full', audit: true, smoke: true },
+  { path: '/scenes/save-money/', title: '场景 · 省钱', offline: 'full', audit: true, smoke: true },
   { path: '/offline/', title: '离线说明', offline: 'core', audit: true, smoke: true },
 ];
 

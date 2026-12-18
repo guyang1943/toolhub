@@ -26,6 +26,9 @@ import { homeSections, HOME_ORDER, heroHot } from '../assets/lib/home-view.js';
 import { searchIndex } from '../assets/lib/search-core.js';
 import { loadSearchIndex } from './lib/search-index.mjs';
 import { todayISO } from '../assets/lib/ai-matrix.js';
+// v3.55：场景 Hub 的数据重算与闸门
+import { SCENE_SLUGS } from '../assets/lib/scenes.js';
+import { loadScenes } from './lib/scene-data.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -2517,15 +2520,16 @@ check('四方向入口与导航（v3.53）', () => {
   const quick = home.match(/<nav class="hero-quick"[\s\S]*?<\/nav>/);
   assert(quick, 'Hero 搜索框下没有场景快捷入口（hero-quick）');
   const qLinks = [...quick[0].matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
-  assert(qLinks.length === 4, `场景入口 ${qLinks.length} 个，应为 4 个`);
+  assert(qLinks.length === 6, `场景入口 ${qLinks.length} 个，应为 6 个（v3.55 起各自落一个场景 Hub）`);
   for (const href of qLinks) {
     const clean = href.split('#')[0].replace(/\/+$/, '');
+    assert(/^\/scenes\/[\w-]+$/.test(clean), `场景入口应指向 /scenes/<slug>/，实际是 ${href}`);
     assert(
       existsSync(join(root, clean.slice(1), 'index.html')),
       `场景入口指向的 ${href} 没有产物——只链现有页面，不为入口造空页`
     );
   }
-  for (const kw of ['写作办公', '做图与 PDF', '学编程建站', '跑本地 AI']) {
+  for (const kw of ['做图与 PDF', '建站上线', '写作办公', '数据表格', '本地 AI', '省钱']) {
     assert(quick[0].includes(kw), `场景入口缺「${kw}」`);
   }
 
@@ -3100,6 +3104,70 @@ check('统一站内搜索（v3.54）', () => {
   const css = readFileSync(join(root, 'assets', 'style.css'), 'utf8');
   assert(!/#palette|\.pal-box|\.pal-item/.test(css) && !/\.hero-intent/.test(css), '旧命令面板 / hero-intent 样式还留在首屏 style.css');
   return `索引 ${SEARCH.tools.length} 工具 / ${SEARCH.resources.length} 资源 / ${SEARCH.guides.length} 教程 / ${SEARCH.deals.length} 优惠 / ${SEARCH.topics.length} 专题 · 热搜 ${SEARCH.hot.length} 词全部有结果 · 五类各有命中`;
+});
+
+// ---------- v3.55：场景 Hub ----------
+check('场景 Hub（v3.55）', () => {
+  const today = todayISO();
+  const SC = loadScenes(root, { today, strict: false });
+  assert(!SC.errors.length, `场景数据有 ${SC.errors.length} 处不合规：${SC.errors.join('；')}`);
+  const disk = readFileSync(join(root, 'assets', 'data', 'scenes.json'), 'utf8').replace(/\r\n/g, '\n');
+  assert(disk === JSON.stringify(SC, null, 2) + '\n', 'assets/data/scenes.json 与当前数据重算结果不一致——改数据后没重建');
+
+  const slugs = SC.scenes.map((s) => s.slug);
+  assert(slugs.join(',') === SCENE_SLUGS.join(','), `场景名单/顺序是「${slugs.join(',')}」`);
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  let nTools = 0, nRes = 0, nGuides = 0, nDeals = 0;
+  for (const s of SC.scenes) {
+    for (const k of ['tools', 'resources', 'guides', 'deals']) {
+      assert(s[k].length >= 1, `${s.slug} 的 ${k} 栏为空——四栏都要有内容`);
+    }
+    nTools += s.tools.length; nRes += s.resources.length; nGuides += s.guides.length; nDeals += s.deals.length;
+    const file = join(root, 'scenes', s.slug, 'index.html');
+    assert(existsSync(file), `/scenes/${s.slug}/ 没有产物`);
+    const html = readFileSync(file, 'utf8');
+    // 静态页与 SPA 共用同一份 sceneBody()：静态页里必须逐字出现四栏容器
+    assert(html.includes(`class="sc-grid" data-scene="${s.slug}"`), `/scenes/${s.slug}/ 缺四栏容器`);
+    for (const col of ['tools', 'resources', 'guides', 'deals']) {
+      assert(html.includes(`data-col="${col}"`), `/scenes/${s.slug}/ 缺 ${col} 栏`);
+    }
+    // 四栏的每一条链接在磁盘上都有产物（优惠落到 /deals/ 的筛选态）
+    for (const t of s.tools) assert(existsSync(join(root, 'tools', t.id, 'index.html')), `${s.slug} → /tools/${t.id}/ 无产物`);
+    for (const r of s.resources) assert(existsSync(join(root, 'resources', r.slug, 'index.html')), `${s.slug} → /resources/${r.slug}/ 无产物`);
+    for (const g of s.guides) assert(existsSync(join(root, 'guides', g.slug, 'index.html')), `${s.slug} → /guides/${g.slug}/ 无产物`);
+    for (const d of s.deals) {
+      assert(d.title && (d.verified ? d.verifiedAt : true), `${s.slug} 优惠 id=${d.id} 缺标题或核实日期`);
+    }
+    assert(existsSync(join(root, 'deals', 'index.html')), `${s.slug} → /deals/ 无产物`);
+    // 首页到每个 Hub 有一条入口
+    assert(home.includes(`href="/scenes/${s.slug}/"`), `首页没有指向 /scenes/${s.slug}/ 的入口`);
+    // 子页（本地 AI 收编 /ai/ 及其四个子页）
+    for (const sub of s.subpages || []) {
+      assert(existsSync(join(root, sub.href.replace(/^\/|\/$/g, ''), 'index.html')), `${s.slug} 子页 ${sub.href} 无产物`);
+      assert(html.includes(`href="${sub.href}"`), `${s.slug} 缺子页入口 ${sub.href}`);
+    }
+  }
+  const ai = SC.scenes.find((s) => s.slug === 'local-ai');
+  assert(ai && (ai.subpages || []).some((x) => x.href === '/ai/'), '本地 AI 场景没有收编 /ai/');
+  assert(existsSync(join(root, 'ai', 'index.html')) && existsSync(join(root, 'ai', 'matrix', 'index.html')), '/ai/ 或子页被删了');
+
+  // 不进首屏：scenes.json 不在启动数据，首页不引场景样式 / 模块；进完整离线包
+  const perf = read('perf-budget.json');
+  assert(!perf.bootData.some((f) => /scenes/.test(f)), 'scenes.json 被塞进了首屏启动数据');
+  assert(!/style\.scenes\.css|lib\/scenes\.js|data\/scenes\.json/.test(home), '首页引了场景页的样式 / 脚本 / 数据');
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  const coreList = JSON.parse(sw.match(/const CORE = (\[[\s\S]*?\]);/)[1]);
+  const fullList = JSON.parse(sw.match(/const FULL = (\[[\s\S]*?\]);/)[1]);
+  for (const f of ['/assets/data/scenes.json', '/assets/lib/scenes.js', '/assets/style.scenes.css']) {
+    assert(existsSync(join(root, f)), `缺产物 ${f}`);
+    assert(fullList.includes(f), `离线 FULL 缺 ${f}`);
+  }
+  for (const s of SC.scenes) {
+    const p = `/scenes/${s.slug}/`;
+    assert(fullList.includes(p), `离线 FULL 缺 ${p}`);
+    assert(!coreList.includes(p), `${p} 被塞进了首屏 CORE`);
+  }
+  return `6 个场景 · 共 ${nTools} 条工具 / ${nRes} 条资源 / ${nGuides} 篇教程 / ${nDeals} 条优惠引用，链接全部有产物 · 首页 6 入口 · 不进首屏`;
 });
 
 // ---------- 输出 ----------
