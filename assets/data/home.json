@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-19",
   "hot": [
     "图片压缩",
     "PDF",
@@ -13,16 +13,23 @@
     "resources": 64,
     "collections": 8,
     "guides": 30,
-    "dealsVerified": 9,
-    "dealsLive": 238,
-    "dealsPending": 203,
-    "dealsRisk": 140
+    "dealsVerified": 8,
+    "dealsLive": 235,
+    "dealsPending": 202,
+    "dealsRisk": 139
   },
   "updates": [
     {
-      "zh": "优惠库更新 2026-12-14 · 在库 238 条（已核实 9）",
-      "en": "Deals updated 2026-12-14 · 238 live (9 verified)",
-      "date": "2026-12-14",
+      "zh": "本周更新 · 教程实测 1 篇 · 优惠巡检 16 条 · 资源复核 1 项",
+      "en": "This week · 1 guide lab tests · 16 deals re-verified · 1 resource collections checked",
+      "date": "2026-12-19",
+      "href": "/now/",
+      "spa": true
+    },
+    {
+      "zh": "优惠库更新 2026-12-19 · 在库 235 条（已核实 8）",
+      "en": "Deals updated 2026-12-19 · 235 live (8 verified)",
+      "date": "2026-12-19",
       "href": "/deals/",
       "spa": true
     },
@@ -34,9 +41,9 @@
       "spa": true
     },
     {
-      "zh": "教程实测 4/30 篇 · 最近 2026-12-07",
-      "en": "Guides lab-tested 4/30 · latest 2026-12-07",
-      "date": "2026-12-07",
+      "zh": "教程实测 5/30 篇 · 最近 2026-12-19",
+      "en": "Guides lab-tested 5/30 · latest 2026-12-19",
+      "date": "2026-12-19",
       "href": "/guides/",
       "spa": true
     },
@@ -50,15 +57,15 @@
   ],
   "picks": [
     {
-      "title": "Get a free domain for your first year",
+      "title": "Squarespace 免费域名首年",
       "sub": "其他 · 付费折扣",
-      "why": "注册年度网站套餐可获一个自定义域名免费一年",
-      "who": "只限：需注册年度网站计费套餐；在注册或转用符合条件的网站套餐后一年内可领取",
-      "cost": "免费 1 年自定义域名 · 期限：截止未注明",
+      "why": "注册 Squarespace 年付网站套餐，可获一个自定义域名免费 1 年",
+      "who": "只限：需注册年付网站套餐；须在注册或切换至符合资格的套餐后 1 年内领取",
+      "cost": "免费1年自定义域名 · 期限：截止未注明",
       "ev": "verified",
-      "evZh": "已核实 2026-12-12",
-      "evEn": "Verified 2026-12-12",
-      "date": "2026-12-12",
+      "evZh": "已核实 2026-12-19",
+      "evEn": "Verified 2026-12-19",
+      "date": "2026-12-19",
       "href": "/deals/?view=featured",
       "spa": true,
       "tagZh": "已核实优惠",
@@ -66,16 +73,16 @@
       "kind": "deal"
     },
     {
-      "title": "把一堆乱 CSV 洗成一张能用的表",
-      "sub": "编码乱码、表头不一致、日期三种格式、还要多表合并——按顺序洗一遍，比在 Excel 里手改快十倍。",
-      "why": "顺序错了会白干。先改日期再修编码，日期格式的判断会因为乱码而失效，改完还得重来一遍。",
-      "who": "图片与文档 · 入门 · 约 35 分钟",
+      "title": "域名解析不对时，按这四步查",
+      "sub": "改了 DNS 不生效？分清是缓存、记录写错还是权威服务器没更新，比反复刷新快得多。",
+      "why": "域名问题会伪装成别的问题。站点打不开、证书签发失败、邮件进垃圾箱、小程序校验不通过，根因都可能在一条 TXT 或 CNAME 上。",
+      "who": "建站与上线 · 入门 · 约 30 分钟",
       "cost": "免费 · 前置 3 项 · 风险低",
       "ev": "tested",
-      "evZh": "实测 2026-12-07",
-      "evEn": "Tested 2026-12-07",
-      "date": "2026-12-07",
-      "href": "/guides/csv-clean-merge/",
+      "evZh": "实测 2026-12-19",
+      "evEn": "Tested 2026-12-19",
+      "date": "2026-12-19",
+      "href": "/guides/dns-troubleshoot/",
       "spa": true,
       "tagZh": "实测教程",
       "tagEn": "Tested guide",
@@ -98,31 +105,31 @@
       "kind": "pick"
     },
     {
-      "title": "让 AI 读你自己的资料（本机检索，不上传）",
-      "sub": "一份 200 页的 PDF 别整本塞进上下文——先切块、建索引，只把命中的几段交给模型。",
-      "why": "整本塞上下文，模型的注意力会摊薄：几百页里找一条约定，它经常答得似是而非。",
-      "who": "AI 与效率 · 中等 · 约 45 分钟",
-      "cost": "免费 · 前置 4 项 · 风险低",
+      "title": "把一堆乱 CSV 洗成一张能用的表",
+      "sub": "编码乱码、表头不一致、日期三种格式、还要多表合并——按顺序洗一遍，比在 Excel 里手改快十倍。",
+      "why": "顺序错了会白干。先改日期再修编码，日期格式的判断会因为乱码而失效，改完还得重来一遍。",
+      "who": "图片与文档 · 入门 · 约 35 分钟",
+      "cost": "免费 · 前置 3 项 · 风险低",
       "ev": "tested",
       "evZh": "实测 2026-12-07",
       "evEn": "Tested 2026-12-07",
       "date": "2026-12-07",
-      "href": "/guides/ai-local-rag/",
+      "href": "/guides/csv-clean-merge/",
       "spa": true,
       "tagZh": "实测教程",
       "tagEn": "Tested guide",
       "kind": "guide"
     },
     {
-      "title": "Squarespace 免费域名首年",
-      "sub": "其他 · 付费折扣",
-      "why": "注册 Squarespace 年付网站套餐，可获一个自定义域名免费 1 年",
-      "who": "只限：需注册年付网站套餐；须在注册或切换至符合资格的套餐后 1 年内领取",
-      "cost": "免费1年自定义域名 · 期限：截止未注明",
+      "title": "Black Friday 2026 for xCloud Lifetime Deal Owners",
+      "sub": "软件订阅 · 付费折扣",
+      "why": "xCloud终身用户在黑五期间购买服务器可享额外10% off及免费附加组件，终身套餐免费升级至xCloud 3.0",
+      "who": "只限：仅限xCloud终身套餐用户（新老用户均可），需新购服务器/附加组件",
+      "cost": "服务器额外9折+免费附加组件 · 期限：截止未注明",
       "ev": "verified",
-      "evZh": "已核实 2026-12-13",
-      "evEn": "Verified 2026-12-13",
-      "date": "2026-12-13",
+      "evZh": "已核实 2026-12-19",
+      "evEn": "Verified 2026-12-19",
+      "date": "2026-12-19",
       "href": "/deals/?view=featured",
       "spa": true,
       "tagZh": "已核实优惠",
@@ -171,7 +178,7 @@
       "desc": "从零把一个网站发布出去：建站、绑域名、加速、自动部署",
       "descEn": "From a GitHub account to a live site: Pages, domain, HTTPS, Cloudflare, PWA and auto-deploy",
       "count": 9,
-      "tested": 1,
+      "tested": 2,
       "href": "/guides/#gcat-site",
       "spa": false,
       "goZh": "看建站教程分类 →",
@@ -219,7 +226,15 @@
       "conditions": "需通过 GitHub Student Developer Pack 验证学生身份",
       "period": "截止未注明",
       "value": "免费6个月 Pro 功能",
-      "verifiedAt": "2026-12-12"
+      "verifiedAt": "2026-12-19"
+    },
+    {
+      "id": "101",
+      "title": "Freshservice Freddy AI Agent Studio 免费使用",
+      "conditions": "仅限符合条件的 Freshservice Growth、Pro 和 Enterprise 客户",
+      "period": "至 2026-12-31",
+      "value": "免费使用，金额未知",
+      "verifiedAt": "2026-12-19"
     },
     {
       "id": "125",
@@ -230,20 +245,12 @@
       "verifiedAt": "2026-12-01"
     },
     {
-      "id": "101",
-      "title": "Freshservice Freddy AI Agent Studio 免费使用",
-      "conditions": "仅限符合条件的 Freshservice Growth、Pro 和 Enterprise 客户",
-      "period": "至 2026-12-31",
-      "value": "免费使用，金额未知",
-      "verifiedAt": "2026-11-30"
-    },
-    {
-      "id": "239",
-      "title": "OptinFlare 2026 Launch Deal 终身授权",
-      "conditions": "官方未明确说明",
-      "period": "2026-11-25 → 2026-12-18",
-      "value": "$99一次付费，终身使用",
-      "verifiedAt": "2026-12-13"
+      "id": "63",
+      "title": "Get a free domain for your first year",
+      "conditions": "需注册年度网站计费套餐；在注册或转用符合条件的网站套餐后一年内可领取",
+      "period": "截止未注明",
+      "value": "免费 1 年自定义域名",
+      "verifiedAt": "2026-12-19"
     }
   ],
   "resources": [
@@ -423,6 +430,6 @@
       }
     ]
   },
-  "dealsUpdated": "2026-12-14",
+  "dealsUpdated": "2026-12-19",
   "matrixUpdated": "2026-11-28"
 }

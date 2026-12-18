@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "today": "2026-12-19",
+  "quota": {
+    "guides": 1,
+    "deals": 1,
+    "resources": 1
+  },
+  "week": {
+    "index": 0,
+    "start": "2026-12-13",
+    "end": "2026-12-19",
+    "label": "2026-12-13 ~ 2026-12-19",
+    "guides": 1,
+    "deals": 16,
+    "dealSessions": 3,
+    "resources": 1,
+    "resourceItems": 10,
+    "changelog": 8,
+    "done": {
+      "guides": true,
+      "deals": true,
+      "resources": true
+    },
+    "complete": true
+  },
+  "weeks": [
+    {
+      "index": 0,
+      "start": "2026-12-13",
+      "end": "2026-12-19",
+      "label": "2026-12-13 ~ 2026-12-19",
+      "guides": 1,
+      "deals": 16,
+      "dealSessions": 3,
+      "resources": 1,
+      "resourceItems": 10,
+      "changelog": 8,
+      "done": {
+        "guides": true,
+        "deals": true,
+        "resources": true
+      },
+      "complete": true
+    },
+    {
+      "index": 1,
+      "start": "2026-12-06",
+      "end": "2026-12-12",
+      "label": "2026-12-06 ~ 2026-12-12",
+      "guides": 3,
+      "deals": 3,
+      "dealSessions": 3,
+      "resources": 0,
+      "resourceItems": 0,
+      "changelog": 2,
+      "done": {
+        "guides": true,
+        "deals": true,
+        "resources": false
+      },
+      "complete": false
+    },
+    {
+      "index": 2,
+      "start": "2026-11-29",
+      "end": "2026-12-05",
+      "label": "2026-11-29 ~ 2026-12-05",
+      "guides": 0,
+      "deals": 4,
+      "dealSessions": 3,
+      "resources": 0,
+      "resourceItems": 0,
+      "changelog": 1,
+      "done": {
+        "guides": false,
+        "deals": true,
+        "resources": false
+      },
+      "complete": false
+    },
+    {
+      "index": 3,
+      "start": "2026-11-22",
+      "end": "2026-11-28",
+      "label": "2026-11-22 ~ 2026-11-28",
+      "guides": 0,
+      "deals": 5,
+      "dealSessions": 4,
+      "resources": 0,
+      "resourceItems": 0,
+      "changelog": 12,
+      "done": {
+        "guides": false,
+        "deals": true,
+        "resources": false
+      },
+      "complete": false
+    }
+  ],
+  "lastActivity": "2026-12-19",
+  "liveDeals": 235,
+  "verified": 35,
+  "streams": {
+    "guides": [
+      {
+        "slug": "dns-troubleshoot",
+        "title": "域名解析不对时，按这四步查",
+        "category": "建站与上线",
+        "date": "2026-12-19",
+        "claim": "第二步「A / CNAME / TXT 各有各的用途」与第三步「按权威 → 公共 → 本机的顺序问」",
+        "href": "/guides/dns-troubleshoot/"
+      },
+      {
+        "slug": "ai-cost-control",
+        "title": "把 API 账单砍一半，不改代码的那种",
+        "category": "AI 与效率",
+        "date": "2026-12-07",
+        "claim": "第 4 步「8 万 token 的输入，其中 7 万是重复的」",
+        "href": "/guides/ai-cost-control/"
+      },
+      {
+        "slug": "ai-local-rag",
+        "title": "让 AI 读你自己的资料（本机检索，不上传）",
+        "category": "AI 与效率",
+        "date": "2026-12-07",
+        "claim": "第 2 步「一块 300–800 字」与第 3 步「关键词检索命中率就已经很高」",
+        "href": "/guides/ai-local-rag/"
+      },
+      {
+        "slug": "csv-clean-merge",
+        "title": "把一堆乱 CSV 洗成一张能用的表",
+        "category": "图片与文档",
+        "date": "2026-12-07",
+        "claim": "第 4 步「不要用字符串 split(',')——那就是错位的来源」",
+        "href": "/guides/csv-clean-merge/"
+      },
+      {
+        "slug": "pwa-install",
+        "title": "把网站变成手机 App（PWA 篇）",
+        "category": "建站与上线",
+        "date": "2026-11-06",
+        "claim": "第 5 步「断网后首页与工具页都照常打开」",
+        "href": "/guides/pwa-install/"
+      }
+    ],
+    "deals": [
+      {
+        "id": "63",
+        "title": "Get a free domain for your first year",
+        "date": "2026-12-19",
+        "risk": false,
+        "category": "其他",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "66",
+        "title": "GitKraken Student Pack",
+        "date": "2026-12-19",
+        "risk": false,
+        "category": "软件订阅",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "72",
+        "title": "Squarespace 免费域名首年",
+        "date": "2026-12-19",
+        "risk": false,
+        "category": "其他",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "73",
+        "title": "Black Friday 2026 for xCloud Lifetime Deal Owners",
+        "date": "2026-12-19",
+        "risk": false,
+        "category": "软件订阅",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "101",
+        "title": "Freshservice Freddy AI Agent Studio 免费使用",
+        "date": "2026-12-19",
+        "risk": false,
+        "category": "AI / 模型额度",
+        "endAt": "2026-12-31",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "188",
+        "title": "WASDEV 终身许可限时优惠",
+        "date": "2026-12-19",
+        "risk": false,
+        "category": "软件订阅",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "52",
+        "title": "Binance Alpha 第二轮空投：280 ZEST 代币",
+        "date": "2026-12-14",
+        "risk": true,
+        "category": "加密 / 空投",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "59",
+        "title": "Community BT开户奖励：$300现金或礼品",
+        "date": "2026-12-14",
+        "risk": true,
+        "category": "银行开户",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      }
+    ],
+    "resources": [
+      {
+        "slug": "icons",
+        "title": "免费图标库",
+        "total": 10,
+        "checked": 10,
+        "date": "2026-12-19",
+        "href": "/resources/icons/"
+      }
+    ],
+    "changelog": [
+      {
+        "version": "v3.56",
+        "date": "2026-12-19",
+        "items": [
+          "新增 /now/ 本周更新页：每周 1 篇教程实测 / 1 次优惠核实巡检 / 1 个资源合集链接复核写进 scripts/lib/now-core.mjs 的统一口径，页面给出本周三件事、最近四周节奏与最近动作；数字全部由 guides / deals / resources / changelog 的日期字段推导，落盘 assets/data/now.json（不进启动数据、不进首屏 CORE，进完整离线包），静态页与 SPA 共用 assets/lib/now.js 的 nowBody()。页脚与首页更新流都加了入口。",
+          "首页「最近更新」第一条新增「本周更新」（链接 /now/），日期与三项计数从数据推；RSS 改为按日期倒序（更新日志 → 已核实优惠 → 实测教程 → 每周精选），首条是当天最新的更新记录，不再把 12 个没有真实日期的工具条目塞进订阅。",
+          "这一周按节奏真做了三件事：dns-troubleshoot 教程补手工实测（node:dns 查 example.com 的 NS/A、www.github.com 的 CNAME、google.com 的 TXT、cloudflare.com 的 NS，结论写进 testedBy）并换掉两条失效链接；优惠库巡检 6 条非高风险已核实条目（GitKraken / Freshservice / Squarespace 两条 / WASDEV / xCloud），来源页重新探活并核对条件后更新 lastVerifiedAt；icons 合集 10 条资源链接逐条探活并写入 checkedAt；数据表格场景里已到期的优惠 239 换成仍有效的 66（GitKraken，已核实）。",
+          "content:debt 增加「每周节奏」（最近四周三件事与更新记录、连续两周有无新增）与「超龄未核实条目」（教程 lastChecked、已核实优惠 lastVerifiedAt、资源 checkedAt、矩阵 checkedAt 超期的清单）；docs/CONTENT-DEBT.md 按 2026-12-19 口径重新生成。",
+          "verify 新增「周更页与内容节奏（v3.56）」断言（now.json 重算逐字比对、静态页可读、SPA 路由 / 标题 / 样式 / 注册表 / sitemap / 离线包 / 首页入口、RSS 按日期倒序且首条为最新更新、连续两周更新记录有新增、本周三件事达标）；SPA 渲染测试与真浏览器套件各加 /now/ 用例。"
+        ]
+      },
+      {
+        "version": "v3.55",
+        "date": "2026-12-18",
+        "items": [
+          "新增六个场景 Hub：/scenes/image-pdf/（做图与 PDF）、/scenes/site-build/（建站上线）、/scenes/writing-office/（写作办公）、/scenes/data-table/（数据表格）、/scenes/local-ai/（本地 AI）、/scenes/save-money/（省钱）。每页四栏——工具 / 资源 / 教程 / 优惠——全部引用站内已有条目，不新造数据：归属写在 content/scenes.json，构建期 scripts/lib/scene-data.mjs 解析成 assets/data/scenes.json（不进启动数据、进离线包）；四栏为空、引用不存在的 id、优惠已过期或 slug 顺序不对都会让构建失败。",
+          "首页 Hero 场景快捷入口从 4 条改成 6 条，各落一个 Hub（做图与 PDF / 建站上线 / 写作办公 / 数据表格 / 本地 AI / 省钱）；静态页与 SPA 共用 assets/lib/scenes.js 的 sceneBody()，样式拆 assets/style.scenes.css 按需加载，SPA 路由 /scenes/<slug>/ → openPage(\"scene-<slug>\")，数据按需取 scenes.json。",
+          "本地 AI 场景收编 /ai/：页内子页条给出 AI 中心 / 这件事该在哪跑 / AI 要花多少钱 / AI 能力矩阵 / AI 教程 五个入口，原有页面与路由不动；优惠栏照原样标「已核实 · 日期」或「待核实」，待核实的不写成已核实。",
+          "verify 新增「场景 Hub（v3.55）」断言（数据重算逐字比对、四栏非空、每条链接磁盘有产物、首页 6 入口、不进首屏 / 不在 CORE、进 FULL 离线包）；SPA 渲染测试与真浏览器套件各加场景 Hub 用例。"
+        ]
+      },
+      {
+        "version": "v3.54",
+        "date": "2026-12-17",
+        "items": [
+          "顶栏搜索与首页大框合成同一个站内搜索：一个面板按「工具 / 资源 / 教程 / 优惠 / 专题」五组给结果，首页只留 hero 一个可见搜索输入；旧命令面板 #palette 与首页「也许你要」独立条撤掉，/、Ctrl+K、Esc 改为统一面板的打开、切换与关闭。",
+          "检索索引 assets/data/search-index.json 由构建期 scripts/lib/search-index.mjs 从 144 工具 / 72 资源 / 30 教程 / 238 优惠 / 10 专题推出，verify 用同一函数重算逐字比对；索引不进首屏启动数据（不聚焦、不输入就不下载），但进离线包 CORE 并按网络优先档取新；纯检索核心 assets/lib/search-core.js 浏览器与 verify 共用，权重沿用工具箱页（名称前缀 100 / 包含 60 / 标签 40 / 别名 30 / 描述 10，多词 AND），拼音别名照旧（fdjsq → 房贷计算器）。",
+          "结果直接标「本机 / 在线」「已核实 · 日期 / 待核实」「实测 · 日期」「合集 / 条目」；点结果分别落到工具页、合集页、教程页、优惠筛选态（/deals/?view=all&q=…&ver=verified，回填筛选框）、专题页。首页大框下方、空态面板、面板脚注共用 content/search-hot.json 的 5 个人工热搜词（图片压缩 / PDF / 简历 / 图标 / 免费），verify 逐词验有结果，不装统计。",
+          "工具页加页内筛选框 #tools-q（顶栏仍是统一搜索）；在 /tools/ 上从顶栏回车会把词交给页内筛选框就地筛，/?q= 仍照旧转 /tools/?q= 并回填；无结果时给「在工具页筛选」出口；像句子的输入仍出「也许你要 / 建议走这条流程」意图条并排第一行。",
+          "样式拆出 assets/style.search.css 随面板按需加载；首屏实测 84.3 KB / 9 请求（文档 13.6 / 样式 11.4 / 脚本 16.6 / 启动数据 42.7），低于 98,304 B 上限；verify 新增「统一站内搜索（v3.54）」断言（索引重算、五类探针、标记、热搜词、sw 清单与动态档、首屏无旧面板），spa-render 129 项与 browser 浏览器套件真点五类落地。"
+        ]
+      }
+    ]
+  }
+}

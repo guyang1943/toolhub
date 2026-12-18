@@ -54,6 +54,9 @@ import { loadSearchIndex } from './lib/search-index.mjs';
 // v3.55：场景 Hub。四栏只引用既有条目；正文与 SPA 共用 assets/lib/scenes.js 的 sceneBody()。
 import { sceneBody } from '../assets/lib/scenes.js';
 import { loadScenes } from './lib/scene-data.mjs';
+// v3.56：/now/ 周更页。节奏由 guides / deals / resources / changelog 的日期字段推导，正文与 SPA 共用 nowBody()。
+import { nowBody } from '../assets/lib/now.js';
+import { loadNowData } from './lib/now-data.mjs';
 
 // 模块级 HTML 转义。注意本文件内部还有几处**函数内局部**的 `esc`（如目录页那个），
 // 它们在各自作用域里有效，模块级代码里直接用会 ReferenceError——v3.21 就踩了这一次。
@@ -320,6 +323,10 @@ const DEAL_COST_LABEL = Object.fromEntries(DEAL_COSTS.map((c) => [c.id, c.label]
 // （四栏不许空、引用的 id 必须存在、六个 slug 顺序固定）。数据落盘 assets/data/scenes.json 供 SPA 按需取。
 const SCENES_DATA = loadScenes(root, { today: TODAY });
 writeFileSync(join(root, 'assets', 'data', 'scenes.json'), JSON.stringify(SCENES_DATA, null, 2) + '\n', 'utf8');
+// v3.56：/now/ 周更页的数据。唯一来源是 scripts/lib/now-core.mjs 的周节奏计算；
+// 落盘 assets/data/now.json（gen-sw 扫 assets/data 自动收进完整离线包，不进首屏 CORE）。
+const NOW_DATA = loadNowData(root, { today: TODAY });
+writeFileSync(join(root, 'assets', 'data', 'now.json'), JSON.stringify(NOW_DATA, null, 2) + '\n', 'utf8');
 const changelog = JSON.parse(readFileSync(join(root, 'changelog.json'), 'utf8'));
 // 目录工具正文（人工撰写，每篇 ≥400 字）：与目录数据分离，改文案不用碰代码
 const dirCopyPath = join(root, 'content', 'directory-copy.json');
@@ -845,6 +852,18 @@ const staticPages = [
     content: dealsBody(DEALS, DEALS_NOW),
   },
   {
+    // v3.56：/now/ 周更页。不是新栏目内容，是把「每周 1 篇教程实测 / 1 次优惠核实巡检 /
+    // 1 个资源合集链接复核」的节奏摊开给读者看——页面数字全部来自 now-core 的统一口径。
+    path: 'now',
+    title: '本周更新 · 每周 1 篇教程实测 / 1 次优惠核实巡检 / 1 个资源复核 · ToolHub',
+    desc: '这个站的固定更新节奏：每周实测 1 篇教程、巡检 1 次已核实优惠、复核 1 个资源合集的链接。这一页摊开本周做了什么、还差什么，以及最近四周的节奏与最近动作。',
+    h1: '本周更新',
+    extraCss: '/assets/style.now.css',
+    pri: '0.6',
+    freq: 'weekly',
+    content: nowBody(NOW_DATA),
+  },
+  {
     path: 'about',
     title: '关于 ToolHub · 开源工具平台',
     desc: 'ToolHub 把 GitHub 上优质开源工具变成打开即用的在线工具，本地执行保护隐私，无需安装注册。',
@@ -879,7 +898,7 @@ const staticPages = [
       '<h2>「用过 N 个」是怎么算的</h2><p>不另存一份「成就」——那样就多了一份你不知道的数据。这个数字当场从运行记录里数：<b>只有成功跑完一次才算用过</b>，打开页面看一眼就退出不算。所以它会自己变小：清掉本机统计，进度就归零；工具下架了，分母也跟着变。分母只算在这个站里执行的工具，目录里的外链是别人的站点，跑没跑完我们无从得知，不该混进来。每天换三个「还没试过」的，是怕你只反复用顺手的那几个；这不影响任何排序，站里也没有广告位。</p>' +
       '<h2>自定义集合</h2><p>把「发一篇文章要用的那几个工具」存成一组，下次不必翻目录。集合只记录工具 id，不保存任何工具的输入输出，也不把几个工具串成流程——那是下一版的事，这一版先解决「找得到」。</p>' +
       '<h2>不存在的部分</h2><p>没有账号，没有登录，没有云端备份。所以也没有「找回」——清掉就是清掉。这一页把这句话摆在按钮旁边，而不是藏在隐私政策第三段。</p>' +
-      '<h2>关注更新</h2><p>这个站又加了什么？<a href="/feed.xml">RSS 订阅</a> 里是新加的工具与<a href="/picks/">每周精选</a>的期号，有更新就会动——没有邮件，也不用留地址。</p>',
+      '<h2>关注更新</h2><p>这个站又加了什么？<a href="/now/">本周更新</a> 摊开每周做的三件事，<a href="/feed.xml">RSS 订阅</a> 按日期倒序推送新内容，<a href="/picks/">每周精选</a> 攒够五条才发——没有邮件，也不用留地址。</p>',
   },
   {
     path: 'workflows',
@@ -1027,7 +1046,7 @@ for (const p of staticPages) {
     mkdirSync(cdir, { recursive: true });
     const curl = `${BASE}/resources/${c.slug}/`;
     const items = c.items
-      .map((it) => `<h3>${it.name}</h3><p>${it.note}</p><p>授权：${it.license} · 来源：${it.source} · <a href="${it.url}" target="_blank" rel="noopener">访问 ↗</a></p>`)
+      .map((it) => `<h3>${it.name}</h3><p>${it.note}</p><p>授权：${it.license} · 来源：${it.source} · <a href="${it.url}" target="_blank" rel="noopener">访问 ↗</a>${it.checkedAt ? ` · 链接复核 ${it.checkedAt}` : ''}</p>`)
       .join('');
     let chtml = fillMeta(tpl, {
       title: `${c.title} · 资源库 · ToolHub`,
@@ -1652,7 +1671,7 @@ for (const p of staticPages) {
     // 更新日志正文是数据，不是模板：条目里一直有 `/tools/<id>/`、`<main>`、`<script>` 这类
     // 技术写法，过去直接拼进 HTML，浏览器会把它们当标签解析——`<id>` 被吞掉、`<script>`
     // 真的注入一段脚本。v3.20 必须转义，否则一条讲修 bug 的记录会把 bug 演一遍。
-    .map((e) => `<h2>${e.version}</h2><p>${e.date}</p><ul>${e.items.map((x) => `<li>${escapeXml(x)}</li>`).join('')}</ul>`)
+    .map((e) => `<h2 id="${e.version}">${e.version}</h2><p>${e.date}</p><ul>${e.items.map((x) => `<li>${escapeXml(x)}</li>`).join('')}</ul>`)
     .join('');
   let html = fillMeta(tpl, {
     title: '更新日志 · ToolHub',
@@ -1690,21 +1709,24 @@ for (const p of staticPages) {
   writeFileSync(join(dir, 'tools.json'), JSON.stringify(payload, null, 2), 'utf8');
 }
 
-// 3.9) RSS 订阅（最新工具 + 精选期号）
+// 3.9) RSS 订阅（v3.56：一律带真实日期，按日期倒序——首条是最新的更新记录）
 {
-  const recent = [...tools.slice(-12)].reverse();
-  const toolItems = recent
-    .map(
-      (t) => `    <item>
-      <title>${escapeXml(t.name)}</title>
-      <link>${BASE}/tools/${t.id}/</link>
-      <guid>${BASE}/tools/${t.id}/</guid>
-      <description>${escapeXml(t.desc)}</description>
-      <pubDate>${new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z').toUTCString()}</pubDate>
-    </item>`
-    )
-    .join('\n');
-  // v3.50：精选优惠排在最前。RSS 是「现在值得看一眼」的时间线，而优惠的腐坏最快：
+  // 以前这里是「优惠 → 精选期号 → 最近 12 个工具」三段固定顺序，且工具条目没有真实日期
+  // （12 条全盖构建日）。v3.56 把订阅改成真正的时间线：每类条目取自己的日期字段——
+  // 更新日志 date、已核实优惠 lastVerifiedAt、实测教程 testedBy.at、精选期号 date，
+  // 按日期倒序排；同一天按「更新日志 → 已核实优惠 → 实测教程 → 每周精选」。
+  const rfcDate = (d) => new Date(d + 'T00:00:00Z').toUTCString();
+  const logItems = (changelog.entries || []).slice(0, 5).map((e) => ({
+    sortDate: e.date,
+    rank: 0,
+    xml: `    <item>
+      <title>更新日志 ${escapeXml(e.version)} · ${escapeXml(e.date)}</title>
+      <link>${BASE}/changelog/#${escapeXml(e.version)}</link>
+      <guid>${BASE}/changelog/#${escapeXml(e.version)}</guid>
+      <description>${escapeXml((e.items || [])[0] || '')}</description>
+      <pubDate>${rfcDate(e.date)}</pubDate>
+    </item>`,
+  }));
   // 只放 featuredDeals 里的条目（已核实、已开始、非加密银行、非入金交易），最多 5 条，
   // 按最近核实时间倒序。GUID 带 id + 核实时间——同一条被重新核过，订阅端才会当新内容。
   const dealItems = DEALS_FEATURED.slice()
@@ -1713,36 +1735,56 @@ for (const p of staticPages) {
     .map((x) => {
       const when = x.endAt ? `截止 ${fmtDate(x.endAt)}` : x.startAt ? `${fmtDate(x.startAt)} 起` : '未注截止（长期或未公布）';
       const meta = `${DEAL_CAT_LABEL[x.category] || x.category} · ${DEAL_COST_LABEL[x.costType] || x.costType} · ${when}`;
-      return `    <item>
+      return {
+        sortDate: fmtDate(x.lastVerifiedAt),
+        rank: 1,
+        xml: `    <item>
       <title>已核实优惠 · ${escapeXml(x.title)}</title>
       <link>${BASE}/deals/?view=featured</link>
       <guid isPermaLink="false">${escapeXml(`${BASE}/deals/#d${x.id}-${x.lastVerifiedAt}`)}</guid>
       <description>${escapeXml(`${meta}。条件：${x.conditions}　（${x.sourceName}）`)}</description>
-      <pubDate>${new Date(x.lastVerifiedAt).toUTCString()}</pubDate>
-    </item>`;
-    })
-    .join('\n');
-  // v3.46：精选期号排在最前。工具条目没有真实日期（`since` 字段已删），十二条全盖着同一天，
-  // 读起来像「今天发了十二个」；期号带的是真实发布日期，这才是订阅该有的时间线。
-  const pickItems = ((PICKS.issues || []).slice().sort((a, b) => b.no - a.no))
-    .map(
-      (it) => `    <item>
+      <pubDate>${rfcDate(fmtDate(x.lastVerifiedAt))}</pubDate>
+    </item>`,
+      };
+    });
+  // v3.56：实测教程也进时间线——日期取 testedBy.at（真有那么一天），GUID 带实测日期。
+  const guideItems = GUIDES.filter((g) => g.testedBy && /^\d{4}-\d{2}-\d{2}$/.test(g.testedBy.at || ''))
+    .slice()
+    .sort((a, b) => b.testedBy.at.localeCompare(a.testedBy.at) || a.slug.localeCompare(b.slug))
+    .slice(0, 6)
+    .map((g) => ({
+      sortDate: g.testedBy.at,
+      rank: 2,
+      xml: `    <item>
+      <title>实测教程 · ${escapeXml(g.title)}</title>
+      <link>${BASE}/guides/${g.slug}/</link>
+      <guid>${BASE}/guides/${g.slug}/#tested-${g.testedBy.at}</guid>
+      <description>${escapeXml(`实测 ${g.testedBy.at}：${g.testedBy.claim || ''}`)}</description>
+      <pubDate>${rfcDate(g.testedBy.at)}</pubDate>
+    </item>`,
+    }));
+  // 精选期号的日期是那一期的真实发布日期。
+  const pickItems = (PICKS.issues || []).slice().sort((a, b) => b.no - a.no).map((it) => ({
+    sortDate: it.date,
+    rank: 3,
+    xml: `    <item>
       <title>第 ${it.no} 期 · ${escapeXml(it.theme)}</title>
       <link>${BASE}/picks/#n${it.no}</link>
       <guid>${BASE}/picks/#n${it.no}</guid>
       <description>${escapeXml((it.items || []).map((x) => x.name).join(' / ') + '——' + (it.note || ''))}</description>
-      <pubDate>${new Date(it.date + 'T00:00:00Z').toUTCString()}</pubDate>
-    </item>`
-    )
+      <pubDate>${rfcDate(it.date)}</pubDate>
+    </item>`,
+  }));
+  const items = [...logItems, ...dealItems, ...guideItems, ...pickItems]
+    .sort((a, b) => b.sortDate.localeCompare(a.sortDate) || a.rank - b.rank)
+    .map((x) => x.xml)
     .join('\n');
-  // v3.50：顺序是「最快会变的先给」——优惠 → 精选期号 → 新工具。
-  const items = [dealItems, pickItems, toolItems].filter(Boolean).join('\n');
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>ToolHub · 开源工具，打开即用</title>
     <link>${BASE}/</link>
-    <description>精选开源工具、每周精选与已核实优惠：本地执行保护隐私。</description>
+    <description>更新日志、已核实优惠、实测教程与每周精选：按日期倒序，最新更新在最前。</description>
     <language>zh-CN</language>
     <atom:link href="${BASE}/feed.xml" rel="self" type="application/rss+xml" />
 ${items}
@@ -1762,7 +1804,7 @@ const urls = [
   ...[...tools, ...dirTools].map((t) => ({ loc: `${BASE}/tools/${t.id}/`, pri: '0.8', freq: 'weekly' })),
   // 全部工具页比单个工具更值钱：它是「开源工具大全」这类词的落地页
   { loc: `${BASE}/tools/`, pri: '0.9', freq: 'weekly' },
-  ...staticPages.map((p) => ({ loc: `${BASE}/${p.path}/`, pri: p.pri || '0.4', freq: 'monthly' })),
+  ...staticPages.map((p) => ({ loc: `${BASE}/${p.path}/`, pri: p.pri || '0.4', freq: p.freq || 'monthly' })),
   // 分类页与工具页同级：它们承接「图片压缩工具」这类最值钱的品类词
   { loc: `${BASE}/categories/`, pri: '0.8', freq: 'weekly' },
   ...CATS.map((c) => ({ loc: `${BASE}${CAT_URL(c.name)}`, pri: '0.8', freq: 'weekly' })),

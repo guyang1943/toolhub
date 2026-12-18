@@ -789,6 +789,8 @@ const PAGE_CSS = {
   submit: '/assets/style.submit.css',
   compare: '/assets/style.compare.css',
   workflows: '/assets/style.workflows.css',
+  // v3.56：/now/ 周更页共用一片按需样式
+  now: '/assets/style.now.css',
   // v3.55：六个场景 Hub 共用一片按需样式
   scenes: '/assets/style.scenes.css',
 };
@@ -867,7 +869,7 @@ function route() {
   // v3.55：六个场景 Hub（/scenes/<slug>/），正文与数据都按需加载
   const scene = p.match(/^\/scenes\/([\w-]+)$/);
   if (scene) return openPage('scene-' + scene[1]);
-  const page = p.match(/^\/(about|submit|feedback|privacy|batch|offline|my|workflows|ai|picks|deals)$/);
+  const page = p.match(/^\/(about|submit|feedback|privacy|batch|offline|my|workflows|ai|picks|deals|now)$/);
   if (page) return openPage(page[1]);
   return renderHome();
 }

@@ -20,7 +20,7 @@ export async function openPage(name, deps) {
   if (css) ensureCss(css);
   const fn = PAGES[name];
   setView('page');
-  const titles = { ai: 'AI 中心', 'ai-matrix': 'AI 能力矩阵', 'ai-where': '这件事该在哪跑', 'ai-cost': 'AI 要花多少钱', 'ai-how': 'AI 教程', picks: '每周精选', deals: '优惠库', about: '关于', submit: '投稿', feedback: '意见反馈', privacy: '隐私说明', batch: '批量处理', offline: '离线包与安装', my: '我的数据', workflows: '工作流', 'scene-image-pdf': '做图与 PDF', 'scene-site-build': '建站上线', 'scene-writing-office': '写作办公', 'scene-data-table': '数据表格', 'scene-local-ai': '本地 AI', 'scene-save-money': '省钱' };
+  const titles = { ai: 'AI 中心', 'ai-matrix': 'AI 能力矩阵', 'ai-where': '这件事该在哪跑', 'ai-cost': 'AI 要花多少钱', 'ai-how': 'AI 教程', picks: '每周精选', deals: '优惠库', now: '本周更新', about: '关于', submit: '投稿', feedback: '意见反馈', privacy: '隐私说明', batch: '批量处理', offline: '离线包与安装', my: '我的数据', workflows: '工作流', 'scene-image-pdf': '做图与 PDF', 'scene-site-build': '建站上线', 'scene-writing-office': '写作办公', 'scene-data-table': '数据表格', 'scene-local-ai': '本地 AI', 'scene-save-money': '省钱' };
   document.title = `${titles[name] || '页面'} · ${SITE}`;
   // v3.43：页面函数可以是 async（能力矩阵要先取那份 JSON）。await 一个字符串是合法的，
   // 所以已有页面一行都不用改；抛错也只降级成错误态，不会把整页留在空壳。

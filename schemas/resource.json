@@ -148,6 +148,12 @@
             "hint": "优先复用已有标签：线性 / 开源 / 中文 / 极简 / 需核授权 / 免费商用 / 模板。"
           }
         },
+        "checkedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "链接复核日期（YYYY-MM-DD）。维护者对一个合集的条目链接逐条探活后写入；投稿人不填，所以前端不渲染（x-form 缺席即不出现）。",
+          "x-form": false
+        },
         "recommended": {
           "type": "boolean",
           "description": "首页与合集页的「推荐」标记。这是编辑判断，不由投稿人决定，所以前端不渲染（x-form 缺席即不出现）。",

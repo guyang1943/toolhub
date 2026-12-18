@@ -710,6 +710,28 @@ await waitFor(() => (document.getElementById('page-body').innerHTML || '').inclu
   }
 }
 
+// 9b7. v3.56：/now/ 周更页。数据按需取 /assets/data/now.json；三张配额卡、四周周表与最近动作都要画出来。
+{
+  const NOW = JSON.parse(readFileSync(new URL('../assets/data/now.json', import.meta.url), 'utf8'));
+  await go('/now/');
+  await waitFor(() => (document.getElementById('page-body').innerHTML || '').includes('nw-grid'));
+  const h = document.getElementById('page-body').innerHTML;
+  check('/now/ 页渲染', h.includes('nw-grid') && h.includes('本周更新') && h.includes('nw-weeks'), `#page-body ${h.length} 字符`);
+  check('/now/ 三张配额卡', (h.match(/class="nw-card"/g) || []).length === 3, `${(h.match(/class="nw-card"/g) || []).length} 张`);
+  check('/now/ 周表四行', (h.match(/class="nw-week"/g) || []).length === NOW.weeks.length && NOW.weeks.length === 4, `${(h.match(/class="nw-week"/g) || []).length} 行`);
+  check(
+    '/now/ 三条更新流链接齐全',
+    ['/guides/', '/deals/?view=featured', '/resources/'].every((x) => h.includes('href="' + x + '"')),
+    '缺链接'
+  );
+  check(
+    '/now/ 配额卡按数据渲染',
+    h.includes(`data-metric="guides" data-done="${NOW.week.done.guides ? 1 : 0}"`) &&
+      h.includes(`data-metric="deals" data-done="${NOW.week.done.deals ? 1 : 0}"`),
+    '配额卡没按数据渲染'
+  );
+}
+
 // 9c. 统一搜索：一句中文 → 「也许你要」排在最前 + 预填参数（v3.54 并入 #gsearch 面板）
 await go('/');
 await sleep(200);

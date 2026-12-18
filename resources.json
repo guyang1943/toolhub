@@ -44,7 +44,8 @@
             "线性",
             "开源"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-19"
         },
         {
           "name": "Icones",
@@ -55,7 +56,8 @@
             "聚合",
             "搜索"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-19"
         },
         {
           "name": "Simple Icons",
@@ -66,7 +68,8 @@
             "品牌",
             "logo"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-19"
         },
         {
           "name": "Tabler Icons",
@@ -76,7 +79,8 @@
           "tags": [
             "线性",
             "成套"
-          ]
+          ],
+          "checkedAt": "2026-12-19"
         },
         {
           "name": "Iconify",
@@ -86,7 +90,8 @@
           "tags": [
             "聚合",
             "api"
-          ]
+          ],
+          "checkedAt": "2026-12-19"
         },
         {
           "name": "Remix Icon",
@@ -96,7 +101,8 @@
           "tags": [
             "线性",
             "中文"
-          ]
+          ],
+          "checkedAt": "2026-12-19"
         },
         {
           "name": "Heroicons",
@@ -105,7 +111,8 @@
           "license": "MIT",
           "tags": [
             "tailwind"
-          ]
+          ],
+          "checkedAt": "2026-12-19"
         },
         {
           "name": "Phosphor Icons",
@@ -114,7 +121,8 @@
           "license": "MIT",
           "tags": [
             "多字重"
-          ]
+          ],
+          "checkedAt": "2026-12-19"
         },
         {
           "name": "Feather",
@@ -124,7 +132,8 @@
           "tags": [
             "极简",
             "停更"
-          ]
+          ],
+          "checkedAt": "2026-12-19"
         },
         {
           "name": "Iconfont（阿里巴巴）",
@@ -134,7 +143,8 @@
           "tags": [
             "中文",
             "需核授权"
-          ]
+          ],
+          "checkedAt": "2026-12-19"
         }
       ]
     },

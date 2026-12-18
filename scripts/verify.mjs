@@ -2162,16 +2162,15 @@ checkAsync('每周精选（v3.46）', async () => {
   const myPage = readFileSync(join(root, 'my', 'index.html'), 'utf8');
   assert(myPage.includes('href="/picks/"'), '/my/ 的关注更新没提到精选');
 
-  // 6) RSS：期号要排在最前，日期是那一期的真日期（不是构建日）
+  // 6) RSS（v3.56 起按日期倒序）：期号带的是那一期的真实发布日期，不再恒定排第一条。
   const feed = readFileSync(join(root, 'feed.xml'), 'utf8');
   const newest = picks.issues.slice().sort((a, b) => b.no - a.no)[0];
   const pickXml = `<title>第 ${newest.no} 期 · ${newest.theme}</title>`;
   assert(feed.includes(pickXml), 'feed.xml 没有最新一期');
-  assert(feed.indexOf(pickXml) < feed.indexOf('<item>', feed.indexOf(pickXml) + 1), '最新一期不是 feed 的第一条');
   const pub = new Date(newest.date + 'T00:00:00Z').toUTCString();
   assert(feed.includes(pub), `feed 里的期号日期不是 ${newest.date}（找不到 ${pub}）`);
 
-  return `${picks.issues.length} 期 / ${items.length} 条 · 授权枚举 ${mod.PICKS_LICENSE.length} 种 · feed 首条是第 ${newest.no} 期`;
+  return `${picks.issues.length} 期 / ${items.length} 条 · 授权枚举 ${mod.PICKS_LICENSE.length} 种 · feed 带第 ${newest.no} 期（真实日期 ${newest.date}）`;
 });
 
 checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
@@ -2469,9 +2468,10 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   const dealItems = feedItems.filter((x) => x.includes('/deals/?view=featured'));
   assert(dealItems.length > 0 && dealItems.length <= 5, `feed 里精选优惠 ${dealItems.length} 条，应为 1–5 条`);
   const unesc = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
-  const lastDealAt = feedItems.reduce((n, x, i) => (x.includes('/deals/?view=featured') ? i : n), -1);
+  // v3.56：feed 改为按日期倒序，不再要求优惠排在精选期号之前；时间线顺序由
+  // 「周更页与内容节奏（v3.56）」统一断言（非递增 + 首条为最新更新记录）。
   const firstPickAt = feedItems.findIndex((x) => /第 \d+ 期/.test(x));
-  assert(firstPickAt === -1 || firstPickAt > lastDealAt, 'feed 顺序不对——精选优惠要排在每周精选之前');
+  assert(firstPickAt !== -1, 'feed 里没有每周精选期号');
   for (const it of dealItems) {
     const guid = unesc((it.match(/<guid[^>]*>([^<]+)<\/guid>/) || [])[1] || '');
     const m = guid.match(/#d(\d+)-(.+)$/);
@@ -2555,7 +2555,7 @@ check('四方向入口与导航（v3.53）', () => {
   );
   const foot = (home.match(/<footer>[\s\S]*<\/footer>/) || [''])[0];
   assert(foot.includes('href="/feed.xml"'), '页脚没有 RSS 入口');
-  for (const href of ['/workflows/', '/topics/', '/evaluations/', '/submit/', '/resources/', '/deals/', '/picks/']) {
+  for (const href of ['/workflows/', '/topics/', '/evaluations/', '/submit/', '/resources/', '/deals/', '/picks/', '/now/']) {
     assert(foot.includes(`href="${href}"`), `页脚缺 ${href} 入口`);
     assert(existsSync(join(root, href.slice(1), 'index.html')), `页脚入口 ${href} 没有产物`);
   }
@@ -2843,17 +2843,6 @@ checkAsync('拼音包与数据源同步（TP7）', async () => {
   assert(got === want, 'pinyin.min.js 与 dist 数据源不一致，请跑 node scripts/build-pinyin-bundle.mjs');
   return `${(Buffer.byteLength(want) / 1024).toFixed(1)} KB，与数据源逐字一致`;
 });
-
-// ---------- 异步检查 ----------
-for (const p of pending) {
-  try {
-    const detail = await p.fn();
-    results.push({ ok: true, name: p.name, detail });
-  } catch (e) {
-    failed++;
-    results.push({ ok: false, name: p.name, detail: e.message });
-  }
-}
 
 // ---------- v3.22.2：做了的页面必须有入口 ----------
 // 这一条是用户直接反馈换来的：「这两版主页上看不出来」。查下去发现 v3.22 做的 /my/
@@ -3169,6 +3158,125 @@ check('场景 Hub（v3.55）', () => {
   }
   return `6 个场景 · 共 ${nTools} 条工具 / ${nRes} 条资源 / ${nGuides} 篇教程 / ${nDeals} 条优惠引用，链接全部有产物 · 首页 6 入口 · 不进首屏`;
 });
+
+// ---------- v3.56：内容节奏与 /now/ 周更页 ----------
+// 这一版把「每周 1 篇教程实测 / 1 次优惠核实巡检 / 1 个资源合集链接复核」写进统一口径，并新增 /now/。
+// 最容易悄悄退化的是：数据没重建、页面没入口、RSS 不再按日期倒序、周表有数但没达标、报告与数据脱节。
+checkAsync('周更页与内容节奏（v3.56）', async () => {
+  const today = todayISO();
+  const { loadNowData } = await import(pathToFileURL(join(root, 'scripts', 'lib', 'now-data.mjs')).href);
+  const { nowBody } = await import(pathToFileURL(join(root, 'assets', 'lib', 'now.js')).href);
+  const NOW = loadNowData(root, { today });
+  const disk = readFileSync(join(root, 'assets', 'data', 'now.json'), 'utf8').replace(/\r\n/g, '\n');
+  assert(disk === JSON.stringify(NOW, null, 2) + '\n', 'assets/data/now.json 与当前数据重算结果不一致——改数据后没重建');
+
+  // 1) 数据：最近 4 周；本周三件事达标；连续两周更新记录都有新增（v3.56 验收）
+  assert(NOW.weeks.length === 4, `周表只有 ${NOW.weeks.length} 周，应为 4`);
+  assert(NOW.quota.guides === 1 && NOW.quota.deals === 1 && NOW.quota.resources === 1, '每周配额口径被改了（应为 1 / 1 / 1）');
+  assert(
+    NOW.week.complete,
+    `本周（${NOW.week.label}）三件事没齐：教程实测 ${NOW.week.guides} / 优惠巡检 ${NOW.week.dealSessions} 次 / 资源复核 ${NOW.week.resources} 个`
+  );
+  assert(
+    NOW.weeks[0].changelog > 0 && NOW.weeks[1].changelog > 0,
+    `连续两周更新记录没有都新增（本周 ${NOW.weeks[0].changelog} 条 · 上周 ${NOW.weeks[1].changelog} 条）`
+  );
+  assert(
+    NOW.week.guides >= 1 && NOW.week.dealSessions >= 1 && NOW.week.resourceItems >= 1,
+    '本周三项动作数据不完整（教程 / 优惠 / 资源）'
+  );
+
+  // 2) 静态页：/now/ 有产物、关键块在静态 HTML 里（无 JS 可读）
+  const pagePath = join(root, 'now', 'index.html');
+  assert(existsSync(pagePath), '/now/ 没有产物——注册表加了页面，但 build-pages 没生成');
+  const html = readFileSync(pagePath, 'utf8');
+  const body = nowBody(NOW);
+  for (const cls of ['nw-grid', 'nw-card', 'nw-weeks', 'nw-week', 'nw-list', 'nw-log']) {
+    assert(body.includes(`class="${cls}"`), `nowBody() 缺 ${cls}`);
+    assert(html.includes(`class="${cls}"`), `/now/ 静态页缺 ${cls}（无 JS 时不可读）`);
+  }
+  assert((html.match(/class="nw-card"/g) || []).length === 3, '/now/ 应有 3 张本周配额卡');
+  assert((html.match(/class="nw-week"/g) || []).length === 4, '/now/ 应有 4 行周表');
+  assert(
+    html.includes('data-metric="guides"') && html.includes('data-metric="deals"') && html.includes('data-metric="resources"'),
+    '/now/ 三张配额卡缺 data-metric'
+  );
+  assert(html.includes('href="/feed.xml"') && html.includes('href="/changelog/"'), '/now/ 缺 RSS 或更新日志入口');
+
+  // 3) 接线：路由 / 标题 / 样式 / 页面函数 / 注册表 / sitemap
+  const app = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+  const pageList = (app.match(/const page = p\.match\(\/\^\\\/\(([^)]+)\)\$\/\)/) || [])[1] || '';
+  assert(pageList.split('|').includes('now'), `app.js 的路由没接 /now（当前分支：${pageList || '无'}）`);
+  assert(app.includes("now: '/assets/style.now.css'"), 'app.js 的 PAGE_CSS 没有 now——直达时没样式');
+  assert(readFileSync(join(root, 'assets', 'lib', 'pages.js'), 'utf8').includes('now: () => nowPage()'), 'pages.js 没有 now 页面函数');
+  const nowSrc = readFileSync(join(root, 'assets', 'lib', 'now.js'), 'utf8');
+  assert(nowSrc.includes("fetch('/assets/data/now.json')"), 'now.js 没有按需取 /assets/data/now.json');
+  assert(readFileSync(join(root, 'assets', 'open-page.js'), 'utf8').includes("now: '本周更新'"), 'open-page.js 的标题表没有 now');
+  assert(readFileSync(join(root, 'scripts', 'lib', 'pages-registry.mjs'), 'utf8').includes("path: '/now/'"), '页面注册表没登记 /now/');
+  assert(readFileSync(join(root, 'sitemap.xml'), 'utf8').includes('/now/'), 'sitemap 里没有 /now/');
+
+  // 4) 入口：首页更新流第一条是 /now/，页脚与 /my/ 也有入口
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  const hu = home.match(/<!--hs:home-updates-->([\s\S]*?)<!--\/hs:home-updates-->/);
+  assert(hu && hu[1].includes('href="/now/"'), '首页更新流没有指向 /now/ 的入口');
+  assert(hu[1].includes('本周更新'), '首页更新流缺「本周更新」这一条');
+  assert(home.includes('href="/now/"'), '页脚没有 /now/ 入口');
+  assert(readFileSync(join(root, 'my', 'index.html'), 'utf8').includes('href="/now/"'), '/my/ 的关注更新没提到 /now/');
+
+  // 5) 离线包：进 FULL，不进首屏 CORE；now.json 不在启动数据里
+  const perf = read('perf-budget.json');
+  assert(!perf.bootData.some((f) => /now\.json/.test(f)), 'now.json 被塞进了首屏启动数据');
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  const coreList = JSON.parse(sw.match(/const CORE = (\[[\s\S]*?\]);/)[1]);
+  const fullList = JSON.parse(sw.match(/const FULL = (\[[\s\S]*?\]);/)[1]);
+  for (const f of ['/now/', '/assets/data/now.json', '/assets/lib/now.js', '/assets/style.now.css']) {
+    assert(existsSync(join(root, f)), `缺产物 ${f}`);
+    assert(fullList.includes(f), `离线 FULL 缺 ${f}`);
+    assert(!coreList.includes(f), `${f} 被塞进了首屏 CORE`);
+  }
+
+  // 6) RSS：按日期倒序（首条是最新更新记录），PubDate 一律是 +08 日历日对应的 UTC 零点
+  const feed = readFileSync(join(root, 'feed.xml'), 'utf8');
+  const unesc = (s) =>
+    String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+  const items = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => {
+    const b = m[1];
+    const title = unesc((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '');
+    const pub = (b.match(/<pubDate>([^<]+)<\/pubDate>/) || [])[1] || '';
+    return { title, ts: Date.parse(pub), pub };
+  });
+  assert(items.length >= 4, `feed 只有 ${items.length} 条`);
+  for (const it of items) assert(/^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} 00:00:00 GMT$/.test(it.pub), `feed 条目日期不是日粒度 UTC 零点：${it.title} → ${it.pub}`);
+  for (let i = 1; i < items.length; i++) {
+    assert(items[i - 1].ts >= items[i].ts, `feed 没按日期倒序：第 ${i} 条「${items[i - 1].title}」早于第 ${i + 1} 条「${items[i].title}」`);
+  }
+  const latestLog = read('changelog.json').entries[0];
+  assert(items[0].title === `更新日志 ${latestLog.version} · ${latestLog.date}`, `feed 首条不是最新更新记录，而是「${items[0].title}」`);
+  assert(feed.includes(`/changelog/#${latestLog.version}`), 'feed 首条没有指向更新日志锚点');
+  assert(readFileSync(join(root, 'changelog', 'index.html'), 'utf8').includes(`id="${latestLog.version}"`), '/changelog/ 缺最新版本锚点');
+  assert(items.some((x) => x.title.startsWith('已核实优惠 · ')), 'feed 里没有已核实优惠条目');
+  assert(items.some((x) => x.title.startsWith('实测教程 · ')), 'feed 里没有实测教程条目');
+  assert(!/\/tools\/[\w-]+\/<\/link>/.test(feed), 'feed 里又混进了没有真实日期的工具条目');
+
+  // 7) content:debt 写进了节奏与超龄口径，且与 now-core 重算一致
+  const debt = readFileSync(join(root, 'docs', 'CONTENT-DEBT.md'), 'utf8');
+  assert(debt.includes('## 6. 每周节奏') && debt.includes('## 7. 超龄未核实条目'), 'docs/CONTENT-DEBT.md 缺每周节奏或超龄未核实清单');
+  assert(debt.includes(`本周（${NOW.week.label}）`), '债务清单里的本周区间与 now-core 重算不一致');
+  return `本周 ${NOW.week.label}：教程 ${NOW.week.guides} / 优惠 ${NOW.week.dealSessions} 次 / 资源 ${NOW.week.resources} 个 · feed 首条 ${latestLog.version} · /now/ 进 FULL 不进 CORE`;
+});
+
+// ---------- 异步检查 ----------
+// 必须在所有 checkAsync() 注册完之后再跑：v3.56 把新异步检查加在了文件末尾，
+// 之前这个循环夹在中间，后面的异步检查会被静默跳过（结果总数少一项还看不出来）。
+for (const p of pending) {
+  try {
+    const detail = await p.fn();
+    results.push({ ok: true, name: p.name, detail });
+  } catch (e) {
+    failed++;
+    results.push({ ok: false, name: p.name, detail: e.message });
+  }
+}
 
 // ---------- 输出 ----------
 console.log('\n🔍 ToolHub 全量校验\n');

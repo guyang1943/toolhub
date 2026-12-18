@@ -517,6 +517,14 @@ async function feedFile(selector, dataUrl, name, type) {
   check('本地 AI 场景保留 /ai/ 子页入口', hubAiSub.includes('/ai/') && hubAiSub.includes('/ai/matrix/'), hubAiSub.join(','));
   await shot('16-scene-hub');
 
+  // ---- 1.55b4 周更页（v3.56）：/now/ 的三张配额卡与四周周表在真浏览器里可见 ----
+  await goto('/now/');
+  const nowCards = await waitForCount('#page-body .nw-card', 3, 8000);
+  const nowWeeks = await waitForCount('#page-body .nw-week', 4, 8000);
+  const nowHead = await evaluate(`(document.querySelector('#page-body h1') || {}).textContent || ''`);
+  check('/now/ 周更页渲染', nowHead.includes('本周更新') && nowCards === 3 && nowWeeks === 4, `${nowHead} / ${nowCards} 卡 / ${nowWeeks} 周`);
+  await shot('16-now');
+
   // ---- 1.55c 教程（v3.15；v3.16 改名）----
   // 第三层内容：和「点开即用」的工具分开，验的是「导航点得到、页面真的渲染出步骤与回退」。
   await goto('/');

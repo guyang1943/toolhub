@@ -18,6 +18,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMainModule } from './lib/is-main.mjs';
 import { dealsValidate, dealAgeDays, featuredDeals, liveDeals, sortDeals, isRisk } from '../assets/lib/deals.js';
+// v3.56：每周节奏与 /now/ 页共用 now-core 的口径（每周 1 篇教程实测 / 1 次优惠巡检 / 1 个资源复核）。
+import { buildNowCore, NOW_QUOTA, dayOf } from './lib/now-core.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -131,7 +133,11 @@ export function buildReport({ today = todayISO() } = {}) {
   L();
   L('| 字段 | 缺失条数 | 说明 |');
   L('| --- | --- | --- |');
-  L(`| \`checkedAt\` / \`lastChecked\` | ${noStamp.length} / ${resItems} | 全缺——所以**没有任何一条资源的授权与可用性有核对日期** |`);
+  L(`| \`checkedAt\` / \`lastChecked\` | ${noStamp.length} / ${resItems} | ${
+    noStamp.length === resItems
+      ? '全缺——所以没有任何一条资源的授权与可用性有核对日期'
+      : `已标 ${resItems - noStamp.length} 条；还有 ${noStamp.length} 条缺核查日期`
+  } |`);
   L(`| \`license\` | ${noLicense.length} / ${resItems} | 授权字段 |`);
   L(`| \`source\` + \`url\` + \`license\` 三项齐全 | ${resItems - noBoundary.length} / ${resItems} | 边界三件套 |`);
   L();
@@ -215,6 +221,75 @@ export function buildReport({ today = todayISO() } = {}) {
       ? `> **下一步动作**：第 ${last.no} 期发于 ${last.date}（${daysBetween(last.date, today)} 天前）。下一期开工会先看 \`picks.json\` 里的候选够不够 5 条、每条有没有 \`notFor\`；不够就继续攒，别为了按时发而凑数。`
       : '> **下一步动作**：还没有任何一期。先攒够 5 条候选再发。'
   );
+  L();
+  /* --- 每周节奏（v3.56） --- */
+  const core = buildNowCore({
+    guides: GUIDES,
+    deals: DEALS,
+    resources: RES,
+    changelog: read('changelog.json'),
+    today,
+  });
+  L('## 6. 每周节奏：把「更新」变成固定节奏');
+  L();
+  L(
+    `- 口径：每周 **${NOW_QUOTA.guides} 篇教程实测**（\`testedBy.at\`）/ **${NOW_QUOTA.deals} 次优惠核实巡检**（已核实条目的 \`lastVerifiedAt\`，同一天核完一批算 1 次）/ **${NOW_QUOTA.resources} 个资源合集链接复核**（条目的 \`checkedAt\`）。`
+  );
+  L(
+    `- 本周（${core.week.label}）：教程实测 **${core.week.guides}** 篇、优惠巡检 **${core.week.deals}** 条（${core.week.dealSessions} 次）、资源复核 **${core.week.resources}** 个合集（${core.week.resourceItems} 条链接）——**${core.week.complete ? '三件事齐了' : '还有缺项'}**。`
+  );
+  L(
+    `- 连续两周更新记录有新增：**${core.weeks[0].changelog > 0 && core.weeks[1].changelog > 0 ? '是' : '否'}**（本周 ${core.weeks[0].changelog} 条 · 上周 ${core.weeks[1].changelog} 条）。`
+  );
+  L();
+  L('| 周 | 教程实测 | 优惠核实巡检 | 资源合集复核 | 更新记录 | 三件事 |');
+  L('| --- | --- | --- | --- | --- | --- |');
+  for (const w of core.weeks) {
+    L(
+      `| ${w.index === 0 ? '**本周** ' : ''}${w.label} | ${w.guides} 篇 | ${w.deals} 条（${w.dealSessions} 次） | ${w.resources} 个（${w.resourceItems} 条链接） | ${w.changelog} 条 | ${w.complete ? '齐' : '缺'} |`
+    );
+  }
+  L();
+  L('> **下一步动作**：每周先把缺的那一项补上——一篇教程真跑一遍写进 `testedBy`、打开已核实优惠的来源页复核并更新 `lastVerifiedAt`、挑一个资源合集逐条探活后写 `checkedAt`。`/now/` 页读的是同一份口径（`scripts/lib/now-core.mjs`）。');
+  L();
+
+  /* --- 超龄未核实（v3.56） --- */
+  const verifiedAll = DEALS.deals.filter((x) => x.verification === 'verified');
+  const overdueDeals = verifiedAll
+    .map((x) => ({ id: x.id, title: x.title, day: dayOf(x.lastVerifiedAt), age: daysBetween(dayOf(x.lastVerifiedAt), today) }))
+    .filter((x) => !!x.day && x.age > 30)
+    .sort((a, b) => b.age - a.age || Number(a.id) - Number(b.id));
+  const resMissing = [];
+  const resStale = [];
+  for (const c of RES.collections) {
+    for (const it of c.items || []) {
+      const d = dayOf(it.checkedAt || it.lastChecked);
+      if (!d) resMissing.push(`${c.title}／${it.name}`);
+      else if (daysBetween(d, today) > 30) resStale.push({ key: `${c.title}／${it.name}`, d, age: daysBetween(d, today) });
+    }
+  }
+  L('## 7. 超龄未核实条目');
+  L();
+  L(`以数据口径日 ${today} 为基准，超过 30 天没有核对日期的条目——它们不是「已核实」，只是「还没过期到要下架」。`);
+  L();
+  L('| 板块 | 超龄 / 缺失 | 判定 |');
+  L('| --- | --- | --- |');
+  L(`| 教程（\`lastChecked\`） | ${staleGuides.length} / ${GUIDES.length} 篇 | 超过 30 天未核对 |`);
+  L(`| 已核实优惠（\`lastVerifiedAt\`） | ${overdueDeals.length} / ${verifiedAll.length} 条 | 超过 30 天未复核 |`);
+  L(`| 资源（\`checkedAt\` / \`lastChecked\`） | 缺 ${resMissing.length} 条 · 超龄 ${resStale.length} 条（共 ${resItems} 条） | 缺日期或超过 30 天 |`);
+  L(`| AI 能力矩阵（\`checkedAt\`） | ${staleCells.length} / ${MATRIX.entries.length} 条 | 超过 \`staleAfterDays\`（默认 180 天） |`);
+  L();
+  if (staleGuides.length) {
+    L(`- 教程超龄清单（${staleGuides.length} 篇）：${staleGuides.slice(0, 12).map((g) => `\`${g.slug}\`（${g.lastChecked}，${daysBetween(g.lastChecked, today)} 天）`).join('、')}${staleGuides.length > 12 ? ` 等` : ''}`);
+  }
+  if (overdueDeals.length) {
+    L(`- 优惠超龄清单（${overdueDeals.length} 条）：${overdueDeals.slice(0, 12).map((x) => `\`${x.id}\` ${x.title}（${x.day}，${x.age} 天）`).join('、')}${overdueDeals.length > 12 ? ' 等' : ''}`);
+  }
+  if (resStale.length) {
+    L(`- 资源超龄清单（${resStale.length} 条）：${resStale.slice(0, 8).map((x) => `${x.key}（${x.d}，${x.age} 天）`).join('、')}${resStale.length > 8 ? ' 等' : ''}`);
+  }
+  L();
+  L('> **下一步动作**：先处理优惠与矩阵里超龄的条目——它们会直接影响读者对「已核实」的判断；教程与资源按风险队列逐篇复核，复核日期写进对应字段，不要只改 \`updated\`。');
   L();
   L('---');
   L();

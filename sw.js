@@ -1,6 +1,6 @@
 // 由 scripts/gen-sw.mjs 生成，请勿手改（改模板请改脚本）
-// 版本：toolhub-v3.55 · 预缓存 438 个地址 · 约 8.1 MB
-const VERSION = "toolhub-v3.55";
+// 版本：toolhub-v3.56 · 预缓存 442 个地址 · 约 8.1 MB
+const VERSION = "toolhub-v3.56";
 const CORE = [
   "/",
   "/offline/",
@@ -222,6 +222,7 @@ const FULL = [
   "/ai/how/",
   "/picks/",
   "/deals/",
+  "/now/",
   "/tools/",
   "/categories/",
   "/guides/",
@@ -259,6 +260,7 @@ const FULL = [
   "/assets/lib/home-view.js",
   "/assets/lib/intent.js",
   "/assets/lib/json-schema.js",
+  "/assets/lib/now.js",
   "/assets/lib/pages.js",
   "/assets/lib/picks.js",
   "/assets/lib/scenes.js",
@@ -283,6 +285,7 @@ const FULL = [
   "/assets/style.deals.css",
   "/assets/style.guides.css",
   "/assets/style.my.css",
+  "/assets/style.now.css",
   "/assets/style.offline.css",
   "/assets/style.picks.css",
   "/assets/style.scenes.css",
@@ -292,6 +295,7 @@ const FULL = [
   "/assets/style.workflows.css",
   "/assets/data/ai-matrix.json",
   "/assets/data/deals.json",
+  "/assets/data/now.json",
   "/assets/data/scenes.json",
   "/articles/ai-hw-check.json",
   "/articles/ai-local.json",

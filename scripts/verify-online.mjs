@@ -87,6 +87,8 @@ const PATHS = [
   // 数据漏传时页面 200、列表零条，是这份清单最该盯的那类沉默故障（v3.46 / v3.48）。
   '/picks/', '/picks.json', '/assets/lib/picks.js', '/assets/style.picks.css',
   '/deals/', '/assets/data/deals.json', '/assets/lib/deals.js', '/assets/style.deals.css',
+  // v3.56：/now/ 周更页。正文只在壳里，数字全在 now.json；漏传就是页面 200、周表空白。
+  '/now/', '/assets/data/now.json', '/assets/lib/now.js', '/assets/style.now.css',
   // v3.53：首页重构新增的数据/模块/样式（首页 8 模块、SPA 回首页重画、工具箱网格搬 /tools/）。
   '/assets/data/home.json', '/assets/lib/home-view.js', '/assets/lib/tools-page.js', '/assets/style.tools.css',
   // v3.54：统一搜索的按需模块与索引。漏传时页面 200，只是「一搜就空」——必须主动探。

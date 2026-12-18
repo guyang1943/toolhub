@@ -281,7 +281,16 @@
       "difficulty": "入门",
       "minutes": 30,
       "risk": "low",
-      "lastChecked": "2026-11-26",
+      "lastChecked": "2026-12-19",
+      "testedBy": {
+        "kind": "manual",
+        "at": "2026-12-19",
+        "title": "按「权威 → 公共 → 本机」查四条真实域名，看记录类型对不对得上",
+        "claim": "第二步「A / CNAME / TXT 各有各的用途」与第三步「按权威 → 公共 → 本机的顺序问」",
+        "rig": "本机 Node.js 的 node:dns（resolveNs / resolve4 / resolveCname / resolveTxt，走系统解析器）",
+        "method": "对 example.com 查 NS 与 A、对 www.github.com 查 CNAME、对 google.com 查 TXT、对 cloudflare.com 查 NS，逐项对照返回的记录类型与值。",
+        "verdict": "example.com 的 NS 返回 elliott / hera 两条 Cloudflare 服务器，A 返回 104.20.23.154 与 172.66.147.243 两个地址；www.github.com 的 CNAME 指向 github.com；google.com 的 TXT 返回多段文本（其中一段 v=spf1 include:_spf.google.com ~all）；cloudflare.com 的 NS 返回五条。四类记录与说明一致，先看 NS 再往下问确实能分清该改哪一层。"
+      },
       "intro": "「我改了 DNS，怎么还是不生效」——这个问题九成不是 DNS 慢，而是三件事之一：记录本身写错了、改的地方不是真正生效的地方、或者你在看本机缓存。DNS 是一个分层缓存系统，每一层都有自己的过期时间，所以「改了立刻生效」在原理上就不成立。这篇给一套固定顺序的排查法：从 NS 开始，逐层往下问，十分钟内能定位到底卡在哪一层。顺带把 A / CNAME / TXT 这几个最容易混的记录讲清楚。",
       "why": [
         "域名问题会伪装成别的问题。站点打不开、证书签发失败、邮件进垃圾箱、小程序校验不通过，根因都可能在一条 TXT 或 CNAME 上。",
@@ -378,13 +387,13 @@
       "links": [
         {
           "name": "Cloudflare DNS 记录类型说明",
-          "url": "https://developers.cloudflare.com/dns/manage-dns-records/reference/record-types/",
+          "url": "https://developers.cloudflare.com/dns/manage-dns-records/reference/dns-record-types/",
           "note": "每种记录能做什么、不能和什么共存"
         },
         {
-          "name": "Google Public DNS 诊断",
-          "url": "https://dns.google/",
-          "note": "在线查任意记录，可选权威服务器"
+          "name": "DNS 查询 · 站长工具",
+          "url": "https://tool.chinaz.com/dns/",
+          "note": "在线查任意记录，可选不同地区节点"
         },
         {
           "name": "dig 使用手册",

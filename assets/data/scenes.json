@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "scenes": [
     {
       "slug": "image-pdf",
@@ -211,7 +211,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-06T01:30:47.627Z",
+          "verifiedAt": "2026-12-19T00:20:00+08:00",
           "endAt": ""
         }
       ]
@@ -380,7 +380,7 @@
           "category": "other",
           "categoryLabel": "其他",
           "verified": true,
-          "verifiedAt": "2026-12-11T21:29:41.802Z",
+          "verifiedAt": "2026-12-19T00:20:00+08:00",
           "endAt": ""
         },
         {
@@ -390,7 +390,7 @@
           "category": "other",
           "categoryLabel": "其他",
           "verified": true,
-          "verifiedAt": "2026-12-12T23:31:05.759Z",
+          "verifiedAt": "2026-12-19T00:20:00+08:00",
           "endAt": ""
         },
         {
@@ -781,14 +781,14 @@
       ],
       "deals": [
         {
-          "id": 239,
-          "title": "OptinFlare 2026 Launch Deal 终身授权",
-          "valueText": "$99一次付费，终身使用",
+          "id": 66,
+          "title": "GitKraken Student Pack",
+          "valueText": "免费6个月 Pro 功能",
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-12T17:29:42.815Z",
-          "endAt": "2026-12-18"
+          "verifiedAt": "2026-12-19T00:20:00+08:00",
+          "endAt": ""
         },
         {
           "id": 26,
@@ -1009,7 +1009,7 @@
           "category": "ai",
           "categoryLabel": "AI / 模型额度",
           "verified": true,
-          "verifiedAt": "2026-11-30T01:31:52.694Z",
+          "verifiedAt": "2026-12-19T00:20:00+08:00",
           "endAt": "2026-12-31"
         },
         {
@@ -1138,7 +1138,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-12T11:29:02.789Z",
+          "verifiedAt": "2026-12-19T00:20:00+08:00",
           "endAt": ""
         },
         {

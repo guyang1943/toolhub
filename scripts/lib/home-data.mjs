@@ -11,6 +11,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { liveDeals, featuredDeals, isRisk, fmtDate, DEAL_CATEGORIES, DEAL_COSTS, DEAL_GAPS } from '../../assets/lib/deals.js';
 import { GUIDE_CATEGORIES, guideAnchor } from '../../assets/lib/guide-meta.js';
+// v3.56：首页更新流第一条「本周更新」的三项计数与日期，与 /now/ 页共用 now-core 的口径。
+import { buildNowCore } from './now-core.mjs';
 
 const RISK_ZH = { low: '低', mid: '中', high: '高' };
 const RUNS_ZH = { docker: '一个容器', binary: '一个二进制', node: '一个 Node 服务' };
@@ -48,7 +50,7 @@ const firstSentence = (s) => {
  * @param {string} input.today 构建日 YYYY-MM-DD（过期判定按当天中午 +08:00）
  */
 export function buildHomeData(input) {
-  const { tools = [], dirTools = [], registry = {}, categories = [], resources = {}, guides = [], picks = {}, deals = {}, matrix = {}, hot = [], today } = input;
+  const { tools = [], dirTools = [], registry = {}, categories = [], resources = {}, guides = [], picks = {}, deals = {}, matrix = {}, hot = [], changelog = [], today } = input;
   const now = Date.parse(today + 'T12:00:00+08:00');
 
   const localIds = new Set(tools.map((t) => t.id));
@@ -111,6 +113,19 @@ export function buildHomeData(input) {
       en: `AI capability matrix checked ${matrixUpdated}`,
       date: matrixUpdated,
       href: '/ai/matrix/',
+      spa: true,
+    });
+  }
+  // v3.56：更新流的第一条固定是「本周更新」入口（/now/）。三项计数与日期都由 now-core 从数据推；
+  // 只有确实有带日期的动作时才出现——没做就是没做，不写「暂无」占位。
+  const nowCore = buildNowCore({ guides, deals, resources, changelog, today });
+  const wk = nowCore.week;
+  if (nowCore.lastActivity) {
+    updates.unshift({
+      zh: `本周更新 · 教程实测 ${wk.guides} 篇 · 优惠巡检 ${wk.deals} 条 · 资源复核 ${wk.resources} 项`,
+      en: `This week · ${wk.guides} guide lab tests · ${wk.deals} deals re-verified · ${wk.resources} resource collections checked`,
+      date: nowCore.lastActivity,
+      href: '/now/',
       spa: true,
     });
   }
@@ -319,5 +334,6 @@ export function loadHomeData(root, { today } = {}) {
   const deals = read('assets/data/deals.json');
   const matrix = read('assets/data/ai-matrix.json');
   const hot = read('content/search-hot.json').terms || [];
-  return buildHomeData({ tools, dirTools, registry, categories, resources, guides, picks, deals, matrix, hot, today });
+  const changelog = read('changelog.json');
+  return buildHomeData({ tools, dirTools, registry, categories, resources, guides, picks, deals, matrix, hot, changelog, today });
 }

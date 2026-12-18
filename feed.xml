@@ -3,43 +3,106 @@
   <channel>
     <title>ToolHub · 开源工具，打开即用</title>
     <link>https://toolhub.bot.cd/</link>
-    <description>精选开源工具、每周精选与已核实优惠：本地执行保护隐私。</description>
+    <description>更新日志、已核实优惠、实测教程与每周精选：按日期倒序，最新更新在最前。</description>
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>已核实优惠 · Claude Team科学家计划优惠</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d83-2026-12-13T23:29:51.758Z</guid>
-      <description>AI / 模型额度 · 免费 · 2026-08-27 起。条件：仅限符合条件的实验室和研究团队（科学家）　（assets.claude.com）</description>
-      <pubDate>Sun, 13 Dec 2026 23:29:51 GMT</pubDate>
-    </item>
-    <item>
-      <title>已核实优惠 · Squarespace 免费域名首年</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d72-2026-12-12T23:31:05.759Z</guid>
-      <description>其他 · 付费折扣 · 未注截止（长期或未公布）。条件：需注册年付网站套餐；须在注册或切换至符合资格的套餐后 1 年内领取　（support.squarespace.com）</description>
-      <pubDate>Sat, 12 Dec 2026 23:31:05 GMT</pubDate>
-    </item>
-    <item>
-      <title>已核实优惠 · OptinFlare 2026 Launch Deal 终身授权</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d239-2026-12-12T17:29:42.815Z</guid>
-      <description>软件订阅 · 付费折扣 · 截止 2026-12-18。条件：官方未明确说明　（optinflare.com）</description>
-      <pubDate>Sat, 12 Dec 2026 17:29:42 GMT</pubDate>
+      <title>更新日志 v3.56 · 2026-12-19</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.56</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.56</guid>
+      <description>新增 /now/ 本周更新页：每周 1 篇教程实测 / 1 次优惠核实巡检 / 1 个资源合集链接复核写进 scripts/lib/now-core.mjs 的统一口径，页面给出本周三件事、最近四周节奏与最近动作；数字全部由 guides / deals / resources / changelog 的日期字段推导，落盘 assets/data/now.json（不进启动数据、不进首屏 CORE，进完整离线包），静态页与 SPA 共用 assets/lib/now.js 的 nowBody()。页脚与首页更新流都加了入口。</description>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>已核实优惠 · GitKraken Student Pack</title>
       <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d66-2026-12-12T11:29:02.789Z</guid>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d66-2026-12-19T00:20:00+08:00</guid>
       <description>软件订阅 · 试用 · 未注截止（长期或未公布）。条件：需通过 GitHub Student Developer Pack 验证学生身份　（help.gitkraken.com）</description>
-      <pubDate>Sat, 12 Dec 2026 11:29:02 GMT</pubDate>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · Freshservice Freddy AI Agent Studio 免费使用</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d101-2026-12-19T00:20:00+08:00</guid>
+      <description>AI / 模型额度 · 免费 · 截止 2026-12-31。条件：仅限符合条件的 Freshservice Growth、Pro 和 Enterprise 客户　（support.freshservice.com）</description>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>已核实优惠 · Get a free domain for your first year</title>
       <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d63-2026-12-11T21:29:41.802Z</guid>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d63-2026-12-19T00:20:00+08:00</guid>
       <description>其他 · 付费折扣 · 未注截止（长期或未公布）。条件：需注册年度网站计费套餐；在注册或转用符合条件的网站套餐后一年内可领取　（support.squarespace.com）</description>
-      <pubDate>Fri, 11 Dec 2026 21:29:41 GMT</pubDate>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · Squarespace 免费域名首年</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d72-2026-12-19T00:20:00+08:00</guid>
+      <description>其他 · 付费折扣 · 未注截止（长期或未公布）。条件：需注册年付网站套餐；须在注册或切换至符合资格的套餐后 1 年内领取　（support.squarespace.com）</description>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · Black Friday 2026 for xCloud Lifetime Deal Owners</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d73-2026-12-19T00:20:00+08:00</guid>
+      <description>软件订阅 · 付费折扣 · 未注截止（长期或未公布）。条件：仅限xCloud终身套餐用户（新老用户均可），需新购服务器/附加组件　（xcloud.host）</description>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>实测教程 · 域名解析不对时，按这四步查</title>
+      <link>https://toolhub.bot.cd/guides/dns-troubleshoot/</link>
+      <guid>https://toolhub.bot.cd/guides/dns-troubleshoot/#tested-2026-12-19</guid>
+      <description>实测 2026-12-19：第二步「A / CNAME / TXT 各有各的用途」与第三步「按权威 → 公共 → 本机的顺序问」</description>
+      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>更新日志 v3.55 · 2026-12-18</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.55</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.55</guid>
+      <description>新增六个场景 Hub：/scenes/image-pdf/（做图与 PDF）、/scenes/site-build/（建站上线）、/scenes/writing-office/（写作办公）、/scenes/data-table/（数据表格）、/scenes/local-ai/（本地 AI）、/scenes/save-money/（省钱）。每页四栏——工具 / 资源 / 教程 / 优惠——全部引用站内已有条目，不新造数据：归属写在 content/scenes.json，构建期 scripts/lib/scene-data.mjs 解析成 assets/data/scenes.json（不进启动数据、进离线包）；四栏为空、引用不存在的 id、优惠已过期或 slug 顺序不对都会让构建失败。</description>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>更新日志 v3.54 · 2026-12-17</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.54</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.54</guid>
+      <description>顶栏搜索与首页大框合成同一个站内搜索：一个面板按「工具 / 资源 / 教程 / 优惠 / 专题」五组给结果，首页只留 hero 一个可见搜索输入；旧命令面板 #palette 与首页「也许你要」独立条撤掉，/、Ctrl+K、Esc 改为统一面板的打开、切换与关闭。</description>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>更新日志 v3.53 · 2026-12-15</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.53</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.53</guid>
+      <description>首页按资源 / 工具 / 教程 / 优惠重新聚焦：H1 从「用好 AI，省下时间和钱」改成「免费资源与实用教程，先查清再动手」，副标题写「能本地跑的，不上传」，信任条写明「无需注册 · 本地工具不上传 · 优惠标核实状态与条件」；旧的四方向入口大卡撤掉，首页改成 8 个模块固定顺序：最近更新条 → 本期精选（3–5 张）→ AI 决策四问 → 教程路线 4 条 → 优惠雷达（最多 5 条已核实）→ 资源清单（8 个合集）→ 工具箱（8 个高频工具 + 分类入口）→ 为什么可信。</description>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>更新日志 v3.52 · 2026-12-15</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.52</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.52</guid>
+      <description>优惠库换成 2026-12-14 22:27 的导出：在库 203 → 241，新增 39 条（id 238–276），已核实 29 → 35，待核实 174 → 206，精选 8 → 9。上一份快照导出时仍在页的 202 条一条没少，唯一差额是 id=152（Bitget 空投，endAt 2026-12-11）当时还没到期、这次已被导出端按过期剔除。</description>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>实测教程 · 把 API 账单砍一半，不改代码的那种</title>
+      <link>https://toolhub.bot.cd/guides/ai-cost-control/</link>
+      <guid>https://toolhub.bot.cd/guides/ai-cost-control/#tested-2026-12-07</guid>
+      <description>实测 2026-12-07：第 4 步「8 万 token 的输入，其中 7 万是重复的」</description>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>实测教程 · 让 AI 读你自己的资料（本机检索，不上传）</title>
+      <link>https://toolhub.bot.cd/guides/ai-local-rag/</link>
+      <guid>https://toolhub.bot.cd/guides/ai-local-rag/#tested-2026-12-07</guid>
+      <description>实测 2026-12-07：第 2 步「一块 300–800 字」与第 3 步「关键词检索命中率就已经很高」</description>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>实测教程 · 把一堆乱 CSV 洗成一张能用的表</title>
+      <link>https://toolhub.bot.cd/guides/csv-clean-merge/</link>
+      <guid>https://toolhub.bot.cd/guides/csv-clean-merge/#tested-2026-12-07</guid>
+      <description>实测 2026-12-07：第 4 步「不要用字符串 split(&apos;,&apos;)——那就是错位的来源」</description>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>第 1 期 · 用自托管替掉五个云服务</title>
@@ -49,88 +112,11 @@
       <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
-      <title>人脸打码</title>
-      <link>https://toolhub.bot.cd/tools/face-blur/</link>
-      <guid>https://toolhub.bot.cd/tools/face-blur/</guid>
-      <description>自动找到照片里的人脸并打码，模型在浏览器里跑，图片不上传</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>去背景</title>
-      <link>https://toolhub.bot.cd/tools/bg-remove/</link>
-      <guid>https://toolhub.bot.cd/tools/bg-remove/</guid>
-      <description>用站内 U²-Net 模型在浏览器里抠图，输出透明 PNG，图片不上传</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>本机能跑多大模型</title>
-      <link>https://toolhub.bot.cd/tools/ai-hw-check/</link>
-      <guid>https://toolhub.bot.cd/tools/ai-hw-check/</guid>
-      <description>当场检测 WebGPU、内存与核数，算出你的机器能跑多大的本地模型（3B 到 70B、四档量化）</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>浏览器内置 AI：总结 / 翻译 / 改写</title>
-      <link>https://toolhub.bot.cd/tools/ai-local/</link>
-      <guid>https://toolhub.bot.cd/tools/ai-local/</guid>
-      <description>用浏览器自带的本地模型做摘要、翻译与改写，权重不经过本站，文本不出你的机器</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>汉字转拼音</title>
-      <link>https://toolhub.bot.cd/tools/pinyin-convert/</link>
-      <guid>https://toolhub.bot.cd/tools/pinyin-convert/</guid>
-      <description>汉字转全拼或首字母，注明多音字与声调口径</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>ASCII 艺术字</title>
-      <link>https://toolhub.bot.cd/tools/ascii-art/</link>
-      <guid>https://toolhub.bot.cd/tools/ascii-art/</guid>
-      <description>英文转 ASCII 艺术字，三种字体、长文本自动折行</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>JSON ⇄ YAML</title>
-      <link>https://toolhub.bot.cd/tools/json-yaml/</link>
-      <guid>https://toolhub.bot.cd/tools/json-yaml/</guid>
-      <description>JSON 与 YAML 互转，锚点与多文档给人话提示</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>测试假数据</title>
-      <link>https://toolhub.bot.cd/tools/mock-data/</link>
-      <guid>https://toolhub.bot.cd/tools/mock-data/</guid>
-      <description>造姓名、手机号、邮箱、地址与带校验位的身份证号</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>UA 解析</title>
-      <link>https://toolhub.bot.cd/tools/ua-parse/</link>
-      <guid>https://toolhub.bot.cd/tools/ua-parse/</guid>
-      <description>把 User-Agent 拆成浏览器、内核、系统与设备</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>文本转 PDF</title>
-      <link>https://toolhub.bot.cd/tools/text-to-pdf/</link>
-      <guid>https://toolhub.bot.cd/tools/text-to-pdf/</guid>
-      <description>纯文本排成 PDF，内置字体不嵌字，字节全在本机生成</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>AA 分摊</title>
-      <link>https://toolhub.bot.cd/tools/expense-aa/</link>
-      <guid>https://toolhub.bot.cd/tools/expense-aa/</guid>
-      <description>聚餐 AA 算出最少转账笔数，谁转谁多少钱一次说清</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>JSON 语义对比</title>
-      <link>https://toolhub.bot.cd/tools/json-diff/</link>
-      <guid>https://toolhub.bot.cd/tools/json-diff/</guid>
-      <description>按路径比两个 JSON 的增删改，不是比文本行</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+      <title>实测教程 · 把网站变成手机 App（PWA 篇）</title>
+      <link>https://toolhub.bot.cd/guides/pwa-install/</link>
+      <guid>https://toolhub.bot.cd/guides/pwa-install/#tested-2026-11-06</guid>
+      <description>实测 2026-11-06：第 5 步「断网后首页与工具页都照常打开」</description>
+      <pubDate>Fri, 06 Nov 2026 00:00:00 GMT</pubDate>
     </item>
   </channel>
 </rss>

@@ -44,6 +44,9 @@ export const STATIC_PAGES = [
   // 断网时「上次看到的那条优惠要什么条件」仍然要能翻回来查。194 KB 只在用户点
   // 「下载离线包」时才下，普通访客打开这一页才取，不进首屏也不进启动数据。
   { path: '/deals/', title: '优惠库', offline: 'full', audit: true, smoke: true },
+  // v3.56：/now/ 周更页。节奏表与最近动作都由数据日期推导（assets/data/now.json，不进首屏 CORE），
+  // 断网时「这周到底更新了什么」仍然查得到，所以进完整离线包。
+  { path: '/now/', title: '本周更新', offline: 'full', audit: true, smoke: true },
   { path: '/tools/', title: '全部工具', offline: 'full', audit: true, smoke: true },
   { path: '/categories/', title: '全部分类', offline: 'full', audit: true, smoke: true },
   { path: '/guides/', title: '教程总览', offline: 'full', audit: true, smoke: true },

@@ -557,7 +557,7 @@ async function openChangelog() {
       <p class="lead">这个平台在持续迭代。每一步改动都记录在这里，也提供 <a href="/feed.xml">RSS 订阅</a>。</p>
       ${data.entries
         .map(
-          (e) => `<div class="log-entry">
+          (e) => `<div class="log-entry" id="${e.version}">
             <div class="log-head"><b>${e.version}</b><span>${e.date}</span></div>
             <ul>${e.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
           </div>`
@@ -641,7 +641,7 @@ async function openResourceCollection(slug) {
         <span class="res-license">${it.license}</span>
       </div>
       <div class="res-item-note">${notes[it.name] || ''}</div>
-      <div class="res-item-meta">${(it.tags || []).map((x) => `<span class="badge">${x}</span>`).join('')}<span class="res-src">${it.source}</span></div>
+      <div class="res-item-meta">${(it.tags || []).map((x) => `<span class="badge">${x}</span>`).join('')}${it.checkedAt ? `<span class="res-chk">链接复核 ${esc(it.checkedAt)}</span>` : ''}<span class="res-src">${it.source}</span></div>
     </div>`;
 
   // 相关工具

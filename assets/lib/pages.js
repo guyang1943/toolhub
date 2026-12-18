@@ -6,6 +6,8 @@
 import { renderKeyTable } from './store-keys.js';
 // v3.55：场景 Hub 的正文只在 scenes.js 写一次；这里六个键对应 /scenes/<slug>/。
 import { scenePage } from './scenes.js';
+// v3.56：/now/ 周更页。正文在 now.js，数据按需取 assets/data/now.json。
+import { nowPage } from './now.js';
 
 /* ---------- AI 中心（v3.40） ----------
    站内 AI 的口径只有一处：本地工具里 tags 含 'ai' 的那些。首页横带的数字、/ai/ 页的列表、
@@ -244,6 +246,8 @@ export function makePages(reg, { analyticsOptedOut = () => false } = {}) {
       }
     </div>`;
   },
+  // v3.56：/now/ 周更页。数据按需取 assets/data/now.json（不进启动数据、进离线包）。
+  now: () => nowPage(),
   // v3.55：六个场景 Hub。数据按需取 assets/data/scenes.json（不进启动数据、进离线包）。
   'scene-image-pdf': () => scenePage('image-pdf'),
   'scene-site-build': () => scenePage('site-build'),
@@ -366,7 +370,7 @@ export function makePages(reg, { analyticsOptedOut = () => false } = {}) {
       <p>不会。没有账号系统，也就没有同步通道。换一台设备、换一个浏览器、清一次站点数据，这里就空了 —— 我们也没有副本能还给你，因为本来就不存在别处。</p>
       <h2>关于自定义集合</h2>
       <p>集合只是把工具 id 归了个组：一组「发文章要用的」，一组「整理图片要用的」。它<b>不保存工具的输入输出</b>，也不排序、不串成流程——把几个工具连成一条流水线是下一版的事，这一版先解决「找得到」。</p>
-      <p>这个站又加了什么？<a href="/feed.xml">RSS 订阅</a> 里是新加的工具与<a href="/picks/">每周精选</a>的期号，有更新就会动——没有邮件，也不用留地址。</p>
+      <p>这个站又加了什么？<a href="/now/">本周更新</a> 摊开每周做的三件事，<a href="/feed.xml">RSS 订阅</a> 按日期倒序推送新内容，<a href="/picks/">每周精选</a> 攒够五条才发——没有邮件，也不用留地址。</p>
       <p><a href="/privacy/">隐私说明</a> · <a href="/offline/">离线包</a> · <a href="/about/">关于</a></p>
     </div>`,
   offline: () => {

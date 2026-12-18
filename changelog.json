@@ -1,6 +1,17 @@
 {
   "entries": [
   {
+   "date": "2026-12-19",
+   "version": "v3.56",
+   "items": [
+    "新增 /now/ 本周更新页：每周 1 篇教程实测 / 1 次优惠核实巡检 / 1 个资源合集链接复核写进 scripts/lib/now-core.mjs 的统一口径，页面给出本周三件事、最近四周节奏与最近动作；数字全部由 guides / deals / resources / changelog 的日期字段推导，落盘 assets/data/now.json（不进启动数据、不进首屏 CORE，进完整离线包），静态页与 SPA 共用 assets/lib/now.js 的 nowBody()。页脚与首页更新流都加了入口。",
+    "首页「最近更新」第一条新增「本周更新」（链接 /now/），日期与三项计数从数据推；RSS 改为按日期倒序（更新日志 → 已核实优惠 → 实测教程 → 每周精选），首条是当天最新的更新记录，不再把 12 个没有真实日期的工具条目塞进订阅。",
+    "这一周按节奏真做了三件事：dns-troubleshoot 教程补手工实测（node:dns 查 example.com 的 NS/A、www.github.com 的 CNAME、google.com 的 TXT、cloudflare.com 的 NS，结论写进 testedBy）并换掉两条失效链接；优惠库巡检 6 条非高风险已核实条目（GitKraken / Freshservice / Squarespace 两条 / WASDEV / xCloud），来源页重新探活并核对条件后更新 lastVerifiedAt；icons 合集 10 条资源链接逐条探活并写入 checkedAt；数据表格场景里已到期的优惠 239 换成仍有效的 66（GitKraken，已核实）。",
+    "content:debt 增加「每周节奏」（最近四周三件事与更新记录、连续两周有无新增）与「超龄未核实条目」（教程 lastChecked、已核实优惠 lastVerifiedAt、资源 checkedAt、矩阵 checkedAt 超期的清单）；docs/CONTENT-DEBT.md 按 2026-12-19 口径重新生成。",
+    "verify 新增「周更页与内容节奏（v3.56）」断言（now.json 重算逐字比对、静态页可读、SPA 路由 / 标题 / 样式 / 注册表 / sitemap / 离线包 / 首页入口、RSS 按日期倒序且首条为最新更新、连续两周更新记录有新增、本周三件事达标）；SPA 渲染测试与真浏览器套件各加 /now/ 用例。"
+   ]
+  },
+  {
    "date": "2026-12-18",
    "version": "v3.55",
    "items": [
