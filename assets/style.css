@@ -425,19 +425,6 @@ footer .foot-note { margin-top: 8px; font-size: 11px; opacity: .8; max-width: 72
 .hp-row { display: flex; gap: 8px; font-size: 11.5px; line-height: 1.5; }
 .hp-dt { flex: 0 0 66px; color: var(--muted); }
 .hp-dd { color: var(--secondary); min-width: 0; overflow-wrap: anywhere; }
-/* AI 四问 2×2 */
-.ha-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ha-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; transition: background .12s var(--ease), border-color .12s var(--ease); }
-.ha-card:hover { border-color: #c9c1b4; }
-.ha-q { font-family: var(--mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ha-t { font-size: 15px; font-weight: 600; }
-.ha-t a { display: inline-flex; align-items: center; min-height: 24px; }
-.ha-t a:hover { color: var(--accent); }
-.ha-a { font-size: 12.5px; line-height: 1.65; color: var(--secondary); flex: 1; }
-.ha-tools { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; }
-.ha-tools a { color: var(--accent); display: inline-flex; align-items: center; min-height: 24px; }
-.ha-go { font-style: normal; font-size: 12.5px; }
-.ha-go a { display: inline-flex; align-items: center; min-height: 24px; color: var(--accent); }
 /* 教程路线 4 卡 */
 .hr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .hr-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; transition: background .12s var(--ease), border-color .12s var(--ease); }
@@ -492,7 +479,7 @@ footer .foot-note { margin-top: 8px; font-size: 11px; opacity: .8; max-width: 72
 .ht-cats a:hover { color: var(--accent); }
 .ht-cats a:last-child { color: var(--accent); }
 /* 深色：卡片悬停换冷一档的表面色，徽标不发光 */
-[data-theme='dark'] .hp-card:hover, [data-theme='dark'] .ha-card:hover, [data-theme='dark'] .hr-card:hover { border-color: #3a4a68; }
+[data-theme='dark'] .hp-card:hover, [data-theme='dark'] .hr-card:hover { border-color: #3a4a68; }
 [data-theme='dark'] .hp-k, [data-theme='dark'] .ht-name i { background: var(--raised); }
 [data-theme='dark'] .hp-ev { background: #1b2233; border-color: #1b2233; }
 /* 移动端：单列堆叠，不横滑 */
@@ -502,7 +489,7 @@ footer .foot-note { margin-top: 8px; font-size: 11px; opacity: .8; max-width: 72
 @media (max-width: 620px) {
   .hero { padding: 24px 0 18px; }
   .hm { margin-bottom: 26px; }
-  .hp-grid, .ha-grid, .hr-grid, .ht-tools { grid-template-columns: 1fr; }
+  .hp-grid, .hr-grid, .ht-tools { grid-template-columns: 1fr; }
   .hrr-row { grid-template-columns: minmax(0, 1fr) auto; }
   .hrr-ex { grid-column: 1 / -1; }
   .hrr-lic { grid-column: 1 / -1; text-align: left; }

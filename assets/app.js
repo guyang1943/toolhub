@@ -692,8 +692,9 @@ function setView(name) {
   });
 }
 
-// 导航高亮（按路径）。v3.50 导航是「AI / 教程 / 资源 / 优惠 / 工具箱 / 测评」；
-// /workflows、/compare、/categories 仍能访问，归到最接近的一栏，别让读者进去看到导航空白。
+// 导航高亮（按路径）。v3.57 导航收敛为「工具 / 资源 / 教程 / 优惠 / 更多」5 栏：
+// AI、测评、精选、专题、工作流、对比都收进「更多」（/more/）。它们仍然是合法路径，
+// 进去后高亮「更多」那一栏——别让读者在次级页面看到导航一片空白。
 function renderNavActive(path) {
   const map = {
     '/': 'tools',
@@ -702,15 +703,17 @@ function renderNavActive(path) {
     '/resources': 'resources',
     '/guides': 'guides',
     '/deals': 'deals',
-    '/ai': 'ai',
-    '/ai/matrix': 'ai',
-    '/ai/where': 'ai',
-    '/ai/cost': 'ai',
-    '/ai/how': 'ai',
-    '/evaluations': 'evaluations',
-    '/compare': 'evaluations',
-    '/picks': 'deals',
-    '/workflows': 'tools',
+    '/more': 'more',
+    '/now': 'more',
+    '/ai': 'more',
+    '/ai/matrix': 'more',
+    '/ai/where': 'more',
+    '/ai/cost': 'more',
+    '/ai/how': 'more',
+    '/evaluations': 'more',
+    '/compare': 'more',
+    '/picks': 'more',
+    '/workflows': 'more',
   };
   const key = map[path] || '';
   $$('#main-nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === key));
@@ -791,6 +794,8 @@ const PAGE_CSS = {
   workflows: '/assets/style.workflows.css',
   // v3.56：/now/ 周更页共用一片按需样式
   now: '/assets/style.now.css',
+  // v3.57：/more/ 更多栏目（台账页）按需样式
+  more: '/assets/style.more.css',
   // v3.55：六个场景 Hub 共用一片按需样式
   scenes: '/assets/style.scenes.css',
 };
@@ -869,7 +874,7 @@ function route() {
   // v3.55：六个场景 Hub（/scenes/<slug>/），正文与数据都按需加载
   const scene = p.match(/^\/scenes\/([\w-]+)$/);
   if (scene) return openPage('scene-' + scene[1]);
-  const page = p.match(/^\/(about|submit|feedback|privacy|batch|offline|my|workflows|ai|picks|deals|now)$/);
+  const page = p.match(/^\/(about|submit|feedback|privacy|batch|offline|my|workflows|ai|picks|deals|now|more)$/);
   if (page) return openPage(page[1]);
   return renderHome();
 }

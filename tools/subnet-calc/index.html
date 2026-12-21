@@ -95,12 +95,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -112,7 +111,7 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>子网计算器</h1><p>IP 加掩码算出网段、广播地址与可用主机数</p><h2>关于子网计算器</h2><p>子网计算的公式本身很简单，真正容易错的是边界：把 /24 的广播地址当成可用地址配给机器、把 /31 的点对点链路按 2^n−2 算成 0 个可用、拿到 255.255.255.0 却不知道它等于 /24。这些错误在配错一台机器之后才会暴露，而排查方向往往先从「网络不通」开始，绕很远。</p><h2>使用步骤</h2><ol><li>填 IPv4 地址，例如 192.168.1.10</li><li>填掩码：写 24 或 255.255.255.0 都可以</li><li>看结果里的网络地址、广播地址、可用范围与可用主机数</li><li>配机器时只用可用范围内的地址；顺手看一眼「是否网络地址/广播地址」那两行</li></ol><h2>常见错误</h2><h3>把广播地址配给了机器</h3><p>主机位全 1 的地址是广播地址，不能分配给接口。结果里有一行专门判断「输入地址是否广播地址」，配之前扫一眼能省一次排障。</p><h3>以为私有地址等于不能上公网</h3><p>10/8、172.16/12、192.168/16 是私有段，但它们能不能访问公网取决于出口有没有做 NAT，与「私有」这个标签无关。结果里的地址类型只是保留段判断。</p><h2>常见问题</h2><h3>/31 为什么有 2 个可用地址？</h3><p>按 RFC 3021，/31 用于点对点链路：链路上只有两端，不需要网络地址与广播地址，两个地址都能分配给接口。老教材里的「2^n−2」在这种情况下不适用。</p><h3>掩码 255.255.254.0 对应多少位？</h3><p>/23。判断方法是数连续的 1：前 23 位是 1。本工具接受点分写法并自动换算，若写的是 255.0.255.0 这种不连续的掩码，会直接报错——那种掩码在 IPv4 里不存在。</p><h3>支持 IPv6 吗？</h3><p>不支持，也不打算混在一起。IPv6 是 128 位，「可用主机数」在 /64 下是个 19 位数，和 IPv4 的直觉完全不同；把两者放进同一张结果表只会让人误读。</p><h3>掩码能写成 /24 吗？</h3><p>可以，斜杠会被去掉再解析。24、/24、255.255.255.0 三种写法都认，结果里会把两种表示都列出来。</p><h3>可用主机数是固定值吗？</h3><p>只与掩码位数有关：2^(32−掩码位) − 2，减掉的是网络地址与广播地址。掩码不变，任何地址算出来都是同一个数。</p><p>来源：内置实现 · License: MIT · 分类：<a href="/categories/web/">网络</a></p><h2>相关阅读</h2><ul><li><a href="/tools/librespeed/">LibreSpeed</a> —— 同类第三方工具（官方在线版）</li><li><a href="/tools/flexbox-froggy/">Flexbox Froggy</a> —— 同类第三方工具（官方在线版）</li><li><a href="/categories/web/">全部网络类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -139,7 +138,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -203,7 +201,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

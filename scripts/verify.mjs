@@ -1741,39 +1741,29 @@ check('首页精选与数据同源（v3.53）', () => {
   }
   return `${cards.length} 张精选（${kinds.join(' / ')}），证据态与日期全部回查通过`;
 });
-// ---------- v3.53：首页 AI 决策区（四个问题卡，不列热门榜） ----------
-// v3.40 的「AI 通栏」在 v3.53 首页重构里升级成 AI 决策区：三个问题卡（在哪跑 / 花多少钱 / 凭什么）
-// 加一张站内本地 AI 工具卡（数量与工具 id 都从 tools.json 推）。入口卡整体撤下。
-check('首页 AI 决策区（v3.53）', () => {
+// ---------- v3.53：首页 AI 决策区 → v3.57 撤出首页，收进「更多」 ----------
+// AI 在 v3.53 是首页四张决策卡；v3.57 把导航收敛成 4 + 更多，AI 中心连同矩阵 / 选址 / 成本 / 教程
+// 四页一起收进 /more/ 的台账（矩阵 23 天前核查，仍在 30 天窗口内，所以是「有更新」的卡片）。
+// 这里反向钉住：首页不许再长出 #home-ai（首页位只给有真实更新的区块），但 /ai/ 各页与入口必须还在。
+check('首页 AI 决策区撤出、/ai/ 仍可达（v3.57）', () => {
   const home = readFileSync(join(root, 'index.html'), 'utf8');
-  const block = home.match(/<!--hs:home-ai-->([\s\S]*?)<!--\/hs:home-ai-->/);
-  assert(block && block[1].trim(), '首页没有 AI 决策区（#home-ai）');
-  const b = block[1];
-  const ha = [...b.matchAll(/<div class="ha-card" data-ha="([^"]+)"/g)].map((m) => m[1]);
-  assert(ha.join(',') === 'where,cost,matrix,local', `AI 决策区四张卡是 ${ha.join(',')}，应为 where,cost,matrix,local`);
+  assert(!/id="home-ai"|<!--hs:home-ai-->|hm--ai/.test(home), '首页又出现了 AI 决策区（#home-ai）——v3.57 起收进「更多」');
+  const viewSrc = readFileSync(join(root, 'assets', 'lib', 'home-view.js'), 'utf8');
+  assert(!/home-ai/.test(viewSrc) && !/function ai\(/.test(viewSrc), 'home-view.js 里还留着 AI 决策区的渲染函数');
   for (const p of ['ai/where/index.html', 'ai/cost/index.html', 'ai/matrix/index.html', 'ai/index.html']) {
     const href = '/' + p.replace('index.html', '');
-    assert(b.includes(`href="${href}"`), `AI 决策区缺 ${href} 入口`);
-    assert(existsSync(join(root, p)), `${href} 没有产物`);
+    assert(existsSync(join(root, p)), `${href} 没有产物——撤出入口不等于删页`);
   }
-  const localTools = read('tools/tools.json').tools.filter((t) => (t.tags || []).includes('ai'));
-  assert(localTools.length > 0, '站内一个 AI 工具都没有——本地 AI 卡会是空的');
-  assert(b.includes(`${localTools.length} 个本地 AI 工具`), `本地 AI 卡没写「${localTools.length} 个本地 AI 工具」`);
-  assert(b.includes(`${localTools.length} on-device AI tools`), `本地 AI 卡缺英文数量（${localTools.length} on-device AI tools）`);
-  for (const t of localTools) {
-    assert(b.includes(`href="/tools/${t.id}/"`), `本地 AI 卡缺站内工具 ${t.id}`);
-    assert(existsSync(join(root, 'tools', t.id, 'index.html')), `本地 AI 工具 ${t.id} 没有产物`);
-  }
-  // 决策区不是热门榜 / 选型货架：卡片不链分类页、不出现工具卡片
-  assert(!/href="\/categories\//.test(b) && !/class="card"|data-id=/.test(b), 'AI 决策区出现了分类链接或工具货架——这里只放四个问题卡');
+  const more = readFileSync(join(root, 'more', 'index.html'), 'utf8');
+  assert(more.includes('href="/ai/"') && more.includes('data-column="ai"'), '/more/ 没有 AI 中心的入口');
+  const hu = home.match(/<!--hs:home-updates-->([\s\S]*?)<!--\/hs:home-updates-->/);
+  assert(hu && hu[1].includes('href="/ai/matrix/"'), '首页更新流没有指向 /ai/matrix/ 的入口——AI 在首页完全没有落点了');
+  assert(home.includes('href="/ai/"'), '首页（含页脚）没有 /ai/ 入口');
   const app = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
   assert(!/rc--ai|rc--deal|route-cards/.test(home), '旧入口卡（route-cards / rc--ai / rc--deal）又回到了首页');
   assert(!/rc--ai|rc--deal|route-cards/.test(app), 'app.js 里还留着旧入口卡渲染代码');
   assert(app.includes('/assets/data/home.json') && app.includes('homeSections('), 'app.js 没取 home.json / 没复用 homeSections()——SPA 回首页不会与静态页同构');
-  const zh = (b.match(/data-zh=/g) || []).length;
-  const en = (b.match(/data-en=/g) || []).length;
-  assert(zh === en && zh >= 10, `AI 决策区双语字段不成对：data-zh ${zh} / data-en ${en}`);
-  return `四张卡（${ha.join(' / ')}），站内本地 AI ${localTools.length} 个，链接全部有产物`;
+  return '首页无 #home-ai · /ai/ 经页脚、首页更新流与 /more/ 卡片可达 · AI 四页产物齐全';
 });
 checkAsync('AI 中心页（v3.40）', async () => {
   const pagePath = join(root, 'ai', 'index.html');
@@ -2492,23 +2482,28 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
 });
 
 // ---------- v3.50：四重点方向（AI / 教程 / 资源 / 优惠）的入口、导航与 SEO ----------
-check('四方向入口与导航（v3.53）', () => {
+// v3.57 导航收敛为 4 + 更多：工具 / 资源 / 教程 / 优惠 四根柱子，AI、测评、精选、专题、工作流、对比
+// 都收进 /more/ 的台账页。导航顺序就是优先级，改顺序等于改主张。
+check('导航 4+更多与四方向入口（v3.53 → v3.57）', () => {
   const home = readFileSync(join(root, 'index.html'), 'utf8');
-  // 1) 主导航顺序：AI / 教程 / 资源 / 优惠 / 工具箱 / 测评。顺序就是优先级，改顺序等于改主张。
+  // 1) 主导航：工具 / 资源 / 教程 / 优惠 / 更多——不超过 4 + 更多一行。
   const nav = home.match(/<nav class="main-nav"[\s\S]*?<\/nav>/);
   assert(nav, '首页没有主导航');
   const labels = [...nav[0].matchAll(/data-zh="([^"]+)"/g)].map((m) => m[1]);
   assert(
-    labels.join('/') === 'AI/教程/资源/优惠/工具箱/测评',
-    `主导航是「${labels.join('/')}」，应为 AI/教程/资源/优惠/工具箱/测评`
+    labels.join('/') === '工具/资源/教程/优惠/更多',
+    `主导航是「${labels.join('/')}」，应为 工具/资源/教程/优惠/更多`
   );
   const navHrefs = [...nav[0].matchAll(/<a href="([^"]+)" data-nav="([^"]+)"/g)].map((m) => `${m[2]}:${m[1]}`);
   assert(
-    navHrefs.join(',') === 'ai:/ai/,guides:/guides/,resources:/resources/,deals:/deals/,tools:/tools/,evaluations:/evaluations/',
+    navHrefs.join(',') === 'tools:/tools/,resources:/resources/,guides:/guides/,deals:/deals/,more:/more/',
     `导航指向不对：${navHrefs.join(',')}`
   );
-  for (const en of ['Guides', 'Resources', 'Deals', 'Toolbox', 'Reviews']) {
+  for (const en of ['Tools', 'Resources', 'Guides', 'Deals', 'More']) {
     assert(nav[0].includes(`data-en="${en}"`), `导航缺英文「${en}」——只翻一半比不翻更糟`);
+  }
+  for (const gone of ['/ai/', '/evaluations/', '/workflows/', '/compare/', '/topics/', '/picks/']) {
+    assert(!nav[0].includes(`href="${gone}"`), `主导航又出现 ${gone}——v3.57 起这些收进「更多」（/more/）`);
   }
 
   // 2) Hero：定位句 + 信任条 + 四个场景入口（只链现有页面，每个都真有产物）
@@ -2533,7 +2528,8 @@ check('四方向入口与导航（v3.53）', () => {
     assert(quick[0].includes(kw), `场景入口缺「${kw}」`);
   }
 
-  // 3) 四个方向各自有入口，链接目标在磁盘上有产物；旧入口卡与「热门工具货架」不许回来
+  // 3) 四个方向各自有入口，链接目标在磁盘上有产物；旧入口卡与「热门工具货架」不许回来。
+  //    v3.57 起 AI 不在主导航，但页脚仍有 /ai/、/more/ 台账里是「有更新」卡片，首页更新流也链到 /ai/matrix/。
   const dirs = { AI: '/ai/', 教程: '/guides/', 资源: '/resources/', 优惠: '/deals/' };
   for (const [name, href] of Object.entries(dirs)) {
     assert(new RegExp(`href="${href.replace(/\//g, '\\/')}"`).test(home), `首页没有指向 ${href} 的入口（${name}）`);
@@ -2555,20 +2551,22 @@ check('四方向入口与导航（v3.53）', () => {
   );
   const foot = (home.match(/<footer>[\s\S]*<\/footer>/) || [''])[0];
   assert(foot.includes('href="/feed.xml"'), '页脚没有 RSS 入口');
-  for (const href of ['/workflows/', '/topics/', '/evaluations/', '/submit/', '/resources/', '/deals/', '/picks/', '/now/']) {
+  for (const href of ['/workflows/', '/topics/', '/evaluations/', '/submit/', '/resources/', '/deals/', '/picks/', '/now/', '/more/', '/ai/']) {
     assert(foot.includes(`href="${href}"`), `页脚缺 ${href} 入口`);
     assert(existsSync(join(root, href.slice(1), 'index.html')), `页脚入口 ${href} 没有产物`);
   }
+  // 「对比」已并入工具目录（/more/ 的工具型入口里留档），页脚不再单列
+  assert(!foot.includes('href="/compare/"'), '页脚又出现了 /compare/——v3.57 起对比并入工具目录，留档在 /more/');
   assert(/href="https:\/\/github\.com\/guyang1943\/toolhub"/.test(foot), '页脚缺 GitHub 仓库链接');
 
-  return `导航 ${labels.length} 栏 · 场景入口 ${qLinks.length} 个 · 四方向入口与页脚目标全部有产物`;
+  return `导航 ${labels.length} 栏（${labels.join('/')}）· 场景入口 ${qLinks.length} 个 · 四方向入口与页脚目标全部有产物`;
 });
 // ---------- v3.53：首页重构的整页闸门 ----------
 // 这一版改了首页的 8 个模块、把工具网格搬去 /tools/、把首屏资产重新分账。这里钉的是改版后
 // 最容易悄悄退化的六件事：
 //   1. 数据同源：用构建期同一份 loadHomeData 重算，落盘 home.json 与首页每个注入块逐字一致
 //      ——改了数据不重建、手改了产物都会红（「首页所有计数与日期可由数据推导」）；
-//   2. 模块顺序：home-hero-stats → updates → picks → ai → routes → deals → res → toolbox → trust → footer；
+//   2. 模块顺序：home-hero-stats → updates → picks → routes → deals → res → toolbox → trust → footer；
 //   3. 工具全量网格不在首页产物（筛选/排序/分页能力在 /tools/ 与 tools-page.js 里）；
 //   4. 无 JS 可读：精选卡、路线卡、优惠、资源、工具入口都在静态 HTML 里；
 //   5. 首页站内链接全部有产物（场景入口 + 模块链接，没有空链）；
@@ -2578,7 +2576,7 @@ check('首页模块重构（v3.53）', () => {
   const app = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
   const today = todayISO();
 
-  // 1) 重算 HOME：落盘 JSON 与 8 个静态注入块必须逐字一致
+  // 1) 重算 HOME：落盘 JSON 与 7 个静态注入块必须逐字一致
   const HOME = loadHomeData(root, { today });
   const diskJson = readFileSync(join(root, 'assets', 'data', 'home.json'), 'utf8');
   assert(diskJson === JSON.stringify(HOME, null, 2) + '\n', 'assets/data/home.json 与当前数据重算结果不一致——改数据后没重建');
@@ -2597,7 +2595,7 @@ check('首页模块重构（v3.53）', () => {
   assert(probeSecs['home-hero-stats'] !== secs['home-hero-stats'] && probeSecs['home-hero-stats'].includes(String(probe.counts.tools)), 'hero 统计行没跟着 counts 变——数字是写死的');
   assert(probeSecs['home-deals'] !== secs['home-deals'] && probeSecs['home-deals'].includes(String(probe.counts.dealsLive)) && probeSecs['home-deals'].includes('2099-01-01'), '优惠雷达没跟着数据变——数字/日期是写死的');
 
-  // 2) 模块顺序（Hero 统计行 → 7 个模块 → 信任区 → 页脚）
+  // 2) 模块顺序（Hero 统计行 → 6 个模块 → 信任区 → 页脚）
   const order = [...HOME_ORDER, 'home-trust'];
   let pos = -1;
   for (const id of order) {
@@ -2631,7 +2629,7 @@ check('首页模块重构（v3.53）', () => {
   assert(counts.res === HOME.resources.length, `静态资源行 ${counts.res} 条，应为 ${HOME.resources.length}`);
   assert(counts.tools === 8, `静态工具入口 ${counts.tools} 个，应为 8（全量 144 个不在首页）`);
   assert(/class="hu-list"[\s\S]*?<li>/.test(viewHome), '无 JS 时「最近更新」条不可读');
-  assert(/class="ha-grid"[\s\S]*?data-ha="local"/.test(viewHome), '无 JS 时 AI 决策区不可读');
+  assert(!/class="ha-grid"|data-ha=/.test(viewHome), '首页又出现了 AI 决策区（class="ha-grid" / data-ha）——v3.57 起收进「更多」');
 
   // 4) 首页内所有站内链接（不含 # 锚点与 query 差异）在磁盘都有产物
   const missing = [];
@@ -3263,6 +3261,169 @@ checkAsync('周更页与内容节奏（v3.56）', async () => {
   assert(debt.includes('## 6. 每周节奏') && debt.includes('## 7. 超龄未核实条目'), 'docs/CONTENT-DEBT.md 缺每周节奏或超龄未核实清单');
   assert(debt.includes(`本周（${NOW.week.label}）`), '债务清单里的本周区间与 now-core 重算不一致');
   return `本周 ${NOW.week.label}：教程 ${NOW.week.guides} / 优惠 ${NOW.week.dealSessions} 次 / 资源 ${NOW.week.resources} 个 · feed 首条 ${latestLog.version} · /now/ 进 FULL 不进 CORE`;
+});
+
+// ---------- v3.57：首页只留有真实更新的区块 ----------
+// 验收原文：「首页每一块都能点到近期内容」。首页的内容区块各自带数据日期：
+//   · 最近更新 data-updated、精选卡 data-date、教程路线 .hr-grid data-updated、优惠雷达 data-updated、
+//     资源清单 data-updated；每个日期都必须 ≤ freshDays（30 天，与 content/columns.json 同口径）。
+//   · 门控用同一份 buildHomeData 做故障注入：把 today 拨到 60 天后，超窗的更新条目 / 精选卡 /
+//     整块教程路线必须自己消失（而不是停在首页等人发现）。
+check('首页只留有真实更新的区块（v3.57）', () => {
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  const today = todayISO();
+  const HOME = loadHomeData(root, { today });
+  const freshDays = HOME.freshDays;
+  assert(freshDays === 30, `首页 freshDays 为 ${freshDays}，应与栏目台账同为 30`);
+  const age = (d) => Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(d + 'T00:00:00Z')) / 86400000);
+  const blockOf = (id) => (home.match(new RegExp(`<!--hs:${id}-->([\\s\\S]*?)<!--/hs:${id}-->`)) || [])[1] || '';
+  const dates = {};
+  dates['home-updates'] = [(blockOf('home-updates').match(/data-updated="([^"]*)"/) || [])[1] || '', HOME.updated];
+  const pickBlock = blockOf('home-picks');
+  dates['home-picks'] = [...pickBlock.matchAll(/class="hp-card"[^>]*data-date="([^"]+)"/g)].map((m) => m[1]);
+  dates['home-routes'] = [(blockOf('home-routes').match(/class="hr-grid" data-updated="([^"]*)"/) || [])[1] || '', HOME.routesUpdated];
+  dates['home-deals'] = [(blockOf('home-deals').match(/data-updated="([^"]*)"/) || [])[1] || '', HOME.dealsUpdated];
+  dates['home-res'] = [(blockOf('home-res').match(/data-updated="([^"]*)"/) || [])[1] || '', HOME.resourcesChecked];
+  for (const [id, list] of Object.entries(dates)) {
+    const filled = list.filter(Boolean);
+    assert(filled.length > 0, `${id} 没有带数据日期——首页区块必须写得出「最近一次更新是哪天」`);
+    for (const d of filled) {
+      assert(/^\d{4}-\d{2}-\d{2}$/.test(d), `${id} 的日期不合法：${d}`);
+      assert(age(d) <= freshDays, `${id} 的数据日期 ${d} 距今 ${age(d)} 天，超过 ${freshDays} 天——超窗的区块不该留在首页`);
+    }
+  }
+  // 资源清单的日期口径：取条目 checkedAt 的最大值（不是 resources.json 的 updated 字段）
+  const resData = read('resources.json');
+  const checked =
+    (resData.collections || [])
+      .flatMap((c) => (c.items || []).map((i) => i.checkedAt || i.lastChecked))
+      .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || ''))
+      .sort()
+      .pop() || '';
+  assert(HOME.resourcesChecked === checked && checked, `首页资源清单日期 ${HOME.resourcesChecked} 不是条目最近复核日期 ${checked}`);
+  assert(blockOf('home-res').includes(`data-updated="${checked}"`), '首页资源清单 data-updated 没跟上条目复核日期');
+  // 每张教程路线卡都要带最近实测日期：有实测的（data-tested>0）必须落在窗口内；
+  // 一条都没实测的（data-tested="0"）date 留空——照实写「实测 0/N」，不编日期（v3.47 的口径）。
+  const routeCards = [...blockOf('home-routes').matchAll(/class="hr-card"[^>]*data-tested="(\d+)"[^>]*data-tested-at="([^"]*)"/g)].map((m) => ({ tested: Number(m[1]), d: m[2] }));
+  assert(routeCards.length === 4, `首页教程路线卡 ${routeCards.length} 张，应为 4`);
+  assert(routeCards.some((c) => c.d), '四条教程路线没有一张带实测日期——整块路线的日期从哪来？');
+  for (const c of routeCards) {
+    if (c.tested > 0) {
+      assert(/^\d{4}-\d{2}-\d{2}$/.test(c.d), `有实测的路线卡缺 data-tested-at（data-tested=${c.tested}）`);
+      assert(age(c.d) <= freshDays, `教程路线卡最近实测 ${c.d} 距今 ${age(c.d)} 天，超过 ${freshDays} 天`);
+    } else {
+      assert(c.d === '', `没有实测的路线卡（data-tested="0"）不该编出实测日期：${c.d}`);
+    }
+  }
+  // 门控故障注入：today 拨到 60 天后，更新条目 / 精选卡 / 教程路线整块自己撤下
+  const future = new Date(Date.parse(today + 'T00:00:00Z') + 60 * 86400000).toISOString().slice(0, 10);
+  const FUTURE = loadHomeData(root, { today: future });
+  assert(FUTURE.updates.length === 0, `门控失效：today=${future} 时最近更新还剩 ${FUTURE.updates.length} 条`);
+  assert(FUTURE.picks.length === 0, `门控失效：today=${future} 时本期精选还剩 ${FUTURE.picks.length} 张`);
+  assert(FUTURE.routes.length === 0, `门控失效：today=${future} 时教程路线仍有 ${FUTURE.routes.length} 条`);
+  // 保留的区块：工具箱是工具型入口（不按日期判）
+  assert(blockOf('home-toolbox').includes('class="ht-tools"'), '首页工具箱区块不见了');
+  const summary = Object.entries(dates)
+    .map(([k, v]) => `${k.replace('home-', '')} ${v.filter(Boolean).sort().pop()}`)
+    .join(' · ');
+  return `5 个内容区块日期均 ≤ ${freshDays} 天（${summary}）· 拨到 60 天后更新/精选/路线自动撤下`;
+});
+
+// ---------- v3.57：收敛——留下有更新的栏目 ----------
+// 提案 07 的顺序：栏目按「最近更新」评估 → 长期空转的撤入口、留档 → 首页只留有真实更新的区块。
+// 站内统计关着（analytics.json 的 provider=none），所以判新只看数据日期，不猜访问量：
+//   · scripts/lib/columns.mjs 从各栏目的数据字段推「最近更新」，≤ freshDays（30）进「更多」的卡片，
+//     超窗或没有日期 → 停更留档（撤出入口、页面可查），kind=tool 的工具型页面不按日期判；
+//   · 这份台账落盘 assets/data/columns.json，/more/ 静态页与 SPA 共用 columnsBody()。
+checkAsync('更多栏目页与栏目台账（v3.57）', async () => {
+  const today = todayISO();
+  const { loadColumns } = await import(pathToFileURL(join(root, 'scripts', 'lib', 'columns-data.mjs')).href);
+  const { columnsBody } = await import(pathToFileURL(join(root, 'assets', 'lib', 'columns.js')).href);
+  const COL = loadColumns(root, { today });
+  const disk = readFileSync(join(root, 'assets', 'data', 'columns.json'), 'utf8').replace(/\r\n/g, '\n');
+  assert(disk === JSON.stringify(COL, null, 2) + '\n', 'assets/data/columns.json 与当前数据重算结果不一致——改数据后没重建');
+
+  // 1) 台账口径：有更新 / 停更 / 工具型 三态互斥，判定可复算
+  assert(COL.freshDays === 30, `freshDays 被改成了 ${COL.freshDays}（与首页同口径 30 天）`);
+  assert(COL.columns.length === 8, `栏目台账 ${COL.columns.length} 条，应为 8`);
+  for (const c of COL.columns) {
+    assert(c.latest === '' || /^\d{4}-\d{2}-\d{2}$/.test(c.latest), `栏目 ${c.id} 的最近更新日期不合法：${c.latest}`);
+    if (c.status === 'fresh') {
+      assert(c.ageDays != null && c.ageDays >= 0 && c.ageDays <= COL.freshDays, `栏目 ${c.id} 标了「有更新」但距今 ${c.ageDays} 天`);
+    } else if (c.status === 'stale' || c.status === 'undated') {
+      assert(c.ageDays == null || c.ageDays > COL.freshDays, `栏目 ${c.id} 标了停更但距今只有 ${c.ageDays} 天`);
+    } else {
+      assert(c.status === 'tool' && c.kind === 'tool', `栏目 ${c.id} 状态未知：${c.status}`);
+    }
+  }
+  const byStatus = (st) => COL.columns.filter((c) => c.status === st).map((c) => c.id);
+  assert(COL.lists.fresh.join(',') === byStatus('fresh').join(','), 'lists.fresh 与 columns 状态不一致');
+  assert(COL.lists.tool.join(',') === byStatus('tool').join(','), 'lists.tool 与 columns 状态不一致');
+  assert(COL.lists.stale.join(',') === [...byStatus('stale'), ...byStatus('undated')].join(','), 'lists.stale 与 columns 状态不一致');
+  for (const id of ['topics', 'evaluations', 'workflows']) {
+    const c = COL.columns.find((x) => x.id === id);
+    assert(c && c.latest, `栏目 ${id} 缺 updated 字段——没有日期就无法判新`);
+  }
+
+  // 2) /more/ 静态页：正文与 columnsBody(COL) 逐字一致，三块齐全（有更新的卡 / 停更表 / 工具型）
+  const pagePath = join(root, 'more', 'index.html');
+  assert(existsSync(pagePath), '/more/ 没有产物——注册表加了页面，但 build-pages 没生成');
+  const html = readFileSync(pagePath, 'utf8');
+  assert(html.includes(columnsBody(COL)), '/more/ 静态页正文与 columnsBody(COL) 不一致——手改了产物或数据改了没重建');
+  const freshCards = (html.match(/class="cl-card"/g) || []).length;
+  const staleRows = (html.match(/class="cl-row"/g) || []).length;
+  const toolRows = (html.match(/class="cl-tool"/g) || []).length;
+  assert(freshCards === COL.lists.fresh.length, `/more/ 有更新卡片 ${freshCards} 张，台账里是 ${COL.lists.fresh.length} 条`);
+  assert(staleRows === COL.lists.stale.length, `/more/ 停更表 ${staleRows} 行，台账里是 ${COL.lists.stale.length} 条`);
+  assert(toolRows === COL.lists.tool.length, `/more/ 工具型入口 ${toolRows} 个，台账里是 ${COL.lists.tool.length} 条`);
+  assert(html.includes('class="cl-table"') && html.includes('class="cl-rule"') && html.includes('栏目准入标准'), '/more/ 缺停更表或栏目准入标准');
+  assert(!/class="cl-card"[^>]*data-status="(stale|tool)"/.test(html), '/more/ 把停更或工具型栏目放进了「有更新」卡片区');
+  for (const c of COL.columns) {
+    assert(html.includes(`data-column="${c.id}"`), `/more/ 台账缺栏目 ${c.id}`);
+    assert(existsSync(join(root, c.href.slice(1), 'index.html')), `栏目 ${c.id} 的落点 ${c.href} 没有产物`);
+  }
+  for (const c of COL.columns.filter((x) => x.status === 'fresh')) {
+    assert(html.includes(`data-latest="${c.latest}" data-days="${c.ageDays}"`), `有更新卡片 ${c.id} 缺日期或天数`);
+  }
+
+  // 3) 接线：注册表 / 路由 / 标题 / 样式 / 页面函数 / sitemap / 导航高亮
+  const app = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+  const pageList = (app.match(/const page = p\.match\(\/\^\\\/\(([^)]+)\)\$\/\)/) || [])[1] || '';
+  assert(pageList.split('|').includes('more'), `app.js 的路由没接 /more（当前分支：${pageList || '无'}）`);
+  assert(app.includes("more: '/assets/style.more.css'"), 'app.js 的 PAGE_CSS 没有 more——直达时没样式');
+  const pagesSrc = readFileSync(join(root, 'assets', 'lib', 'pages.js'), 'utf8');
+  assert(pagesSrc.includes('more: () => morePage()'), 'pages.js 没有 more 页面函数');
+  assert(pagesSrc.includes("from './columns.js'"), 'pages.js 没有引入 columns.js');
+  const moreSrc = readFileSync(join(root, 'assets', 'lib', 'columns.js'), 'utf8');
+  assert(moreSrc.includes("fetch('/assets/data/columns.json')"), 'columns.js 没有按需取 /assets/data/columns.json');
+  assert(readFileSync(join(root, 'assets', 'open-page.js'), 'utf8').includes("more: '更多栏目'"), 'open-page.js 的标题表没有 more');
+  assert(readFileSync(join(root, 'scripts', 'lib', 'pages-registry.mjs'), 'utf8').includes("path: '/more/'"), '页面注册表没登记 /more/');
+  assert(readFileSync(join(root, 'sitemap.xml'), 'utf8').includes('/more/'), 'sitemap 里没有 /more/');
+  for (const p of ["'/ai'", "'/evaluations'", "'/picks'", "'/more'", "'/now'", "'/compare'", "'/workflows'"]) {
+    assert(new RegExp(`${p.replace(/\//g, '\\/')}:\\s*'more'`).test(app), `renderNavActive 没把 ${p} 映射到「更多」`);
+  }
+
+  // 4) 准入标准写进文档（项目约定），README 引用同一份口径
+  const policyPath = join(root, 'docs', 'COLUMN-POLICY.md');
+  assert(existsSync(policyPath), 'docs/COLUMN-POLICY.md 不存在——栏目准入标准要落成项目约定');
+  const policy = readFileSync(policyPath, 'utf8');
+  for (const kw of ['先有稳定内容来源', '再给首页入口', '30 天', '四根柱子']) {
+    assert(policy.includes(kw), `docs/COLUMN-POLICY.md 缺「${kw}」`);
+  }
+  assert(readFileSync(join(root, 'README.md'), 'utf8').includes('COLUMN-POLICY.md'), 'README 没引用 docs/COLUMN-POLICY.md');
+
+  // 5) 离线包：进 FULL，不进首屏 CORE；columns.json 不在启动数据里
+  const perf = read('perf-budget.json');
+  assert(!perf.bootData.some((f) => /columns\.json/.test(f)), 'columns.json 被塞进了首屏启动数据');
+  const sw = readFileSync(join(root, 'sw.js'), 'utf8');
+  const coreList = JSON.parse(sw.match(/const CORE = (\[[\s\S]*?\]);/)[1]);
+  const fullList = JSON.parse(sw.match(/const FULL = (\[[\s\S]*?\]);/)[1]);
+  for (const f of ['/more/', '/assets/data/columns.json', '/assets/lib/columns.js', '/assets/style.more.css']) {
+    assert(existsSync(join(root, f)), `缺产物 ${f}`);
+    assert(fullList.includes(f), `离线 FULL 缺 ${f}`);
+    assert(!coreList.includes(f), `${f} 被塞进了首屏 CORE`);
+  }
+  return `栏目 ${COL.columns.length} 条：有更新 ${COL.lists.fresh.join('/')} · 停更 ${COL.lists.stale.join('/')} · 工具型 ${COL.lists.tool.join('/')}（${today} 口径）`;
 });
 
 // ---------- 异步检查 ----------

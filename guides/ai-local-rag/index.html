@@ -93,12 +93,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -119,7 +118,7 @@ ollama pull bge-m3</code></pre><p>两个都能用：nomic-embed-text 体积小�
 问题：违约金怎么计算？
 要求：每条结论后面标出处编号，例如 [1]。资料里没有的，直接回答「资料中没有提到」。</code></pre><p>三个细节：段落要带编号与页码；「不要使用资料以外的知识」必须写；拒答的说法要给定原句，否则模型会自己发明一种委婉的说法，你就分不清它是没找到还是在编。</p></li><li><b>验证它没有编：三个有、一个没有</b><p>测试集不用大，四个问题就够：</p><p>1. 三个只有原文里才有的细节（具体金额、某个日期、某条例外）。答对且给出正确出处，说明检索和引用都通了。
 2. 一个原文里明确没有的问题。它必须回答「资料中没有提到」。如果它开始解释「一般来说……」，说明拒答规则没生效，回去改提示词。</p><p>每次都看它引用的段落是不是真的支持那句结论——引用对不上，比答错更危险，因为它看起来更可信。</p></li><li><b>把「不知道」写进流程，而不是靠模型自觉</b><p>自动化的用法里，拒答必须是一个明确的分支，不是一句希望：</p><ul><li>检索分数低于阈值：不要调用模型，直接回「没有找到相关内容」，并附上它搜过的词。</li><li>模型回答里没有出现任何出处编号：判为无效回答，不要展示给用户。</li><li>出处编号指向的段落里没有答案：整条丢弃。</li></ul><p>这三条比换更大的模型有效得多。检索系统的可信度不是「答对多少」，是「不知道的时候会不会硬答」。</p></li><li><b>什么时候这件事不值得做</b><p>诚实地说，下面这些情况直接整篇给模型更快：</p><ul><li>文档少于 20 页，且只问一两次：切块建索引的时间比直接问还长。</li><li>需要跨十几份文档做归纳推理：本地小模型撑不住，检索也会把线索切碎。</li><li>文档天天变：每次都要重算索引，维护成本比收益高。</li></ul><p>RAG 适合的是「一份相对固定、又长到读不完、还要反复查同一批问题」的资料。不符合这个形状，就别上。</p></li></ol><h2 class="res-group-title">翻车了怎么办</h2><ul class="guide-fallback"><li>检索总是命不中：先看切块是不是太碎，再换关键词（用原文里的说法而不是你的说法），最后才考虑上向量检索。</li><li>模型答得很空泛：多半是命中段落里没有答案，它只好拿常识补。把检索块数从 5 降到 3、提高阈值试试。</li><li>中文切块切得乱七八糟：改成按段落切（空行分隔），不要按字数。中文没有空格，按字符数硬切最容易切坏。</li></ul><h2 class="res-group-title">容易踩的坑</h2><div class="res-item"><div class="res-item-head"><b>一上来就装向量数据库</b></div><div class="res-item-note">关键词检索能解决的问题，装一套向量库只是增加了维护面。先跑通「切块 → 检索 → 引用」这条链，再决定要不要升级检索方式。</div></div><div class="res-item"><div class="res-item-head"><b>块里没有出处</b></div><div class="res-item-note">没有页码或条款号的块，模型引用不了，你也没法核对。出处不是装饰，是这个系统能不能被信任的前提。</div></div><div class="res-item"><div class="res-item-head"><b>把「答得流畅」当成「答得对」</b></div><div class="res-item-note">小模型在资料不足时最容易编。判断标准只有一条：它的每个结论能不能在引用的段落里找到原句。</div></div><h2 class="res-group-title">这篇里用到的站内工具</h2><div class="related-row"><a class="related-chip" href="/tools/word-count/">字数统计 →</a><a class="related-chip" href="/tools/token-counter/">Token 估算 →</a></div><h2 class="res-group-title">参考链接</h2><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://docs.ollama.com" target="_blank" rel="noopener nofollow">Ollama 文档</a></div><div class="res-item-note">embedding 模型与 API 用法</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener nofollow">PDF.js</a></div><div class="res-item-note">浏览器里读 PDF，站内 pdfjs 工具基于它</div></div><h2 class="res-group-title">常见问题</h2><div class="res-item"><div class="res-item-head"><b>一定要用向量检索吗？</b></div><div class="res-item-note">不一定。找具体条款、找数字、找人名这类任务，关键词检索又快又准。只有在问法和原文用词差很远时，语义检索才明显更好。</div></div><div class="res-item"><div class="res-item-head"><b>本机跑得动吗？</b></div><div class="res-item-note">embedding 模型很小（几百 MB 级），切块和算向量都很快。慢的是最后生成那一步，7B 的 Q4 在 16GB 内存上可用。</div></div><div class="res-item"><div class="res-item-head"><b>能不能直接上传给网页版 AI？</b></div><div class="res-item-note">可以，但那是把整份文件交给对方。合同、病历、客户名单这类内容，本机跑一遍更稳妥——慢一点，但不出去。</div></div><div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -146,7 +145,6 @@ ollama pull bge-m3</code></pre><p>两个都能用：nomic-embed-text 体积小�
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -210,7 +208,7 @@ ollama pull bge-m3</code></pre><p>两个都能用：nomic-embed-text 体积小�
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

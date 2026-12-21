@@ -1,5 +1,7 @@
 {
-  "updated": "2026-12-19",
+  "freshDays": 30,
+  "today": "2026-12-21",
+  "updated": "2026-12-21",
   "hot": [
     "图片压缩",
     "PDF",
@@ -14,21 +16,21 @@
     "collections": 8,
     "guides": 30,
     "dealsVerified": 8,
-    "dealsLive": 235,
+    "dealsLive": 232,
     "dealsPending": 202,
-    "dealsRisk": 139
+    "dealsRisk": 137
   },
   "updates": [
     {
-      "zh": "本周更新 · 教程实测 1 篇 · 优惠巡检 16 条 · 资源复核 1 项",
-      "en": "This week · 1 guide lab tests · 16 deals re-verified · 1 resource collections checked",
-      "date": "2026-12-19",
+      "zh": "本周更新 · 教程实测 1 篇 · 优惠巡检 6 条 · 资源复核 1 项",
+      "en": "This week · 1 guide lab tests · 6 deals re-verified · 1 resource collections checked",
+      "date": "2026-12-21",
       "href": "/now/",
       "spa": true
     },
     {
-      "zh": "优惠库更新 2026-12-19 · 在库 235 条（已核实 8）",
-      "en": "Deals updated 2026-12-19 · 235 live (8 verified)",
+      "zh": "优惠库更新 2026-12-19 · 在库 232 条（已核实 8）",
+      "en": "Deals updated 2026-12-19 · 232 live (8 verified)",
       "date": "2026-12-19",
       "href": "/deals/",
       "spa": true
@@ -137,26 +139,6 @@
       "kind": "deal"
     }
   ],
-  "ai": {
-    "local": [
-      {
-        "id": "ai-local",
-        "name": "浏览器内置 AI：总结 / 翻译 / 改写"
-      },
-      {
-        "id": "ai-hw-check",
-        "name": "本机能跑多大模型"
-      },
-      {
-        "id": "bg-remove",
-        "name": "去背景"
-      },
-      {
-        "id": "face-blur",
-        "name": "人脸打码"
-      }
-    ]
-  },
   "routes": [
     {
       "key": "ai-zero",
@@ -166,6 +148,7 @@
       "descEn": "Local models, free tiers and halved bills — before buying a subscription",
       "count": 5,
       "tested": 2,
+      "testedAt": "2026-12-07",
       "href": "/guides/ollama-local-ai/",
       "spa": true,
       "goZh": "打开代表教程 →",
@@ -179,6 +162,7 @@
       "descEn": "From a GitHub account to a live site: Pages, domain, HTTPS, Cloudflare, PWA and auto-deploy",
       "count": 9,
       "tested": 2,
+      "testedAt": "2026-12-19",
       "href": "/guides/#gcat-site",
       "spa": false,
       "goZh": "看建站教程分类 →",
@@ -192,6 +176,7 @@
       "descEn": "Résumés and weekly reports, drafting, a back-office workbench and a first MCP",
       "count": 4,
       "tested": 0,
+      "testedAt": "",
       "href": "/guides/ai-prompts-resume/",
       "spa": true,
       "goZh": "打开代表教程 →",
@@ -205,12 +190,14 @@
       "descEn": "Shrink to 200 KB, convert formats, make scans searchable and clean CSV",
       "count": 4,
       "tested": 1,
+      "testedAt": "2026-12-07",
       "href": "/guides/#gcat-media",
       "spa": false,
       "goZh": "看图片与文档分类 →",
       "goEn": "Open the images & docs category →"
     }
   ],
+  "routesUpdated": "2026-12-19",
   "deals": [
     {
       "id": "83",
@@ -335,7 +322,7 @@
       "license": "逐条标注（4 种授权）"
     }
   ],
-  "resourcesUpdated": "2026-11-06",
+  "resourcesChecked": "2026-12-19",
   "toolbox": {
     "tools": [
       {
@@ -430,6 +417,5 @@
       }
     ]
   },
-  "dealsUpdated": "2026-12-19",
-  "matrixUpdated": "2026-11-28"
+  "dealsUpdated": "2026-12-19"
 }

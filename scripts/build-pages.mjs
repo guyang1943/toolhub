@@ -57,6 +57,10 @@ import { loadScenes } from './lib/scene-data.mjs';
 // v3.56：/now/ 周更页。节奏由 guides / deals / resources / changelog 的日期字段推导，正文与 SPA 共用 nowBody()。
 import { nowBody } from '../assets/lib/now.js';
 import { loadNowData } from './lib/now-data.mjs';
+// v3.57：/more/ 更多栏目。栏目台账（最近更新日期 / 有更新还是停更）由 columns.mjs 从各自数据的日期字段推导；
+// 正文与 SPA 共用 columnsBody()，落盘 assets/data/columns.json（不进首屏 CORE，进离线包 FULL）。
+import { columnsBody } from '../assets/lib/columns.js';
+import { loadColumns } from './lib/columns-data.mjs';
 
 // 模块级 HTML 转义。注意本文件内部还有几处**函数内局部**的 `esc`（如目录页那个），
 // 它们在各自作用域里有效，模块级代码里直接用会 ReferenceError——v3.21 就踩了这一次。
@@ -327,6 +331,9 @@ writeFileSync(join(root, 'assets', 'data', 'scenes.json'), JSON.stringify(SCENES
 // 落盘 assets/data/now.json（gen-sw 扫 assets/data 自动收进完整离线包，不进首屏 CORE）。
 const NOW_DATA = loadNowData(root, { today: TODAY });
 writeFileSync(join(root, 'assets', 'data', 'now.json'), JSON.stringify(NOW_DATA, null, 2) + '\n', 'utf8');
+// v3.57：/more/ 更多栏目的台账。数字与日期都从数据推，verify 用同一份 loadColumns 重算对账。
+const COLUMNS_DATA = loadColumns(root, { today: TODAY });
+writeFileSync(join(root, 'assets', 'data', 'columns.json'), JSON.stringify(COLUMNS_DATA, null, 2) + '\n', 'utf8');
 const changelog = JSON.parse(readFileSync(join(root, 'changelog.json'), 'utf8'));
 // 目录工具正文（人工撰写，每篇 ≥400 字）：与目录数据分离，改文案不用碰代码
 const dirCopyPath = join(root, 'content', 'directory-copy.json');
@@ -862,6 +869,18 @@ const staticPages = [
     pri: '0.6',
     freq: 'weekly',
     content: nowBody(NOW_DATA),
+  },
+  {
+    // v3.57：/more/ 更多栏目。四支柱之外只留最近 30 天内有更新的栏目；停更的撤入口、留档可查；
+    // 栏目准入标准写在这一页（与 docs/COLUMN-POLICY.md 同一份口径）。数据来自 assets/data/columns.json。
+    path: 'more',
+    title: '更多栏目 · 还在更新的才留在这里 · ToolHub',
+    desc: '工具 / 资源 / 教程 / 优惠之外的栏目总览：最近 30 天内有更新的留在「更多」，超过 30 天停更留档、撤出入口；栏目准入标准也写在这一页。',
+    h1: '更多栏目',
+    extraCss: '/assets/style.more.css',
+    pri: '0.6',
+    freq: 'weekly',
+    content: columnsBody(COLUMNS_DATA),
   },
   {
     path: 'about',
@@ -1867,7 +1886,7 @@ writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${B
 }
 
 // 6) 首页静态化（v3.53）
-// 首页的 8 个模块由 assets/lib/home-view.js 的 homeSections(HOME) 一次渲染：
+// 首页的 7 个模块（v3.57 起 AI 决策区撤出首页，收进「更多」）由 assets/lib/home-view.js 的 homeSections(HOME) 一次渲染：
 //   · 构建期（这里）把 HTML 写进 index.html 的空容器——无 JS 可读、爬虫可见、首帧即最终布局（CLS≈0）；
 //   · 浏览器端从别的页面 SPA 回首页时，app.js 取 /assets/data/home.json 再调同一个函数，输出逐字相同。
 // HOME 由 scripts/lib/home-data.mjs 从既有数据文件推导（不新增条目、不写死数字/日期），
@@ -1883,7 +1902,7 @@ writeFileSync(join(root, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${B
     html = html.replace(from, `<${tag} class="${cls}" id="${id}"><!--hs:${id}-->${inner}<!--/hs:${id}--></${tag}>`);
   };
   put('hero-stats', 'home-hero-stats', 'p', secs['home-hero-stats']);
-  for (const id of ['home-updates', 'home-picks', 'home-ai', 'home-routes', 'home-deals', 'home-res', 'home-toolbox']) {
+  for (const id of ['home-updates', 'home-picks', 'home-routes', 'home-deals', 'home-res', 'home-toolbox']) {
     put('hm hm--' + id.replace('home-', ''), id, 'div', secs[id]);
   }
   const hotEmpty = '<nav class="hero-hot" id="hero-hot" aria-label="热搜"></nav>';

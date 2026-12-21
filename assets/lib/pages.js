@@ -8,6 +8,8 @@ import { renderKeyTable } from './store-keys.js';
 import { scenePage } from './scenes.js';
 // v3.56：/now/ 周更页。正文在 now.js，数据按需取 assets/data/now.json。
 import { nowPage } from './now.js';
+// v3.57：/more/ 更多栏目（栏目台账）。正文在 columns.js，数据按需取 assets/data/columns.json。
+import { morePage } from './columns.js';
 
 /* ---------- AI 中心（v3.40） ----------
    站内 AI 的口径只有一处：本地工具里 tags 含 'ai' 的那些。首页横带的数字、/ai/ 页的列表、
@@ -248,6 +250,8 @@ export function makePages(reg, { analyticsOptedOut = () => false } = {}) {
   },
   // v3.56：/now/ 周更页。数据按需取 assets/data/now.json（不进启动数据、进离线包）。
   now: () => nowPage(),
+  // v3.57：/more/ 更多栏目。数据按需取 assets/data/columns.json（不进启动数据、进离线包）。
+  more: () => morePage(),
   // v3.55：六个场景 Hub。数据按需取 assets/data/scenes.json（不进启动数据、进离线包）。
   'scene-image-pdf': () => scenePage('image-pdf'),
   'scene-site-build': () => scenePage('site-build'),

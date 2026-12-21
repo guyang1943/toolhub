@@ -95,12 +95,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -112,7 +111,7 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>图片拼接</h1><p>多张图片横向纵向或网格拼成一张</p><h2>关于图片拼接</h2><p>拼接是把几张图合成一张，常见用途是聊天记录拼长图、前后对比二合一、九宫格预览。麻烦的地方从来不是「画上去」，而是多张图尺寸不一致时怎么对齐——按谁的高度？放不下的空档填什么？这个工具把三种排布的对齐基准都写明了，而不是让人试。</p><h2>使用步骤</h2><ol><li>多选图片（按住 Ctrl / ⌘），选择顺序就是拼接顺序</li><li>选排布：横向并排、纵向叠长图、网格</li><li>设间距，网格模式下的留白会露出背景色</li><li>点「拼接」，下载合成后的 PNG</li></ol><h2>常见错误</h2><h3>混尺寸长图被拉伸</h3><p>纵向拼接按最宽那张统一宽度，窄图会被等比放大。手机截图和相机照片混在一起时，放大后的截图字会发虚。</p><h3>拼出来的长图超平台限制</h3><p>公众号、微博对图片长宽比与像素总量都有上限。拼 20 张截图动辄上万像素高，发之前先看平台限制，必要时拆成两张。</p><h2>常见问题</h2><h3>拼接顺序是怎么定的？</h3><p>按你选择文件时的顺序：横向从左到右、纵向从上到下。选错了就把文件重新按想要的顺序选一遍，或者先给文件改名成 01、02 这样的前缀。</p><h3>为什么横向拼接后有一张被拉粗了？</h3><p>横向拼接会按「最高那张」的高度统一缩放，宽度按各自原比例走。一张截图混一张照片时，矮的那张被放大，看起来就变粗了。想避免就先统一尺寸，或者改用网格模式（不缩放，只居中）。</p><h3>提示超过 4000 万像素是怎么回事？</h3><p>那是画布上限。几十张大图拼出来的画布会超出浏览器能分配的内存，手机浏览器尤其容易直接失败。减少张数或先用压缩工具缩小单张再拼。</p><h3>透明 PNG 拼起来会变黑吗？</h3><p>不会，但透明区域会露出背景色。背景色默认白色，改成和页面一致的颜色就不突兀了。</p><h3>能加分割线吗？</h3><p>用间距加背景色就是分割线：间距 12px、背景色选浅灰，拼出来的长图中间就有明显的分隔带。</p><p>来源：内置实现 · License: MIT · 分类：<a href="/categories/image/">图片</a></p><h2>相关阅读</h2><ul><li><a href="/tools/image-compress/">图片压缩</a> —— 在浏览器本地压缩 JPG/PNG/WebP，图片不上传服务器</li><li><a href="/tools/image-resize/">图片缩放</a> —— 按最大边长等比缩放图片，生成头像/封面尺寸</li><li><a href="/tools/image-base64/">图片转 Base64</a> —— 图片与 Data URI / Base64 双向转换</li><li><a href="/tools/squoosh/">Squoosh</a> —— 同类第三方工具（官方在线版）</li><li><a href="/tools/picsum/">Picsum Photos</a> —— 同类第三方工具（官方在线版）</li><li><a href="/categories/image/">全部图片类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -139,7 +138,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -203,7 +201,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

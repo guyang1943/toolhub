@@ -18,7 +18,6 @@ export const HOME_ORDER = [
   'home-hero-stats',
   'home-updates',
   'home-picks',
-  'home-ai',
   'home-routes',
   'home-deals',
   'home-res',
@@ -30,7 +29,6 @@ export const HOME_SECTION_LABELS = {
   'home-hero-stats': '首屏数字行',
   'home-updates': '最近更新',
   'home-picks': '本期精选',
-  'home-ai': 'AI 决策区',
   'home-routes': '教程路线',
   'home-deals': '优惠雷达',
   'home-res': '资源清单',
@@ -97,84 +95,13 @@ function picks(d) {
   );
 }
 
-function ai(d) {
-  const a = d.ai || {};
-  const cards = [
-    {
-      k: 'where',
-      q: ['问 01', 'Q1'],
-      title: ['这件事该在哪跑？', 'Where should this run?'],
-      body: [
-        '按任务 × 数据敏感度查：合同走本机、周报随便；四条路的代价摆在一起。',
-        'Look it up by task and data sensitivity: contracts stay local, weekly reports do not care. All four routes and their costs side by side.',
-      ],
-      href: '/ai/where/',
-      go: ['查决策表 →', 'Open the decision table →'],
-    },
-    {
-      k: 'cost',
-      q: ['问 02', 'Q2'],
-      title: ['这要花多少钱？', 'What does it cost?'],
-      body: [
-        '一个公式、三个反直觉的点、一个换算器；不给会过期的价格表。',
-        'One formula, three counter-intuitive points and a converter — no price list that rots.',
-      ],
-      href: '/ai/cost/',
-      go: ['算一下 →', 'Do the math →'],
-    },
-    {
-      k: 'matrix',
-      q: ['问 03', 'Q3'],
-      title: ['这些说法凭什么？', 'What backs these claims?'],
-      body: [
-        '七项能力逐条查官方文档；文档没说的留问号，不替厂商下结论。',
-        'Seven capabilities checked against official docs one by one; a question mark where docs are silent.',
-      ],
-      href: '/ai/matrix/',
-      go: ['打开能力矩阵 →', 'Open the capability matrix →'],
-    },
-  ];
-  const localTools = (a.local || []).filter((t) => t && t.id);
-  const localCard =
-    `<div class="ha-card" data-ha="local">` +
-    `<span class="ha-q" data-zh="问 04" data-en="Q4">问 04</span>` +
-    `<b class="ha-t"><a href="/ai/" data-spa data-zh="本机现在能跑什么？" data-en="What can run on this machine?">本机现在能跑什么？</a></b>` +
-    `<span class="ha-a" data-zh="去背景、人脸打码、硬件检测——站内 ${localTools.length} 个本地 AI 工具，图片不出浏览器。" data-en="Background removal, face blurring and a hardware check — ${localTools.length} on-device AI tools on this site; images never leave your browser.">去背景、人脸打码、硬件检测——站内 ${localTools.length} 个本地 AI 工具，图片不出浏览器。</span>` +
-    (localTools.length
-      ? `<span class="ha-tools">${localTools
-          .map((t) => `<a href="/tools/${at(t.id)}/" data-spa>${esc(t.name)}</a>`)
-          .join('')}</span>`
-      : '') +
-    `<em class="ha-go"><a href="/ai/" data-spa data-zh="去 AI 中心 →" data-en="Open the AI centre →">去 AI 中心 →</a></em>` +
-    `</div>`;
-
-  const body = cards
-    .map(
-      (c) =>
-        `<div class="ha-card" data-ha="${c.k}">` +
-        bi('span', c.q[0], c.q[1], 'ha-q') +
-        `<b class="ha-t"><a href="${c.href}" data-spa data-zh="${at(c.title[0])}" data-en="${at(c.title[1])}">${esc(c.title[0])}</a></b>` +
-        bi('span', c.body[0], c.body[1], 'ha-a') +
-        bi('em', c.go[0], c.go[1], 'ha-go') +
-        `</div>`
-    )
-    .join('') + localCard;
-
-  return (
-    `<div class="m-shead"><h2 class="m-h">${bi('span', 'AI 的事，先问清楚再动手', 'AI: ask first, then act')}</h2>` +
-    `<em data-zh="四个问题各有一页，不列热门榜" data-en="Four questions, one page each — no trending shelf">四个问题各有一页，不列热门榜</em>` +
-    `<a class="m-more" href="/ai/" data-spa data-zh="AI 中心 →" data-en="AI centre →">AI 中心 →</a></div>` +
-    `<div class="ha-grid">${body}</div>`
-  );
-}
-
 function routes(d) {
   const list = (d.routes || []).filter((r) => r && r.title && r.count > 0);
   if (!list.length) return '';
   const cards = list
     .map(
       (r) =>
-        `<a class="hr-card" href="${at(r.href)}"${r.spa ? ' data-spa' : ''} data-route="${at(r.key)}" data-count="${r.count}" data-tested="${r.tested}">` +
+        `<a class="hr-card" href="${at(r.href)}"${r.spa ? ' data-spa' : ''} data-route="${at(r.key)}" data-count="${r.count}" data-tested="${r.tested}" data-tested-at="${at(r.testedAt || '')}">` +
         `<span class="hr-t" data-zh="${at(r.title)}" data-en="${at(r.titleEn)}">${esc(r.title)}</span>` +
         `<span class="hr-desc" data-zh="${at(r.desc)}" data-en="${at(r.descEn)}">${esc(r.desc)}</span>` +
         `<span class="hr-meta">${bi('span', `${r.count} 篇`, `${r.count} guides`, 'hr-n')}${bi('span', `实测 ${r.tested}/${r.count}`, `tested ${r.tested}/${r.count}`, 'hr-tst')}</span>` +
@@ -183,11 +110,12 @@ function routes(d) {
     )
     .join('');
   const c = d.counts || {};
+  const latest = list.map((r) => r.testedAt || '').filter(Boolean).sort().pop() || '';
   return (
     `<div class="m-shead"><h2 class="m-h">${bi('span', '照着做，能成', 'Guides that get you there')}</h2>` +
     `<em data-zh="4 条路线，按任务排；每条标篇数与实测进度" data-en="Four task-based routes, with guide counts and lab-test progress">4 条路线，按任务排；每条标篇数与实测进度</em>` +
     `<a class="m-more" href="/guides/" data-spa data-zh="全部 ${c.guides} 篇教程 →" data-en="All ${c.guides} guides →">全部 ${c.guides} 篇教程 →</a></div>` +
-    `<div class="hr-grid">${cards}</div>`
+    `<div class="hr-grid" data-updated="${at(latest)}">${cards}</div>`
   );
 }
 
@@ -239,12 +167,12 @@ function res(d) {
     .join('');
   const n = d.counts ? d.counts.collections : list.length;
   return (
-    `<div class="hrr" data-updated="${at(d.resourcesUpdated || '')}" data-count="${list.length}">` +
+    `<div class="hrr" data-updated="${at(d.resourcesChecked || '')}" data-count="${list.length}">` +
     `<div class="m-shead"><h2 class="m-h">${bi('span', '资源清单', 'Resource list')}</h2>` +
     `<em data-zh="${n} 个合集：免费可用、授权写清，先收着迟早用得上" data-en="${n} collections: free to use, licences spelled out">${n} 个合集：免费可用、授权写清，先收着迟早用得上</em>` +
     `<a class="m-more" href="/resources/" data-spa data-zh="全部 ${n} 个合集 →" data-en="All ${n} collections →">全部 ${n} 个合集 →</a></div>` +
     `<div class="hrr-list">${rows}</div>` +
-    `<p class="hrr-note" data-zh="合集数据更新于 ${d.resourcesUpdated}（数据文件日期）；每个来源的授权以来源页为准。" data-en="Collection data updated ${d.resourcesUpdated} (file date); each source's licence is authoritative on its own page.">合集数据更新于 ${d.resourcesUpdated}（数据文件日期）；每个来源的授权以来源页为准。</p>` +
+    `<p class="hrr-note" data-zh="合集链接最近复核于 ${d.resourcesChecked}（条目核查日期）；每个来源的授权以来源页为准。" data-en="Collection links last checked ${d.resourcesChecked} (item check dates); each source's licence is authoritative on its own page.">合集链接最近复核于 ${d.resourcesChecked}（条目核查日期）；每个来源的授权以来源页为准。</p>` +
     `</div>`
   );
 }
@@ -292,14 +220,13 @@ export function heroHot(d) {
   );
 }
 
-/** 首页 8 个模块的 HTML。每个键对应 index.html 里一个空容器；数据缺项时返回空串。 */
+/** 首页 7 个模块的 HTML。每个键对应 index.html 里一个空容器；数据缺项时返回空串。 */
 export function homeSections(d) {
   const data = d || {};
   return {
     'home-hero-stats': heroStats(data),
     'home-updates': updates(data),
     'home-picks': picks(data),
-    'home-ai': ai(data),
     'home-routes': routes(data),
     'home-deals': deals(data),
     'home-res': res(data),

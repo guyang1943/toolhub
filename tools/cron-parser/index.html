@@ -95,12 +95,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -112,7 +111,7 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>Cron 解析</h1><p>用人话解释 cron 表达式，并算出接下来 5 次执行时间</p><h2>关于Cron 解析</h2><p>Cron 表达式用五个字段描述定时规则：分钟、小时、日、月、星期。它的坑集中在两个地方——第一，日和星期是“或”的关系（某些实现里同时指定会取并集），第二，服务器时区未必是你以为的那个。把表达式翻译成人话并列出未来执行时间，是避免“任务没跑”这类事故最有效的方式。</p><h2>使用步骤</h2><ol><li>粘贴 cron 表达式，工具自动按五段式解析</li><li>阅读人话解释，确认每个字段的取值是否符合预期</li><li>查看列出的接下来 5 次执行时间，对照日历核对</li><li>上线前确认服务器时区，必要时换算后再写入 crontab</li></ol><h2>常见错误</h2><h3>日与星期同时指定</h3><p>两个字段都写具体值时标准 cron 取“或”的关系，执行频率比预期高。只用一个字段表达规则最清晰。</p><h3>时区想当然</h3><p>crontab 默认用系统时区，云服务器多是 UTC。写“每天 9 点”前先确认系统时区，否则差一整班。</p><h3>步长语法用错场景</h3><p>*/15 表示从 0 开始每 15 分钟一次，不是“每刻钟对齐”。需要整点、半点、45 分这种组合时用逗号列出具体值。</p><h2>常见问题</h2><h3>为什么我写的 * 在分钟位不生效？</h3><p>* 表示该字段的每一个值。分钟位写 * 就是每分钟执行一次，如果配合其他字段为 *，就是每分钟都在跑，容易被误认为没生效。</p><h3>0 和 7 都表示周日吗？</h3><p>在标准 cron 中是的，两者都指向周日；1 表示周一，依次类推到 6 表示周六。</p><h3>能算出下次执行时间吗？</h3><p>能，解析结果里会给出接下来几次触发时刻。这是排查 cron 最有效的一步——表达式「看着对」和「真的会在明天凌晨 3 点跑」是两件事，有具体时间点才不会上线后才发现写错。</p><h3>L、W、# 这些特殊字符支持吗？</h3><p>不支持。那是 Quartz 的扩展语法（Linux crontab 没有），混用会在两边都出错。本站按标准 5 段 crontab 解析，遇到这些字符会直接报错而不是猜你的意思。</p><h3>为什么和 Kubernetes 的 cron 对不上？</h3><p>K8s 的 CronJob 遵循标准 5 段，但时区默认取控制面容器的时区（通常是 UTC），不是你的本地时间。同一个表达式在本地看着 3 点跑，在集群里可能是 11 点。要在 spec 里显式写 timeZone 字段。</p><p>来源：内置实现 · License: MIT · 分类：<a href="/categories/dev/">开发</a></p><h2>相关阅读</h2><ul><li><a href="/tools/qrcode/">二维码生成</a> —— 把文本/网址变成二维码，可下载 PNG</li><li><a href="/tools/sha256-hash/">哈希计算</a> —— SHA-256/384/512 哈希，基于 WebCrypto 安全实现</li><li><a href="/tools/uuid-gen/">UUID / ULID 生成</a> —— UUID v4、ULID、Nano ID 批量生成，可作数据库主键</li><li><a href="/tools/devdocs/">DevDocs</a> —— 同类第三方工具（官方在线版）</li><li><a href="/tools/prettier/">Prettier Playground</a> —— 同类第三方工具（官方在线版）</li><li><a href="/topics/frontend-debug/">前端调试工具包</a> —— 专题工具包</li><li><a href="/topics/api-debug/">接口联调试探</a> —— 专题工具包</li><li><a href="/topics/dev-quickref/">开发者速查手册</a> —— 专题工具包</li><li><a href="/categories/dev/">全部开发类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -139,7 +138,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -203,7 +201,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

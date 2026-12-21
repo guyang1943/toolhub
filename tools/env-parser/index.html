@@ -95,12 +95,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -112,7 +111,7 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>.env 解析</h1><p>解析 .env，标重复键与格式错误，转 JSON 或 export</p><h2>关于.env 解析</h2><p>.env 是最容易「看起来对、其实错」的配置文件：多一个空格、少一个引号、同名键写了两遍，程序照样启动，只是某个值悄悄变成了别的。而它的语法又没有统一标准——dotenv、Docker、shell 各自的处理细节不同。这个工具按最接近 shell 与 dotenv 的共同行为解析，并把所有可疑之处连行号一起列出来。</p><h2>使用步骤</h2><ol><li>把 .env 内容整段粘进输入框</li><li>选输出格式：JSON（给配置中心用）或 shell export（给终端用）</li><li>先看问题清单：重复键、缺等号、键名不合法、引号没闭合，都会指到行号</li><li>复制下方结果；提醒一句，它只是文本，不会替你写进任何文件</li></ol><h2>常见错误</h2><h3>在值里直接写空格不加引号</h3><p>A=foo bar 会被解析成 A=foo（bar 被当成多余内容）。含空格请用引号包起来，或者明确知道解析器只取第一个词。</p><h3>把解析结果当成已生效</h3><p>这里输出的 JSON 与 export 只是文本。忘了一个键是否真的被进程读到，要回到运行时去看（例如打印环境变量），而不是看这份解析结果。</p><h2>常见问题</h2><h3>重复的键以哪个为准？</h3><p>以靠后的为准，这与 dotenv 的行为一致。但同时会把两处行号都列出来，因为静默覆盖是最坑人的一种「正确」——你以为是第一个值生效，实际是最后一个。</p><h3>为什么 ${HOME} 没有被替换？</h3><p>本工具不做变量展开。展开需要知道 export 顺序、当前环境与 shell 规则，做一半只会给出与运行时不一致的结果。需要展开请在实际运行环境里验证。</p><h3>值里的 # 什么时候算注释？</h3><p>只有 # 前面有空白时才当注释。A=foo#bar 的 # 属于值（常见于密码与 URL 片段），A=foo #bar 才是注释。这也是 dotenv 的判断方式。</p><h3>支持真正的多行值吗？</h3><p>双引号里可以用 \n 表示换行，但不支持引号内直接跨行。常见 dotenv 实现对跨行值的处理也不一致，容易产生解析歧义，所以这里不猜。</p><h3>输出的 JSON 能直接给 docker 用吗？</h3><p>docker 的 env_file 要的是 KEY=VALUE 而不是 JSON。要喂给容器，选「shell export」再去掉每行的 export，或者直接用原文件。</p><p>来源：内置实现 · License: MIT · 分类：<a href="/categories/dev/">开发</a></p><h2>相关阅读</h2><ul><li><a href="/tools/qrcode/">二维码生成</a> —— 把文本/网址变成二维码，可下载 PNG</li><li><a href="/tools/sha256-hash/">哈希计算</a> —— SHA-256/384/512 哈希，基于 WebCrypto 安全实现</li><li><a href="/tools/uuid-gen/">UUID / ULID 生成</a> —— UUID v4、ULID、Nano ID 批量生成，可作数据库主键</li><li><a href="/tools/devdocs/">DevDocs</a> —— 同类第三方工具（官方在线版）</li><li><a href="/tools/prettier/">Prettier Playground</a> —— 同类第三方工具（官方在线版）</li><li><a href="/categories/dev/">全部开发类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -139,7 +138,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -203,7 +201,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

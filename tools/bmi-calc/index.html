@@ -95,12 +95,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -112,7 +111,7 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>BMI 计算器</h1><p>身高体重算 BMI，按中国标准判区间</p><h2>关于BMI 计算器</h2><p>BMI 是身高体重的一个比值，用途是被大规模筛查时的一个粗筛指标，不是体脂率。它的价值在于便宜、可比；它的局限在于分不清肌肉与脂肪。中国标准的分界线是 18.5 / 24 / 28，和 WHO 的 18.5 / 25 / 30 不一样，用哪一套会直接影响「算不算超重」。</p><h2>使用步骤</h2><ol><li>填身高（厘米，不是米）</li><li>填体重（公斤，不是斤）</li><li>点「计算」，得到 BMI 与区间判定</li><li>看「正常体重范围」：这个身高对应多少公斤算正常</li></ol><h2>常见错误</h2><h3>单位填错</h3><p>身高按米填（1.75）会算出 BMI 0.002；体重按斤填会算出一半。这个工具对明显不合理的值会拦，但 175 厘米 + 70 斤 这种错法不一定能识别，填之前先看单位。</p><h3>只看 BMI 就下结论</h3><p>BMI 不反映腰围与体脂分布。同样的 26，脂肪堆在腹部与堆在四肢，代谢风险差很多。腰围和体脂率才是补充项。</p><h2>常见问题</h2><h3>为什么用中国标准而不是 WHO？</h3><p>同一套数字套在不同人群上会有系统偏差。中国成人超重的判定线是 24，WHO 是 25——按 WHO 算「正常」的人，按中国标准已经超重。这个工具面向中文用户，用国内指南的口径。</p><h3>健身的人 BMI 28 算肥胖吗？</h3><p>BMI 分不清肌肉与脂肪。常年力量训练的人 BMI 偏高但体脂不高，用 BMI 下结论会误判。这类情况要结合体脂率与腰围看。</p><h3>孩子能用这个算吗？</h3><p>不能。未成年人用年龄性别百分位（生长曲线）判定，不是固定的 18.5 / 24 / 28。孕期与 65 岁以上人群也不适用成人区间。</p><h3>23.9 和 24 到底差在哪？</h3><p>24.0 起算超重，23.9 仍属正常。边界用数值判断而不是四舍五入后的显示值，所以 23.95 显示成 24.0 时，判定仍按 23.95 落在正常区间——不会出现「显示 24.0 却判正常」的矛盾。</p><h3>正常体重范围是怎么算的？</h3><p>用身高的平方分别乘 18.5 与 23.9。1.75 米对应 56.7–73.1 公斤。这个区间就是「按中国标准落在正常」的体重范围。</p><p>来源：内置实现 · License: MIT · 分类：<a href="/categories/productivity/">效率</a></p><h2>相关阅读</h2><ul><li><a href="/tools/timestamp/">时间戳转换</a> —— Unix 时间戳与可读时间互转，多时区支持</li><li><a href="/tools/password-gen/">强密码生成</a> —— crypto 安全随机源生成强密码，本机生成不上传</li><li><a href="/tools/tax-calc/">个税计算器</a> —— 工资薪金个税按累计预扣法逐月计算，含专项附加扣除与全年预测</li><li><a href="/tools/pairdrop/">PairDrop</a> —— 同类第三方工具（官方在线版）</li><li><a href="/tools/localsend/">LocalSend</a> —— 同类第三方工具（官方在线版）</li><li><a href="/categories/productivity/">全部效率类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -139,7 +138,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -203,7 +201,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

@@ -95,12 +95,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -112,7 +111,7 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>人脸打码</h1><p>自动找到照片里的人脸并打码，模型在浏览器里跑，图片不上传</p><h2>关于人脸打码</h2><p>打码这件事最容易出的错不是「打得不自然」，而是「以为打了」。这个工具用 YuNet（227 KB，OpenCV Zoo 的小型人脸检测模型）在浏览器里找出人脸位置，再在对应区域铺马赛克、高斯模糊或纯色块。模型和推理引擎都在本站按需加载，图片不上传、不经过任何服务器。但要先说清楚边界：它检不出侧脸、被遮挡的脸、以及分辨率太低的小脸，所以打完码的图发布之前，请自己再看一遍——这句话不是为了免责，是因为漏掉一张脸就是一次隐私事故。</p><h2>使用步骤</h2><ol><li>选一张图，选打码方式：马赛克最直观，高斯模糊过渡自然，纯色块最彻底（不依赖压缩算法）</li><li>选检出口径。「宁可多打」会多框一些非人脸区域，隐私场景建议用它；「宁可少打」只处理很确定的</li><li>点「找脸并打码」，第一次会先下载推理引擎（10 MB）和模型（227 KB）</li><li>看结果里报了几张脸、置信度是多少，然后自己扫一眼原图有没有被漏掉的脸</li><li>下载 PNG。漏了就换「宁可多打」再来一次，或者手动裁掉那部分</li></ol><h2>常见错误</h2><h3>只看缩略图就发出去</h3><p>缩略图上马赛克看着是一片糊，点开原图可能还能认出五官——人脸识别靠的是几何关系，不是清晰度。发布前按原尺寸看一遍。</p><h3>多人合影只信一次检测</h3><p>越靠边、越小、越侧的脸越容易漏。合影里的人数你自己最清楚：结果说 6 张脸，你数出来 9 个人，那就是漏了 3 个，换口径重跑或手动补。</p><h3>用低强度模糊当打码</h3><p>半径 4 px 的模糊在 4000 px 宽的图上几乎等于没打。强度要跟着图的大小走：原图越大，需要的模糊半径和块尺寸越大。</p><h2>常见问题</h2><h3>能检出多少脸？</h3><p>在正常光线、正脸、脸占画面不太小的条件下，检出率很高；官方给的场景上限是几十张脸同时存在。但侧脸超过约 45 度、戴口罩或头盔、脸只占几十个像素时，漏检会明显增加——这是模型能力边界，不是「再调一下参数」能解决的。</p><h3>为什么有的脸没被打上？</h3><p>最可能是三种：脸太小（缩到 640×640 之后只剩十几个像素）、侧脸角度太大、或者被挡住了下半张。把「检出口径」换成「宁可多打」能补回来一部分；补不回来的手动处理，别指望它 100% 覆盖。</p><h3>打码后的图还能还原吗？</h3><p>纯色块基本不可逆；马赛克和高斯模糊在强度足够时也不可逆，但强度太低、块太小时，存在被推测还原的风险。要发给外人，用纯色块或把强度调到 24 以上。存疑的图别发。</p><h3>图片会上传吗？</h3><p>不会。检测和打码都在页面里完成，模型文件是本站在自己域名下提供的静态文件。第一次加载完、浏览器缓存住之后，断网也能继续用。</p><h3>iPhone 的 HEIC 图为什么打不开？</h3><p>浏览器不解 HEIC，这是浏览器的事，不是这个工具挑格式。先在手机上把照片导出成 JPG（设置 → 相机 → 格式 → 兼容性最佳，之后的照片就都是 JPG），再传过来。</p><h3>能不能只打某几个人？</h3><p>这一版是「全打」：检出的每一张脸都会被处理。要保留指定的人，需要手动涂抹或框选，那是图片编辑器的活。隐私场景下全打通常也正是你想要的结果。</p><p>来源：YuNet (OpenCV Zoo) + ONNX Runtime Web · License: MIT · 分类：<a href="/categories/image/">图片</a></p><h2>相关阅读</h2><ul><li><a href="/tools/image-compress/">图片压缩</a> —— 在浏览器本地压缩 JPG/PNG/WebP，图片不上传服务器</li><li><a href="/tools/image-resize/">图片缩放</a> —— 按最大边长等比缩放图片，生成头像/封面尺寸</li><li><a href="/tools/image-base64/">图片转 Base64</a> —— 图片与 Data URI / Base64 双向转换</li><li><a href="/tools/squoosh/">Squoosh</a> —— 同类第三方工具（官方在线版）</li><li><a href="/tools/picsum/">Picsum Photos</a> —— 同类第三方工具（官方在线版）</li><li><a href="/categories/image/">全部图片类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -139,7 +138,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -203,7 +201,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

@@ -336,7 +336,7 @@ await go('/topics');
 const topicsHtml = document.getElementById('page-body').innerHTML;
 check('专题列表渲染 10 个', (topicsHtml.match(/topic-card/g) || []).length === 10, `${(topicsHtml.match(/topic-card/g) || []).length} 个`);
 
-// 5) 首页（v3.53）：8 个模块同源渲染，不再有全量工具网格 / 旧入口卡
+// 5) 首页（v3.53）：7 个模块同源渲染，不再有全量工具网格 / 旧入口卡（v3.57 起 AI 决策区撤出首页）
 await go('/');
 await waitFor(() => (document.getElementById('home-picks').innerHTML || '').includes('hp-card'), 80);
 const picksHtml = document.getElementById('home-picks').innerHTML;
@@ -348,7 +348,7 @@ check(
   '首页渲染优惠雷达（只用已核实精选）',
   (document.getElementById('home-deals').innerHTML.match(/class="hd-row"/g) || []).length >= 1 && document.getElementById('home-deals').innerHTML.includes('data-verified=')
 );
-check('首页渲染 AI 决策区四张卡', (document.getElementById('home-ai').innerHTML.match(/class="ha-card"/g) || []).length === 4);
+check('首页不再渲染 AI 决策区（v3.57）', (document.getElementById('home-ai').innerHTML || '') === '', `${(document.getElementById('home-ai').innerHTML || '').length} 字符`);
 check('首页渲染四条教程路线', (document.getElementById('home-routes').innerHTML.match(/class="hr-card"/g) || []).length === 4);
 check('首页渲染 8 个资源合集', (document.getElementById('home-res').innerHTML.match(/class="hrr-row"/g) || []).length === 8);
 check('首页工具箱只放 8 个高频入口', (document.getElementById('home-toolbox').innerHTML.match(/class="ht-tool"/g) || []).length === 8);
@@ -730,6 +730,34 @@ await waitFor(() => (document.getElementById('page-body').innerHTML || '').inclu
       h.includes(`data-metric="deals" data-done="${NOW.week.done.deals ? 1 : 0}"`),
     '配额卡没按数据渲染'
   );
+}
+
+// 9b8. v3.57：/more/ 更多栏目。数据按需取 /assets/data/columns.json；有更新卡片 / 停更表 / 工具型三块都要画出来。
+{
+  const COL = JSON.parse(readFileSync(new URL('../assets/data/columns.json', import.meta.url), 'utf8'));
+  await go('/more/');
+  await waitFor(() => (document.getElementById('page-body').innerHTML || '').includes('cl-grid'));
+  const h = document.getElementById('page-body').innerHTML;
+  check('/more/ 页渲染', h.includes('cl-grid') && h.includes('更多栏目') && h.includes('cl-table'), `#page-body ${h.length} 字符`);
+  check(
+    '/more/ 有更新卡片数与台账一致',
+    (h.match(/class="cl-card"/g) || []).length === COL.lists.fresh.length,
+    `${(h.match(/class="cl-card"/g) || []).length} / ${COL.lists.fresh.length}`
+  );
+  check(
+    '/more/ 停更表行数与台账一致',
+    (h.match(/class="cl-row"/g) || []).length === COL.lists.stale.length,
+    `${(h.match(/class="cl-row"/g) || []).length} / ${COL.lists.stale.length}`
+  );
+  check(
+    '/more/ 工具型入口齐全',
+    (h.match(/class="cl-tool"/g) || []).length === COL.lists.tool.length && COL.lists.tool.every((id) => h.includes(`data-column="${id}"`)),
+    COL.lists.tool.join(',')
+  );
+  check('/more/ 写清栏目准入标准', h.includes('栏目准入标准') && h.includes('先有稳定内容来源'), '缺准入标准');
+  const cardIds = [...h.matchAll(/class="cl-card"[^>]*data-column="([^"]+)"/g)].map((m) => m[1]);
+  check('/more/ 卡片只放有更新的栏目', cardIds.join(',') === COL.lists.fresh.join(','), cardIds.join(','));
+  check('/more/ 有更新卡片带日期与天数', /data-latest="\d{4}-\d{2}-\d{2}" data-days="\d+"/.test(h), '缺日期');
 }
 
 // 9c. 统一搜索：一句中文 → 「也许你要」排在最前 + 预填参数（v3.54 并入 #gsearch 面板）

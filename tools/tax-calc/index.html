@@ -95,12 +95,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -112,7 +111,7 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>个税计算器</h1><p>工资薪金个税按累计预扣法逐月计算，含专项附加扣除与全年预测</p><h2>关于个税计算器</h2><p>个税计算器把工资条上难以复核的扣税过程完整拆开。工资薪金所得采用累计预扣法：税务系统不按单月收入算税，而是把年初至今的收入、起征点、三险一金和专项附加扣除全部累加，先算出累计应纳税所得额，对照预扣率表得出累计应预扣税额，再减去此前几个月已经预扣的金额，才是这个月实际扣的税。这样做的好处是收入均匀时各月税负分布合理，年终也不再需要为工资部分单独汇算；代价是月初月份个税低、临近年底单月个税会逐渐升高，看工资条时容易误以为「扣得越来越多」。本工具按同一套规则逐月还原，并给出全年十二个月的预测表。</p><h2>使用步骤</h2><ol><li>填写税前月薪（劳动合同上的固定工资，不含年终奖等一次性收入），以及工资条上三险一金的个人缴纳部分</li><li>选择计算第几个月（1–12），累计预扣法下每个月的扣除都是「年初到现在」的累计值</li><li>按实际情况选择专项附加扣除：子女教育、3 岁以下婴幼儿照护、赡养老人、住房贷款利息或住房租金、继续教育，均可多选叠加</li><li>点击「计算个税」，查看本月应预扣税额、税后到手金额，以及全年各月预测表和全年合计</li><li>换工作或有一次性收入时，用年终奖单独计税的方式再算一次，比较哪种总税负更低</li></ol><h2>常见错误</h2><h3>把税前月薪填成税后到手</h3><p>预扣法算的是「税前」。如果把到手金额填进去，会低估税基、算出的个税明显偏低。以劳动合同和工资条上的「应发工资」为准。</p><h3>重复享受住房扣除</h3><p>住房贷款利息与住房租金只能二选一，且夫妻双方申报的也不能超过标准额度。本工具已做互斥，但前提是如实填写——同时符合两项条件时只应保留一项。</p><h3>忽略扣除的起始月份</h3><p>累计预扣的扣除额按「实际发生月份」累加。比如 9 月才出生的宝宝，1–8 月不该有婴幼儿照护扣除，直接用全年额度会高估扣除、低估税负。精确计算时请按实际起止月份分摊。</p><h3>拿本工具结果直接修改工资条</h3><p>本工具是估算：未考虑企业年金、商业健康险递延、残疾孤老烈属减征、以及各地社保基数上下限等细节。金额以争议时，以个人所得税 App 和税务机关的记录为准。</p><h2>常见问题</h2><h3>为什么年初个税低、年底越来越高？</h3><p>累计预扣法下，累计应纳税所得额逐月累加，会依次滑入更高的税率档（3% → 10% → 20% …）。同样月薪，1 月可能只扣几十元，12 月可能扣几百元。全年十二个月相加正好等于全年应纳税额，并没有多扣。</p><h3>年终奖要不要单独计税？</h3><p>看情况。年终奖可以选单独计税（除以 12 找税率，税额不与工资合并），也可以并入综合所得。收入较低、扣除较多的人并入往往更省；收入较高、工资已适用高税率的人单独计税可能更划算。两种方式都算一遍，选总税负小的。</p><h3>汇算清缴时会不会退税或补税？</h3><p>工资部分通常不退不补（累计预扣已精准扣缴）。但如果全年还有稿酬、劳务报酬、特许权使用费，或者中途换过工作、年中才新增专项附加扣除，合并后与预扣有差异，次年 3–6 月汇算时就会多退少补。</p><h3>专项附加扣除怎么填进去？</h3><p>计算器给的是「税前收入 − 五险一金 − 起征点」的基础结果。子女教育、房贷利息、赡养老人这些专项附加扣除要另外减——它们直接降低应纳税所得额，不是从税额里扣。把全年可扣金额填进扣除字段，得到的结果才接近实发。</p><h3>年中换工作，为什么新公司扣的税不对？</h3><p>因为累计预扣法要求新单位从零开始累计。你上半年的收入和已缴税额它不知道，所以前几个月会按低档税率少扣，年底汇算时补回来。这不是公司算错，是多处任职必然出现的偏差，汇算清缴时会统一结算。</p><p>来源：内置实现 · License: MIT · 分类：<a href="/categories/productivity/">效率</a></p><h2>相关阅读</h2><ul><li><a href="/tools/timestamp/">时间戳转换</a> —— Unix 时间戳与可读时间互转，多时区支持</li><li><a href="/tools/password-gen/">强密码生成</a> —— crypto 安全随机源生成强密码，本机生成不上传</li><li><a href="/tools/unit-convert/">单位换算</a> —— 长度/面积/体积/质量/温度/速度/时间/数据/压力/功率/能量/角度互转</li><li><a href="/tools/pairdrop/">PairDrop</a> —— 同类第三方工具（官方在线版）</li><li><a href="/tools/localsend/">LocalSend</a> —— 同类第三方工具（官方在线版）</li><li><a href="/categories/productivity/">全部效率类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -139,7 +138,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -203,7 +201,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

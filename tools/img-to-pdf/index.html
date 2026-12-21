@@ -95,12 +95,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -112,7 +111,7 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>图片转 PDF</h1><p>多张图片合成一个 PDF，A4 或适应图片，本地生成不上传</p><h2>关于图片转 PDF</h2><p>图片转 PDF 是报销、投稿、归档的高频动作：一堆发票照片要合成一个文件上传、证件扫描件要按页整理、作品集要发给对方而不被压缩。本工具在浏览器内用 pdf-lib 生成 PDF，每张图片一页，可选 A4 页面或「适应图片」，图片本身不上传，几十兆的扫描件也不受服务端大小限制。</p><h2>使用步骤</h2><ol><li>点「选择图片」，按住 Ctrl 或 ⌘ 多选，选择顺序就是页面顺序</li><li>选择页面尺寸：要打印选 A4，要电子归档选「适应图片」</li><li>按需要设置页边距，无边距适合满页图片，10mm 适合打印留白</li><li>点「生成 PDF」，确认页表里每张图都按预期排好了</li><li>点「下载 PDF」保存到本地；文件只在内存里，刷新页面就没了</li></ol><h2>常见错误</h2><h3>直接拖 iPhone 的 HEIC 照片</h3><p>HEIC 是苹果的默认格式，浏览器无法解码，会全部被跳过。先在手机「设置 → 相机 → 格式」选「兼容性最佳」，或用系统分享面板导出为 JPG。</p><h3>竖拍照片生成后横躺</h3><p>手机拍照会把方向写在 EXIF 里，PDF 不读取这段信息，页面就按原始像素方向呈现。转之前先用图片工具把方向摆正，或拍摄时保持横向构图。</p><h3>期待扫描件能搜索文字</h3><p>本工具只把图片贴进 PDF 页面，不做 OCR。生成的 PDF 是图片型，无法选中文字。需要可搜索的扫描件，请先用 OCR 工具（如 tesseract）识别后再合并。</p><h3>用「适应图片」模式处理长截图</h3><p>超长截图（如一整页网页）在「适应图片」模式下页面会非常高，超过 PDF 单页上限会直接报错；即便没有超限，打印也会被切成很多段。这类图更适合用 A4 模式或先切分。</p><h2>常见问题</h2><h3>支持哪些图片格式？</h3><p>PNG 与 JPG/JPEG。WebP、GIF、HEIC（iPhone 默认格式）、TIFF 需要先转换：可以先用本站的「图片格式转换」转成 PNG 再来。工具会逐张提示哪些文件被跳过，其余正常生成。</p><h3>生成的 PDF 很大，怎么变小？</h3><p>PDF 内嵌的是原始图片数据，不做重新压缩，所以体积基本等于所有图片之和。要减小体积，先用「图片缩放」把长边压到 1600–2000 像素，或用「图片压缩」降低质量，再转 PDF。</p><h3>能调整页面顺序或删除某一页吗？</h3><p>可以在生成前按顺序重新点选文件；生成后如果只想保留部分页面，用「PDF 合并拆分」的提取模式按页码抽出即可。</p><h3>纸张大小和方向能调吗？</h3><p>能选 A4、Letter 等常见尺寸，也能让页面跟随图片原始比例。跟随原图的好处是不产生白边，坏处是每页尺寸不一，打印时会各自缩放。要打印装订就固定 A4 并选「适应页面」。</p><h3>手机拍的照片方向不对、旁边有白边？</h3><p>方向问题来自 EXIF 里的旋转标记，多数情况下会自动校正。白边是因为照片比例和纸张比例不匹配——选「跟随图片比例」就没有白边，选固定纸张则会自动留白。要彻底干净，先用「图片裁剪」把比例裁成和纸张一致。</p><p>来源：内置实现 (pdf-lib) · License: MIT · 分类：<a href="/categories/docs/">文档</a></p><h2>相关阅读</h2><ul><li><a href="/tools/pdf-merge/">PDF 合并拆分</a> —— 多个 PDF 本地合并、按页码提取、按页数拆分，文件不上传</li><li><a href="/tools/text-to-pdf/">文本转 PDF</a> —— 纯文本排成 PDF，内置字体不嵌字，字节全在本机生成</li><li><a href="/tools/bentopdf/">BentoPDF</a> —— 同类第三方工具（官方在线版）</li><li><a href="/tools/stirlingpdf/">Stirling-PDF</a> —— 同类第三方工具（官方在线版）</li><li><a href="/categories/docs/">全部文档类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -139,7 +138,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -203,7 +201,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

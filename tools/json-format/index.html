@@ -95,12 +95,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -112,7 +111,7 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>JSON 格式化</h1><p>美化/压缩 JSON，自动校验语法错误</p><h2>关于JSON 格式化</h2><p>JSON 格式化是把一段压缩或混乱的 JSON 文本，按照固定的缩进规则重新排版的过程。原始 JSON 常常是一整行，人眼几乎无法阅读；格式化之后每个键值对单独成行，嵌套层级用缩进表示，出错的括号位置也更容易定位。反过来，压缩（minify）会去掉全部空白字符，通常能把体积减少 30% 以上，适合放在请求体和配置文件里。</p><h2>使用步骤</h2><ol><li>把接口返回、日志或配置里的 JSON 文本粘贴进左侧输入框</li><li>选择「格式化」（美化缩进）或「压缩」（去空白），可指定 2/4 空格或 Tab 缩进</li><li>有语法错误时，按提示的行列号定位到问题字符附近修改</li><li>用右侧折叠视图逐层检查结构，确认无误后复制结果</li></ol><h2>常见错误</h2><h3>尾随逗号</h3><p>最后一对花括号前多写的逗号在 JavaScript 里合法，在 JSON 里直接报错。复制自代码对象时最常见。</p><h3>全角标点冒充半角</h3><p>中文输入法下的引号“”、冒号：形状和半角几乎一样，但 JSON 只认英文双引号和冒号，报错信息往往只指向行尾。</p><h3>把压缩结果当成“另一种数据”</h3><p>压缩不改变语义，只是去掉空白。不要因为压缩后“变短了”就以为内容被裁剪过。</p><h2>常见问题</h2><h3>格式化会不会改变 JSON 的内容或语义？</h3><p>不会。JSON 规范中空白字符不参与语义，格式化只改变排版，键值顺序和数据内容完全不变。</p><h3>遇到 Unexpected token 报错怎么办？</h3><p>把光标定位到报错提示的位置附近，常见原因包括：多了一个尾随逗号、用了单引号而不是双引号、注释（JSON 标准不支持注释）、中文全角标点。</p><h3>粘进来的 JSON 会传到服务器吗？</h3><p>不会。格式化、校验、折叠全部在浏览器里用 JavaScript 完成，页面没有任何把文本发出去的请求。断网之后这个工具照样能用——这一点你可以自己验证：拔掉网线再打开它。</p><h3>支持多大的 JSON？</h3><p>几十 MB 的文本能解析，但折叠视图会明显变卡，因为它要为每个节点生成 DOM。超过 10 MB 建议先压缩看整体结构，或者改用命令行的 jq。浏览器里做单次文本解析，几万行是舒服的区间。</p><h3>JSON5、JSONC 和标准 JSON 有什么区别？</h3><p>标准 JSON 不允许注释和尾随逗号；JSON5 允许注释、单引号、不加引号的键名；JSONC 是「JSON + 注释」，VS Code 的配置文件用它。本站按标准 JSON 校验，所以带注释的配置文件会报错——那不是文件坏了，是格式本来就不合法。</p><p>来源：内置实现 · License: MIT · 分类：<a href="/categories/text/">文本</a></p><h2>相关阅读</h2><ul><li><a href="/tools/base64-url/">Base64 / URL 编解码</a> —— Base64 与 URL 编码互转，支持中文</li><li><a href="/tools/text-diff/">文本对比</a> —— 两段文本行级差异对比，新增/删除一目了然</li><li><a href="/tools/markdown-preview/">Markdown 预览</a> —— 实时渲染 Markdown，输出经 DOMPurify 消毒防 XSS</li><li><a href="/topics/frontend-debug/">前端调试工具包</a> —— 专题工具包</li><li><a href="/topics/data-cleanup/">数据清洗与转换</a> —— 专题工具包</li><li><a href="/topics/api-debug/">接口联调试探</a> —— 专题工具包</li><li><a href="/evaluations/json-tools/">JSON 工具横评：格式化只是入门，可视化才是分水岭</a> —— 横评对比</li><li><a href="/categories/text/">全部文本类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -139,7 +138,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -203,7 +201,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

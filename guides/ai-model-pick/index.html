@@ -93,12 +93,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -114,7 +113,7 @@ ollama pull llama3.2:3b
 ollama run qwen2.5-coder:7b</code></pre><p>然后用同一段真实材料问同一个问题：一段你写过的邮件、一个真实报错的日志、一段要改的函数。不要用「介绍一下你自己」这种题——所有模型都答得漂亮，区分不出好坏。</p><p>成功标志：你手里有两三份针对同一个真实问题的回答，能直接比较。</p></li><li><b>量三个数，别只凭感觉</b><p>感觉靠不住，记三个数就够了：</p><p>1. 首字延迟：敲下回车到第一个字出来，几秒。超过 10 秒的交互基本没人愿意用。
 2. 生成速度：每秒多少字（token/s）。低于 5 就很难读，低于 2 基本不可用。
 3. 内存/显存占用：跑起来之后看任务管理器或 nvidia-smi，确认没在换页。</p><p>记在一张纸上或一个表格里。三个模型跑完，谁该留下通常一眼就看出来了。</p></li><li><b>什么时候别在本地凑合</b><p>本地模型的边界要提前认，不然会浪费一个下午：</p><ul><li>要同时理解十几个文件的调用关系：上下文不够，硬塞会漏。</li><li>需要连续调用工具（查库、跑测试、再改）：配置复杂，稳定性远不如云端。</li><li>整篇长文档阅读：能塞进去，但注意力会分散，关键条款容易漏。</li></ul><p>判断标准不是「哪个更强」，是「这段内容能不能上传」。不能上传的，本机小模型慢慢做；能上传的，用云端；中间地带先本地试，不行再脱敏后上传。</p><p>选型这一步真正要回答的问题只有一个：这台机器上，哪个模型能把你的活干到「可以接受」。</p></li></ol><h2 class="res-group-title">翻车了怎么办</h2><ul class="guide-fallback"><li>拉模型卡住或很慢：先看磁盘空间够不够，再换网络环境重试；国内拉取慢时可以换模型库里更小的标签先跑通流程。</li><li>跑起来但慢得离谱：优先降上下文（32K 改 4K），再降量化或换小一档参数，最后才考虑硬件。</li><li>启动就报显存不足：换更小的量化版本，或者把模型交给 CPU 跑（会慢，但能跑）。</li></ul><h2 class="res-group-title">容易踩的坑</h2><div class="res-item"><div class="res-item-head"><b>拿榜单代替自己的任务</b></div><div class="res-item-note">榜单是别人的任务、别人的机器、别人的提示词。它适合用来筛出候选，不适合用来做决定。决定只能由你那段真实材料做出来。</div></div><div class="res-item"><div class="res-item-head"><b>把「能加载」当成「能用」</b></div><div class="res-item-note">模型能加载但每次回答都要等半分钟，实际上等于没有。首字延迟和生成速度这两个数必须量，不能靠「应该还行」。</div></div><div class="res-item"><div class="res-item-head"><b>上下文开满当卖点</b></div><div class="res-item-note">上下文越长越吃内存、越容易分心。多数任务用 4K–8K 反而答得更准，因为无关内容少了。</div></div><h2 class="res-group-title">这篇里用到的站内工具</h2><div class="related-row"><a class="related-chip" href="/tools/ai-hw-check/">本机能跑多大模型 →</a><a class="related-chip" href="/tools/token-counter/">Token 估算 →</a></div><h2 class="res-group-title">参考链接</h2><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://ollama.com/library" target="_blank" rel="noopener nofollow">Ollama 模型库</a></div><div class="res-item-note">每个模型页面上有体积与量化标签，以这里为准</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://docs.ollama.com" target="_blank" rel="noopener nofollow">Ollama 文档</a></div><div class="res-item-note">安装、拉取、参数设置</div></div><h2 class="res-group-title">常见问题</h2><div class="res-item"><div class="res-item-head"><b>没有独立显卡，集显能跑吗？</b></div><div class="res-item-note">能跑 3B–7B 的 Q4，速度慢一些但可用。关键是内存要够（16GB 比较稳），并且接受首字延迟更长。跑之前先把浏览器标签关掉。</div></div><div class="res-item"><div class="res-item-head"><b>模型越大一定越准吗？</b></div><div class="res-item-note">在同一个家族里大体如此，但跨家族不成立，而且「准」要按你的任务定义。14B 的 Q3 常常不如 7B 的 Q4——量化降得太狠，损失比参数增加带来的收益更大。</div></div><div class="res-item"><div class="res-item-head"><b>Q4 会不会明显变笨？</b></div><div class="res-item-note">日常写作、摘要、改写基本看不出来；数学推理和多步逻辑会有一点。真觉得变笨了，先把上下文降下来再比较——很多时候是上下文太长，不是量化的问题。</div></div><p class="guide-untested">这一篇没有实测：内容按官方文档与公开资料整理，本站没有在同一台机器上跑完整流程。你跑过的话，欢迎在<a href="/submit/">投稿</a>里贴结果，带上机器与版本，下一版会把它挂到这篇的开头。</p><div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -141,7 +140,6 @@ ollama run qwen2.5-coder:7b</code></pre><p>然后用同一段真实材料问同�
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -205,7 +203,7 @@ ollama run qwen2.5-coder:7b</code></pre><p>然后用同一段真实材料问同�
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

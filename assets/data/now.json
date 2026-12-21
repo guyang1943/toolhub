@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "today": "2026-12-19",
+  "today": "2026-12-21",
   "quota": {
     "guides": 1,
     "deals": 1,
@@ -8,15 +8,15 @@
   },
   "week": {
     "index": 0,
-    "start": "2026-12-13",
-    "end": "2026-12-19",
-    "label": "2026-12-13 ~ 2026-12-19",
+    "start": "2026-12-15",
+    "end": "2026-12-21",
+    "label": "2026-12-15 ~ 2026-12-21",
     "guides": 1,
-    "deals": 16,
-    "dealSessions": 3,
+    "deals": 6,
+    "dealSessions": 1,
     "resources": 1,
     "resourceItems": 10,
-    "changelog": 8,
+    "changelog": 6,
     "done": {
       "guides": true,
       "deals": true,
@@ -27,15 +27,15 @@
   "weeks": [
     {
       "index": 0,
-      "start": "2026-12-13",
-      "end": "2026-12-19",
-      "label": "2026-12-13 ~ 2026-12-19",
+      "start": "2026-12-15",
+      "end": "2026-12-21",
+      "label": "2026-12-15 ~ 2026-12-21",
       "guides": 1,
-      "deals": 16,
-      "dealSessions": 3,
+      "deals": 6,
+      "dealSessions": 1,
       "resources": 1,
       "resourceItems": 10,
-      "changelog": 8,
+      "changelog": 6,
       "done": {
         "guides": true,
         "deals": true,
@@ -45,15 +45,33 @@
     },
     {
       "index": 1,
-      "start": "2026-12-06",
-      "end": "2026-12-12",
-      "label": "2026-12-06 ~ 2026-12-12",
-      "guides": 3,
-      "deals": 3,
-      "dealSessions": 3,
+      "start": "2026-12-08",
+      "end": "2026-12-14",
+      "label": "2026-12-08 ~ 2026-12-14",
+      "guides": 0,
+      "deals": 13,
+      "dealSessions": 5,
       "resources": 0,
       "resourceItems": 0,
-      "changelog": 2,
+      "changelog": 4,
+      "done": {
+        "guides": false,
+        "deals": true,
+        "resources": false
+      },
+      "complete": false
+    },
+    {
+      "index": 2,
+      "start": "2026-12-01",
+      "end": "2026-12-07",
+      "label": "2026-12-01 ~ 2026-12-07",
+      "guides": 3,
+      "deals": 3,
+      "dealSessions": 2,
+      "resources": 0,
+      "resourceItems": 0,
+      "changelog": 1,
       "done": {
         "guides": true,
         "deals": true,
@@ -62,34 +80,16 @@
       "complete": false
     },
     {
-      "index": 2,
-      "start": "2026-11-29",
-      "end": "2026-12-05",
-      "label": "2026-11-29 ~ 2026-12-05",
-      "guides": 0,
-      "deals": 4,
-      "dealSessions": 3,
-      "resources": 0,
-      "resourceItems": 0,
-      "changelog": 1,
-      "done": {
-        "guides": false,
-        "deals": true,
-        "resources": false
-      },
-      "complete": false
-    },
-    {
       "index": 3,
-      "start": "2026-11-22",
-      "end": "2026-11-28",
-      "label": "2026-11-22 ~ 2026-11-28",
+      "start": "2026-11-24",
+      "end": "2026-11-30",
+      "label": "2026-11-24 ~ 2026-11-30",
       "guides": 0,
-      "deals": 5,
-      "dealSessions": 4,
+      "deals": 6,
+      "dealSessions": 5,
       "resources": 0,
       "resourceItems": 0,
-      "changelog": 12,
+      "changelog": 13,
       "done": {
         "guides": false,
         "deals": true,
@@ -98,8 +98,8 @@
       "complete": false
     }
   ],
-  "lastActivity": "2026-12-19",
-  "liveDeals": 235,
+  "lastActivity": "2026-12-21",
+  "liveDeals": 232,
   "verified": 35,
   "streams": {
     "guides": [
@@ -230,6 +230,17 @@
     ],
     "changelog": [
       {
+        "version": "v3.57",
+        "date": "2026-12-21",
+        "items": [
+          "导航收敛为 4 + 更多：工具 / 资源 / 教程 / 优惠 / 更多（5 栏）；AI 中心、测评、精选、专题、工作流、对比从主导航撤下，全部收进新增的 /more/ 更多栏目页（台账落盘 assets/data/columns.json，不进启动数据、不进首屏 CORE、进完整离线包；静态页与 SPA 共用 assets/lib/columns.js 的 columnsBody()）。页脚加 /ai/ 与 /more/ 入口，去掉已并入工具目录的 /compare/。",
+          "栏目按数据日期判新（站内统计关着，不看访问量）：scripts/lib/columns.mjs 从各栏目自己的数据字段推「最近更新」，≤ 30 天进「更多」的「还在更新的栏目」卡片（现在：本周更新、更新日志、每周精选、AI 中心），超窗或没有日期 → 停更留档、撤出入口、页面仍可查（现在：专题 57 天、测评 49 天）；kind=tool 的工作流与对比不按日期判、单列「工具型入口」（对比标注已并入 /tools/）。topics.json 与 workflows/workflows.json 补 updated 字段。",
+          "首页只留有真实更新的区块：撤掉 AI 决策区（#home-ai，AI 经 /more/ 卡片、页脚与更新流可达）；最近更新、精选卡、教程路线、优惠雷达、资源清单各自带数据日期，超过 30 天的条目 / 卡片 / 整块路线由 scripts/lib/home-data.mjs 自动撤下（精选过滤后仍交替混排保持跨方向）；资源清单日期改取条目 checkedAt 最大值（2026-11-06 → 2026-12-19）；首页更新流与路线卡补 data-tested-at。",
+          "栏目准入标准落成项目约定 docs/COLUMN-POLICY.md（先有稳定内容来源 → 再给首页入口 → 首页位只给四根柱子与有真实更新的区块），/more/ 页尾、README 与 docs/CONTENT-DEBT.md 引用同一份口径；content:debt 增加第 8 节「栏目台账」（有更新 / 停更留档 / 工具型），按 2026-12-21 口径重新生成。",
+          "verify 新增「首页只留有真实更新的区块（v3.57）」与「更多栏目页与栏目台账（v3.57）」断言（台账重算逐字比对、三态判定、/more/ 三块数量与数据一致、导航 5 栏、页脚、路由 / 标题 / 样式 / 注册表 / sitemap / 离线包、把 today 拨到 60 天后首页更新 / 精选 / 路线自动撤下），旧「四方向入口与导航」与「首页 AI 决策区」改写为 v3.57 口径；SPA 渲染测试、真浏览器套件同步更新导航、首页模块顺序并各加 /more/ 用例。"
+        ]
+      },
+      {
         "version": "v3.56",
         "date": "2026-12-19",
         "items": [
@@ -248,17 +259,6 @@
           "首页 Hero 场景快捷入口从 4 条改成 6 条，各落一个 Hub（做图与 PDF / 建站上线 / 写作办公 / 数据表格 / 本地 AI / 省钱）；静态页与 SPA 共用 assets/lib/scenes.js 的 sceneBody()，样式拆 assets/style.scenes.css 按需加载，SPA 路由 /scenes/<slug>/ → openPage(\"scene-<slug>\")，数据按需取 scenes.json。",
           "本地 AI 场景收编 /ai/：页内子页条给出 AI 中心 / 这件事该在哪跑 / AI 要花多少钱 / AI 能力矩阵 / AI 教程 五个入口，原有页面与路由不动；优惠栏照原样标「已核实 · 日期」或「待核实」，待核实的不写成已核实。",
           "verify 新增「场景 Hub（v3.55）」断言（数据重算逐字比对、四栏非空、每条链接磁盘有产物、首页 6 入口、不进首屏 / 不在 CORE、进 FULL 离线包）；SPA 渲染测试与真浏览器套件各加场景 Hub 用例。"
-        ]
-      },
-      {
-        "version": "v3.54",
-        "date": "2026-12-17",
-        "items": [
-          "顶栏搜索与首页大框合成同一个站内搜索：一个面板按「工具 / 资源 / 教程 / 优惠 / 专题」五组给结果，首页只留 hero 一个可见搜索输入；旧命令面板 #palette 与首页「也许你要」独立条撤掉，/、Ctrl+K、Esc 改为统一面板的打开、切换与关闭。",
-          "检索索引 assets/data/search-index.json 由构建期 scripts/lib/search-index.mjs 从 144 工具 / 72 资源 / 30 教程 / 238 优惠 / 10 专题推出，verify 用同一函数重算逐字比对；索引不进首屏启动数据（不聚焦、不输入就不下载），但进离线包 CORE 并按网络优先档取新；纯检索核心 assets/lib/search-core.js 浏览器与 verify 共用，权重沿用工具箱页（名称前缀 100 / 包含 60 / 标签 40 / 别名 30 / 描述 10，多词 AND），拼音别名照旧（fdjsq → 房贷计算器）。",
-          "结果直接标「本机 / 在线」「已核实 · 日期 / 待核实」「实测 · 日期」「合集 / 条目」；点结果分别落到工具页、合集页、教程页、优惠筛选态（/deals/?view=all&q=…&ver=verified，回填筛选框）、专题页。首页大框下方、空态面板、面板脚注共用 content/search-hot.json 的 5 个人工热搜词（图片压缩 / PDF / 简历 / 图标 / 免费），verify 逐词验有结果，不装统计。",
-          "工具页加页内筛选框 #tools-q（顶栏仍是统一搜索）；在 /tools/ 上从顶栏回车会把词交给页内筛选框就地筛，/?q= 仍照旧转 /tools/?q= 并回填；无结果时给「在工具页筛选」出口；像句子的输入仍出「也许你要 / 建议走这条流程」意图条并排第一行。",
-          "样式拆出 assets/style.search.css 随面板按需加载；首屏实测 84.3 KB / 9 请求（文档 13.6 / 样式 11.4 / 脚本 16.6 / 启动数据 42.7），低于 98,304 B 上限；verify 新增「统一站内搜索（v3.54）」断言（索引重算、五类探针、标记、热搜词、sw 清单与动态档、首屏无旧面板），spa-render 129 项与 browser 浏览器套件真点五类落地。"
         ]
       }
     ]

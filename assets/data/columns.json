@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "today": "2026-12-21",
+  "freshDays": 30,
+  "columns": [
+    {
+      "id": "now",
+      "zh": "本周更新",
+      "en": "This week",
+      "href": "/now/",
+      "kind": "stream",
+      "desc": "每周 1 篇教程实测 / 1 次优惠核实巡检 / 1 个资源合集链接复核，摊开本周做了什么、还差什么。",
+      "latest": "2026-12-21",
+      "ageDays": 0,
+      "stat": "本周三件事 3/3",
+      "status": "fresh"
+    },
+    {
+      "id": "changelog",
+      "zh": "更新日志",
+      "en": "Changelog",
+      "href": "/changelog/",
+      "kind": "stream",
+      "desc": "每个版本改了什么，按日期倒序；RSS 首条就是最新一条更新日志。",
+      "latest": "2026-12-21",
+      "ageDays": 0,
+      "stat": "75 个版本",
+      "status": "fresh"
+    },
+    {
+      "id": "picks",
+      "zh": "每周精选",
+      "en": "Weekly picks",
+      "href": "/picks/",
+      "kind": "stream",
+      "desc": "攒够五条才发一期，挑能替掉付费服务的开源项目，每条写清替掉谁、不适合谁。",
+      "latest": "2026-11-29",
+      "ageDays": 22,
+      "stat": "1 期 · 5 条",
+      "status": "fresh"
+    },
+    {
+      "id": "ai",
+      "zh": "AI 中心",
+      "en": "AI centre",
+      "href": "/ai/",
+      "kind": "stream",
+      "desc": "这件事该在哪跑 / 要花多少钱 / 能力矩阵逐条查官方文档 / 按任务找教程。",
+      "latest": "2026-11-28",
+      "ageDays": 23,
+      "stat": "28 条 · 196 格",
+      "status": "fresh"
+    },
+    {
+      "id": "topics",
+      "zh": "专题",
+      "en": "Topics",
+      "href": "/topics/",
+      "kind": "stream",
+      "desc": "按任务把工具、资源、教程串成一条线，一个专题解决一类事。",
+      "latest": "2026-10-25",
+      "ageDays": 57,
+      "stat": "10 个专题",
+      "status": "stale"
+    },
+    {
+      "id": "evaluations",
+      "zh": "测评",
+      "en": "Reviews",
+      "href": "/evaluations/",
+      "kind": "stream",
+      "desc": "同类工具横评与单款深评，每篇写清测试方式与日期。",
+      "latest": "2026-11-02",
+      "ageDays": 49,
+      "stat": "8 篇",
+      "status": "stale"
+    },
+    {
+      "id": "workflows",
+      "zh": "工作流",
+      "en": "Workflows",
+      "href": "/workflows/",
+      "kind": "tool",
+      "desc": "把已经存在的工具按顺序接起来，选一次输入就一步跑完。",
+      "latest": "2026-11-04",
+      "ageDays": 47,
+      "stat": "6 条流程",
+      "status": "tool"
+    },
+    {
+      "id": "compare",
+      "zh": "工具对比",
+      "en": "Compare",
+      "href": "/compare/",
+      "kind": "tool",
+      "desc": "选 2–4 个工具并排看运行方式、数据去向、离线与开源协议；入口在工具页与测评页，已并入工具目录。",
+      "mergedInto": "/tools/",
+      "latest": "",
+      "ageDays": null,
+      "stat": "工具型 · 不按日期判",
+      "status": "tool"
+    }
+  ],
+  "lists": {
+    "fresh": [
+      "now",
+      "changelog",
+      "picks",
+      "ai"
+    ],
+    "stale": [
+      "topics",
+      "evaluations"
+    ],
+    "tool": [
+      "workflows",
+      "compare"
+    ]
+  }
+}

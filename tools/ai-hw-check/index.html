@@ -95,12 +95,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -112,7 +111,7 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>本机能跑多大模型</h1><p>当场检测 WebGPU、内存与核数，算出你的机器能跑多大的本地模型（3B 到 70B、四档量化）</p><h2>关于本机能跑多大模型</h2><p>「我这台电脑能跑多大的模型」这个问题，答案由四个数决定：参数量、量化位数、上下文长度、可用内存。前三个你自己选，第四个得当场量。这个工具不下载任何模型，只用浏览器原生接口读出 WebGPU 是否可用、系统内存多大、几个核、磁盘还剩多少，再把「模型要多大」和「你有多少」摆在一张表上。它存在的理由很简单：网上的答案大多是「16G 能跑 7B 吗」这种经验之谈，而实际上同一个 7B，FP16 要 14GB、Q4_K_M 只要 4.4GB——不谈量化的答案，没有参考价值。</p><h2>使用步骤</h2><ol><li>选模型规模（3B 到 70B）、量化档与上下文长度。不确定就先用默认的 7B / Q4_K_M / 4K</li><li>点「检测并估算」。浏览器会当场向 WebGPU 申请一个适配器，不会弹权限框，也不下载任何东西</li><li>看结论：需要多少、可用多少、差多少。差得不多就先降量化，差得远再降规模</li><li>同一规模下四档量化的对照表就在下面，直接看「换一档能省多少」</li></ol><h2>常见错误</h2><h3>只看参数量，不看量化</h3><p>同一个 7B，FP16 要 14GB，Q8 约 7.4GB，Q4_K_M 只要 4.4GB。「7B 要 8GB 内存」这句流传很广的话，漏掉的正是量化这一项，它决定了能不能跑。</p><h3>把系统内存当成显存</h3><p>独显机器上，模型要装进显卡自己的显存，和系统内存不是一回事；核显共享系统内存，才接近这里的估算。所以同一台 32GB 内存的机器，有独显和没独显，能跑的规模可能差一倍。</p><h3>忽略上下文长度</h3><p>KV cache 随上下文线性增长。32K 上下文的 7B 比 4K 多占 1GB 以上，在临界配置上，这一项就是「能跑」与「OOM」的分界。</p><h2>常见问题</h2><h3>浏览器不告诉我显存，这个估算准吗？</h3><p>按系统内存估算，误差约 ±20%。WebGPU 规范不暴露显存总量，只暴露单个缓冲的上限，所以拿不到「8GB 显卡」这个规格书数字。结论当参考，实际以跑起来为准；这也是为什么结果里把「按什么估的」一并写出来，而不是只给一个漂亮数字。</p><h3>没有 WebGPU 就不能跑吗？</h3><p>能跑，走 CPU 的 WASM 后端（Ollama、llama.cpp 都支持），只是慢：7B 大约每秒几个字。读文档、改邮件够用；要流畅对话就得有 GPU 加速。</p><h3>为什么显示系统内存 8GB，我明明有 32GB？</h3><p>navigator.deviceMemory 是故意做成粗粒度的，只报 0.5、1、2、4、8 这几档，用来防止被拿去做指纹识别。所以「8」的意思是「8GB 或更多」，不是精确值。</p><h3>检测到的硬件信息会上传吗？</h3><p>不会。全是页面内的原生 API 调用，没有任何请求发出去。断网也能用。</p><h3>为什么 70B 基本都显示跑不动？</h3><p>因为这是事实。70B 即使压到 Q4_K_M 也约 43GB，单机要么 48GB 内存，要么两张 24GB 显卡。报「跑不动」不是保守，是免得你花两小时下载一个 40GB 的文件，最后发现加载就失败。</p><p>来源：内置实现 · 浏览器原生 API 检测（WebGPU / Storage） · License: MIT · 分类：<a href="/categories/productivity/">效率</a></p><h2>相关阅读</h2><ul><li><a href="/tools/timestamp/">时间戳转换</a> —— Unix 时间戳与可读时间互转，多时区支持</li><li><a href="/tools/password-gen/">强密码生成</a> —— crypto 安全随机源生成强密码，本机生成不上传</li><li><a href="/tools/tax-calc/">个税计算器</a> —— 工资薪金个税按累计预扣法逐月计算，含专项附加扣除与全年预测</li><li><a href="/tools/pairdrop/">PairDrop</a> —— 同类第三方工具（官方在线版）</li><li><a href="/tools/localsend/">LocalSend</a> —— 同类第三方工具（官方在线版）</li><li><a href="/categories/productivity/">全部效率类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -139,7 +138,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -203,7 +201,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

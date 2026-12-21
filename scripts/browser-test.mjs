@@ -438,16 +438,16 @@ async function feedFile(selector, dataUrl, name, type) {
   check('Ollama 卡片标为需安装客户端', ollamaCard.includes('需安装客户端'), ollamaCard.trim());
   await goto('/');
 
-  // ---- 1.55b 首页模块与工具箱落地（v3.14 → v3.53）----
-  // 导航、首页模块顺序与工具箱入口以前都只是回首页滚到工具区；现在首页是 8 个模块，
+  // ---- 1.55b 首页模块与工具箱落地（v3.14 → v3.57）----
+  // 导航、首页模块顺序与工具箱入口以前都只是回首页滚到工具区；现在首页是 7 个模块，
   // 工具箱落地到 /tools/ 的筛选网格。验的是「顺序对、链接是真链接、点了真换页」。
   await goto('/');
   const navLabels = await evaluate(`[...document.querySelectorAll('#main-nav a')].map((a) => a.textContent.trim()).join('/')`);
-  check('导航六栏且顺序为 AI/教程/资源/优惠/工具箱/测评', navLabels === 'AI/教程/资源/优惠/工具箱/测评', navLabels);
+  check('导航 4+更多：工具/资源/教程/优惠/更多（v3.57 收敛）', navLabels === '工具/资源/教程/优惠/更多', navLabels);
   const homeOrder = await evaluate(`[...document.querySelectorAll('#view-home > [id]')].map((el) => el.id).join(',')`);
   check(
-    '首页模块顺序为 更新/精选/AI/教程路线/优惠/资源/工具箱/信任区',
-    homeOrder === 'home-updates,home-picks,home-ai,home-routes,home-deals,home-res,home-toolbox,home-trust',
+    '首页模块顺序为 更新/精选/教程路线/优惠/资源/工具箱/信任区（v3.57 去掉 AI 决策区）',
+    homeOrder === 'home-updates,home-picks,home-routes,home-deals,home-res,home-toolbox,home-trust',
     homeOrder
   );
   check(
@@ -470,23 +470,23 @@ async function feedFile(selector, dataUrl, name, type) {
   for (let i = 0; i < 40; i++) {
     await sleep(100);
     enHome = await evaluate(`[...document.querySelectorAll('#main-nav a')].map((a) => a.textContent.trim()).join('/')`);
-    if (enHome.startsWith('AI/Guides/Resources/Deals/Toolbox')) break;
+    if (enHome.startsWith('Tools/Resources/Guides/Deals')) break;
   }
-  check('切英文后导航变英文', enHome === 'AI/Guides/Resources/Deals/Toolbox/Reviews', enHome);
+  check('切英文后导航变英文', enHome === 'Tools/Resources/Guides/Deals/More', enHome);
   const homeEnText = await evaluate(`(() => {
     const t = (sel) => (document.querySelector(sel) || {}).textContent || '';
-    return [t('.hero h1'), t('.hero-trust'), t('#home-ai .m-h'), t('#home-toolbox .m-h'), t('#home-trust .trust-strip b')].join('|');
+    return [t('.hero h1'), t('.hero-trust'), t('#home-routes .m-h'), t('#home-toolbox .m-h'), t('#home-trust .trust-strip b')].join('|');
   })()`);
   check(
     '切英文后 Hero 与模块、信任区也是英文',
-    homeEnText.includes('Free resources and practical guides') && homeEnText.includes('Open and use') && homeEnText.includes('AI: ask first, then act') && !/[\u4e00-\u9fa5]/.test(homeEnText),
+    homeEnText.includes('Free resources and practical guides') && homeEnText.includes('Open and use') && homeEnText.includes('Guides that get you there') && !/[\u4e00-\u9fa5]/.test(homeEnText),
     homeEnText.slice(0, 120)
   );
   await shot('17-home-en');
   // 切回中文：后面的用例一律按中文文案断言，别把语言状态留给他们
   await evaluate(`document.querySelector('#lang-btn').click()`);
   await sleep(700);
-  check('切回中文生效', (await evaluate(`document.querySelector('#main-nav a').textContent.trim()`)) === 'AI');
+  check('切回中文生效', (await evaluate(`document.querySelector('#main-nav a').textContent.trim()`)) === '工具');
   const toolsCardHref = await evaluate(`(document.querySelector('#home-toolbox a.m-more') || {getAttribute: () => ''}).getAttribute('href') || ''`);
   check('首页工具箱区有真链接去 /tools/', toolsCardHref === '/tools/', toolsCardHref);
   await evaluate(`document.querySelector('#home-toolbox a.m-more').click()`);
@@ -524,6 +524,29 @@ async function feedFile(selector, dataUrl, name, type) {
   const nowHead = await evaluate(`(document.querySelector('#page-body h1') || {}).textContent || ''`);
   check('/now/ 周更页渲染', nowHead.includes('本周更新') && nowCards === 3 && nowWeeks === 4, `${nowHead} / ${nowCards} 卡 / ${nowWeeks} 周`);
   await shot('16-now');
+
+  // ---- 1.55b5 更多栏目（v3.57）：导航只剩 4 + 更多，AI / 测评 / 精选 等都收进 /more/ 的台账 ----
+  await goto('/');
+  await evaluate(`document.querySelector('#main-nav a[data-nav="more"]').click()`);
+  await waitText('#page-body', '更多栏目', 8000);
+  const morePath = await evaluate(`location.pathname`);
+  check('首页点「更多」进入 /more/', morePath === '/more/', morePath);
+  const moreCards = await waitForCount('#page-body .cl-card', 1, 8000);
+  const moreRows = await waitForCount('#page-body .cl-row', 1, 8000);
+  const moreTools = await waitForCount('#page-body .cl-tool', 1, 8000);
+  const moreHead = await evaluate(`(document.querySelector('#page-body h1') || {}).textContent || ''`);
+  check('/more/ 更多栏目渲染', moreHead.includes('更多栏目') && moreCards >= 1 && moreRows >= 1 && moreTools >= 1, `${moreHead} / ${moreCards} 卡 / ${moreRows} 行 / ${moreTools} 工具型`);
+  const moreNavActive = await evaluate(`(document.querySelector('#main-nav a.active') || {}).textContent || ''`);
+  check('/more/ 导航高亮「更多」', moreNavActive.trim() === '更多', moreNavActive);
+  const moreRule = await evaluate(`(document.querySelector('.cl-rule') || {}).textContent || ''`);
+  check('/more/ 写清栏目准入标准', moreRule.includes('先有稳定内容来源') && moreRule.includes('再给首页入口'), moreRule.slice(0, 40));
+  // 首页不再有 AI 决策区；AI 中心仍在 /more/ 的「有更新」卡片里
+  const moreAi = await evaluate(`!!document.querySelector('#page-body .cl-card[data-column="ai"]')`);
+  check('AI 中心收进 /more/ 的有更新卡片', moreAi === true);
+  await shot('16-more');
+  await goto('/');
+  const aiBlockGone = await evaluate(`!document.getElementById('home-ai') && !document.querySelector('#view-home .ha-card')`);
+  check('首页没有 AI 决策区（v3.57）', aiBlockGone === true);
 
   // ---- 1.55c 教程（v3.15；v3.16 改名）----
   // 第三层内容：和「点开即用」的工具分开，验的是「导航点得到、页面真的渲染出步骤与回退」。
@@ -2070,29 +2093,27 @@ qr.make_image(fill_color='black', back_color='white').convert('RGB').save(${JSON
     `${ph} | ${heroPh}`
   );
   await shot('04-mobile');
-  // v3.15：导航从 5 项变 6 项。这一行在 375px 最紧——它是横向布局里唯一会随内容变长的东西，
-  // 后面加任何入口都要先过这一关，否则会用「多了一个字」把整站顶出横向滚动条。
+  // v3.15 导航从 5 项变 6 项时这一行在 375px 最紧；v3.57 收敛成 5 项（工具/资源/教程/优惠/更多），
+  // 以后加任何入口都要先过这一关，否则会用「多了一个字」把整站顶出横向滚动条。
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 780, deviceScaleFactor: 2, mobile: true });
   await goto('/');
   const navFit = await evaluate(`document.querySelector('#main-nav').scrollWidth - document.querySelector('#main-nav').clientWidth`);
   check('375px 导航一行放得下', navFit <= 1, '溢出 ' + navFit + 'px');
   const overflow375 = await evaluate(`document.documentElement.scrollWidth - window.innerWidth`);
   check('375px 无横向溢出', overflow375 <= 1, 'overflow ' + overflow375 + 'px');
-  // v3.53 手机端：首页 8 个模块单列堆叠、不横滑；工具箱网格仍是两列
+  // v3.53 手机端：首页模块单列堆叠、不横滑；工具箱网格仍是两列
   const colsOf = (sel) =>
     evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return -1;
       return getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean).length; })()`);
   const hpCols = await colsOf('#home-picks .hp-grid');
   check('手机端精选卡单列堆叠', hpCols === 1, hpCols + ' 列');
-  const haCols = await colsOf('#home-ai .ha-grid');
-  check('手机端 AI 决策卡单列', haCols === 1, haCols + ' 列');
   const hrCols = await colsOf('#home-routes .hr-grid');
   check('手机端教程路线单列', hrCols === 1, hrCols + ' 列');
   const htCols = await colsOf('#home-toolbox .ht-tools');
   check('手机端工具入口单列', htCols === 1, htCols + ' 列');
   const moduleOver = await evaluate(`(() => {
     const bad = [];
-    for (const id of ['home-picks', 'home-ai', 'home-routes', 'home-deals', 'home-res', 'home-toolbox']) {
+    for (const id of ['home-picks', 'home-routes', 'home-deals', 'home-res', 'home-toolbox']) {
       const el = document.getElementById(id);
       if (el && el.scrollWidth - el.clientWidth > 1) bad.push(id + ':' + (el.scrollWidth - el.clientWidth));
     }

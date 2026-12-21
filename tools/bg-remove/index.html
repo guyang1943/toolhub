@@ -95,12 +95,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -112,7 +111,7 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1"><div id="seo-static" style="max-width:760px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.8"><h1>去背景</h1><p>用站内 U²-Net 模型在浏览器里抠图，输出透明 PNG，图片不上传</p><h2>关于去背景</h2><p>去背景这件事，现在有两种做法：把图上传到别人的服务器，或者让模型跑在你自己这台机器上。这个工具是后者——它用 U²-Net 的轻量版（u2netp，1.1M 参数）在浏览器里算出每个像素属于前景的概率，再把这张概率图当成 alpha 通道贴回原图。模型文件 4.4 MB，推理引擎 10 MB，第一次用要下载，之后浏览器会缓存；图片本身从来不上传，也不需要注册。代价是速度：单线程 wasm 跑一张 320×320 的推理大约 3 秒，这是 GitHub Pages 上没法开多线程（响应头不由我们控制）导致的上限，不是模型的问题。</p><h2>使用步骤</h2><ol><li>选一张图。主体和背景颜色差别越大，边缘越干净；毛发、纱、玻璃杯这类半透明边缘会有毛边，属于这类模型的通病</li><li>背景选「透明」得到带 alpha 的 PNG，选「白色」直接铺白底——证件照、商品主图常用后者</li><li>点「去背景」，第一次会先下载推理引擎（约 10 MB）和模型（4.4 MB），之后每张只花推理时间</li><li>边缘有毛刺就把「边缘柔化」调到 2 到 3，蒙版会被轻微模糊，毛边不明显但形状更圆滑</li><li>下载 PNG。原图长边超过 4096 时会先按比例缩小再处理，结果里会写明最终尺寸</li></ol><h2>常见错误</h2><h3>拿全身照抠头发</h3><p>全身照里头发往往只有几十个像素宽，320×320 的模型分辨不出来，结果是一团糊。换成半身或头像特写，同样的图会干净很多——这不是参数问题，是分辨率问题。</p><h3>背景和主体颜色接近</h3><p>穿白衬衫站白墙前，模型会连墙一起留下。它没有「语义」上的先验，靠的是颜色和纹理的边界。换一件对比色衣服，或者换一面墙，比调任何参数都有效。</p><h3>处理完直接拿去印刷</h3><p>结果是从 320×320 的蒙版放大来的，边缘精度达不到印刷要求（放大看是一圈渐变）。屏幕展示、电商主图够用；印刷品请用专业工具或人工修边。</p><h2>常见问题</h2><h3>图片会上传吗？</h3><p>不会。推理在页面进程内完成，模型文件是本站在自己域名下提供的静态文件，处理过程中没有任何请求带着你的图片出去。要验证的话：第一次跑完、等浏览器缓存住之后拔掉网线再跑一次，功能照常，结果一样。</p><h3>为什么第一次要等那么久？</h3><p>第一次要下 10 MB 的推理引擎加 4.4 MB 的模型，合计约 14.5 MB。之后它们进了浏览器缓存（本站的 Service Worker 也会收），断网都能跑。工具页一打开就开始下载，你选图那几秒一般已经下完了。</p><h3>为什么一张要三秒？别人的在线工具很快</h3><p>别人的在线工具是在服务器上用 GPU 跑的，快是因为用了显卡，代价是你的图传到了他们的机器上。这里跑在浏览器单线程 wasm 上，没有 GPU 加速也没有多线程。想更快只有两条路：换 WebGPU（要多下 10 MB 内核，且不是所有设备都支持），或者把图上传走云端——后者这个站不做。</p><h3>边缘一圈毛边怎么办？</h3><p>这是 320×320 分辨率带来的：模型在低分辨率上判断哪些像素是前景，放大回原图时边界只能靠插值猜。把「边缘柔化」调到 2-3 能压住毛刺，但会让边缘略显发虚。另一个办法是拍图时让主体离背景远一点、光线均匀，模型的判断会准得多。</p><h3>发丝、半透明的东西能抠吗？</h3><p>能，但会丢细节。u2netp 是给「主体清楚、背景干净」的场景优化的；真正处理发丝质量好的模型（比如带 trimap 精修的流程）动辄几十上百 MB，不适合放进网页。要做商业级精修，还是得上桌面软件。</p><h3>能一次处理一批吗？</h3><p>这一版一次一张。批量要处理进度、失败重试和打包下载，是另一套界面，留给「批量处理」那条线。现在急着用的话，多选几次下载也比上传到别人服务器省事。</p><p>来源：U²-Net (u2netp) + ONNX Runtime Web · License: Apache-2.0 / MIT · 分类：<a href="/categories/image/">图片</a></p><h2>相关阅读</h2><ul><li><a href="/tools/image-compress/">图片压缩</a> —— 在浏览器本地压缩 JPG/PNG/WebP，图片不上传服务器</li><li><a href="/tools/image-resize/">图片缩放</a> —— 按最大边长等比缩放图片，生成头像/封面尺寸</li><li><a href="/tools/image-base64/">图片转 Base64</a> —— 图片与 Data URI / Base64 双向转换</li><li><a href="/tools/squoosh/">Squoosh</a> —— 同类第三方工具（官方在线版）</li><li><a href="/tools/picsum/">Picsum Photos</a> —— 同类第三方工具（官方在线版）</li><li><a href="/categories/image/">全部图片类工具</a> —— 按分类浏览</li></ul><p><a href="/">← 返回 ToolHub 全部工具</a></p></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -139,7 +138,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -203,7 +201,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

@@ -48,10 +48,20 @@ const firstSentence = (s) => {
  * @param {object} input.deals assets/data/deals.json
  * @param {object} input.matrix assets/data/ai-matrix.json
  * @param {string} input.today 构建日 YYYY-MM-DD（过期判定按当天中午 +08:00）
+ * @param {number} [input.freshDays] 首页区块新鲜度窗口（天），默认 30，与 content/columns.json 同口径；
+ *   超过窗口的更新条目 / 精选卡 / 教程路线直接撤下——首页只留有真实更新的区块（v3.57）。
  */
 export function buildHomeData(input) {
   const { tools = [], dirTools = [], registry = {}, categories = [], resources = {}, guides = [], picks = {}, deals = {}, matrix = {}, hot = [], changelog = [], today } = input;
   const now = Date.parse(today + 'T12:00:00+08:00');
+  const freshDays = Number(input.freshDays) >= 1 ? Number(input.freshDays) : 30;
+  const DAY = 86400000;
+  const ageOf = (date) => (date ? Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(date + 'T00:00:00Z')) / DAY) : null);
+  const isFresh = (date) => {
+    const a = ageOf(date);
+    return a != null && Number.isFinite(a) && a <= freshDays;
+  };
+  const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
 
   const localIds = new Set(tools.map((t) => t.id));
   const allTools = [...tools, ...dirTools];
@@ -59,7 +69,17 @@ export function buildHomeData(input) {
   const featured = featuredDeals(deals, now);
   const dealsUpdated = fmtDate(deals.updated_at);
   const matrixUpdated = fmtDate(matrix.updated);
-  const resourcesUpdated = resources.updated || '';
+  // v3.57：资源清单的日期取「条目最近一次链接复核」（items[].checkedAt 的最大值），不是 resources.json
+  // 的 updated 字段——那个字段只在合集结构变动时改，复习链接时不会动（2026-11-06 挂了 45 天）。
+  // 与 now-core 的 resChecks 口径相同：复核只认条目上的 checkedAt。
+  const resourcesChecked =
+    (resources.collections || [])
+      .flatMap((c) => (c.items || []).map((i) => i.checkedAt || i.lastChecked))
+      .filter(isDate)
+      .sort()
+      .pop() ||
+    resources.updated ||
+    '';
   const catLabel = new Map(categories.map((c) => [c.name, c.slug]));
   const catHref = (name) => `/categories/${catLabel.get(name) || ''}/`;
 
@@ -129,7 +149,9 @@ export function buildHomeData(input) {
       spa: true,
     });
   }
-  const updated = updates.map((u) => u.date).sort().pop() || '';
+  // v3.57：最近更新只留 freshDays 天内的条目——日期超窗的自动从首页撤下，不靠人记得删。
+  const freshUpdates = updates.filter((u) => isFresh(u.date));
+  const updated = freshUpdates.map((u) => u.date).sort().pop() || '';
 
   /* ---- 本期精选（3–5 张，跨方向混排）：只从已核实精选 / 实测教程 / 每周精选里取 ---- */
   const dealCard = (x) => {
@@ -212,11 +234,21 @@ export function buildHomeData(input) {
   const radar = featured.slice(0, 5);
   const radarIds = new Set(radar.map((x) => x.id));
   const pickDeals = featured.filter((x) => !radarIds.has(x.id) && !DEAL_GAPS.includes(String(x.conditions || '').trim()));
-  const pickList = [dealCard(pickDeals[0]), guidePicks[0], pickCard, guidePicks[1], dealCard(pickDeals[1])].filter(Boolean);
-  const homePicks = pickList.slice(0, 5);
-
-  /* ---- AI 决策区：三个问题卡是固定入口，加一张本地 AI 卡（工具从数据取） ---- */
-  const aiLocal = tools.filter((t) => (t.tags || []).includes('ai')).map((t) => ({ id: t.id, name: t.name }));
+  // v3.57：精选卡先按 freshDays 过滤（日期超窗的不上首页），再交替混排——
+  // 过滤可能拿掉中间那张（如每周精选），直接切片会出现两张同方向相邻。
+  const interleave = (cards) => {
+    const out = [];
+    const pool = cards.slice();
+    while (pool.length) {
+      const last = out.length ? out[out.length - 1].kind : '';
+      let i = pool.findIndex((c) => c.kind !== last);
+      if (i < 0) i = 0;
+      out.push(pool.splice(i, 1)[0]);
+    }
+    return out;
+  };
+  const pickCandidates = [dealCard(pickDeals[0]), guidePicks[0], pickCard, guidePicks[1], dealCard(pickDeals[1])].filter(Boolean);
+  const homePicks = interleave(pickCandidates.filter((c) => isFresh(c.date))).slice(0, 5);
 
   /* ---- 教程路线：4 条任务路线，篇数与实测进度都由 slugs / 分类现算 ---- */
   const guideBySlug = new Map(guides.map((g) => [g.slug, g]));
@@ -229,6 +261,7 @@ export function buildHomeData(input) {
   };
   function makeRoute(key, title, titleEn, desc, descEn, items, href, spa, goZh, goEn) {
     if (!items.length) return null;
+    const testedDates = items.map((g) => (g.testedBy && isDate(g.testedBy.at) ? g.testedBy.at : '')).filter(Boolean).sort();
     return {
       key,
       title,
@@ -237,6 +270,7 @@ export function buildHomeData(input) {
       descEn: descEn || desc, // 分类描述只有中文时英文沿用（数据没翻，不编）
       count: items.length,
       tested: items.filter((g) => g.testedBy).length,
+      testedAt: testedDates[testedDates.length - 1] || '',
       href,
       spa,
       goZh: goZh || '打开代表教程 →',
@@ -265,6 +299,10 @@ export function buildHomeData(input) {
     ),
     routeFromCat('media-pipe', '图片与 PDF 流水线', 'Image & PDF pipeline', '图片与文档', 'Shrink to 200 KB, convert formats, make scans searchable and clean CSV', '看图片与文档分类 →', 'Open the images & docs category →'),
   ].filter(Boolean);
+  // v3.57：教程路线整块按「最近一次实测日期」判新；超窗就整块撤下（routes=[]，首页不渲染该容器内容）。
+  const routeDates = routes.map((r) => r.testedAt).filter(Boolean).sort();
+  const routesUpdated = routeDates[routeDates.length - 1] || '';
+  const freshRoutes = routesUpdated && isFresh(routesUpdated) ? routes : [];
 
   /* ---- 优惠雷达：已核实精选最多 5 条（标题 / 条件 / 期限 / 价值 / 核实日期） ---- */
   const homeDeals = radar.map((x) => ({
@@ -305,19 +343,20 @@ export function buildHomeData(input) {
   const toolbox = { tools: featuredTools, cats: toolboxCats };
 
   return {
+    freshDays,
+    today,
     updated,
     hot,
     counts,
-    updates,
+    updates: freshUpdates,
     picks: homePicks,
-    ai: { local: aiLocal },
-    routes,
+    routes: freshRoutes,
+    routesUpdated,
     deals: homeDeals,
     resources: homeResources,
-    resourcesUpdated,
+    resourcesChecked,
     toolbox,
     dealsUpdated,
-    matrixUpdated,
   };
 }
 
@@ -335,5 +374,8 @@ export function loadHomeData(root, { today } = {}) {
   const matrix = read('assets/data/ai-matrix.json');
   const hot = read('content/search-hot.json').terms || [];
   const changelog = read('changelog.json');
-  return buildHomeData({ tools, dirTools, registry, categories, resources, guides, picks, deals, matrix, hot, changelog, today });
+  // freshDays 与栏目台账同一份口径（content/columns.json），不在两处各写一个 30。
+  const cols = read('content/columns.json');
+  const freshDays = Number(cols.freshDays) >= 1 ? Number(cols.freshDays) : 30;
+  return buildHomeData({ tools, dirTools, registry, categories, resources, guides, picks, deals, matrix, hot, changelog, today, freshDays });
 }

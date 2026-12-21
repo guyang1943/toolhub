@@ -89,7 +89,9 @@ const PATHS = [
   '/deals/', '/assets/data/deals.json', '/assets/lib/deals.js', '/assets/style.deals.css',
   // v3.56：/now/ 周更页。正文只在壳里，数字全在 now.json；漏传就是页面 200、周表空白。
   '/now/', '/assets/data/now.json', '/assets/lib/now.js', '/assets/style.now.css',
-  // v3.53：首页重构新增的数据/模块/样式（首页 8 模块、SPA 回首页重画、工具箱网格搬 /tools/）。
+  // v3.57：/more/ 更多栏目（栏目台账）。正文是壳，日期与分类全在 columns.json；漏传就是页面 200、台账空白。
+  '/more/', '/assets/data/columns.json', '/assets/lib/columns.js', '/assets/style.more.css',
+  // v3.53：首页重构新增的数据/模块/样式（首页模块、SPA 回首页重画、工具箱网格搬 /tools/）。
   '/assets/data/home.json', '/assets/lib/home-view.js', '/assets/lib/tools-page.js', '/assets/style.tools.css',
   // v3.54：统一搜索的按需模块与索引。漏传时页面 200，只是「一搜就空」——必须主动探。
   '/assets/data/search-index.json', '/assets/lib/search-core.js', '/assets/lib/global-search.js', '/assets/style.search.css',

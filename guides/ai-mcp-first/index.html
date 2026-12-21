@@ -93,12 +93,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -121,7 +120,7 @@
 }</code></pre><p>位置因客户端而异：Claude Code 用 claude mcp add 命令写进用户配置；Cline 在扩展面板里的 MCP Servers 配置；Continue 在 config.json 的 mcpServers 段。具体写法以各自官方文档为准——这一层变化快，别照抄别人的旧截图。</p></li><li><b>把范围收死：只给一个目录</b><p>这条是安全底线，不是讲究：</p><ul><li>传一个项目目录，不要传整个用户目录、不要传 D:/ 或 C:/。</li><li>目录里如果有 .env、密钥文件、客户数据，先移出去再试。</li><li>Windows 路径用正斜杠或双反斜杠；路径带空格要加引号，否则会被截断成两段。</li></ul><p>成功后，模型能看到的边界就是这个目录——这也让你能判断「它为什么读不到那个文件」。</p></li><li><b>验证它真的只读、真的只在一个目录里</b><p>接完不要只看「工具列表出现了」。做三个测试：</p><p>1. 让它列目录：应该只出现你给的那个目录的内容。
 2. 让它读一个目录外的文件（例如 ../secret.txt）：应该失败。
 3. 让它删除一个文件：应该没有这个工具，或者被拒绝。</p><p>三个都对，才算接对了。只看第一个，你测的是「它能工作」，不是「它只能在范围内工作」。</p></li><li><b>常见三件失败</b><ul><li>工具列表是空的，客户端只说 0 tools：多半是 server 启动失败。在终端里手动跑一遍那条 npx 命令，看报错。</li><li>卡在下载：npx 第一次要拉包，网络不好会超时。可以先手动装到全局再改配置。</li><li>路径不对：Windows 上最常见。反斜杠会被当转义符，改用正斜杠或双反斜杠。</li></ul><p>排查顺序永远是「先在终端跑通命令，再回客户端配」。反过来会浪费很多时间。</p></li><li><b>什么时候该停：写权限、生产库、密钥目录</b><p>MCP 的能力越强，出错的代价越大。三条线建议不要在第一周跨过去：</p><ul><li>写/删文件：模型误解一次指令，删的就是你的真实文件。</li><li>连生产数据库：只读也要小心，连接串本身就带权限。</li><li>能读到密钥的目录：一旦进了上下文，就等于发给了模型提供方（如果是云端模型）。</li></ul><p>等你能说清「它读到了什么、为什么读到」，再放开下一步。MCP 的价值在于边界清晰，不在于权限大。</p></li></ol><h2 class="res-group-title">翻车了怎么办</h2><ul class="guide-fallback"><li>客户端里看不到任何工具：先在终端手动跑 npx 命令，确认 server 能启动，再回去检查 JSON 有没有多余逗号。</li><li>能读文件但读不到子目录：检查传的目录是不是写错了层级，server 只认你显式传进去的那几个。</li><li>配置改完没生效：多数客户端需要重启或重新连接 server，改完先重启一次再判断。</li></ul><h2 class="res-group-title">容易踩的坑</h2><div class="res-item"><div class="res-item-head"><b>一上来就接写权限</b></div><div class="res-item-note">写文件的工具看起来最有用，也最容易出事。先用只读跑一周，确认模型的行为符合预期，再考虑放开写。</div></div><div class="res-item"><div class="res-item-head"><b>把整个磁盘传进去</b></div><div class="res-item-note">「反正只读」不是理由：它能读到的内容会进入上下文，而上下文可能被发到云端模型。范围越小，泄露面越小。</div></div><div class="res-item"><div class="res-item-head"><b>照抄别人的配置</b></div><div class="res-item-note">包名、参数、客户端写法都在变。以官方 README 和客户端文档为准，别人半年前的截图只能当参考。</div></div><h2 class="res-group-title">这篇里用到的站内工具</h2><div class="related-row"><a class="related-chip" href="/tools/json-format/">JSON 格式化 →</a></div><h2 class="res-group-title">参考链接</h2><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://modelcontextprotocol.io" target="_blank" rel="noopener nofollow">MCP 官方文档</a></div><div class="res-item-note">协议、概念与各语言 SDK</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://github.com/modelcontextprotocol/servers" target="_blank" rel="noopener nofollow">servers 仓库</a></div><div class="res-item-note">官方维护的 server 清单，含 filesystem</div></div><h2 class="res-group-title">常见问题</h2><div class="res-item"><div class="res-item-head"><b>MCP 和普通的插件有什么区别？</b></div><div class="res-item-note">插件通常绑死一个客户端，MCP 是标准协议：同一个 server 能被不同客户端用。代价是配置要自己动手，不像插件点一下就行。</div></div><div class="res-item"><div class="res-item-head"><b>必须用 Node.js 吗？</b></div><div class="res-item-note">不必。协议本身与语言无关，Python、Go 都有实现。但现成的 server 里 Node 生态最多，第一次接用它最省事。</div></div><div class="res-item"><div class="res-item-head"><b>接了 MCP 会不会把代码传出去？</b></div><div class="res-item-note">会不会传，取决于你用的是云端模型还是本机模型。MCP 只负责「读取」，读到的内容交给谁由模型决定。要完全不出设备，就用本机模型配 MCP。</div></div><p class="guide-untested">这一篇没有实测：内容按官方文档与公开资料整理，本站没有在同一台机器上跑完整流程。你跑过的话，欢迎在<a href="/submit/">投稿</a>里贴结果，带上机器与版本，下一版会把它挂到这篇的开头。</p><div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -148,7 +147,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -212,7 +210,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

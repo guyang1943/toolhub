@@ -20,6 +20,8 @@ import { isMainModule } from './lib/is-main.mjs';
 import { dealsValidate, dealAgeDays, featuredDeals, liveDeals, sortDeals, isRisk } from '../assets/lib/deals.js';
 // v3.56：每周节奏与 /now/ 页共用 now-core 的口径（每周 1 篇教程实测 / 1 次优惠巡检 / 1 个资源复核）。
 import { buildNowCore, NOW_QUOTA, dayOf } from './lib/now-core.mjs';
+// v3.57：栏目台账与 /more/ 页、首页新鲜度门控共用 columns 的口径（有更新 / 停更留档 / 工具型）。
+import { loadColumns } from './lib/columns-data.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -290,6 +292,29 @@ export function buildReport({ today = todayISO() } = {}) {
   }
   L();
   L('> **下一步动作**：先处理优惠与矩阵里超龄的条目——它们会直接影响读者对「已核实」的判断；教程与资源按风险队列逐篇复核，复核日期写进对应字段，不要只改 \`updated\`。');
+  L();
+
+  /* --- 栏目台账（v3.57） --- */
+  const COL = loadColumns(root, { today });
+  const bySt = (st) => COL.columns.filter((c) => c.status === st);
+  const stZh = { fresh: '有更新 · 留在「更多」', stale: '停更 · 留档', undated: '无日期 · 留档', tool: '工具型 · 不按日期判' };
+  L('## 8. 栏目台账：哪些还在更新，哪些停更');
+  L();
+  L(
+    `四根柱子（工具 / 资源 / 教程 / 优惠）之外的 ${COL.columns.length} 个栏目，按数据里的「最近更新」判新（窗口 ${COL.freshDays} 天；统计关着，不看访问量）。有更新的进「更多」卡片，停更的撤出入口、页面留档，工具型不按日期判。口径与 \`/more/\`、\`assets/data/columns.json\` 同源（\`scripts/lib/columns.mjs\`）。`
+  );
+  L();
+  L('| 栏目 | 状态 | 最近更新 | 距今 | 存量 |');
+  L('| --- | --- | --- | --- | --- |');
+  for (const c of COL.columns) {
+    L(`| ${c.zh} | ${stZh[c.status] || c.status} | ${c.latest || '—'} | ${c.ageDays == null ? '—' : c.ageDays + ' 天'} | ${c.stat} |`);
+  }
+  L();
+  L(`- **有更新**：${bySt('fresh').map((c) => c.zh).join('、') || '无'}`);
+  L(`- **停更 / 无日期**：${[...bySt('stale'), ...bySt('undated')].map((c) => `${c.zh}（${c.ageDays == null ? '无日期' : c.ageDays + ' 天'}）`).join('、') || '无'}`);
+  L(`- **工具型**：${bySt('tool').map((c) => c.zh).join('、') || '无'}`);
+  L();
+  L('> **下一步动作**：停更栏目只有两条路——补上更新（刷新对应数据里的日期字段，它自动回到「更多」），或保持留档不再投入。想新开栏目，先过 `docs/COLUMN-POLICY.md` 的三条准入标准。');
   L();
   L('---');
   L();

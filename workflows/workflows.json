@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "updated": "2026-11-04",
   "note": "工作流 = 把已经存在的工具按顺序接起来。这里不写执行代码，只写「哪几个工具、按什么顺序、参数是什么、谁接谁」。执行逻辑在 assets/workflow.js，构建期闸门是 scripts/check-workflows.mjs——它按 tools/<id>/run.js 的 manifest 逐个校验下面的 args 与端口，工具改表单而流程没跟着改，构建就会红，不会等用户点「运行」才炸。",
   "flows": [
     {

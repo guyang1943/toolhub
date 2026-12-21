@@ -93,12 +93,11 @@
   <header class="site-header">
     <div class="logo" id="home-btn" role="link" tabindex="0" aria-label="ToolHub 首页">ToolHub<small data-zh="开源工具 · 打开即用" data-en="Open source · just open it">开源工具 · 打开即用</small></div>
     <nav class="main-nav" id="main-nav" aria-label="主导航">
-      <a href="/ai/" data-nav="ai" data-zh="AI" data-en="AI">AI</a>
-      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
+      <a href="/tools/" data-nav="tools" data-zh="工具" data-en="Tools">工具</a>
       <a href="/resources/" data-nav="resources" data-zh="资源" data-en="Resources">资源</a>
+      <a href="/guides/" data-nav="guides" data-zh="教程" data-en="Guides">教程</a>
       <a href="/deals/" data-nav="deals" data-zh="优惠" data-en="Deals">优惠</a>
-      <a href="/tools/" data-nav="tools" data-zh="工具箱" data-en="Toolbox">工具箱</a>
-      <a href="/evaluations/" data-nav="evaluations" data-zh="测评" data-en="Reviews">测评</a>
+      <a href="/more/" data-nav="more" data-zh="更多" data-en="More">更多</a>
     </nav>
     <input id="search" type="text" placeholder="搜索工具、资源、教程或优惠" aria-label="搜索全站（工具、资源、教程、优惠、专题）" role="searchbox" autocomplete="off" />
     <div class="header-actions">
@@ -117,7 +116,7 @@
 3. 把不变的资料放到系统提示词里（配合旋钮一），而不是每轮拼进用户消息。</p><p>先量一下：用站内 token-counter 数一份你常贴的文档有多少 token，乘上轮数，你会看到真实的浪费量。</p></li><li><b>旋钮四：输出长度是最贵的旋钮</b><p>输出单价是输入的几倍，所以「让它多说点」是最贵的指令。三个动作：</p><ul><li>设 max_tokens。不设的时候，模型会倾向于写完整的长回答。</li><li>在提示词里写死格式：「列点，不超过 5 条，每条不超过 30 字」。</li><li>需要长文时，让它先给大纲，你选定后再展开某一节——不要一次生成全文。</li></ul><p>注意一个反效果：为了省 token 把问题问得含含糊糊，会换来更多轮澄清，总账更贵。省的是输出，不是清晰度。</p></li><li><b>旋钮五：按任务分流模型</b><p>不是所有请求都值得用最贵的模型。按任务分三档：</p><ul><li>便宜档：分类、抽取字段、格式化、改写语气、生成标题。这些任务小模型做得一样好。</li><li>中档：日常问答、摘要、代码补全。</li><li>贵档：多步推理、复杂重构、需要长上下文综合的任务。</li></ul><p>分流的判断标准是「错了会不会被发现」：抽取错了你能一眼看出来，推理错了你未必看得出来——后者才值得花钱。</p></li><li><b>记一笔账再改，改完再记一笔</b><p>省钱这件事最容易自欺：改完感觉快了，账单其实没动。所以：</p><p>1. 改之前记三天：日均请求数、日均 token（输入/输出分开）、日均金额。
 2. 一次只改一个旋钮，改完再看三天。
 3. 记下「按哪个旋钮省的」，下次遇到同类项目直接照着做。</p><p>一个常见的真相：五个旋钮里通常只有一两个对你有效。找出是哪一两个，比全都改一遍更值。</p></li></ol><h2 class="res-group-title">翻车了怎么办</h2><ul class="guide-fallback"><li>账单突然翻倍：先看请求数是不是涨了（重试、循环调用最常见），再看输出长度是不是变长，最后才怀疑单价调整。</li><li>缓存命中率一直是 0：检查前缀里有没有时间戳、随机 ID、或者每轮变化的内容。有一个就全废。</li><li>换了便宜模型效果明显变差：把任务拆开，难的步骤仍用大模型，只把分类/抽取这类交给小模型。</li></ul><h2 class="res-group-title">容易踩的坑</h2><div class="res-item"><div class="res-item-head"><b>先买套餐再想需求</b></div><div class="res-item-note">年付套餐把钱变成了沉没成本，反而会让你继续用不合适的模型。先按量跑一个月，看清真实用量再说。</div></div><div class="res-item"><div class="res-item-head"><b>为了省 token 把问题写糊</b></div><div class="res-item-note">省下的输入 token，会以「来回五轮」的形式还回来，而且更贵。问题要短，但必须清楚。</div></div><div class="res-item"><div class="res-item-head"><b>只看单价不看用量结构</b></div><div class="res-item-note">单价便宜一半的模型，如果输出长度翻倍，总账一样。算账要按「单次请求成本」，不是按「每百万 token 单价」。</div></div><h2 class="res-group-title">这篇里用到的站内工具</h2><div class="related-row"><a class="related-chip" href="/tools/token-counter/">Token 估算 →</a></div><h2 class="res-group-title">参考链接</h2><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://api-docs.deepseek.com/quick_start/pricing" target="_blank" rel="noopener nofollow">DeepSeek 定价页</a></div><div class="res-item-note">有峰谷价，页面写明时段</div></div><div class="res-item"><div class="res-item-head"><a class="guide-link" href="https://platform.openai.com/docs/pricing" target="_blank" rel="noopener nofollow">OpenAI 定价</a></div><div class="res-item-note">以官方页为准</div></div><h2 class="res-group-title">常见问题</h2><div class="res-item"><div class="res-item-head"><b>缓存命中要额外配置吗？</b></div><div class="res-item-note">多数平台是自动的：前缀逐字相同就命中，不用开关。你要做的是别在前缀里塞变化的东西。具体规则以官方文档为准。</div></div><div class="res-item"><div class="res-item-head"><b>小模型分流会不会让质量明显下降？</b></div><div class="res-item-note">在「有标准答案、错了能一眼看出」的任务上基本不会。真正会掉的是开放式写作和多步推理——那两类别分流。</div></div><div class="res-item"><div class="res-item-head"><b>在哪里看每天的用量？</b></div><div class="res-item-note">各家控制台都有用量页，通常能按天、按模型拆。先把最近一周导出来，比任何估算都准。</div></div><div class="crumb" style="margin-top:24px"><a href="/guides/">← 全部教程</a> · <a href="/">返回首页</a></div></div>
-<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → AI 决策 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信） -->
+<!-- 首页（v3.53：资源 + 教程聚合；顺序：Hero → 最近更新 → 本期精选 → 教程路线 → 优惠雷达 → 资源清单 → 工具箱 → 为什么可信；v3.57 起 AI 决策区撤出首页，收进「更多」） -->
     <section id="view-home">
       <div class="hero">
         <h1 data-zh="免费资源与实用教程，先查清再动手" data-en="Free resources and practical guides — check first, then act">免费资源与实用教程，先查清再动手</h1>
@@ -144,7 +143,6 @@
 
       <div class="hm hm--updates" id="home-updates"></div>
       <div class="hm hm--picks" id="home-picks"></div>
-      <div class="hm hm--ai" id="home-ai"></div>
       <div class="hm hm--routes" id="home-routes"></div>
       <div class="hm hm--deals" id="home-deals"></div>
       <div class="hm hm--res" id="home-res"></div>
@@ -208,7 +206,7 @@
     <div class="foot-note" id="foot-note">
       本地工具的数据只在你的浏览器里处理，不会上传。目录工具均为第三方开源项目，版权归各作者，来源仓库见工具卡片
     </div>
-    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/compare/" data-zh="对比" data-en="Compare">对比</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
+    <div class="foot-links"><a href="/resources/" data-zh="资源库" data-en="Resources">资源库</a> · <a href="/picks/" data-zh="精选" data-en="Picks">精选</a> · <a href="/deals/" data-zh="优惠库" data-en="Deals">优惠库</a> · <a href="/now/" data-zh="本周更新" data-en="This week">本周更新</a> · <a href="/ai/" data-zh="AI 中心" data-en="AI centre">AI 中心</a> · <a href="/workflows/" data-zh="工作流" data-en="Workflows">工作流</a> · <a href="/topics/" data-zh="专题" data-en="Topics">专题</a> · <a href="/evaluations/" data-zh="评测" data-en="Reviews">评测</a> · <a href="/more/" data-zh="更多栏目" data-en="More">更多栏目</a> · <a href="/changelog/" data-zh="更新日志" data-en="Changelog">更新日志</a> · <a href="/batch/" data-zh="批量" data-en="Batch">批量</a> · <a href="/about/" data-zh="关于" data-en="About">关于</a> · <a href="/privacy/" data-zh="隐私" data-en="Privacy">隐私</a> · <a href="/feedback/" data-zh="反馈" data-en="Feedback">反馈</a> · <a href="/submit/" data-zh="投稿" data-en="Contribute">投稿</a> · <a href="/feed.xml" data-zh="RSS 订阅" data-en="RSS feed">RSS 订阅</a> · <a href="https://github.com/guyang1943/toolhub" target="_blank" rel="noopener" data-zh="GitHub 开源" data-en="GitHub">GitHub 开源</a> · <button type="button" class="foot-link-btn" id="kbd-btn" aria-label="查看键盘快捷键" data-zh="快捷键" data-en="Shortcuts">快捷键</button></div>
   </footer>
 
   <!-- 第三方库按需加载：二维码 / Markdown / Pyodide 各自在自己的工具页里注入，

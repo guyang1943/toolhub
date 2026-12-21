@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>更新日志 v3.57 · 2026-12-21</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.57</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.57</guid>
+      <description>导航收敛为 4 + 更多：工具 / 资源 / 教程 / 优惠 / 更多（5 栏）；AI 中心、测评、精选、专题、工作流、对比从主导航撤下，全部收进新增的 /more/ 更多栏目页（台账落盘 assets/data/columns.json，不进启动数据、不进首屏 CORE、进完整离线包；静态页与 SPA 共用 assets/lib/columns.js 的 columnsBody()）。页脚加 /ai/ 与 /more/ 入口，去掉已并入工具目录的 /compare/。</description>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>更新日志 v3.56 · 2026-12-19</title>
       <link>https://toolhub.bot.cd/changelog/#v3.56</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.56</guid>
@@ -74,13 +81,6 @@
       <link>https://toolhub.bot.cd/changelog/#v3.53</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.53</guid>
       <description>首页按资源 / 工具 / 教程 / 优惠重新聚焦：H1 从「用好 AI，省下时间和钱」改成「免费资源与实用教程，先查清再动手」，副标题写「能本地跑的，不上传」，信任条写明「无需注册 · 本地工具不上传 · 优惠标核实状态与条件」；旧的四方向入口大卡撤掉，首页改成 8 个模块固定顺序：最近更新条 → 本期精选（3–5 张）→ AI 决策四问 → 教程路线 4 条 → 优惠雷达（最多 5 条已核实）→ 资源清单（8 个合集）→ 工具箱（8 个高频工具 + 分类入口）→ 为什么可信。</description>
-      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>更新日志 v3.52 · 2026-12-15</title>
-      <link>https://toolhub.bot.cd/changelog/#v3.52</link>
-      <guid>https://toolhub.bot.cd/changelog/#v3.52</guid>
-      <description>优惠库换成 2026-12-14 22:27 的导出：在库 203 → 241，新增 39 条（id 238–276），已核实 29 → 35，待核实 174 → 206，精选 8 → 9。上一份快照导出时仍在页的 202 条一条没少，唯一差额是 id=152（Bitget 空投，endAt 2026-12-11）当时还没到期、这次已被导出端按过期剔除。</description>
       <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>

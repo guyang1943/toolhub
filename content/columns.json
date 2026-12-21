@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "freshDays": 30,
+  "note": "栏目台账（v3.57）。四根柱子（工具 / 资源 / 教程 / 优惠）与首页六个场景入口不在此表。流栏目（kind=stream）的「最近更新」不在这里手写日期——scripts/lib/columns.mjs 从各自的数据字段推：now→now-core 的 lastActivity、changelog→entries[0].date、picks→updated、ai→ai-matrix.updated、topics→updated、evaluations→updated、workflows→updated。最近更新距今 ≤ freshDays 天算「有更新」，进「更多」；超过就撤出入口、留档（页脚仍可查），数据日期一刷新自动回来。kind=tool 是不按日期判的工具型页面（对比、工作流），不算内容栏目。",
+  "columns": [
+    {
+      "id": "now",
+      "zh": "本周更新",
+      "en": "This week",
+      "href": "/now/",
+      "kind": "stream",
+      "desc": "每周 1 篇教程实测 / 1 次优惠核实巡检 / 1 个资源合集链接复核，摊开本周做了什么、还差什么。"
+    },
+    {
+      "id": "changelog",
+      "zh": "更新日志",
+      "en": "Changelog",
+      "href": "/changelog/",
+      "kind": "stream",
+      "desc": "每个版本改了什么，按日期倒序；RSS 首条就是最新一条更新日志。"
+    },
+    {
+      "id": "picks",
+      "zh": "每周精选",
+      "en": "Weekly picks",
+      "href": "/picks/",
+      "kind": "stream",
+      "desc": "攒够五条才发一期，挑能替掉付费服务的开源项目，每条写清替掉谁、不适合谁。"
+    },
+    {
+      "id": "ai",
+      "zh": "AI 中心",
+      "en": "AI centre",
+      "href": "/ai/",
+      "kind": "stream",
+      "desc": "这件事该在哪跑 / 要花多少钱 / 能力矩阵逐条查官方文档 / 按任务找教程。"
+    },
+    {
+      "id": "topics",
+      "zh": "专题",
+      "en": "Topics",
+      "href": "/topics/",
+      "kind": "stream",
+      "desc": "按任务把工具、资源、教程串成一条线，一个专题解决一类事。"
+    },
+    {
+      "id": "evaluations",
+      "zh": "测评",
+      "en": "Reviews",
+      "href": "/evaluations/",
+      "kind": "stream",
+      "desc": "同类工具横评与单款深评，每篇写清测试方式与日期。"
+    },
+    {
+      "id": "workflows",
+      "zh": "工作流",
+      "en": "Workflows",
+      "href": "/workflows/",
+      "kind": "tool",
+      "desc": "把已经存在的工具按顺序接起来，选一次输入就一步跑完。"
+    },
+    {
+      "id": "compare",
+      "zh": "工具对比",
+      "en": "Compare",
+      "href": "/compare/",
+      "kind": "tool",
+      "mergedInto": "/tools/",
+      "desc": "选 2–4 个工具并排看运行方式、数据去向、离线与开源协议；入口在工具页与测评页，已并入工具目录。"
+    }
+  ]
+}

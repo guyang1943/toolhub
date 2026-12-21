@@ -47,6 +47,9 @@ export const STATIC_PAGES = [
   // v3.56：/now/ 周更页。节奏表与最近动作都由数据日期推导（assets/data/now.json，不进首屏 CORE），
   // 断网时「这周到底更新了什么」仍然查得到，所以进完整离线包。
   { path: '/now/', title: '本周更新', offline: 'full', audit: true, smoke: true },
+  // v3.57：/more/ 更多栏目。四根柱子之外的栏目总览（台账由 assets/data/columns.json 落盘），
+  // 断网时「还有哪些栏目、哪些停更了」仍然查得到，所以进完整离线包。
+  { path: '/more/', title: '更多栏目', offline: 'full', audit: true, smoke: true },
   { path: '/tools/', title: '全部工具', offline: 'full', audit: true, smoke: true },
   { path: '/categories/', title: '全部分类', offline: 'full', audit: true, smoke: true },
   { path: '/guides/', title: '教程总览', offline: 'full', audit: true, smoke: true },
