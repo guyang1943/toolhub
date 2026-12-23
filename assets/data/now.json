@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "today": "2026-12-21",
+  "today": "2026-12-23",
   "quota": {
     "guides": 1,
     "deals": 1,
@@ -8,15 +8,15 @@
   },
   "week": {
     "index": 0,
-    "start": "2026-12-15",
-    "end": "2026-12-21",
-    "label": "2026-12-15 ~ 2026-12-21",
-    "guides": 1,
-    "deals": 6,
-    "dealSessions": 1,
-    "resources": 1,
-    "resourceItems": 10,
-    "changelog": 6,
+    "start": "2026-12-17",
+    "end": "2026-12-23",
+    "label": "2026-12-17 ~ 2026-12-23",
+    "guides": 3,
+    "deals": 14,
+    "dealSessions": 2,
+    "resources": 8,
+    "resourceItems": 64,
+    "changelog": 5,
     "done": {
       "guides": true,
       "deals": true,
@@ -27,15 +27,15 @@
   "weeks": [
     {
       "index": 0,
-      "start": "2026-12-15",
-      "end": "2026-12-21",
-      "label": "2026-12-15 ~ 2026-12-21",
-      "guides": 1,
-      "deals": 6,
-      "dealSessions": 1,
-      "resources": 1,
-      "resourceItems": 10,
-      "changelog": 6,
+      "start": "2026-12-17",
+      "end": "2026-12-23",
+      "label": "2026-12-17 ~ 2026-12-23",
+      "guides": 3,
+      "deals": 14,
+      "dealSessions": 2,
+      "resources": 8,
+      "resourceItems": 64,
+      "changelog": 5,
       "done": {
         "guides": true,
         "deals": true,
@@ -45,15 +45,15 @@
     },
     {
       "index": 1,
-      "start": "2026-12-08",
-      "end": "2026-12-14",
-      "label": "2026-12-08 ~ 2026-12-14",
+      "start": "2026-12-10",
+      "end": "2026-12-16",
+      "label": "2026-12-10 ~ 2026-12-16",
       "guides": 0,
-      "deals": 13,
-      "dealSessions": 5,
+      "deals": 11,
+      "dealSessions": 3,
       "resources": 0,
       "resourceItems": 0,
-      "changelog": 4,
+      "changelog": 6,
       "done": {
         "guides": false,
         "deals": true,
@@ -63,12 +63,12 @@
     },
     {
       "index": 2,
-      "start": "2026-12-01",
-      "end": "2026-12-07",
-      "label": "2026-12-01 ~ 2026-12-07",
+      "start": "2026-12-03",
+      "end": "2026-12-09",
+      "label": "2026-12-03 ~ 2026-12-09",
       "guides": 3,
       "deals": 3,
-      "dealSessions": 2,
+      "dealSessions": 3,
       "resources": 0,
       "resourceItems": 0,
       "changelog": 1,
@@ -81,15 +81,15 @@
     },
     {
       "index": 3,
-      "start": "2026-11-24",
-      "end": "2026-11-30",
-      "label": "2026-11-24 ~ 2026-11-30",
+      "start": "2026-11-26",
+      "end": "2026-12-02",
+      "label": "2026-11-26 ~ 2026-12-02",
       "guides": 0,
       "deals": 6,
-      "dealSessions": 5,
+      "dealSessions": 4,
       "resources": 0,
       "resourceItems": 0,
-      "changelog": 13,
+      "changelog": 11,
       "done": {
         "guides": false,
         "deals": true,
@@ -98,11 +98,27 @@
       "complete": false
     }
   ],
-  "lastActivity": "2026-12-21",
-  "liveDeals": 232,
-  "verified": 35,
+  "lastActivity": "2026-12-23",
+  "liveDeals": 231,
+  "verified": 40,
   "streams": {
     "guides": [
+      {
+        "slug": "cloudflare-tunnel-home",
+        "title": "把家里的服务安全地放到公网（Cloudflare Tunnel）",
+        "category": "自建与内网",
+        "date": "2026-12-23",
+        "claim": "第 2 步「只看 LISTENING 那一行读本地地址：127.0.0.1 只有本机能连、0.0.0.0 局域网都能连；输出里还多出 TIME_WAIT 客户端连接记录」",
+        "href": "/guides/cloudflare-tunnel-home/"
+      },
+      {
+        "slug": "tv-box-server",
+        "title": "旧电视盒子改成小型服务器",
+        "category": "自建与内网",
+        "date": "2026-12-23",
+        "claim": "导语与 FAQ 里的年电费口径：3–5 瓦的盒子按 0.6 元一度算一年多少、40 瓦旧电脑的对照值",
+        "href": "/guides/tv-box-server/"
+      },
       {
         "slug": "dns-troubleshoot",
         "title": "域名解析不对时，按这四步查",
@@ -146,89 +162,124 @@
     ],
     "deals": [
       {
-        "id": "63",
-        "title": "Get a free domain for your first year",
-        "date": "2026-12-19",
-        "risk": false,
-        "category": "其他",
-        "endAt": "",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "66",
-        "title": "GitKraken Student Pack",
-        "date": "2026-12-19",
-        "risk": false,
-        "category": "软件订阅",
-        "endAt": "",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "72",
-        "title": "Squarespace 免费域名首年",
-        "date": "2026-12-19",
-        "risk": false,
-        "category": "其他",
-        "endAt": "",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "73",
-        "title": "Black Friday 2026 for xCloud Lifetime Deal Owners",
-        "date": "2026-12-19",
-        "risk": false,
-        "category": "软件订阅",
-        "endAt": "",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "101",
-        "title": "Freshservice Freddy AI Agent Studio 免费使用",
-        "date": "2026-12-19",
-        "risk": false,
-        "category": "AI / 模型额度",
-        "endAt": "2026-12-31",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "188",
-        "title": "WASDEV 终身许可限时优惠",
-        "date": "2026-12-19",
-        "risk": false,
-        "category": "软件订阅",
-        "endAt": "",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "52",
-        "title": "Binance Alpha 第二轮空投：280 ZEST 代币",
-        "date": "2026-12-14",
+        "id": "8",
+        "title": "Bitget Launches New Agentic Account Airdrop Round",
+        "date": "2026-12-23",
         "risk": true,
         "category": "加密 / 空投",
         "endAt": "",
         "href": "/deals/?view=featured"
       },
       {
-        "id": "59",
-        "title": "Community BT开户奖励：$300现金或礼品",
-        "date": "2026-12-14",
+        "id": "9",
+        "title": "HK Airwallex Visa Card 2026 1% Cash Rebate Campaign for New Sign Up Promotion Terms",
+        "date": "2026-12-23",
         "risk": true,
-        "category": "银行开户",
+        "category": "虚拟卡 / 支付",
+        "endAt": "2026-12-31",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "23",
+        "title": "Oracle Cloud Always Free 免费VPS",
+        "date": "2026-12-23",
+        "risk": false,
+        "category": "云主机 / VPS",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "26",
+        "title": "GitHub Student Developer Pack",
+        "date": "2026-12-23",
+        "risk": false,
+        "category": "软件订阅",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "27",
+        "title": "Zed Pro for Students",
+        "date": "2026-12-23",
+        "risk": false,
+        "category": "软件订阅",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "28",
+        "title": "Office 365 Education",
+        "date": "2026-12-23",
+        "risk": false,
+        "category": "软件订阅",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "161",
+        "title": "Oracle Cloud 免费云服务器额度",
+        "date": "2026-12-23",
+        "risk": false,
+        "category": "云主机 / VPS",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "222",
+        "title": "JetBrains 教育免费许可",
+        "date": "2026-12-23",
+        "risk": false,
+        "category": "软件订阅",
         "endAt": "",
         "href": "/deals/?view=featured"
       }
     ],
     "resources": [
       {
-        "slug": "icons",
-        "title": "免费图标库",
-        "total": 10,
-        "checked": 10,
-        "date": "2026-12-19",
-        "href": "/resources/icons/"
+        "slug": "colors",
+        "title": "配色方案与调色板",
+        "total": 8,
+        "checked": 8,
+        "date": "2026-12-23",
+        "href": "/resources/colors/"
+      },
+      {
+        "slug": "dev-clients",
+        "title": "本地优先的开发者客户端",
+        "total": 6,
+        "checked": 6,
+        "date": "2026-12-23",
+        "href": "/resources/dev-clients/"
+      },
+      {
+        "slug": "fonts",
+        "title": "免费商用字体",
+        "total": 8,
+        "checked": 8,
+        "date": "2026-12-23",
+        "href": "/resources/fonts/"
+      },
+      {
+        "slug": "gov-doc-fonts",
+        "title": "公文写作字库",
+        "total": 8,
+        "checked": 8,
+        "date": "2026-12-23",
+        "href": "/resources/gov-doc-fonts/"
       }
     ],
     "changelog": [
+      {
+        "version": "v3.58",
+        "date": "2026-12-23",
+        "items": [
+          "优惠库复核（超龄的 3 条已核实条目全部处理）：Bitget 新手 AI 交易活动（id 8）与 Airwallex Visa 1% 美元返现（id 9）重读来源页后仍有效、lastVerifiedAt 更新为 2026-12-23，其中 Airwallex 按官方条款页补全条件（最终报名截止 2026-12-31、返现期 90 天且不超过 2027-03-31、单笔消费满 30 美元、仅限受邀的香港注册新企业客户、部分商户类别除外）与步骤、风险提示；恒生优越理财（id 22）原来源域名已不存在（DNS 查不到，www 站 403 拦爬虫），无法复核 → verification 改回 pending 并在 riskNote 写明。另新核实 6 条学生与云福利：GitHub Student Developer Pack（id 26）、JetBrains 教育免费许可（id 222）、Zed Pro for Students（id 27）、Office 365 Education A1（id 28）、Oracle Cloud Always Free（id 23、161），逐条照官方页重写 offerContent / conditions / steps / riskNote 并换上官方 source_url。counts 重算：verified 35 → 40、pending 206 → 201（在库 241）。",
+          "资源库补齐核查日期：resources.json 里 fonts / colors / learning / open-source / templates / gov-doc-fonts / dev-clients 七个合集缺日期的 54 条全部补上 checkedAt 2026-12-23（本轮逐条 curl 探活：58 条 200；Font Squirrel / LibHunt / Canva 可画 403、Gitee 开源探索 405 属站点拒绝爬虫但仍在线，按「alive 不算死」口径保留并写入日期）；方正字库·公文写作字库的 foundertype.com.cn 链接证书不匹配（SNI 错误）打不开，换成官方主域可用地址 www.foundertype.com/index.php/FontInfo/index/id/164；resources.json 的 updated 改为 2026-12-23，check-submit-schema 64/64 条通过。",
+          "AI 能力矩阵补 multiAgent 列 5 格：Claude Code、Codex CLI、Gemini CLI、OpenCode、GitHub Copilot CLI 按各自官方子代理文档原文填 true，每条同时把 source 换到该文档页、evidence 换成原文摘录、checkedAt 更新为 2026-12-23（旧来源页写进 note）；已核 116 → 121 格、待核 80 → 75 格、multiAgent 列未知 24 → 19 格。Cursor 文档站核对时已重定向到 docs.grok.com、未取到可引用的官方原文，Continue 与 Aider 文档里没有子代理机制的原文，三者保持问号；MCP 服务端与本地推理引擎条目该属性不适用，也留问号。矩阵 updated 改为 2026-12-23。",
+          "教程实测补两篇 high 风险（high 未实测清零，实测 5 → 7 篇 = 脚本 6 + 手工 1）：旧电视盒子（tv-box-server）挂 power-bill 实验——按 24×365 小时、0.6 元/度复算电费，5 瓦 26.28 元、40 瓦旧电脑 210.24 元与 FAQ 一致，但导语「3 到 5 瓦一年不到 20 块」只在 3.8 瓦以内成立（4 瓦就 21.02 元），导语据此改成「约 16 到 26 块」；Cloudflare Tunnel（cloudflare-tunnel-home）挂 listen-bind 实验——Node 起同一个 HTTP 服务分别绑 127.0.0.1 与 0.0.0.0，读系统 netstat：监听行本地地址分别为 127.0.0.1:端口 与 0.0.0.0:端口，从本机局域网 IP 去连前者连不上、后者连得上，同端口下还各有 3 条 TIME_WAIT 客户端记录，「只看 LISTENING 那行读本地地址」成立。两篇的硬件 / 公网步骤脚本验不了，verdict 里写明。",
+          "verify 新增「内容补账基线（v3.58）」：资源条目必须带合法 checkedAt 且不在未来、标了 risk: high 的教程必须有 testedBy——把这两类欠账从「清单里提醒」升级成「构建期拦下」；docs/CONTENT-DEBT.md 按 2026-12-23 口径重新生成。"
+        ]
+      },
       {
         "version": "v3.57",
         "date": "2026-12-21",
@@ -249,16 +300,6 @@
           "这一周按节奏真做了三件事：dns-troubleshoot 教程补手工实测（node:dns 查 example.com 的 NS/A、www.github.com 的 CNAME、google.com 的 TXT、cloudflare.com 的 NS，结论写进 testedBy）并换掉两条失效链接；优惠库巡检 6 条非高风险已核实条目（GitKraken / Freshservice / Squarespace 两条 / WASDEV / xCloud），来源页重新探活并核对条件后更新 lastVerifiedAt；icons 合集 10 条资源链接逐条探活并写入 checkedAt；数据表格场景里已到期的优惠 239 换成仍有效的 66（GitKraken，已核实）。",
           "content:debt 增加「每周节奏」（最近四周三件事与更新记录、连续两周有无新增）与「超龄未核实条目」（教程 lastChecked、已核实优惠 lastVerifiedAt、资源 checkedAt、矩阵 checkedAt 超期的清单）；docs/CONTENT-DEBT.md 按 2026-12-19 口径重新生成。",
           "verify 新增「周更页与内容节奏（v3.56）」断言（now.json 重算逐字比对、静态页可读、SPA 路由 / 标题 / 样式 / 注册表 / sitemap / 离线包 / 首页入口、RSS 按日期倒序且首条为最新更新、连续两周更新记录有新增、本周三件事达标）；SPA 渲染测试与真浏览器套件各加 /now/ 用例。"
-        ]
-      },
-      {
-        "version": "v3.55",
-        "date": "2026-12-18",
-        "items": [
-          "新增六个场景 Hub：/scenes/image-pdf/（做图与 PDF）、/scenes/site-build/（建站上线）、/scenes/writing-office/（写作办公）、/scenes/data-table/（数据表格）、/scenes/local-ai/（本地 AI）、/scenes/save-money/（省钱）。每页四栏——工具 / 资源 / 教程 / 优惠——全部引用站内已有条目，不新造数据：归属写在 content/scenes.json，构建期 scripts/lib/scene-data.mjs 解析成 assets/data/scenes.json（不进启动数据、进离线包）；四栏为空、引用不存在的 id、优惠已过期或 slug 顺序不对都会让构建失败。",
-          "首页 Hero 场景快捷入口从 4 条改成 6 条，各落一个 Hub（做图与 PDF / 建站上线 / 写作办公 / 数据表格 / 本地 AI / 省钱）；静态页与 SPA 共用 assets/lib/scenes.js 的 sceneBody()，样式拆 assets/style.scenes.css 按需加载，SPA 路由 /scenes/<slug>/ → openPage(\"scene-<slug>\")，数据按需取 scenes.json。",
-          "本地 AI 场景收编 /ai/：页内子页条给出 AI 中心 / 这件事该在哪跑 / AI 要花多少钱 / AI 能力矩阵 / AI 教程 五个入口，原有页面与路由不动；优惠栏照原样标「已核实 · 日期」或「待核实」，待核实的不写成已核实。",
-          "verify 新增「场景 Hub（v3.55）」断言（数据重算逐字比对、四栏非空、每条链接磁盘有产物、首页 6 入口、不进首屏 / 不在 CORE、进 FULL 离线包）；SPA 渲染测试与真浏览器套件各加场景 Hub 用例。"
         ]
       }
     ]

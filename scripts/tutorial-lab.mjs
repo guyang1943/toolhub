@@ -24,6 +24,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import os from 'node:os';
+import http from 'node:http';
+import net from 'node:net';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -392,12 +394,142 @@ function labCostRepeat() {
   };
 }
 
+/* ---------- 实验 4：只听本机 vs 敞开在局域网（v3.58） ----------
+   教程「把家里的服务安全地放到公网」第 2 步说：看 netstat/ss 输出里状态是 LISTENING
+   的那一行，127.0.0.1 只有本机能连、0.0.0.0 同一局域网任何设备都能连；而且输出不止一条——
+   有人连过之后还会多出 TIME_WAIT 的客户端连接记录。
+   这三句都能在任意一台机器上复现：Node 起一个 HTTP 服务，分别绑 127.0.0.1 与 0.0.0.0，
+   读系统 netstat/ss 的输出，再从本机局域网 IP 各连一次，看谁连得上。 */
+const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function portLines(port) {
+  const plat = os.platform();
+  const cmd =
+    plat === 'win32'
+      ? 'netstat -ano -p tcp'
+      : plat === 'linux'
+        ? 'ss -tan 2>/dev/null || netstat -ant 2>/dev/null || true'
+        : 'netstat -an -p tcp 2>/dev/null || true';
+  let out = '';
+  try {
+    out = execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 16 * 1024 * 1024 });
+  } catch {
+    return { ok: false, lines: [] };
+  }
+  const re = new RegExp(`:${port}(?=\\s|$)`);
+  return { ok: true, lines: out.split(/\r?\n/).filter((l) => re.test(l)).map((l) => l.trim().replace(/\s+/g, ' ')) };
+}
+
+const tryConnect = (host, port) =>
+  new Promise((resolve) => {
+    const s = net.createConnection({ host, port, timeout: 1500 });
+    const done = (v) => {
+      try {
+        s.destroy();
+      } catch {}
+      resolve(v);
+    };
+    s.once('connect', () => done('ok'));
+    s.once('error', (e) => done(e.code || 'ERR'));
+    s.once('timeout', () => done('timeout'));
+  });
+
+async function probeBind(bind, lan) {
+  const srv = http.createServer((req, res) => res.end('ok'));
+  await new Promise((r) => srv.listen(0, bind, r));
+  const port = srv.address().port;
+  await sleepMs(120);
+  // 连上就关 3 条客户端连接——它们在 netstat 里会以 TIME_WAIT 留在同一端口下
+  for (let i = 0; i < 3; i++) {
+    await new Promise((r) => {
+      const c = net.createConnection({ host: '127.0.0.1', port }, () => c.end());
+      c.on('close', r);
+      c.on('error', r);
+    });
+  }
+  await sleepMs(250);
+  const { ok, lines } = portLines(port);
+  const listening = lines.filter((l) => /LISTEN/.test(l));
+  const addrMatch = listening.join(' ').match(new RegExp(`((?:\\d{1,3}\\.){3}\\d{1,3}|\\*):${port}\\b`));
+  const local = addrMatch ? addrMatch[0] : '';
+  const loop = await tryConnect('127.0.0.1', port);
+  const fromLan = lan ? await tryConnect(lan, port) : 'no-lan';
+  await new Promise((r) => srv.close(r));
+  await sleepMs(120);
+  return {
+    bind,
+    port,
+    readOk: ok,
+    listeningLines: listening.length,
+    local,
+    timeWait: lines.filter((l) => /TIME_WAIT/.test(l)).length,
+    loop,
+    fromLan,
+  };
+}
+
+async function labListenBind() {
+  const lan = Object.values(os.networkInterfaces()).flat().find((i) => i && i.family === 'IPv4' && !i.internal)?.address || '';
+  const rLoop = await probeBind('127.0.0.1', lan);
+  const rAll = await probeBind('0.0.0.0', lan);
+  const reach = (v) => (v === 'ok' ? '连得上' : `连不上（${v}）`);
+  const side = lan
+    ? `从本机局域网 IP ${lan} 去连：绑 127.0.0.1 的端口${reach(rLoop.fromLan)}，绑 0.0.0.0 的端口${reach(rAll.fromLan)}（两次走回环 127.0.0.1 都是${reach(rLoop.loop)} / ${reach(rAll.loop)}）。`
+    : '这台机器没有非回环 IPv4，只验了监听地址与回环连通性。';
+  return {
+    title: '服务只听本机，和绑 0.0.0.0，在 netstat 里差在哪',
+    question: '教程第 2 步说「只看 LISTENING 那行读本地地址：127.0.0.1 只有本机能连、0.0.0.0 局域网都能连，输出还会多出 TIME_WAIT 记录」，是这样吗？',
+    method: `同一台机器上用 Node 起一个 HTTP 服务，分别绑 127.0.0.1 与 0.0.0.0 的随机端口；各制造 3 条客户端连接（连上即关），读系统 netstat/ss 输出里含该端口的所有行，统计 LISTENING 行的本地地址与 TIME_WAIT 行数，并从本机局域网 IP 各连一次。`,
+    metrics: {
+      platform: `${os.platform()} ${os.release()}`,
+      lanIp: lan || null,
+      loopbackBind: rLoop,
+      openBind: rAll,
+    },
+    verdict: `绑 127.0.0.1 时监听行（LISTENING / LISTEN）的本地地址是 ${rLoop.local || '（没读到）'}，绑 0.0.0.0 时是 ${rAll.local || '（没读到）'}。${side}同一端口下还各看到 ${rLoop.timeWait} 条与 ${rAll.timeWait} 条 TIME_WAIT 记录（客户端临时端口 → 服务端口），所以「只看 LISTENING 那一行、读本地地址」不是讲究，是必要。注：这是本机自测；Access 登录策略与公网入口那几步需要 Cloudflare 账号，脚本验不了。`,
+  };
+}
+
+/* ---------- 实验 5：待机 3–5 瓦，一年电费到底多少（v3.58） ----------
+   教程「旧电视盒子改成小型服务器」导语说「待机功耗只有 3 到 5 瓦——一年电费不到 20 块」，
+   FAQ 又说「按 5 瓦、24 小时、0.6 元一度算，一年约 26 元；40 瓦旧电脑约 210 元」。
+   两句都是可复算的算术题，按 24×365 小时乘一遍就知道哪句站得住。
+   硬件刷机步骤（U 盘引导、写 eMMC）需要真机，脚本验不了。 */
+function labPowerBill() {
+  const PRICE = 0.6; // 元/度
+  const HOURS = 24 * 365;
+  const cost = (w) => Math.round(((w * HOURS) / 1000) * PRICE * 100) / 100;
+  const c3 = cost(3);
+  const c4 = cost(4);
+  const c5 = cost(5);
+  const c40 = cost(40);
+  // 「一年不到 20 元」对应的功率上限
+  const maxWattUnder20 = Math.floor((20 / ((HOURS / 1000) * PRICE)) * 100) / 100;
+  return {
+    title: '待机 3–5 瓦的盒子，一年电费到底多少',
+    question: '导语说「3 到 5 瓦——一年电费不到 20 块」，FAQ 说「5 瓦约 26 元」——哪句对？',
+    method: `按每天 24 小时 × 365 天、电价 ${PRICE} 元/度，分别算 3 / 4 / 5 瓦与对照的 40 瓦旧电脑一年电费，再反算「一年不到 20 元」对应的功率上限。`,
+    metrics: {
+      pricePerKwh: PRICE,
+      hoursPerYear: HOURS,
+      cost3W: c3,
+      cost4W: c4,
+      cost5W: c5,
+      cost40W: c40,
+      maxWattUnder20,
+    },
+    verdict: `5 瓦一年 ${c5} 元、40 瓦旧电脑 ${c40} 元，和 FAQ 写的「约 26 元」「约 210 元」对得上；「一年不到 20 块」只在 ${maxWattUnder20} 瓦以内成立（3 瓦 ${c3} 元），4 瓦就已经 ${c4} 元。导语已按这次实算改成「约 16 到 26 块」。硬件刷机步骤需要真机，这里验不了。`,
+  };
+}
+
 /* ---------- 跑 ---------- */
 const started = Date.now();
 const labs = {
   'csv-awk-quote': labCsvQuote(),
   'rag-keyword': labRagKeyword(),
   'cost-repeat': labCostRepeat(),
+  'listen-bind': await labListenBind(),
+  'power-bill': labPowerBill(),
 };
 
 const out = {

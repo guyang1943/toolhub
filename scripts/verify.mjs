@@ -3426,6 +3426,34 @@ checkAsync('更多栏目页与栏目台账（v3.57）', async () => {
   return `栏目 ${COL.columns.length} 条：有更新 ${COL.lists.fresh.join('/')} · 停更 ${COL.lists.stale.join('/')} · 工具型 ${COL.lists.tool.join('/')}（${today} 口径）`;
 });
 
+// ---------- v3.58：内容补账基线 ----------
+// 这一版补的是数据欠账（优惠复核 / 资源 checkedAt / 矩阵 multiAgent / 两篇 high 教程实测），
+// 但只补一次数字没有意义——顺手把两条最容易被悄悄丢掉的欠账钉成闸门：
+//   · 资源条目的核查日期不许再缺：新加一条资源不写 checkedAt，构建就红；
+//   · 标了 risk: high 的教程必须有 testedBy：最该有人真跑的那几篇不许再空着。
+// 两条现在都是绿的（资源 64/64 有日期、high 2/2 有实测），闸门防的是下一次。
+check('内容补账基线（v3.58）', () => {
+  const res = read('resources.json');
+  const noStamp = [];
+  let items = 0;
+  for (const c of res.collections || []) {
+    for (const it of c.items || []) {
+      items++;
+      const d = it.checkedAt || it.lastChecked || '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) noStamp.push(`${c.slug}/${it.name}`);
+      else if (Date.parse(d) > Date.parse(todayISO())) noStamp.push(`${c.slug}/${it.name}（未来日期 ${d}）`);
+    }
+  }
+  assert(!noStamp.length, `有 ${noStamp.length} 条资源缺合法核查日期（checkedAt）：${noStamp.slice(0, 4).join('、')}`);
+  const gf = read('content/guides.json').guides || [];
+  const high = gf.filter((g) => g.risk === 'high');
+  const highUntested = high.filter((g) => !g.testedBy);
+  assert(high.length > 0, '没有一篇 risk: high 的教程——风险等级字段被清掉了？');
+  assert(!highUntested.length, `risk: high 的教程还没实测：${highUntested.map((g) => g.slug).join('、')}`);
+  const tested = gf.filter((g) => g.testedBy).length;
+  return `资源 ${items} 条全带核查日期 · high 教程 ${high.length} 篇全有实测 · 实测教程 ${tested}/${gf.length}`;
+});
+
 // ---------- 异步检查 ----------
 // 必须在所有 checkAsync() 注册完之后再跑：v3.56 把新异步检查加在了文件末尾，
 // 之前这个循环夹在中间，后面的异步检查会被静默跳过（结果总数少一项还看不出来）。

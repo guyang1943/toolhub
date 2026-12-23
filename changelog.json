@@ -1,6 +1,17 @@
 {
   "entries": [
   {
+   "date": "2026-12-23",
+   "version": "v3.58",
+   "items": [
+    "优惠库复核（超龄的 3 条已核实条目全部处理）：Bitget 新手 AI 交易活动（id 8）与 Airwallex Visa 1% 美元返现（id 9）重读来源页后仍有效、lastVerifiedAt 更新为 2026-12-23，其中 Airwallex 按官方条款页补全条件（最终报名截止 2026-12-31、返现期 90 天且不超过 2027-03-31、单笔消费满 30 美元、仅限受邀的香港注册新企业客户、部分商户类别除外）与步骤、风险提示；恒生优越理财（id 22）原来源域名已不存在（DNS 查不到，www 站 403 拦爬虫），无法复核 → verification 改回 pending 并在 riskNote 写明。另新核实 6 条学生与云福利：GitHub Student Developer Pack（id 26）、JetBrains 教育免费许可（id 222）、Zed Pro for Students（id 27）、Office 365 Education A1（id 28）、Oracle Cloud Always Free（id 23、161），逐条照官方页重写 offerContent / conditions / steps / riskNote 并换上官方 source_url。counts 重算：verified 35 → 40、pending 206 → 201（在库 241）。",
+    "资源库补齐核查日期：resources.json 里 fonts / colors / learning / open-source / templates / gov-doc-fonts / dev-clients 七个合集缺日期的 54 条全部补上 checkedAt 2026-12-23（本轮逐条 curl 探活：58 条 200；Font Squirrel / LibHunt / Canva 可画 403、Gitee 开源探索 405 属站点拒绝爬虫但仍在线，按「alive 不算死」口径保留并写入日期）；方正字库·公文写作字库的 foundertype.com.cn 链接证书不匹配（SNI 错误）打不开，换成官方主域可用地址 www.foundertype.com/index.php/FontInfo/index/id/164；resources.json 的 updated 改为 2026-12-23，check-submit-schema 64/64 条通过。",
+    "AI 能力矩阵补 multiAgent 列 5 格：Claude Code、Codex CLI、Gemini CLI、OpenCode、GitHub Copilot CLI 按各自官方子代理文档原文填 true，每条同时把 source 换到该文档页、evidence 换成原文摘录、checkedAt 更新为 2026-12-23（旧来源页写进 note）；已核 116 → 121 格、待核 80 → 75 格、multiAgent 列未知 24 → 19 格。Cursor 文档站核对时已重定向到 docs.grok.com、未取到可引用的官方原文，Continue 与 Aider 文档里没有子代理机制的原文，三者保持问号；MCP 服务端与本地推理引擎条目该属性不适用，也留问号。矩阵 updated 改为 2026-12-23。",
+    "教程实测补两篇 high 风险（high 未实测清零，实测 5 → 7 篇 = 脚本 6 + 手工 1）：旧电视盒子（tv-box-server）挂 power-bill 实验——按 24×365 小时、0.6 元/度复算电费，5 瓦 26.28 元、40 瓦旧电脑 210.24 元与 FAQ 一致，但导语「3 到 5 瓦一年不到 20 块」只在 3.8 瓦以内成立（4 瓦就 21.02 元），导语据此改成「约 16 到 26 块」；Cloudflare Tunnel（cloudflare-tunnel-home）挂 listen-bind 实验——Node 起同一个 HTTP 服务分别绑 127.0.0.1 与 0.0.0.0，读系统 netstat：监听行本地地址分别为 127.0.0.1:端口 与 0.0.0.0:端口，从本机局域网 IP 去连前者连不上、后者连得上，同端口下还各有 3 条 TIME_WAIT 客户端记录，「只看 LISTENING 那行读本地地址」成立。两篇的硬件 / 公网步骤脚本验不了，verdict 里写明。",
+    "verify 新增「内容补账基线（v3.58）」：资源条目必须带合法 checkedAt 且不在未来、标了 risk: high 的教程必须有 testedBy——把这两类欠账从「清单里提醒」升级成「构建期拦下」；docs/CONTENT-DEBT.md 按 2026-12-23 口径重新生成。"
+   ]
+  },
+  {
    "date": "2026-12-21",
    "version": "v3.57",
    "items": [

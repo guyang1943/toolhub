@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-21",
+  "updated": "2026-12-23",
   "scenes": [
     {
       "slug": "image-pdf",
@@ -416,11 +416,11 @@
         {
           "id": 23,
           "title": "Oracle Cloud Always Free 免费VPS",
-          "valueText": "2核12GB+200GB存储+每月10TB流量，永久免费",
+          "valueText": "Arm 2 核 12GB + 200GB 块存储 + 每月 10TB 出网（Always Free）",
           "category": "vps",
           "categoryLabel": "云主机 / VPS",
-          "verified": false,
-          "verifiedAt": "2026-12-12T23:30:24.657Z",
+          "verified": true,
+          "verifiedAt": "2026-12-23T10:00:00+08:00",
           "endAt": ""
         }
       ]
@@ -593,11 +593,11 @@
         {
           "id": 28,
           "title": "Office 365 Education",
-          "valueText": "未知",
+          "valueText": "免费（Office 365 A1：网页版 Word/Excel/PowerPoint/OneNote/Outlook）",
           "category": "software",
           "categoryLabel": "软件订阅",
-          "verified": false,
-          "verifiedAt": "2026-12-13T01:30:28.339Z",
+          "verified": true,
+          "verifiedAt": "2026-12-23T10:00:00+08:00",
           "endAt": ""
         },
         {
@@ -623,11 +623,11 @@
         {
           "id": 222,
           "title": "JetBrains 教育免费许可",
-          "valueText": "免费教育许可，具体价值未知",
+          "valueText": "免费学生包：10 个 IDE + JetBrains Academy（AI Pro 为试用）",
           "category": "software",
           "categoryLabel": "软件订阅",
-          "verified": false,
-          "verifiedAt": "2026-12-13T15:28:08.048Z",
+          "verified": true,
+          "verifiedAt": "2026-12-23T10:00:00+08:00",
           "endAt": ""
         }
       ]
@@ -793,21 +793,21 @@
         {
           "id": 26,
           "title": "GitHub Student Developer Pack",
-          "valueText": "未知",
+          "valueText": "免费开发者工具包（含 Copilot 等）",
           "category": "software",
           "categoryLabel": "软件订阅",
-          "verified": false,
-          "verifiedAt": "2026-12-14T13:28:13.782Z",
+          "verified": true,
+          "verifiedAt": "2026-12-23T10:00:00+08:00",
           "endAt": ""
         },
         {
           "id": 222,
           "title": "JetBrains 教育免费许可",
-          "valueText": "免费教育许可，具体价值未知",
+          "valueText": "免费学生包：10 个 IDE + JetBrains Academy（AI Pro 为试用）",
           "category": "software",
           "categoryLabel": "软件订阅",
-          "verified": false,
-          "verifiedAt": "2026-12-13T15:28:08.048Z",
+          "verified": true,
+          "verifiedAt": "2026-12-23T10:00:00+08:00",
           "endAt": ""
         },
         {
@@ -1127,7 +1127,7 @@
           "slug": "tv-box-server",
           "title": "旧电视盒子改成小型服务器",
           "category": "自建与内网",
-          "tested": false
+          "tested": true
         }
       ],
       "deals": [
@@ -1144,11 +1144,11 @@
         {
           "id": 26,
           "title": "GitHub Student Developer Pack",
-          "valueText": "未知",
+          "valueText": "免费开发者工具包（含 Copilot 等）",
           "category": "software",
           "categoryLabel": "软件订阅",
-          "verified": false,
-          "verifiedAt": "2026-12-14T13:28:13.782Z",
+          "verified": true,
+          "verifiedAt": "2026-12-23T10:00:00+08:00",
           "endAt": ""
         },
         {
@@ -1174,11 +1174,11 @@
         {
           "id": 222,
           "title": "JetBrains 教育免费许可",
-          "valueText": "免费教育许可，具体价值未知",
+          "valueText": "免费学生包：10 个 IDE + JetBrains Academy（AI Pro 为试用）",
           "category": "software",
           "categoryLabel": "软件订阅",
-          "verified": false,
-          "verifiedAt": "2026-12-13T15:28:08.048Z",
+          "verified": true,
+          "verifiedAt": "2026-12-23T10:00:00+08:00",
           "endAt": ""
         },
         {

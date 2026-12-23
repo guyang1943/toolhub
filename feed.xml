@@ -7,6 +7,62 @@
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>更新日志 v3.58 · 2026-12-23</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.58</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.58</guid>
+      <description>优惠库复核（超龄的 3 条已核实条目全部处理）：Bitget 新手 AI 交易活动（id 8）与 Airwallex Visa 1% 美元返现（id 9）重读来源页后仍有效、lastVerifiedAt 更新为 2026-12-23，其中 Airwallex 按官方条款页补全条件（最终报名截止 2026-12-31、返现期 90 天且不超过 2027-03-31、单笔消费满 30 美元、仅限受邀的香港注册新企业客户、部分商户类别除外）与步骤、风险提示；恒生优越理财（id 22）原来源域名已不存在（DNS 查不到，www 站 403 拦爬虫），无法复核 → verification 改回 pending 并在 riskNote 写明。另新核实 6 条学生与云福利：GitHub Student Developer Pack（id 26）、JetBrains 教育免费许可（id 222）、Zed Pro for Students（id 27）、Office 365 Education A1（id 28）、Oracle Cloud Always Free（id 23、161），逐条照官方页重写 offerContent / conditions / steps / riskNote 并换上官方 source_url。counts 重算：verified 35 → 40、pending 206 → 201（在库 241）。</description>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · Oracle Cloud Always Free 免费VPS</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d23-2026-12-23T10:00:00+08:00</guid>
+      <description>云主机 / VPS · 免费 · 未注截止（长期或未公布）。条件：注册 Oracle Cloud Free Tier 账号即可使用 Always Free 资源；官方页面写明 $300 试用额度 30 天，到期后仍保留 Always Free 服务　（www.oracle.com）</description>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · GitHub Student Developer Pack</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d26-2026-12-23T10:00:00+08:00</guid>
+      <description>软件订阅 · 免费 · 未注截止（长期或未公布）。条件：在读学位/文凭项目（高中、大学等）；拥有个人 GitHub 账号；至少 13 岁；需用学校邮箱或学生证/课程表/成绩单等文件证明学生身份（部分学校要求学术邮箱）　（docs.github.com）</description>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · Oracle Cloud 免费云服务器额度</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d161-2026-12-23T10:00:00+08:00</guid>
+      <description>云主机 / VPS · 免费 · 未注截止（长期或未公布）。条件：注册 Oracle Cloud Free Tier 账号即可使用 Always Free 资源；官方页面写明 $300 试用额度 30 天，到期后仍保留 Always Free 服务　（www.oracle.com）</description>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · Zed Pro for Students</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d27-2026-12-23T10:00:00+08:00</guid>
+      <description>软件订阅 · 免费 · 未注截止（长期或未公布）。条件：目前在认可大学在读且年满 18 岁；用注册超过 30 天的 GitHub 账号登录并提供有效大学邮箱（用 JetBrains 开源大学域名库验证）　（zed.dev）</description>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · JetBrains 教育免费许可</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d222-2026-12-23T10:00:00+08:00</guid>
+      <description>软件订阅 · 免费 · 未注截止（长期或未公布）。条件：全日制学生（在读学制一年以上项目）；用学校邮箱、ISIC/ITIC 卡或 GitHub Student Developer Pack 验证；学生许可仅限非商业教育用途，每年在 JetBrains Account 续期　（www.jetbrains.com）</description>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>实测教程 · 把家里的服务安全地放到公网（Cloudflare Tunnel）</title>
+      <link>https://toolhub.bot.cd/guides/cloudflare-tunnel-home/</link>
+      <guid>https://toolhub.bot.cd/guides/cloudflare-tunnel-home/#tested-2026-12-23</guid>
+      <description>实测 2026-12-23：第 2 步「只看 LISTENING 那一行读本地地址：127.0.0.1 只有本机能连、0.0.0.0 局域网都能连；输出里还多出 TIME_WAIT 客户端连接记录」</description>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>实测教程 · 旧电视盒子改成小型服务器</title>
+      <link>https://toolhub.bot.cd/guides/tv-box-server/</link>
+      <guid>https://toolhub.bot.cd/guides/tv-box-server/#tested-2026-12-23</guid>
+      <description>实测 2026-12-23：导语与 FAQ 里的年电费口径：3–5 瓦的盒子按 0.6 元一度算一年多少、40 瓦旧电脑的对照值</description>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>更新日志 v3.57 · 2026-12-21</title>
       <link>https://toolhub.bot.cd/changelog/#v3.57</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.57</guid>
@@ -18,41 +74,6 @@
       <link>https://toolhub.bot.cd/changelog/#v3.56</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.56</guid>
       <description>新增 /now/ 本周更新页：每周 1 篇教程实测 / 1 次优惠核实巡检 / 1 个资源合集链接复核写进 scripts/lib/now-core.mjs 的统一口径，页面给出本周三件事、最近四周节奏与最近动作；数字全部由 guides / deals / resources / changelog 的日期字段推导，落盘 assets/data/now.json（不进启动数据、不进首屏 CORE，进完整离线包），静态页与 SPA 共用 assets/lib/now.js 的 nowBody()。页脚与首页更新流都加了入口。</description>
-      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>已核实优惠 · GitKraken Student Pack</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d66-2026-12-19T00:20:00+08:00</guid>
-      <description>软件订阅 · 试用 · 未注截止（长期或未公布）。条件：需通过 GitHub Student Developer Pack 验证学生身份　（help.gitkraken.com）</description>
-      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>已核实优惠 · Freshservice Freddy AI Agent Studio 免费使用</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d101-2026-12-19T00:20:00+08:00</guid>
-      <description>AI / 模型额度 · 免费 · 截止 2026-12-31。条件：仅限符合条件的 Freshservice Growth、Pro 和 Enterprise 客户　（support.freshservice.com）</description>
-      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>已核实优惠 · Get a free domain for your first year</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d63-2026-12-19T00:20:00+08:00</guid>
-      <description>其他 · 付费折扣 · 未注截止（长期或未公布）。条件：需注册年度网站计费套餐；在注册或转用符合条件的网站套餐后一年内可领取　（support.squarespace.com）</description>
-      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>已核实优惠 · Squarespace 免费域名首年</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d72-2026-12-19T00:20:00+08:00</guid>
-      <description>其他 · 付费折扣 · 未注截止（长期或未公布）。条件：需注册年付网站套餐；须在注册或切换至符合资格的套餐后 1 年内领取　（support.squarespace.com）</description>
-      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>已核实优惠 · Black Friday 2026 for xCloud Lifetime Deal Owners</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d73-2026-12-19T00:20:00+08:00</guid>
-      <description>软件订阅 · 付费折扣 · 未注截止（长期或未公布）。条件：仅限xCloud终身套餐用户（新老用户均可），需新购服务器/附加组件　（xcloud.host）</description>
       <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
@@ -75,13 +96,6 @@
       <guid>https://toolhub.bot.cd/changelog/#v3.54</guid>
       <description>顶栏搜索与首页大框合成同一个站内搜索：一个面板按「工具 / 资源 / 教程 / 优惠 / 专题」五组给结果，首页只留 hero 一个可见搜索输入；旧命令面板 #palette 与首页「也许你要」独立条撤掉，/、Ctrl+K、Esc 改为统一面板的打开、切换与关闭。</description>
       <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>更新日志 v3.53 · 2026-12-15</title>
-      <link>https://toolhub.bot.cd/changelog/#v3.53</link>
-      <guid>https://toolhub.bot.cd/changelog/#v3.53</guid>
-      <description>首页按资源 / 工具 / 教程 / 优惠重新聚焦：H1 从「用好 AI，省下时间和钱」改成「免费资源与实用教程，先查清再动手」，副标题写「能本地跑的，不上传」，信任条写明「无需注册 · 本地工具不上传 · 优惠标核实状态与条件」；旧的四方向入口大卡撤掉，首页改成 8 个模块固定顺序：最近更新条 → 本期精选（3–5 张）→ AI 决策四问 → 教程路线 4 条 → 优惠雷达（最多 5 条已核实）→ 资源清单（8 个合集）→ 工具箱（8 个高频工具 + 分类入口）→ 为什么可信。</description>
-      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>实测教程 · 把 API 账单砍一半，不改代码的那种</title>
@@ -110,13 +124,6 @@
       <guid>https://toolhub.bot.cd/picks/#n1</guid>
       <description>Miniflux / linkding / Actual Budget / Uptime Kuma / Forgejo——五件事都有成熟的开源替代，而且都是「跑起来就不用再管」的类型：一个二进制或一个 compose 文件。共同点是它们替掉的东西你每月在付钱，替掉之后数据在你自己的机器上。代价也统一：你得有一台常开的机器，并且愿意为它做备份。</description>
       <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>实测教程 · 把网站变成手机 App（PWA 篇）</title>
-      <link>https://toolhub.bot.cd/guides/pwa-install/</link>
-      <guid>https://toolhub.bot.cd/guides/pwa-install/#tested-2026-11-06</guid>
-      <description>实测 2026-11-06：第 5 步「断网后首页与工具页都照常打开」</description>
-      <pubDate>Fri, 06 Nov 2026 00:00:00 GMT</pubDate>
     </item>
   </channel>
 </rss>

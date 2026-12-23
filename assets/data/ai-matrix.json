@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28",
+  "updated": "2026-12-23",
   "note": "能力矩阵数据。改这里之前先读 assets/lib/ai-matrix.js 顶部那三条规矩：三态不许退化成两态、每条必须有 source、过期的只标注不删除。",
   "groups": [
     {
@@ -23,23 +23,23 @@
       "id": "claude-code",
       "name": "Claude Code",
       "group": "agent",
-      "attrs": { "mcp": true, "localModel": "?", "ownKey": "?", "openSource": false, "freeTier": "?", "multiAgent": "?", "headless": "?" },
-      "note": "官方文档只核到 MCP；其余项留问号，没核到不等于没有",
-      "source": "https://code.claude.com/docs/en/mcp",
-      "checkedAt": "2026-11-28",
+      "attrs": { "mcp": true, "localModel": "?", "ownKey": "?", "openSource": false, "freeTier": "?", "multiAgent": true, "headless": "?" },
+      "note": "子代理见 sub-agents（自动委派 / 并行）；MCP 见 /docs/en/mcp；其余项留问号，没核到不等于没有",
+      "source": "https://code.claude.com/docs/en/sub-agents",
+      "checkedAt": "2026-12-23",
       "staleAfterDays": 180,
-      "evidence": "claude mcp add --transport http/stdio; .mcp.json 的 mcpServers，三种 scope"
+      "evidence": "spawn multiple subagents to work simultaneously; Claude automatically delegates tasks based on the task description"
     },
     {
       "id": "codex-cli",
       "name": "Codex CLI",
       "group": "agent",
-      "attrs": { "mcp": "?", "localModel": "?", "ownKey": true, "openSource": true, "freeTier": "?", "multiAgent": "?", "headless": "?" },
-      "note": "Apache-2.0；可用 API key；README 只讲安装与登录",
-      "source": "https://raw.githubusercontent.com/openai/codex/main/README.md",
-      "checkedAt": "2026-11-28",
+      "attrs": { "mcp": "?", "localModel": "?", "ownKey": true, "openSource": true, "freeTier": "?", "multiAgent": true, "headless": "?" },
+      "note": "Apache-2.0；可用 API key；默认启用子代理工作流（并行，结果汇总回主线程）",
+      "source": "https://developers.openai.com/codex/agent-configuration/subagents",
+      "checkedAt": "2026-12-23",
       "staleAfterDays": 180,
-      "evidence": "licensed under the Apache-2.0 License; You can also use Codex with an API key"
+      "evidence": "spawning specialized agents in parallel and then collecting their results in one response; Current Codex releases enable subagent workflows by default"
     },
     {
       "id": "cursor",
@@ -56,23 +56,23 @@
       "id": "copilot-cli",
       "name": "GitHub Copilot CLI",
       "group": "agent",
-      "attrs": { "mcp": true, "localModel": "?", "ownKey": "?", "openSource": "?", "freeTier": "?", "multiAgent": "?", "headless": true },
-      "note": "随附 GitHub 自家 MCP 服务端；无 BYOK 或本地端点说明",
-      "source": "https://raw.githubusercontent.com/github/copilot-cli/main/README.md",
-      "checkedAt": "2026-11-28",
+      "attrs": { "mcp": true, "localModel": "?", "ownKey": "?", "openSource": "?", "freeTier": "?", "multiAgent": true, "headless": true },
+      "note": "随附 GitHub 自家 MCP 服务端（见 copilot-cli README）；可委派子代理；无 BYOK 或本地端点说明",
+      "source": "https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/overview",
+      "checkedAt": "2026-12-23",
       "staleAfterDays": 180,
-      "evidence": "ships with GitHub's MCP server; supports custom MCP servers; headless server"
+      "evidence": "The AI model being used by the CLI can choose to delegate a task to a subsidiary subagent process, that operates using a custom agent with specific expertise"
     },
     {
       "id": "gemini-cli",
       "name": "Gemini CLI",
       "group": "agent",
-      "attrs": { "mcp": true, "localModel": "?", "ownKey": true, "openSource": true, "freeTier": false, "multiAgent": "?", "headless": true },
-      "note": "官方已取消免费档；Apache-2.0；gemini -p 可脚本化",
-      "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/README.md",
-      "checkedAt": "2026-11-28",
+      "attrs": { "mcp": true, "localModel": "?", "ownKey": true, "openSource": true, "freeTier": false, "multiAgent": true, "headless": true },
+      "note": "官方已取消免费档；Apache-2.0；gemini -p 可脚本化；子代理不能再嵌套",
+      "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/core/subagents.md",
+      "checkedAt": "2026-12-23",
       "staleAfterDays": 180,
-      "evidence": "No free tier or Google AI plans; ~/.gemini/settings.json; gemini -p; Apache 2.0"
+      "evidence": "Subagents are specialized agents that operate within your main Gemini CLI session; When the main agent calls the tool, it delegates the task to the subagent; subagents cannot call other subagents"
     },
     {
       "id": "cline",
@@ -111,12 +111,12 @@
       "id": "opencode",
       "name": "OpenCode",
       "group": "agent",
-      "attrs": { "mcp": true, "localModel": true, "ownKey": true, "openSource": "?", "freeTier": "?", "multiAgent": "?", "headless": "?" },
-      "note": "能探本机 Ollama / LM Studio；开源许可未核实",
-      "source": "https://opencode.ai/docs/providers/",
-      "checkedAt": "2026-11-28",
+      "attrs": { "mcp": true, "localModel": true, "ownKey": true, "openSource": "?", "freeTier": "?", "multiAgent": true, "headless": "?" },
+      "note": "能探本机 Ollama / LM Studio；内置 general / explore 子代理（不可再嵌套）；开源许可未核实",
+      "source": "https://opencode.ai/docs/agents/",
+      "checkedAt": "2026-12-23",
       "staleAfterDays": 180,
-      "evidence": "probes http://127.0.0.1:11434; LM Studio 127.0.0.1:1234/v1; custom baseURL"
+      "evidence": "mode: subagent — Runs only in a child session through the subagent tool; built-in general / explore subagents"
     },
     {
       "id": "aider",

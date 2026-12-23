@@ -1,7 +1,7 @@
 {
   "freshDays": 30,
-  "today": "2026-12-21",
-  "updated": "2026-12-21",
+  "today": "2026-12-23",
+  "updated": "2026-12-23",
   "hot": [
     "图片压缩",
     "PDF",
@@ -15,22 +15,22 @@
     "resources": 64,
     "collections": 8,
     "guides": 30,
-    "dealsVerified": 8,
-    "dealsLive": 232,
-    "dealsPending": 202,
+    "dealsVerified": 14,
+    "dealsLive": 231,
+    "dealsPending": 196,
     "dealsRisk": 137
   },
   "updates": [
     {
-      "zh": "本周更新 · 教程实测 1 篇 · 优惠巡检 6 条 · 资源复核 1 项",
-      "en": "This week · 1 guide lab tests · 6 deals re-verified · 1 resource collections checked",
-      "date": "2026-12-21",
+      "zh": "本周更新 · 教程实测 3 篇 · 优惠巡检 14 条 · 资源复核 8 项",
+      "en": "This week · 3 guide lab tests · 14 deals re-verified · 8 resource collections checked",
+      "date": "2026-12-23",
       "href": "/now/",
       "spa": true
     },
     {
-      "zh": "优惠库更新 2026-12-19 · 在库 232 条（已核实 8）",
-      "en": "Deals updated 2026-12-19 · 232 live (8 verified)",
+      "zh": "优惠库更新 2026-12-19 · 在库 231 条（已核实 14）",
+      "en": "Deals updated 2026-12-19 · 231 live (14 verified)",
       "date": "2026-12-19",
       "href": "/deals/",
       "spa": true
@@ -43,31 +43,31 @@
       "spa": true
     },
     {
-      "zh": "教程实测 5/30 篇 · 最近 2026-12-19",
-      "en": "Guides lab-tested 5/30 · latest 2026-12-19",
-      "date": "2026-12-19",
+      "zh": "教程实测 7/30 篇 · 最近 2026-12-23",
+      "en": "Guides lab-tested 7/30 · latest 2026-12-23",
+      "date": "2026-12-23",
       "href": "/guides/",
       "spa": true
     },
     {
-      "zh": "AI 能力矩阵核查 2026-11-28",
-      "en": "AI capability matrix checked 2026-11-28",
-      "date": "2026-11-28",
+      "zh": "AI 能力矩阵核查 2026-12-23",
+      "en": "AI capability matrix checked 2026-12-23",
+      "date": "2026-12-23",
       "href": "/ai/matrix/",
       "spa": true
     }
   ],
   "picks": [
     {
-      "title": "Squarespace 免费域名首年",
-      "sub": "其他 · 付费折扣",
-      "why": "注册 Squarespace 年付网站套餐，可获一个自定义域名免费 1 年",
-      "who": "只限：需注册年付网站套餐；须在注册或切换至符合资格的套餐后 1 年内领取",
-      "cost": "免费1年自定义域名 · 期限：截止未注明",
+      "title": "JetBrains 教育免费许可",
+      "sub": "软件订阅 · 免费",
+      "why": "JetBrains 学生包对在读学生免费：含全套 10 个 IDE 及 JetBrains Academy 课程；JetBrains AI Pro 为限时试用",
+      "who": "只限：全日制学生（在读学制一年以上项目）；用学校邮箱、ISIC/ITIC 卡或 GitHub Student Developer Pack 验证；学生许可仅限非商业教育用途，每年在 JetBrains Account 续期",
+      "cost": "免费学生包：10 个 IDE + JetBrains Academy（AI Pro 为试用） · 期限：截止未注明",
       "ev": "verified",
-      "evZh": "已核实 2026-12-19",
-      "evEn": "Verified 2026-12-19",
-      "date": "2026-12-19",
+      "evZh": "已核实 2026-12-23",
+      "evEn": "Verified 2026-12-23",
+      "date": "2026-12-23",
       "href": "/deals/?view=featured",
       "spa": true,
       "tagZh": "已核实优惠",
@@ -75,16 +75,16 @@
       "kind": "deal"
     },
     {
-      "title": "域名解析不对时，按这四步查",
-      "sub": "改了 DNS 不生效？分清是缓存、记录写错还是权威服务器没更新，比反复刷新快得多。",
-      "why": "域名问题会伪装成别的问题。站点打不开、证书签发失败、邮件进垃圾箱、小程序校验不通过，根因都可能在一条 TXT 或 CNAME 上。",
-      "who": "建站与上线 · 入门 · 约 30 分钟",
-      "cost": "免费 · 前置 3 项 · 风险低",
+      "title": "旧电视盒子改成小型服务器",
+      "sub": "30 元级的闲置机顶盒刷成 Armbian，当低功耗下载机、家庭文件服务和全屋去广告 DNS。",
+      "why": "待机 3–5 瓦。同样常年在线的旧 x86 主机是 30–60 瓦，差一个数量级，噪音也完全不同（盒子没有风扇）。",
+      "who": "自建与内网 · 中等 · 约 40 分钟",
+      "cost": "免费 · 前置 5 项 · 风险高",
       "ev": "tested",
-      "evZh": "实测 2026-12-19",
-      "evEn": "Tested 2026-12-19",
-      "date": "2026-12-19",
-      "href": "/guides/dns-troubleshoot/",
+      "evZh": "实测 2026-12-23",
+      "evEn": "Tested 2026-12-23",
+      "date": "2026-12-23",
+      "href": "/guides/tv-box-server/",
       "spa": true,
       "tagZh": "实测教程",
       "tagEn": "Tested guide",
@@ -107,31 +107,31 @@
       "kind": "pick"
     },
     {
-      "title": "把一堆乱 CSV 洗成一张能用的表",
-      "sub": "编码乱码、表头不一致、日期三种格式、还要多表合并——按顺序洗一遍，比在 Excel 里手改快十倍。",
-      "why": "顺序错了会白干。先改日期再修编码，日期格式的判断会因为乱码而失效，改完还得重来一遍。",
-      "who": "图片与文档 · 入门 · 约 35 分钟",
+      "title": "域名解析不对时，按这四步查",
+      "sub": "改了 DNS 不生效？分清是缓存、记录写错还是权威服务器没更新，比反复刷新快得多。",
+      "why": "域名问题会伪装成别的问题。站点打不开、证书签发失败、邮件进垃圾箱、小程序校验不通过，根因都可能在一条 TXT 或 CNAME 上。",
+      "who": "建站与上线 · 入门 · 约 30 分钟",
       "cost": "免费 · 前置 3 项 · 风险低",
       "ev": "tested",
-      "evZh": "实测 2026-12-07",
-      "evEn": "Tested 2026-12-07",
-      "date": "2026-12-07",
-      "href": "/guides/csv-clean-merge/",
+      "evZh": "实测 2026-12-19",
+      "evEn": "Tested 2026-12-19",
+      "date": "2026-12-19",
+      "href": "/guides/dns-troubleshoot/",
       "spa": true,
       "tagZh": "实测教程",
       "tagEn": "Tested guide",
       "kind": "guide"
     },
     {
-      "title": "Black Friday 2026 for xCloud Lifetime Deal Owners",
-      "sub": "软件订阅 · 付费折扣",
-      "why": "xCloud终身用户在黑五期间购买服务器可享额外10% off及免费附加组件，终身套餐免费升级至xCloud 3.0",
-      "who": "只限：仅限xCloud终身套餐用户（新老用户均可），需新购服务器/附加组件",
-      "cost": "服务器额外9折+免费附加组件 · 期限：截止未注明",
+      "title": "Office 365 Education",
+      "sub": "软件订阅 · 免费",
+      "why": "Microsoft 免费向符合条件的学校捐赠 Office 365 A1；有资格教育邮箱的学生可免费使用网页版 Outlook、Word、Excel、PowerPoint、OneNote 等",
+      "who": "只限：拥有符合条件的学校教育邮箱地址的学生或教师；需在符合条件的教育机构就读/任职（资格可能被重新验证）",
+      "cost": "免费（Office 365 A1：网页版 Word/Excel/PowerPoint/OneNote/Outlook） · 期限：截止未注明",
       "ev": "verified",
-      "evZh": "已核实 2026-12-19",
-      "evEn": "Verified 2026-12-19",
-      "date": "2026-12-19",
+      "evZh": "已核实 2026-12-23",
+      "evEn": "Verified 2026-12-23",
+      "date": "2026-12-23",
       "href": "/deals/?view=featured",
       "spa": true,
       "tagZh": "已核实优惠",
@@ -200,44 +200,44 @@
   "routesUpdated": "2026-12-19",
   "deals": [
     {
+      "id": "23",
+      "title": "Oracle Cloud Always Free 免费VPS",
+      "conditions": "注册 Oracle Cloud Free Tier 账号即可使用 Always Free 资源；官方页面写明 $300 试用额度 30 天，到期后仍保留 Always Free 服务",
+      "period": "截止未注明",
+      "value": "Arm 2 核 12GB + 200GB 块存储 + 每月 10TB 出网（Always Free）",
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "26",
+      "title": "GitHub Student Developer Pack",
+      "conditions": "在读学位/文凭项目（高中、大学等）；拥有个人 GitHub 账号；至少 13 岁；需用学校邮箱或学生证/课程表/成绩单等文件证明学生身份（部分学校要求学术邮箱）",
+      "period": "截止未注明",
+      "value": "免费开发者工具包（含 Copilot 等）",
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "161",
+      "title": "Oracle Cloud 免费云服务器额度",
+      "conditions": "注册 Oracle Cloud Free Tier 账号即可使用 Always Free 资源；官方页面写明 $300 试用额度 30 天，到期后仍保留 Always Free 服务",
+      "period": "截止未注明",
+      "value": "每月 1,500 OCPU 小时 + 9,000 GB 小时（Arm Ampere A1，Always Free）",
+      "verifiedAt": "2026-12-23"
+    },
+    {
+      "id": "27",
+      "title": "Zed Pro for Students",
+      "conditions": "目前在认可大学在读且年满 18 岁；用注册超过 30 天的 GitHub 账号登录并提供有效大学邮箱（用 JetBrains 开源大学域名库验证）",
+      "period": "截止未注明",
+      "value": "免费 1 年，每月 $10 AI 额度",
+      "verifiedAt": "2026-12-23"
+    },
+    {
       "id": "83",
       "title": "Claude Team科学家计划优惠",
       "conditions": "仅限符合条件的实验室和研究团队（科学家）",
       "period": "2026-08-27 起 · 截止未注明",
       "value": "Standard席位免费（$0/月），Premium席位$15/月",
       "verifiedAt": "2026-12-14"
-    },
-    {
-      "id": "66",
-      "title": "GitKraken Student Pack",
-      "conditions": "需通过 GitHub Student Developer Pack 验证学生身份",
-      "period": "截止未注明",
-      "value": "免费6个月 Pro 功能",
-      "verifiedAt": "2026-12-19"
-    },
-    {
-      "id": "101",
-      "title": "Freshservice Freddy AI Agent Studio 免费使用",
-      "conditions": "仅限符合条件的 Freshservice Growth、Pro 和 Enterprise 客户",
-      "period": "至 2026-12-31",
-      "value": "免费使用，金额未知",
-      "verifiedAt": "2026-12-19"
-    },
-    {
-      "id": "125",
-      "title": "Swarms万圣节优惠：API 5折及首月免费Pro",
-      "conditions": "需为使用Swarms的开发者，使用API或订阅Pro/Premium",
-      "period": "截止未注明",
-      "value": "免费1个月Pro / API 5折",
-      "verifiedAt": "2026-12-01"
-    },
-    {
-      "id": "63",
-      "title": "Get a free domain for your first year",
-      "conditions": "需注册年度网站计费套餐；在注册或转用符合条件的网站套餐后一年内可领取",
-      "period": "截止未注明",
-      "value": "免费 1 年自定义域名",
-      "verifiedAt": "2026-12-19"
     }
   ],
   "resources": [
@@ -322,7 +322,7 @@
       "license": "逐条标注（4 种授权）"
     }
   ],
-  "resourcesChecked": "2026-12-19",
+  "resourcesChecked": "2026-12-23",
   "toolbox": {
     "tools": [
       {

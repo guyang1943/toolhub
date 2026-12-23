@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated": "2026-11-06",
+  "updated": "2026-12-23",
   "policy": "本站只做整理与外链，不镜像、不托管任何第三方素材。每条资源标注来源站点与授权方式，使用前请以原站授权条款为准。",
   "groups": [
     {
@@ -176,7 +176,8 @@
             "中文",
             "字重全"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "MiSans",
@@ -187,7 +188,8 @@
             "中文",
             "现代"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "HarmonyOS Sans",
@@ -197,7 +199,8 @@
           "tags": [
             "中文",
             "多设备"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "得意黑 Smiley Sans",
@@ -208,7 +211,8 @@
             "标题",
             "OFL"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "站酷系列字体",
@@ -218,7 +222,8 @@
           "tags": [
             "中文",
             "设计感"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Inter",
@@ -229,7 +234,8 @@
             "西文",
             "界面"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "JetBrains Mono",
@@ -239,7 +245,8 @@
           "tags": [
             "等宽",
             "代码"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Font Squirrel",
@@ -249,7 +256,8 @@
           "tags": [
             "聚合",
             "需核授权"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         }
       ]
     },
@@ -280,7 +288,8 @@
             "色阶",
             "深色模式"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Open Color",
@@ -291,7 +300,8 @@
             "色阶",
             "轻量"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "ColorBrewer",
@@ -302,7 +312,8 @@
             "数据可视化",
             "色盲友好"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "OKLCH Color Picker",
@@ -312,7 +323,8 @@
           "tags": [
             "oklch",
             "现代"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Tailwind 调色板",
@@ -322,7 +334,8 @@
           "tags": [
             "色阶",
             "tailwind"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "UI Colors",
@@ -331,7 +344,8 @@
           "license": "免费使用（站点闭源）",
           "tags": [
             "色阶生成"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Color Hunt",
@@ -340,7 +354,8 @@
           "license": "免费浏览（配色可参考）",
           "tags": [
             "灵感"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Huemint",
@@ -350,7 +365,8 @@
           "tags": [
             "ai 配色",
             "灵感"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         }
       ]
     },
@@ -381,7 +397,8 @@
             "路线图",
             "入门"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "freeCodeCamp",
@@ -392,7 +409,8 @@
             "交互式",
             "免费"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "MDN Web Docs",
@@ -403,7 +421,8 @@
             "文档",
             "web"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "廖雪峰的官方网站",
@@ -414,7 +433,8 @@
             "中文",
             "教程"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "CS50",
@@ -424,7 +444,8 @@
           "tags": [
             "公开课",
             "计算机基础"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Exercism",
@@ -434,7 +455,8 @@
           "tags": [
             "练习",
             "导师"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "中国大学 MOOC",
@@ -444,7 +466,8 @@
           "tags": [
             "中文",
             "高校课程"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "菜鸟教程",
@@ -454,7 +477,8 @@
           "tags": [
             "中文",
             "速查"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         }
       ]
     },
@@ -485,7 +509,8 @@
             "中文",
             "月刊"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "阮一峰的网络日志",
@@ -496,7 +521,8 @@
             "中文",
             "周刊"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "OSS Insight",
@@ -507,7 +533,8 @@
             "数据",
             "趋势"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Trendshift",
@@ -516,7 +543,8 @@
           "license": "免费浏览",
           "tags": [
             "趋势榜"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "LibHunt",
@@ -526,7 +554,8 @@
           "tags": [
             "对比",
             "选型"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "开源中国",
@@ -536,7 +565,8 @@
           "tags": [
             "中文",
             "社区"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Gitee 开源探索",
@@ -546,7 +576,8 @@
           "tags": [
             "中文",
             "国内"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "GitCode",
@@ -556,7 +587,8 @@
           "tags": [
             "镜像",
             "加速"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         }
       ]
     },
@@ -587,7 +619,8 @@
           "tags": [
             "ppt",
             "在线"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "稿定设计",
@@ -598,7 +631,8 @@
             "海报",
             "中文"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Slidesgo",
@@ -609,7 +643,8 @@
             "ppt",
             "需署名"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "优品PPT",
@@ -619,7 +654,8 @@
           "tags": [
             "ppt",
             "中文"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "第一PPT",
@@ -629,7 +665,8 @@
           "tags": [
             "ppt",
             "中文"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Overleaf",
@@ -639,7 +676,8 @@
           "tags": [
             "latex",
             "学术"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "ProcessOn",
@@ -649,7 +687,8 @@
           "tags": [
             "流程图",
             "模板"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Canva 可画",
@@ -659,7 +698,8 @@
           "tags": [
             "综合",
             "中文"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         }
       ]
     },
@@ -684,14 +724,15 @@
       "items": [
         {
           "name": "方正字库·公文写作字库",
-          "url": "https://foundertype.com.cn/index.php/FontInfo/index/id/164",
+          "url": "https://www.foundertype.com/index.php/FontInfo/index/id/164",
           "source": "方正字库",
           "license": "商业授权（需购买）",
           "tags": [
             "正版",
             "公文"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "方正小标宋·授权说明",
@@ -701,7 +742,8 @@
           "tags": [
             "授权",
             "标题"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "方正字库·字体授权总说明",
@@ -712,7 +754,8 @@
             "授权",
             "需核条款"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "GB/T 9704-2012 公文格式执行清单",
@@ -723,7 +766,8 @@
             "国标",
             "排版"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "国家标准全文公开系统",
@@ -733,7 +777,8 @@
           "tags": [
             "国标",
             "权威"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "思源宋体 Source Han Serif",
@@ -743,7 +788,8 @@
           "tags": [
             "开源",
             "替代"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "思源黑体 Source Han Sans",
@@ -753,7 +799,8 @@
           "tags": [
             "开源",
             "替代"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "霞鹜文楷 LXGW WenKai",
@@ -763,7 +810,8 @@
           "tags": [
             "开源",
             "替代"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         }
       ]
     },
@@ -796,7 +844,8 @@
             "API 调试",
             "git 管理"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Hoppscotch",
@@ -806,7 +855,8 @@
           "tags": [
             "API 调试",
             "网页版"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "drawDB",
@@ -817,7 +867,8 @@
             "数据库设计",
             "ER 图"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "DbGate",
@@ -827,7 +878,8 @@
           "tags": [
             "数据库客户端",
             "跨平台"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "DBeaver",
@@ -838,7 +890,8 @@
             "数据库客户端",
             "JDBC"
           ],
-          "recommended": true
+          "recommended": true,
+          "checkedAt": "2026-12-23"
         },
         {
           "name": "Yaak",
@@ -848,7 +901,8 @@
           "tags": [
             "API 调试",
             "轻量"
-          ]
+          ],
+          "checkedAt": "2026-12-23"
         }
       ]
     }
