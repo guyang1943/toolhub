@@ -1,6 +1,17 @@
 {
   "entries": [
+
   {
+   "date": "2026-12-24",
+   "version": "v3.59",
+   "items": [
+    "首页口径拆数：home.json 的 counts.dealsVerified 改回「在库已核实总数」（35），新增 counts.dealsFeatured 表示其中进首屏「已核实精选」的条数（12）。首页优惠块分别用两个数渲染——「全部 35 条已核实」链到 /deals/?view=all&ver=verified，「已核实精选 12 条」链到 /deals/?view=featured，不再把精选数写成已核实总数；updates 里 /deals/ 一条也改用总数。旧版把 dealsVerified 填成 featured.length，首页因此写出「全部 14 条已核实」。verify 断言：data-verified = 在库已核实总数、data-featured = 精选数、home.json 两字段各自对得上，且两数不同时首页不得出现「全部 <精选数> 条已核实」。",
+    "重复来源合并（dupOf）：数据新增可选字段 dupOf（指向保留条目的 id）。Oracle Cloud Always Free 的同来源两条（id 161 → 23）、Squarespace 免费域名首年的英文与中文两条（id 63 → 72）标为合并：featuredDeals 排除 dupOf，两条不进精选、不重复计数，精选 14 → 12；页面上被合并的行显示「合并：与 #23 为同一条优惠的同一来源页」，精选说明写明「同一来源页的重复条目 2 条已合并」。dealsValidate 新增闸门：同一来源页（hostname 去 www + pathname 去尾斜杠，忽略查询串，dealSourceKey）的已核实条目必须用 dupOf 合并到只剩一条；dupOf 不能指向自己、不存在的条目或另一条被合并的条目。Citizens 现存已核实两条已确认是两个独立官方活动并按官方页改写区分：id 159 单开首个个人支票账户 $400 奖励（60 天内单笔 $1,000 及以上直接存款），id 262 首个支票与储蓄组合最高 $400（支票 60 天内单笔 $500 直存得 $300 + 储蓄连续 3 个月每月存 $350 得 $100），来源页各自独立；另外两条 Citizens（id 143、157）已于 12-20 截止，不在库。",
+    "日期与过期实时化：deals.json 的 updated_at 随本月新核实内容更新为 2026-12-24T11:00:00+08:00，页头「数据更新」不再是 12-19；dealsValidate 新增闸门 updated_at 不得早于任一 lastVerifiedAt（否则报「核实内容后要把数据日期一起更新」）。mountDeals 启用脚本后以 Date.now() 为 now：首次渲染即按打开页面时的当前日期重算页头计数、数据年龄、精选说明、剩余天数与过期下架，此后每分钟比对日期/年龄/在库数变化才重绘（并清 baseCache）；静态 HTML 是构建当天快照，脚本可用时以实时为准。12-24 打开页面，12-31 截止条目显示「还剩 7 天」（此前停在构建日的 8 天）；新增说明小节「过期与天数按哪一天算」。当日自然过期 1 条（id 228，12-23 截止），在库 231 → 230、待核实 196 → 195，已核实 35、精选 12 不变。",
+    "定位文案同步：首页 <title> / og:title / twitter:title、RSS <title>、app.js 的 SITE 与英文 title 统一为「ToolHub · 免费资源与实用教程 / ToolHub · Free resources and practical guides」；logo 副标改「免费资源 · 实用教程」，页脚改「免费资源与实用教程聚合」。首页 H1 本就写「免费资源与实用教程，先查清再动手」，标题与页脚还停在旧定位「本地执行的开源在线工具 / 开源项目工具化平台」属于口径漂移，故一并改齐；meta description 与「144 个精选开源工具」的计数未动。",
+    "场景页日期格式化：scene-data.mjs 产出 scenes.json 时把优惠的 verifiedAt / endAt 用 fmtDate 转成 YYYY-MM-DD（+08 口径，与优惠库一致），/scenes/<slug>/ 不再露原始 ISO 时间戳（如 2026-12-12T11:29:02.789Z）；verify 对每条断言日期格式，并对整页断言不出现 ISO 时间戳。verify 另新增「定位文案与标题同步（v3.59）」并补 dupOf / updated_at / 天数年龄随 now 重算的断言（共 102 项）。"
+   ]
+  },  {
    "date": "2026-12-23",
    "version": "v3.58",
    "items": [

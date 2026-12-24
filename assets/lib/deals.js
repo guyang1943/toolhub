@@ -165,18 +165,31 @@ export const isRisk = (x) => riskTags(x).length > 0;
  *   5. startAt 为空或不晚于当下——还没开始的活动不能出现在「现在能领」的位置。
  *
  * 条数一律由数据算，不写死：这一版是 8 条，下一份数据可能 5 条、可能 0 条。
+ *
+ * v3.59：同一个来源页被聚合源录了两遍时，重复条目在数据里标 `dupOf`（指向保留的那条 id），
+ * 不进精选、不重复计数——区分靠「来源页」而不是标题，因为中英文标题可能完全不同。
  */
 export const FEATURED_CATS = ['ai', 'software', 'vps', 'other'];
 export const FEATURED_COST_BLOCK = ['deposit', 'trading'];
 export const FEATURED_RULE =
   '已核实 + 已经开始 + 类别属 AI／软件／云主机／其他 + 不含需入金或需交易';
 
+/** 来源页归一：同主机（去掉 www.）+ 同路径即视为同一来源页，查询串（追踪参数）不算区别。 */
+export function dealSourceKey(url) {
+  try {
+    const u = new URL(url);
+    return (u.hostname.replace(/^www\./i, '') + u.pathname.replace(/\/+$/, '')).toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
 export function featuredDeals(data, now = Date.now()) {
   const cats = new Set(FEATURED_CATS);
   const blocked = new Set(FEATURED_COST_BLOCK);
   return sortDeals(
     liveDeals(data, now).filter(
-      (x) => x.verification === 'verified' && cats.has(x.category) && !blocked.has(x.costType) && !notStarted(x, now)
+      (x) => x.verification === 'verified' && !x.dupOf && cats.has(x.category) && !blocked.has(x.costType) && !notStarted(x, now)
     )
   );
 }
@@ -235,6 +248,10 @@ function rowHTML(x, i, now) {
     .filter(Boolean)
     .map((s) => esc(s))
     .join('<br>');
+  const dupNote =
+    x.dupOf != null
+      ? `<p class="dl-kv dl-dup"><b>合并</b>与 #${esc(x.dupOf)} 为同一条优惠的同一来源页，已合并，不重复计入已核实精选</p>`
+      : '';
   const badge =
     x.verification === 'verified'
       ? '<span class="dl-badge dl-badge-v">已核实</span>'
@@ -259,6 +276,7 @@ function rowHTML(x, i, now) {
       : '') +
     `<p class="dl-offer">${esc(x.offerContent)}</p>` +
     (risky ? '' : cond + risk) +
+    dupNote +
     (steps ? `<p class="dl-kv"><b>步骤</b>${steps}</p>` : '') +
     `<p class="dl-kv"><b>地区</b>${gap(x.regions)}</p>` +
     `<p class="dl-kv"><b>期限</b>${periodLine(x, now)}</p>` +
@@ -300,8 +318,20 @@ export function summaryHTML(data, now = Date.now()) {
   );
 }
 
+/** 精选说明行。v3.59 起把「重复来源合并」也写出来——已核实里重复来源条数单独说明，不进精选计数。 */
+export function featNoteHTML(data, now = Date.now()) {
+  const live = liveDeals(data, now);
+  const feat = featuredDeals(data, now);
+  const dup = live.filter((x) => x.verification === 'verified' && x.dupOf != null).length;
+  return (
+    `<p class="dl-feat-note"><b>已核实精选 ${feat.length} 条</b>　${esc(FEATURED_RULE)}。` +
+    (dup ? `同一来源页的重复条目 ${dup} 条已合并（不重复计入精选）；` : '') +
+    `默认先看这几条；全部 ${live.length} 条在页面下方「全部在库」里，一条都没少。</p>`
+  );
+}
+
 /** 视图切换条。静态页里是 hidden 的：没有脚本时它按不动，画出来等于骗人。 */
-function viewTabs(data, now) {
+export function viewTabs(data, now) {
   const counts = {
     featured: featuredDeals(data, now).length,
     all: liveDeals(data, now).length,
@@ -318,9 +348,7 @@ export function dealsBody(data, now = Date.now()) {
   const feat = featuredDeals(data, now);
   if (!live.length) return summaryHTML(data, now) + '<p>眼下没有在有效期内的条目。</p>';
   return (
-    summaryHTML(data, now) +
-    `<p class="dl-feat-note"><b>已核实精选 ${feat.length} 条</b>　${esc(FEATURED_RULE)}。` +
-    `默认先看这几条；全部 ${live.length} 条在页面下方「全部在库」里，一条都没少。</p>` +
+    `<div id="dl-live-top">${summaryHTML(data, now)}${featNoteHTML(data, now)}</div>` +
     `<div id="deals-app" class="dl-app">` +
     `<nav class="dl-views" id="dl-views" aria-label="优惠视图" hidden>${viewTabs(data, now)}</nav>` +
     `<div class="dl-controls" id="dl-controls" hidden></div>` +
@@ -334,15 +362,20 @@ export function dealsBody(data, now = Date.now()) {
     `<noscript id="dl-static"><details class="dl-static" open><summary>全部在库 ${live.length} 条（这是没启用脚本时的完整列表，有脚本时用上面的视图与筛选）</summary>` +
     `<div class="dl-results">${rowsHTML(live, now)}</div></details></noscript>` +
     `<h2>这一页怎么来的</h2>` +
-    `<p>整条库由一个外部聚合源（GLOBAL DEAL HUNTER）导出，这里只做静态化与筛选，<b>不新增也不改写条目</b>：` +
-    `标题、价值分、条件、风险提示、来源与时间戳都是原样搬过来的。已过期的条目在导出时就被排除，` +
+    `<p>整条库由一个外部聚合源（GLOBAL DEAL HUNTER）导出。标「待核实」的条目保持聚合源原样：` +
+    `标题、价值分、条件、风险提示、来源与时间戳都是原样搬过来的；标「已核实」的条目由本站打开官方页核对过，` +
+    `条件、步骤与来源按官方页补全，并记下核实日期。已过期的条目在导出时就被排除，` +
     `这里再按截止时间过滤一次——所以页面条数会随着时间自己变少，不需要谁手动删。</p>` +
     `<p>页头那一行是<b>这份数据有多旧</b>：超过 30 天会在这里明说「已经 N 天没同步」，` +
     `超过 60 天直接构建失败。宁可让维护者看见红灯，也不让一份悄悄变旧的榜单装作新鲜。</p>` +
     `<h2>「已核实」和「待核实」差在哪</h2>` +
     `<p>「已核实」是聚合源对这条做过核对；「待核实」只表示它进了库、还没核。词是原样保留的，没有合并，也没有四舍五入。` +
     `「已核实精选」在这之上又多三道筛子：类别不能是先出钱或有金融风险的那几类、不能要求入金或交易、不能还没开始——` +
+    `同一来源页被录了两遍的条目只保留一条（其余标「合并」并指回保留的 id），不重复计入精选。` +
     `所以精选是 ${feat.length} 条，已核实是 ${live.filter((x) => x.verification === 'verified').length} 条，两者不是一回事。</p>` +
+    `<h2>过期与天数按哪一天算</h2>` +
+    `<p>页面上的「还剩几天」「数据更新几天前」和过期下架都按你打开页面时的当前日期算（+08:00）：` +
+    `静态 HTML 里的是构建当天的快照，启用脚本后会按当下重算，跨过零点后页面里的过期条目会自动撤下。</p>` +
     `<h2>为什么加密、银行、入金、交易类把条件放最上面</h2>` +
     `<p>这四类的真实成本不在标题里：要开户、要打钱、要真实成交，或者奖励本身就是代币（价格与可领取性都不保证）。` +
     `只给一个标题的优惠列表，等于替它们省掉了这一句。</p>` +
@@ -383,6 +416,7 @@ export function dealsValidate(data, { now = Date.now() } = {}) {
   if (c.pending !== np) errs.push(`counts.pending=${c.pending}，但实际 ${np} 条`);
 
   const seen = new Set();
+  let latestVerified = NaN;
   items.forEach((x, i) => {
     const at = `第 ${i + 1} 条（${x.title || x.id || '无标题'}）`;
     if (x.id == null || x.id === '') errs.push(`${at}：缺 id`);
@@ -415,7 +449,10 @@ export function dealsValidate(data, { now = Date.now() } = {}) {
 
     const lv = Date.parse(x.lastVerifiedAt || '');
     if (!Number.isFinite(lv)) errs.push(`${at}：lastVerifiedAt 不是可解析时间（${x.lastVerifiedAt}）`);
-    else if (lv > now + 86400000) errs.push(`${at}：lastVerifiedAt 在未来（${fmtDate(x.lastVerifiedAt)}）`);
+    else {
+      if (lv > now + 86400000) errs.push(`${at}：lastVerifiedAt 在未来（${fmtDate(x.lastVerifiedAt)}）`);
+      if (!(lv <= latestVerified)) latestVerified = lv;
+    }
 
     if (x.startAt != null && !Number.isFinite(Date.parse(x.startAt))) errs.push(`${at}：startAt 不是可解析日期（${x.startAt}）`);
     if (x.endAt != null) {
@@ -424,6 +461,47 @@ export function dealsValidate(data, { now = Date.now() } = {}) {
       else if (x.startAt && et < Date.parse(x.startAt)) errs.push(`${at}：endAt 早于 startAt，数据自相矛盾`);
     }
   });
+
+  // v3.59：数据日期必须跟上内容核实。12-23 核实了新条目、updated_at 还停在 12-19，页头就在说假话。
+  if (Number.isFinite(up) && Number.isFinite(latestVerified) && up < latestVerified) {
+    errs.push(
+      `updated_at（${fmtStamp(data.updated_at)}）早于最新核实时间（${fmtStamp(new Date(latestVerified).toISOString())}）——核实内容后要把数据日期一起更新`
+    );
+  }
+
+  // v3.59：重复来源合并。dupOf 必须指向存在且没被合并的条目；同一来源页的已核实条目只留一条。
+  const idMap = new Map(items.map((x) => [String(x.id), x]));
+  items.forEach((x, i) => {
+    if (x.dupOf == null) return;
+    const at = `第 ${i + 1} 条（${x.title || x.id || '无标题'}）`;
+    if (String(x.dupOf) === String(x.id)) errs.push(`${at}：dupOf 指向自己`);
+    else {
+      const t = idMap.get(String(x.dupOf));
+      if (!t) errs.push(`${at}：dupOf=${x.dupOf} 指向不存在的条目`);
+      else if (t.dupOf != null) errs.push(`${at}：dupOf=${x.dupOf} 本身也是被合并的重复条目，应指向保留的那条`);
+    }
+  });
+  const liveGroups = new Map();
+  for (const x of items) {
+    if (x.verification !== 'verified' || !isLive(x, now)) continue;
+    const k = dealSourceKey(x.source_url);
+    if (!k) continue;
+    if (!liveGroups.has(k)) liveGroups.set(k, []);
+    liveGroups.get(k).push(x);
+  }
+  for (const [k, group] of liveGroups) {
+    if (group.length < 2) continue;
+    const canon = group.filter((x) => x.dupOf == null);
+    if (canon.length !== 1) {
+      errs.push(`同一来源页 ${k} 有 ${group.length} 条已核实条目（id ${group.map((x) => x.id).join('/')}），必须用 dupOf 合并到只剩一条`);
+    } else {
+      for (const x of group) {
+        if (x.dupOf != null && String(x.dupOf) !== String(canon[0].id)) {
+          errs.push(`同一来源页 ${k} 的 id=${x.id}：dupOf 应指向保留的 id=${canon[0].id}（当前 ${x.dupOf}）`);
+        }
+      }
+    }
+  }
 
   return errs;
 }
@@ -502,6 +580,7 @@ export async function mountDeals(box) {
   const out = box.querySelector('#dl-results');
   const line = box.querySelector('#dl-countline');
   const tabs = box.querySelector('#dl-views');
+  const top = document.getElementById('dl-live-top');
   if (!bar || !out) return;
 
   let data;
@@ -512,7 +591,8 @@ export async function mountDeals(box) {
     return;
   }
 
-  const now = Date.now();
+  // v3.59：剩余天数、数据年龄与过期下架都按「此刻」重算，不沿用构建那天的静态数字。
+  let now = Date.now();
   const all = sortDeals(liveDeals(data, now));
   const qs = new URLSearchParams(location.search);
   // 视图来自 URL（?view=featured|all|risk），非法值回退精选：
@@ -558,6 +638,15 @@ export async function mountDeals(box) {
       if (on) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     });
+  };
+
+  // 页头计数、数据年龄、精选说明与视图条数同样按此刻重算：静态 HTML 里的是构建日快照。
+  const renderTop = () => {
+    if (top) top.innerHTML = summaryHTML(data, now) + featNoteHTML(data, now);
+    if (tabs) {
+      tabs.innerHTML = viewTabs(data, now);
+      markTabs();
+    }
   };
 
   // 每个视图的底表只算一次：切视图、打字都不该把 202 条重新排序一遍。
@@ -674,5 +763,29 @@ export async function mountDeals(box) {
       refresh(true);
     });
   }
+  renderTop();
   refresh(true);
+
+  // v3.59：页面开着跨过零点或条目到期时，剩余天数、数据年龄与过期下架都要跟着变。
+  // 每分钟看一次，只有日期 / 数据年龄 / 在库条数真的变了才重画（没变不动 DOM）。
+  if (document.body && typeof document.body.contains === 'function') {
+    const sig = () => {
+      const t = Date.now();
+      return `${dayNum(t)}|${dealAgeDays(data, t)}|${liveDeals(data, t).length}`;
+    };
+    let lastSig = sig();
+    const clock = setInterval(() => {
+      if (!document.body.contains(box)) {
+        clearInterval(clock);
+        return;
+      }
+      const s = sig();
+      if (s === lastSig) return;
+      lastSig = s;
+      now = Date.now();
+      baseCache.clear();
+      renderTop();
+      refresh(true);
+    }, 60000);
+  }
 }

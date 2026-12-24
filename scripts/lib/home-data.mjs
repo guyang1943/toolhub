@@ -89,7 +89,10 @@ export function buildHomeData(input) {
     resources: (resources.collections || []).reduce((n, c) => n + (c.items || []).length, 0),
     collections: (resources.collections || []).length,
     guides: guides.length,
-    dealsVerified: featured.length,
+    // v3.59：两个数拆开——dealsVerified 是在库已核实总数，dealsFeatured 是其中进首屏「已核实精选」的条数。
+    // 旧版把 dealsVerified 填成 featured.length，首页据此写出「全部 14 条已核实」，14 其实是精选数。
+    dealsVerified: live.filter((x) => x.verification === 'verified').length,
+    dealsFeatured: featured.length,
     dealsLive: live.length,
     dealsPending: live.filter((x) => x.verification === 'pending').length,
     dealsRisk: live.filter((x) => isRisk(x)).length,

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sceneValidate, SCENE_SLUGS } from '../../assets/lib/scenes.js';
-import { liveDeals, DEAL_CATEGORIES } from '../../assets/lib/deals.js';
+import { liveDeals, DEAL_CATEGORIES, fmtDate } from '../../assets/lib/deals.js';
 
 const DEAL_CAT_LABEL = Object.fromEntries(DEAL_CATEGORIES.map((c) => [c.id, c.label]));
 
@@ -70,8 +70,9 @@ export function loadScenes(root, { today, strict = true } = {}) {
         category: d.category || '',
         categoryLabel: DEAL_CAT_LABEL[d.category] || d.category || '',
         verified: d.verification === 'verified',
-        verifiedAt: d.lastVerifiedAt || '',
-        endAt: d.endAt || '',
+        // v3.59：页面只展示日期（YYYY-MM-DD），不把原始 ISO 时间戳露给读者；+08 口径与优惠库一致。
+        verifiedAt: fmtDate(d.lastVerifiedAt) || '',
+        endAt: d.endAt ? fmtDate(d.endAt) || String(d.endAt) : '',
       };
     }),
   }));

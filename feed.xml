@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>ToolHub · 开源工具，打开即用</title>
+    <title>ToolHub · 免费资源与实用教程</title>
     <link>https://toolhub.bot.cd/</link>
     <description>更新日志、已核实优惠、实测教程与每周精选：按日期倒序，最新更新在最前。</description>
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>更新日志 v3.59 · 2026-12-24</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.59</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.59</guid>
+      <description>首页口径拆数：home.json 的 counts.dealsVerified 改回「在库已核实总数」（35），新增 counts.dealsFeatured 表示其中进首屏「已核实精选」的条数（12）。首页优惠块分别用两个数渲染——「全部 35 条已核实」链到 /deals/?view=all&amp;ver=verified，「已核实精选 12 条」链到 /deals/?view=featured，不再把精选数写成已核实总数；updates 里 /deals/ 一条也改用总数。旧版把 dealsVerified 填成 featured.length，首页因此写出「全部 14 条已核实」。verify 断言：data-verified = 在库已核实总数、data-featured = 精选数、home.json 两字段各自对得上，且两数不同时首页不得出现「全部 &lt;精选数&gt; 条已核实」。</description>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>更新日志 v3.58 · 2026-12-23</title>
       <link>https://toolhub.bot.cd/changelog/#v3.58</link>
@@ -28,13 +35,6 @@
       <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
-      <title>已核实优惠 · Oracle Cloud 免费云服务器额度</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d161-2026-12-23T10:00:00+08:00</guid>
-      <description>云主机 / VPS · 免费 · 未注截止（长期或未公布）。条件：注册 Oracle Cloud Free Tier 账号即可使用 Always Free 资源；官方页面写明 $300 试用额度 30 天，到期后仍保留 Always Free 服务　（www.oracle.com）</description>
-      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
       <title>已核实优惠 · Zed Pro for Students</title>
       <link>https://toolhub.bot.cd/deals/?view=featured</link>
       <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d27-2026-12-23T10:00:00+08:00</guid>
@@ -46,6 +46,13 @@
       <link>https://toolhub.bot.cd/deals/?view=featured</link>
       <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d222-2026-12-23T10:00:00+08:00</guid>
       <description>软件订阅 · 免费 · 未注截止（长期或未公布）。条件：全日制学生（在读学制一年以上项目）；用学校邮箱、ISIC/ITIC 卡或 GitHub Student Developer Pack 验证；学生许可仅限非商业教育用途，每年在 JetBrains Account 续期　（www.jetbrains.com）</description>
+      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · Office 365 Education</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d28-2026-12-23T10:00:00+08:00</guid>
+      <description>软件订阅 · 免费 · 未注截止（长期或未公布）。条件：拥有符合条件的学校教育邮箱地址的学生或教师；需在符合条件的教育机构就读/任职（资格可能被重新验证）　（www.microsoft.com）</description>
       <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
@@ -89,13 +96,6 @@
       <guid>https://toolhub.bot.cd/changelog/#v3.55</guid>
       <description>新增六个场景 Hub：/scenes/image-pdf/（做图与 PDF）、/scenes/site-build/（建站上线）、/scenes/writing-office/（写作办公）、/scenes/data-table/（数据表格）、/scenes/local-ai/（本地 AI）、/scenes/save-money/（省钱）。每页四栏——工具 / 资源 / 教程 / 优惠——全部引用站内已有条目，不新造数据：归属写在 content/scenes.json，构建期 scripts/lib/scene-data.mjs 解析成 assets/data/scenes.json（不进启动数据、进离线包）；四栏为空、引用不存在的 id、优惠已过期或 slug 顺序不对都会让构建失败。</description>
       <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>更新日志 v3.54 · 2026-12-17</title>
-      <link>https://toolhub.bot.cd/changelog/#v3.54</link>
-      <guid>https://toolhub.bot.cd/changelog/#v3.54</guid>
-      <description>顶栏搜索与首页大框合成同一个站内搜索：一个面板按「工具 / 资源 / 教程 / 优惠 / 专题」五组给结果，首页只留 hero 一个可见搜索输入；旧命令面板 #palette 与首页「也许你要」独立条撤掉，/、Ctrl+K、Esc 改为统一面板的打开、切换与关闭。</description>
-      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>实测教程 · 把 API 账单砍一半，不改代码的那种</title>

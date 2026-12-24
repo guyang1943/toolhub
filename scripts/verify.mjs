@@ -2283,6 +2283,44 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
     assert(text.includes('尚未开始'), `${x.title} 的开始日期在未来，页面却看不出还没开始`);
   }
 
+  // 2c-2) v3.59：重复来源去重、数据日期跟上核实、剩余天数与数据年龄按传入时刻算。
+  const dupA = cand(21, { source_url: 'https://example.com/same-promo' });
+  const dupB = cand(22, { source_url: 'https://example.com/same-promo?utm=1' });
+  assert(featIds([dupA, dupB]).length === 2, '对照：同来源页两条都没标 dupOf 时本该都进精选');
+  assert(featIds([dupA, { ...dupB, dupOf: 21 }]).length === 1, '同来源页标了 dupOf 的重复条目仍进了精选——dupOf 没生效');
+  assert(
+    mod.dealsValidate({ updated_at: data.updated_at, deals: [dupA, dupB] }, { now }).some((e) => e.includes('同一来源页')),
+    '同一来源页的两条已核实条目没有 dupOf 却通过了校验——重复会混进精选'
+  );
+  assert(
+    mod.dealsValidate({ updated_at: data.updated_at, deals: [dupA, { ...dupB, dupOf: 999 }] }, { now }).some((e) => e.includes('不存在的条目')),
+    'dupOf 指向不存在的 id 没被拦'
+  );
+  const featKeys = feat.map((x) => mod.dealSourceKey(x.source_url));
+  assert(
+    new Set(featKeys).size === featKeys.length,
+    `已核实精选里仍有同一来源页的重复：${featKeys.filter((k, i) => featKeys.indexOf(k) !== i).join('、')}`
+  );
+  const staleUp = JSON.parse(JSON.stringify(data));
+  staleUp.updated_at = '2026-01-01T00:00:00+08:00';
+  assert(
+    mod.dealsValidate(staleUp, { now }).some((e) => e.includes('早于最新核实时间')),
+    'updated_at 落后于 lastVerifiedAt 没被拦——页头会一直说旧日期'
+  );
+  const latestLv = Math.max(...data.deals.map((x) => Date.parse(x.lastVerifiedAt || '')).filter(Number.isFinite));
+  assert(Date.parse(data.updated_at) >= latestLv, `数据 updated_at（${data.updated_at}）早于最新核实时间`);
+  const timeProbe = (t) =>
+    strip(
+      mod.dealsBody(
+        { updated_at: '2026-12-23T12:00:00+08:00', deals: [cand(901, { endAt: '2026-12-31' })] },
+        Date.parse(t)
+      )
+    );
+  const pNow = timeProbe('2026-12-24T12:00:00+08:00');
+  const pNext = timeProbe('2026-12-25T12:00:00+08:00');
+  assert(pNow.includes('还剩 7 天') && pNext.includes('还剩 6 天'), '剩余天数没按传入的 now 重算（12-24 应 7 天、12-25 应 6 天）');
+  assert(pNow.includes('（1 天前）') && pNext.includes('（2 天前）'), '数据年龄没按传入的 now 重算');
+
   // 2d) 期限一行的四种组合（v3.50）。旧版只认 endAt，有开始没截止的条目会把开始日期整个吞掉。
   const periodOf = (o) =>
     strip(mod.dealsBody({ updated_at: data.updated_at, deals: [mk({ id: 900, ...o })] }, now)).replace(/\s+/g, ' ');
@@ -2313,6 +2351,10 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   );
   // 分页与防抖是 v3.51 的「卡顿」修复本身，退化回去页面照常能看，只有这里会红。
   assert(dealsSrc.includes('DEALS_PAGE_SIZE'), '优惠页没有分页常量——202 条一次性塞进 innerHTML，切视图要 268 ms');
+  assert(
+    dealsSrc.includes('dl-live-top') && dealsSrc.includes('summaryHTML(data, now)') && dealsSrc.includes('setInterval('),
+    '优惠页前端没有按当下重算数据年龄 / 剩余天数（缺 dl-live-top / summaryHTML(data, now) / 定时重算）'
+  );
   assert(dealsSrc.includes('setTimeout(() => refresh(true), 120)'), '搜索输入没有防抖——每个按键都会重建整张列表');
   assert(dealsSrc.includes('history.replaceState'), '切视图没有写回地址栏（?view= 打不出来）');
   // v3.51：运行时不再去找 #dl-static（它已经在 <noscript> 里，有脚本时根本不存在）。
@@ -2366,9 +2408,15 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   //     三条都要测：只看「超期会红」的话，把阈值改成 0 天也能过；只看「没超不红」的话，
   //     把提示写成永远显示也能过。所以正反各一条，外加一条阈值关系。
   const DAY = 86400000;
+  // v3.59：数据的 updated_at 不得早于任何一条 lastVerifiedAt，所以「整体变老 d 天」要把核实时间一起往前挪，
+  // 否则测的是「只改日期不改核实」这条新闸门，不是年龄线。
   const aged = (d) => {
     const c = JSON.parse(JSON.stringify(data));
     c.updated_at = new Date(now - d * DAY).toISOString();
+    for (const x of c.deals) {
+      const t = Date.parse(x.lastVerifiedAt || '');
+      if (Number.isFinite(t)) x.lastVerifiedAt = new Date(t - d * DAY).toISOString();
+    }
     return c;
   };
   const ageNow = mod.dealAgeDays(data, now);
@@ -2432,13 +2480,28 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   const hd = home.match(/<!--hs:home-deals-->([\s\S]*?)<!--\/hs:home-deals-->/);
   assert(hd && hd[1].includes('class="hd"'), '首页没有优惠雷达模块（#home-deals）');
   const hdBody = hd[1];
-  assert(new RegExp(`data-verified="${feat.length}"`).test(hdBody), `首页优惠雷达 data-verified 应为 ${feat.length}`);
+  // v3.59：两个数分开——data-verified 是在库已核实总数，data-featured 是精选数；旧版把 14（精选）写成了「全部已核实」。
+  assert(new RegExp(`data-verified="${nv}"`).test(hdBody), `首页优惠雷达 data-verified 应为已核实总数 ${nv}`);
+  assert(new RegExp(`data-featured="${feat.length}"`).test(hdBody), `首页优惠雷达 data-featured 应为精选数 ${feat.length}`);
   assert(new RegExp(`data-live="${live.length}"`).test(hdBody), `首页优惠雷达 data-live 应为 ${live.length}`);
   assert(new RegExp(`data-pending="${np}"`).test(hdBody), `首页优惠雷达 data-pending 应为 ${np}`);
   const riskLive = live.filter((x) => mod.isRisk(x)).length;
   assert(new RegExp(`data-risk="${riskLive}"`).test(hdBody), `首页优惠雷达 data-risk 应为 ${riskLive}`);
   assert(hdBody.includes(`data-updated="${mod.fmtDate(data.updated_at)}"`), '首页优惠雷达 data-updated 没写数据日期');
-  assert(hdBody.includes(`全部 ${feat.length} 条已核实`), `首页优惠雷达没写「全部 ${feat.length} 条已核实」`);
+  assert(hdBody.includes(`全部 ${nv} 条已核实`), `首页优惠入口没写「全部 ${nv} 条已核实」`);
+  assert(hdBody.includes(`已核实精选 ${feat.length} 条`), `首页优惠入口没写「已核实精选 ${feat.length} 条」`);
+  assert(
+    nv === feat.length || !hdBody.includes(`全部 ${feat.length} 条已核实`),
+    `首页把精选数 ${feat.length} 当成了已核实总数（实际 ${nv}）——两个数混用了`
+  );
+  const HOMEJ = read('assets/data/home.json');
+  assert(
+    HOMEJ.counts.dealsVerified === nv && HOMEJ.counts.dealsFeatured === feat.length,
+    `home.json 计数混用：dealsVerified=${HOMEJ.counts.dealsVerified}（应 ${nv}）dealsFeatured=${HOMEJ.counts.dealsFeatured}（应 ${feat.length}）`
+  );
+  const updDeal = (HOMEJ.updates || []).find((u) => u.href === '/deals/');
+  assert(updDeal && updDeal.zh.includes(`已核实 ${nv}`), `首页更新流里的优惠条没写已核实总数 ${nv}（当前 ${updDeal ? updDeal.zh : '缺'}）`);
+  assert(hdBody.includes('href="/deals/?view=all&amp;ver=verified"'), '首页「全部已核实」入口没指向已核实筛选视图');
   assert(hdBody.includes('href="/deals/?view=featured"'), '首页优惠入口没指向精选视图');
   assert(!hdBody.includes(`${live.length} 条优惠`), `首页优惠模块还在用在库总数 ${live.length} 当卖点`);
   const hdRows = [...hdBody.matchAll(/class="hd-row"[^>]*data-deal="(\d+)"[^>]*data-verified-at="([^"]+)"/g)];
@@ -2455,7 +2518,8 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   const feed = readFileSync(join(root, 'feed.xml'), 'utf8');
   assert(feed.includes('已核实优惠'), 'feed 的 channel description 没提优惠');
   const feedItems = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
-  const dealItems = feedItems.filter((x) => x.includes('/deals/?view=featured'));
+  // v3.59：更新日志条目的 description 里也会写 /deals/?view=featured 这个路径，按标题前缀认才算数。
+  const dealItems = feedItems.filter((x) => x.includes('/deals/?view=featured') && /<title>已核实优惠 · /.test(x));
   assert(dealItems.length > 0 && dealItems.length <= 5, `feed 里精选优惠 ${dealItems.length} 条，应为 1–5 条`);
   const unesc = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
   // v3.56：feed 改为按日期倒序，不再要求优惠排在精选期号之前；时间线顺序由
@@ -3124,7 +3188,13 @@ check('场景 Hub（v3.55）', () => {
     for (const g of s.guides) assert(existsSync(join(root, 'guides', g.slug, 'index.html')), `${s.slug} → /guides/${g.slug}/ 无产物`);
     for (const d of s.deals) {
       assert(d.title && (d.verified ? d.verifiedAt : true), `${s.slug} 优惠 id=${d.id} 缺标题或核实日期`);
+      if (d.verified) {
+        assert(/^\d{4}-\d{2}-\d{2}$/.test(d.verifiedAt), `${s.slug} 优惠 id=${d.id} 的核实日期不是 YYYY-MM-DD：${d.verifiedAt}（露了原始 ISO 时间戳）`);
+      }
+      if (d.endAt) assert(/^\d{4}-\d{2}-\d{2}$/.test(d.endAt), `${s.slug} 优惠 id=${d.id} 的截止日期不是 YYYY-MM-DD：${d.endAt}`);
     }
+    // v3.59：场景页不许再把原始 ISO 时间戳（2026-12-12T11:29:02.789Z 这种）直接印给读者
+    assert(!/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(html), `/scenes/${s.slug}/ 页面里还露着原始 ISO 时间戳`);
     assert(existsSync(join(root, 'deals', 'index.html')), `${s.slug} → /deals/ 无产物`);
     // 首页到每个 Hub 有一条入口
     assert(home.includes(`href="/scenes/${s.slug}/"`), `首页没有指向 /scenes/${s.slug}/ 的入口`);
@@ -3452,6 +3522,30 @@ check('内容补账基线（v3.58）', () => {
   assert(!highUntested.length, `risk: high 的教程还没实测：${highUntested.map((g) => g.slug).join('、')}`);
   const tested = gf.filter((g) => g.testedBy).length;
   return `资源 ${items} 条全带核查日期 · high 教程 ${high.length} 篇全有实测 · 实测教程 ${tested}/${gf.length}`;
+});
+
+// ---------- v3.59：定位文案与标题同步 ----------
+// 这一版把审核指出的五处修成闸门：
+// 1) 首页已核实 35 / 精选 12 两个数分开（在优惠 check 断）；2) 重复来源用 dupOf 合并（同上）；
+// 3) 剩余天数与数据年龄按当下算、updated_at 跟上核实（同上）；4) 标题/页脚/RSS 标题同步新定位（这里断）；
+// 5) 场景页核实日期只显示日期（在场景 check 断）。这里钉住第 4 条，防止下次又漂回旧定位。
+check('定位文案与标题同步（v3.59）', () => {
+  const home = readFileSync(join(root, 'index.html'), 'utf8');
+  const TITLE = 'ToolHub · 免费资源与实用教程';
+  assert(home.includes(`<title>${TITLE}</title>`), `首页标题不是「${TITLE}」`);
+  assert(home.includes(`<meta property="og:title" content="${TITLE}" />`), 'og:title 没跟首页标题同步');
+  assert(home.includes(`<meta name="twitter:title" content="${TITLE}" />`), 'twitter:title 没跟首页标题同步');
+  assert(!home.includes('本地执行的开源在线工具'), '首页还留着旧标题「本地执行的开源在线工具」');
+  assert(home.includes('免费资源与实用教程聚合'), '页脚定位文案没同步（缺「免费资源与实用教程聚合」）');
+  assert(!home.includes('开源项目工具化平台'), '首页还留着旧页脚文案「开源项目工具化平台」');
+  const feed = readFileSync(join(root, 'feed.xml'), 'utf8');
+  assert(feed.includes(`<title>${TITLE}</title>`), `RSS 标题不是「${TITLE}」`);
+  const app = readFileSync(join(root, 'assets', 'app.js'), 'utf8');
+  assert(app.includes(`const SITE = '${TITLE}';`), 'app.js 的 SITE 常量没跟首页标题同步');
+  const about = readFileSync(join(root, 'about', 'index.html'), 'utf8');
+  assert(about.includes('免费资源与实用教程聚合') && !about.includes('开源项目工具化平台'), '生成页页脚没同步新定位（about/index.html）');
+  assert(!about.includes('本地执行的开源在线工具'), '生成页还留着旧站名（about/index.html 的 og/twitter 标题）');
+  return `标题 / 页脚 / RSS 标题统一为「${TITLE}」`;
 });
 
 // ---------- 异步检查 ----------

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T00:20:00+08:00",
+  "updated_at": "2026-12-24T11:00:00+08:00",
   "source": "GLOBAL DEAL HUNTER (private Space) getDashboard export",
   "counts": {
     "live": 241,
@@ -112,7 +112,8 @@
       "verification": "verified",
       "lastVerifiedAt": "2026-12-23T10:00:00+08:00",
       "firstSeenAt": "2026-12-01T07:29:42.296Z",
-      "status": "active"
+      "status": "active",
+      "dupOf": 23
     },
     {
       "id": 259,
@@ -1880,22 +1881,22 @@
     },
     {
       "id": 262,
-      "title": "Citizens 首个支票与储蓄账户最高 $400 奖励",
+      "title": "Citizens 首个支票与储蓄账户最高 $400 奖励（组合）",
       "category": "bank",
       "costType": "deposit",
       "valueText": "最高 $400（支票 $300 + 储蓄 $100）",
       "valueScore": 52,
-      "offerContent": "开立首个个人支票账户可获 $300 奖励，同日开立首个个人储蓄账户可再获 $100 储蓄奖励",
-      "conditions": "须在活动期内开立首个个人支票账户，并在开户后 60 天内收到至少一笔 $500 或以上单笔直接存款；储蓄奖励须同日开立首个个人储蓄账户，其他储蓄条件摘要未完整说明",
+      "offerContent": "同日开立首个个人 Citizens 支票与储蓄账户可获最高 $400：支票账户在 60 天内完成单笔 $500 及以上直接存款得 $300；储蓄账户须与支票同日开立，并从开户当月或次月起连续 3 个月每月存入 $350 及以上得 $100。页面写明仅通过该页面的组合开户链接有效；与单开支票账户的 $400（$1,000 直存）活动是两个独立活动。",
+      "conditions": "须通过该页面链接开户；支票账户 60 天内单笔直接存款 ≥ $500；储蓄账户与支票账户同日开立，并连续 3 个月每月存入 ≥ $350",
       "steps": "在活动期内开立首个个人支票账户\n如需储蓄奖励，同日开立首个个人储蓄账户\n在开户后 60 天内完成至少一笔 $500 或以上直接存款",
-      "riskNote": "未在 60 天内完成合格直接存款可能无法获得支票奖励；储蓄奖励的完整条件需以官方页面为准",
+      "riskNote": "奖励分两笔、各有存款要求，任一未满足只能拿部分；页面写明仅通过该页指定链接开户有效；与 Citizens 单开支票（$1,000 直存）活动为两个独立活动，条件不同，不能混用",
       "regions": "全球/未注明",
       "startAt": "2026-10-01",
       "endAt": "2026-12-31",
       "sourceName": "www.citizensbank.com",
-      "source_url": "https://www.citizensbank.com/promo/savings/26q4sem400.aspx?ctzMode=XMD-SEM--BNG--SAV--CTZ--NB--3019335849--162585417016&campaignid=494192425&dskeywordid=3019335849&device=m&network=o&matchtype=e&locationid=63473&creative&targetid=kwd-78271924557814%3Aloc-71320&adgroupid=1252345063150729&&msclkid=490b94168cc",
+      "source_url": "https://www.citizensbank.com/promo/savings/26q4sem400.aspx",
       "verification": "verified",
-      "lastVerifiedAt": "2026-12-14T11:29:44.310Z",
+      "lastVerifiedAt": "2026-12-24T10:00:00+08:00",
       "firstSeenAt": "2026-12-13T11:29:39.907Z",
       "status": "active"
     },
@@ -2002,7 +2003,8 @@
       "verification": "verified",
       "lastVerifiedAt": "2026-12-19T00:20:00+08:00",
       "firstSeenAt": "2026-11-20T05:28:34.303Z",
-      "status": "active"
+      "status": "active",
+      "dupOf": 72
     },
     {
       "id": 74,
@@ -2195,22 +2197,22 @@
     },
     {
       "id": 159,
-      "title": "Get $400 When You Open a New Checking Account | Citizens",
+      "title": "Citizens 新支票账户 $400 奖励（单开账户）",
       "category": "bank",
       "costType": "deposit",
-      "valueText": "$400奖金",
+      "valueText": "$400 奖励（新开首个个人支票账户）",
       "valueScore": 50,
-      "offerContent": "开设首个个人支票账户并在60天内收到至少一笔$1,000直接存款，得$400奖金",
-      "conditions": "开设首个个人支票账户；2026-10-01至2026-12-31期间开户；开户后60天内至少一笔$1,000或以上直接存款到账；主签署人资格限制摘要未完整显示",
+      "offerContent": "通过该活动页面链接新开首个个人 Citizens 支票账户，并在开户后 60 天内完成一笔 $1,000 及以上的直接存款，可获 $400 奖励。页面写明仅通过该页面的开户链接有效；与「支票+储蓄」组合活动（$500 直存 + 储蓄月存 $350×3）是两个独立活动，条件不同。",
+      "conditions": "开立首个个人支票账户；2026-10-01 至 2026-12-31 期间通过该页面链接开户；开户后 60 天内至少一笔 $1,000 及以上直接存款到账",
       "steps": "在2026-10-01至2026-12-31期间开设首个个人支票账户\n开户后60天内收到至少一笔$1,000直接存款\n获得$400奖金",
-      "riskNote": "需满足直接存款要求；资格限制摘要未完整显示",
+      "riskNote": "需完成 $1,000 单笔直接存款才有奖励；页面写明仅通过该页指定链接开户有效；与 Citizens「支票+储蓄」组合活动（$500 直存 + 储蓄月存）为两个独立活动，不能混用条件",
       "regions": "全球/未注明",
       "startAt": "2026-10-01",
       "endAt": "2026-12-31",
       "sourceName": "www.citizensbank.com",
-      "source_url": "https://www.citizensbank.com/promo/checking/drc-2026-q4.aspx?ctzMode=CFG-LRA_DRC_CHK_CTZ_Q4DOC_28811Q426_INT-CVR-AGG",
+      "source_url": "https://www.citizensbank.com/promo/checking/drc-2026-q4.aspx",
       "verification": "verified",
-      "lastVerifiedAt": "2026-12-04T01:30:45.539Z",
+      "lastVerifiedAt": "2026-12-24T10:00:00+08:00",
       "firstSeenAt": "2026-11-30T23:31:35.578Z",
       "status": "active"
     },

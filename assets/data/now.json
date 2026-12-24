@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "today": "2026-12-23",
+  "today": "2026-12-24",
   "quota": {
     "guides": 1,
     "deals": 1,
@@ -8,12 +8,12 @@
   },
   "week": {
     "index": 0,
-    "start": "2026-12-17",
-    "end": "2026-12-23",
-    "label": "2026-12-17 ~ 2026-12-23",
+    "start": "2026-12-18",
+    "end": "2026-12-24",
+    "label": "2026-12-18 ~ 2026-12-24",
     "guides": 3,
-    "deals": 14,
-    "dealSessions": 2,
+    "deals": 16,
+    "dealSessions": 3,
     "resources": 8,
     "resourceItems": 64,
     "changelog": 5,
@@ -27,12 +27,12 @@
   "weeks": [
     {
       "index": 0,
-      "start": "2026-12-17",
-      "end": "2026-12-23",
-      "label": "2026-12-17 ~ 2026-12-23",
+      "start": "2026-12-18",
+      "end": "2026-12-24",
+      "label": "2026-12-18 ~ 2026-12-24",
       "guides": 3,
-      "deals": 14,
-      "dealSessions": 2,
+      "deals": 16,
+      "dealSessions": 3,
       "resources": 8,
       "resourceItems": 64,
       "changelog": 5,
@@ -45,15 +45,15 @@
     },
     {
       "index": 1,
-      "start": "2026-12-10",
-      "end": "2026-12-16",
-      "label": "2026-12-10 ~ 2026-12-16",
+      "start": "2026-12-11",
+      "end": "2026-12-17",
+      "label": "2026-12-11 ~ 2026-12-17",
       "guides": 0,
-      "deals": 11,
-      "dealSessions": 3,
+      "deals": 9,
+      "dealSessions": 2,
       "resources": 0,
       "resourceItems": 0,
-      "changelog": 6,
+      "changelog": 7,
       "done": {
         "guides": false,
         "deals": true,
@@ -63,9 +63,9 @@
     },
     {
       "index": 2,
-      "start": "2026-12-03",
-      "end": "2026-12-09",
-      "label": "2026-12-03 ~ 2026-12-09",
+      "start": "2026-12-04",
+      "end": "2026-12-10",
+      "label": "2026-12-04 ~ 2026-12-10",
       "guides": 3,
       "deals": 3,
       "dealSessions": 3,
@@ -81,15 +81,15 @@
     },
     {
       "index": 3,
-      "start": "2026-11-26",
-      "end": "2026-12-02",
-      "label": "2026-11-26 ~ 2026-12-02",
+      "start": "2026-11-27",
+      "end": "2026-12-03",
+      "label": "2026-11-27 ~ 2026-12-03",
       "guides": 0,
-      "deals": 6,
-      "dealSessions": 4,
+      "deals": 4,
+      "dealSessions": 3,
       "resources": 0,
       "resourceItems": 0,
-      "changelog": 11,
+      "changelog": 6,
       "done": {
         "guides": false,
         "deals": true,
@@ -98,8 +98,8 @@
       "complete": false
     }
   ],
-  "lastActivity": "2026-12-23",
-  "liveDeals": 231,
+  "lastActivity": "2026-12-24",
+  "liveDeals": 230,
   "verified": 40,
   "streams": {
     "guides": [
@@ -162,6 +162,24 @@
     ],
     "deals": [
       {
+        "id": "159",
+        "title": "Citizens 新支票账户 $400 奖励（单开账户）",
+        "date": "2026-12-24",
+        "risk": true,
+        "category": "银行开户",
+        "endAt": "2026-12-31",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "262",
+        "title": "Citizens 首个支票与储蓄账户最高 $400 奖励（组合）",
+        "date": "2026-12-24",
+        "risk": true,
+        "category": "银行开户",
+        "endAt": "2026-12-31",
+        "href": "/deals/?view=featured"
+      },
+      {
         "id": "8",
         "title": "Bitget Launches New Agentic Account Airdrop Round",
         "date": "2026-12-23",
@@ -214,24 +232,6 @@
         "category": "软件订阅",
         "endAt": "",
         "href": "/deals/?view=featured"
-      },
-      {
-        "id": "161",
-        "title": "Oracle Cloud 免费云服务器额度",
-        "date": "2026-12-23",
-        "risk": false,
-        "category": "云主机 / VPS",
-        "endAt": "",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "222",
-        "title": "JetBrains 教育免费许可",
-        "date": "2026-12-23",
-        "risk": false,
-        "category": "软件订阅",
-        "endAt": "",
-        "href": "/deals/?view=featured"
       }
     ],
     "resources": [
@@ -270,6 +270,17 @@
     ],
     "changelog": [
       {
+        "version": "v3.59",
+        "date": "2026-12-24",
+        "items": [
+          "首页口径拆数：home.json 的 counts.dealsVerified 改回「在库已核实总数」（35），新增 counts.dealsFeatured 表示其中进首屏「已核实精选」的条数（12）。首页优惠块分别用两个数渲染——「全部 35 条已核实」链到 /deals/?view=all&ver=verified，「已核实精选 12 条」链到 /deals/?view=featured，不再把精选数写成已核实总数；updates 里 /deals/ 一条也改用总数。旧版把 dealsVerified 填成 featured.length，首页因此写出「全部 14 条已核实」。verify 断言：data-verified = 在库已核实总数、data-featured = 精选数、home.json 两字段各自对得上，且两数不同时首页不得出现「全部 <精选数> 条已核实」。",
+          "重复来源合并（dupOf）：数据新增可选字段 dupOf（指向保留条目的 id）。Oracle Cloud Always Free 的同来源两条（id 161 → 23）、Squarespace 免费域名首年的英文与中文两条（id 63 → 72）标为合并：featuredDeals 排除 dupOf，两条不进精选、不重复计数，精选 14 → 12；页面上被合并的行显示「合并：与 #23 为同一条优惠的同一来源页」，精选说明写明「同一来源页的重复条目 2 条已合并」。dealsValidate 新增闸门：同一来源页（hostname 去 www + pathname 去尾斜杠，忽略查询串，dealSourceKey）的已核实条目必须用 dupOf 合并到只剩一条；dupOf 不能指向自己、不存在的条目或另一条被合并的条目。Citizens 现存已核实两条已确认是两个独立官方活动并按官方页改写区分：id 159 单开首个个人支票账户 $400 奖励（60 天内单笔 $1,000 及以上直接存款），id 262 首个支票与储蓄组合最高 $400（支票 60 天内单笔 $500 直存得 $300 + 储蓄连续 3 个月每月存 $350 得 $100），来源页各自独立；另外两条 Citizens（id 143、157）已于 12-20 截止，不在库。",
+          "日期与过期实时化：deals.json 的 updated_at 随本月新核实内容更新为 2026-12-24T11:00:00+08:00，页头「数据更新」不再是 12-19；dealsValidate 新增闸门 updated_at 不得早于任一 lastVerifiedAt（否则报「核实内容后要把数据日期一起更新」）。mountDeals 启用脚本后以 Date.now() 为 now：首次渲染即按打开页面时的当前日期重算页头计数、数据年龄、精选说明、剩余天数与过期下架，此后每分钟比对日期/年龄/在库数变化才重绘（并清 baseCache）；静态 HTML 是构建当天快照，脚本可用时以实时为准。12-24 打开页面，12-31 截止条目显示「还剩 7 天」（此前停在构建日的 8 天）；新增说明小节「过期与天数按哪一天算」。当日自然过期 1 条（id 228，12-23 截止），在库 231 → 230、待核实 196 → 195，已核实 35、精选 12 不变。",
+          "定位文案同步：首页 <title> / og:title / twitter:title、RSS <title>、app.js 的 SITE 与英文 title 统一为「ToolHub · 免费资源与实用教程 / ToolHub · Free resources and practical guides」；logo 副标改「免费资源 · 实用教程」，页脚改「免费资源与实用教程聚合」。首页 H1 本就写「免费资源与实用教程，先查清再动手」，标题与页脚还停在旧定位「本地执行的开源在线工具 / 开源项目工具化平台」属于口径漂移，故一并改齐；meta description 与「144 个精选开源工具」的计数未动。",
+          "场景页日期格式化：scene-data.mjs 产出 scenes.json 时把优惠的 verifiedAt / endAt 用 fmtDate 转成 YYYY-MM-DD（+08 口径，与优惠库一致），/scenes/<slug>/ 不再露原始 ISO 时间戳（如 2026-12-12T11:29:02.789Z）；verify 对每条断言日期格式，并对整页断言不出现 ISO 时间戳。verify 另新增「定位文案与标题同步（v3.59）」并补 dupOf / updated_at / 天数年龄随 now 重算的断言（共 102 项）。"
+        ]
+      },
+      {
         "version": "v3.58",
         "date": "2026-12-23",
         "items": [
@@ -289,17 +300,6 @@
           "首页只留有真实更新的区块：撤掉 AI 决策区（#home-ai，AI 经 /more/ 卡片、页脚与更新流可达）；最近更新、精选卡、教程路线、优惠雷达、资源清单各自带数据日期，超过 30 天的条目 / 卡片 / 整块路线由 scripts/lib/home-data.mjs 自动撤下（精选过滤后仍交替混排保持跨方向）；资源清单日期改取条目 checkedAt 最大值（2026-11-06 → 2026-12-19）；首页更新流与路线卡补 data-tested-at。",
           "栏目准入标准落成项目约定 docs/COLUMN-POLICY.md（先有稳定内容来源 → 再给首页入口 → 首页位只给四根柱子与有真实更新的区块），/more/ 页尾、README 与 docs/CONTENT-DEBT.md 引用同一份口径；content:debt 增加第 8 节「栏目台账」（有更新 / 停更留档 / 工具型），按 2026-12-21 口径重新生成。",
           "verify 新增「首页只留有真实更新的区块（v3.57）」与「更多栏目页与栏目台账（v3.57）」断言（台账重算逐字比对、三态判定、/more/ 三块数量与数据一致、导航 5 栏、页脚、路由 / 标题 / 样式 / 注册表 / sitemap / 离线包、把 today 拨到 60 天后首页更新 / 精选 / 路线自动撤下），旧「四方向入口与导航」与「首页 AI 决策区」改写为 v3.57 口径；SPA 渲染测试、真浏览器套件同步更新导航、首页模块顺序并各加 /more/ 用例。"
-        ]
-      },
-      {
-        "version": "v3.56",
-        "date": "2026-12-19",
-        "items": [
-          "新增 /now/ 本周更新页：每周 1 篇教程实测 / 1 次优惠核实巡检 / 1 个资源合集链接复核写进 scripts/lib/now-core.mjs 的统一口径，页面给出本周三件事、最近四周节奏与最近动作；数字全部由 guides / deals / resources / changelog 的日期字段推导，落盘 assets/data/now.json（不进启动数据、不进首屏 CORE，进完整离线包），静态页与 SPA 共用 assets/lib/now.js 的 nowBody()。页脚与首页更新流都加了入口。",
-          "首页「最近更新」第一条新增「本周更新」（链接 /now/），日期与三项计数从数据推；RSS 改为按日期倒序（更新日志 → 已核实优惠 → 实测教程 → 每周精选），首条是当天最新的更新记录，不再把 12 个没有真实日期的工具条目塞进订阅。",
-          "这一周按节奏真做了三件事：dns-troubleshoot 教程补手工实测（node:dns 查 example.com 的 NS/A、www.github.com 的 CNAME、google.com 的 TXT、cloudflare.com 的 NS，结论写进 testedBy）并换掉两条失效链接；优惠库巡检 6 条非高风险已核实条目（GitKraken / Freshservice / Squarespace 两条 / WASDEV / xCloud），来源页重新探活并核对条件后更新 lastVerifiedAt；icons 合集 10 条资源链接逐条探活并写入 checkedAt；数据表格场景里已到期的优惠 239 换成仍有效的 66（GitKraken，已核实）。",
-          "content:debt 增加「每周节奏」（最近四周三件事与更新记录、连续两周有无新增）与「超龄未核实条目」（教程 lastChecked、已核实优惠 lastVerifiedAt、资源 checkedAt、矩阵 checkedAt 超期的清单）；docs/CONTENT-DEBT.md 按 2026-12-19 口径重新生成。",
-          "verify 新增「周更页与内容节奏（v3.56）」断言（now.json 重算逐字比对、静态页可读、SPA 路由 / 标题 / 样式 / 注册表 / sitemap / 离线包 / 首页入口、RSS 按日期倒序且首条为最新更新、连续两周更新记录有新增、本周三件事达标）；SPA 渲染测试与真浏览器套件各加 /now/ 用例。"
         ]
       }
     ]

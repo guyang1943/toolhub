@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "scenes": [
     {
       "slug": "image-pdf",
@@ -191,7 +191,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": false,
-          "verifiedAt": "2026-11-19T23:29:10.948Z",
+          "verifiedAt": "2026-11-20",
           "endAt": ""
         },
         {
@@ -201,7 +201,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": false,
-          "verifiedAt": "2026-11-19T23:29:10.999Z",
+          "verifiedAt": "2026-11-20",
           "endAt": ""
         },
         {
@@ -211,7 +211,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-19T00:20:00+08:00",
+          "verifiedAt": "2026-12-19",
           "endAt": ""
         }
       ]
@@ -380,7 +380,7 @@
           "category": "other",
           "categoryLabel": "其他",
           "verified": true,
-          "verifiedAt": "2026-12-19T00:20:00+08:00",
+          "verifiedAt": "2026-12-19",
           "endAt": ""
         },
         {
@@ -390,7 +390,7 @@
           "category": "other",
           "categoryLabel": "其他",
           "verified": true,
-          "verifiedAt": "2026-12-19T00:20:00+08:00",
+          "verifiedAt": "2026-12-19",
           "endAt": ""
         },
         {
@@ -400,7 +400,7 @@
           "category": "other",
           "categoryLabel": "其他",
           "verified": false,
-          "verifiedAt": "2026-11-22T23:29:58.562Z",
+          "verifiedAt": "2026-11-23",
           "endAt": ""
         },
         {
@@ -410,7 +410,7 @@
           "category": "other",
           "categoryLabel": "其他",
           "verified": false,
-          "verifiedAt": "2026-11-19T23:28:08.403Z",
+          "verifiedAt": "2026-11-20",
           "endAt": ""
         },
         {
@@ -420,7 +420,7 @@
           "category": "vps",
           "categoryLabel": "云主机 / VPS",
           "verified": true,
-          "verifiedAt": "2026-12-23T10:00:00+08:00",
+          "verifiedAt": "2026-12-23",
           "endAt": ""
         }
       ]
@@ -597,7 +597,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-23T10:00:00+08:00",
+          "verifiedAt": "2026-12-23",
           "endAt": ""
         },
         {
@@ -607,7 +607,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": false,
-          "verifiedAt": "2026-11-19T11:27:51.549Z",
+          "verifiedAt": "2026-11-19",
           "endAt": ""
         },
         {
@@ -617,7 +617,7 @@
           "category": "ai",
           "categoryLabel": "AI / 模型额度",
           "verified": false,
-          "verifiedAt": "2026-11-25T21:30:18.459Z",
+          "verifiedAt": "2026-11-26",
           "endAt": ""
         },
         {
@@ -627,7 +627,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-23T10:00:00+08:00",
+          "verifiedAt": "2026-12-23",
           "endAt": ""
         }
       ]
@@ -787,7 +787,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-19T00:20:00+08:00",
+          "verifiedAt": "2026-12-19",
           "endAt": ""
         },
         {
@@ -797,7 +797,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-23T10:00:00+08:00",
+          "verifiedAt": "2026-12-23",
           "endAt": ""
         },
         {
@@ -807,7 +807,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-23T10:00:00+08:00",
+          "verifiedAt": "2026-12-23",
           "endAt": ""
         },
         {
@@ -817,7 +817,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": false,
-          "verifiedAt": "2026-12-14T03:30:28.877Z",
+          "verifiedAt": "2026-12-14",
           "endAt": ""
         }
       ]
@@ -999,7 +999,7 @@
           "category": "ai",
           "categoryLabel": "AI / 模型额度",
           "verified": true,
-          "verifiedAt": "2026-12-13T23:29:51.758Z",
+          "verifiedAt": "2026-12-14",
           "endAt": ""
         },
         {
@@ -1009,7 +1009,7 @@
           "category": "ai",
           "categoryLabel": "AI / 模型额度",
           "verified": true,
-          "verifiedAt": "2026-12-19T00:20:00+08:00",
+          "verifiedAt": "2026-12-19",
           "endAt": "2026-12-31"
         },
         {
@@ -1019,7 +1019,7 @@
           "category": "ai",
           "categoryLabel": "AI / 模型额度",
           "verified": true,
-          "verifiedAt": "2026-11-30T21:29:03.409Z",
+          "verifiedAt": "2026-12-01",
           "endAt": ""
         },
         {
@@ -1029,7 +1029,7 @@
           "category": "ai",
           "categoryLabel": "AI / 模型额度",
           "verified": false,
-          "verifiedAt": "2026-12-13T23:29:51.745Z",
+          "verifiedAt": "2026-12-14",
           "endAt": ""
         },
         {
@@ -1039,7 +1039,7 @@
           "category": "ai",
           "categoryLabel": "AI / 模型额度",
           "verified": false,
-          "verifiedAt": "2026-12-14T09:54:01.653Z",
+          "verifiedAt": "2026-12-14",
           "endAt": ""
         }
       ]
@@ -1138,7 +1138,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-19T00:20:00+08:00",
+          "verifiedAt": "2026-12-19",
           "endAt": ""
         },
         {
@@ -1148,7 +1148,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-23T10:00:00+08:00",
+          "verifiedAt": "2026-12-23",
           "endAt": ""
         },
         {
@@ -1158,7 +1158,7 @@
           "category": "ai",
           "categoryLabel": "AI / 模型额度",
           "verified": false,
-          "verifiedAt": "2026-12-13T23:29:51.745Z",
+          "verifiedAt": "2026-12-14",
           "endAt": ""
         },
         {
@@ -1168,7 +1168,7 @@
           "category": "ai",
           "categoryLabel": "AI / 模型额度",
           "verified": false,
-          "verifiedAt": "2026-11-21T17:27:57.991Z",
+          "verifiedAt": "2026-11-22",
           "endAt": ""
         },
         {
@@ -1178,7 +1178,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-23T10:00:00+08:00",
+          "verifiedAt": "2026-12-23",
           "endAt": ""
         },
         {
@@ -1188,7 +1188,7 @@
           "category": "vps",
           "categoryLabel": "云主机 / VPS",
           "verified": false,
-          "verifiedAt": "2026-12-14T01:32:24.479Z",
+          "verifiedAt": "2026-12-14",
           "endAt": ""
         }
       ]

@@ -1801,7 +1801,7 @@ for (const p of staticPages) {
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>ToolHub · 开源工具，打开即用</title>
+    <title>ToolHub · 免费资源与实用教程</title>
     <link>${BASE}/</link>
     <description>更新日志、已核实优惠、实测教程与每周精选：按日期倒序，最新更新在最前。</description>
     <language>zh-CN</language>

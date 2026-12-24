@@ -15,7 +15,7 @@ const isLocalTool = (tool) => tool.runtime !== 'link';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
-const SITE = 'ToolHub · 本地执行的开源在线工具';
+const SITE = 'ToolHub · 免费资源与实用教程';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -85,7 +85,7 @@ async function switchLang() {
   LANG = LANG === 'en' ? 'zh' : 'en';
   store.set('lang', LANG);
   document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';  $('#lang-btn').textContent = LANG === 'en' ? '中文' : 'EN';
-  document.title = LANG === 'en' ? 'ToolHub · Open-source tools, ready to use' : SITE;
+  document.title = LANG === 'en' ? 'ToolHub · Free resources and practical guides' : SITE;
   await loadI18n();
   applyStaticText();
   route();
@@ -656,7 +656,7 @@ async function renderHome() {
   await loadI18n();
   applyStaticText();
   setView('home');
-  document.title = LANG === 'en' ? 'ToolHub · Local-first open-source tools' : SITE;
+  document.title = LANG === 'en' ? 'ToolHub · Free resources and practical guides' : SITE;
   $('#foot-count').textContent =
     LANG === 'en'
       ? `${reg.counts.local + reg.counts.dir} ${t('tools curated', 'footerCount')}`
