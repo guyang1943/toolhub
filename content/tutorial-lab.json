@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-23T02:40:40.065Z",
-  "day": "2026-12-23",
+  "at": "2026-12-27T02:16:41.962Z",
+  "day": "2026-12-27",
   "rig": {
     "os": "Windows_NT 10.0.26300",
     "cpu": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
@@ -9,7 +9,7 @@
     "node": "v22.23.4",
     "arch": "x64"
   },
-  "elapsedMs": 3369,
+  "elapsedMs": 3509,
   "labs": {
     "csv-awk-quote": {
       "title": "awk -F, 切带引号的 CSV，错位多少行",
@@ -24,11 +24,11 @@
         "awkRate": 15.46,
         "parserMisaligned": 0,
         "commaRecovered": 3092,
-        "msParser": 42,
+        "msParser": 39,
         "msAll": [
-          36,
-          42,
-          65
+          38,
+          39,
+          39
         ]
       },
       "verdict": "20000 行里 3092 行带引号逗号，awk -F, 把这 3092 行全部切错（15.5%），一个不落；引号感知解析器 0 行错位。"
@@ -50,7 +50,7 @@
             "top3": 80,
             "top5": 100,
             "charsAt3": 584,
-            "msPerQuery": 0.2,
+            "msPerQuery": 0.1,
             "misses": []
           },
           {
@@ -137,26 +137,26 @@
         "lanIp": "192.168.190.1",
         "loopbackBind": {
           "bind": "127.0.0.1",
-          "port": 58238,
+          "port": 62841,
           "readOk": true,
           "listeningLines": 1,
-          "local": "127.0.0.1:58238",
+          "local": "127.0.0.1:62841",
           "timeWait": 3,
           "loop": "ok",
           "fromLan": "timeout"
         },
         "openBind": {
           "bind": "0.0.0.0",
-          "port": 58246,
+          "port": 62849,
           "readOk": true,
           "listeningLines": 1,
-          "local": "0.0.0.0:58246",
+          "local": "0.0.0.0:62849",
           "timeWait": 3,
           "loop": "ok",
           "fromLan": "ok"
         }
       },
-      "verdict": "绑 127.0.0.1 时监听行（LISTENING / LISTEN）的本地地址是 127.0.0.1:58238，绑 0.0.0.0 时是 0.0.0.0:58246。从本机局域网 IP 192.168.190.1 去连：绑 127.0.0.1 的端口连不上（timeout），绑 0.0.0.0 的端口连得上（两次走回环 127.0.0.1 都是连得上 / 连得上）。同一端口下还各看到 3 条与 3 条 TIME_WAIT 记录（客户端临时端口 → 服务端口），所以「只看 LISTENING 那一行、读本地地址」不是讲究，是必要。注：这是本机自测；Access 登录策略与公网入口那几步需要 Cloudflare 账号，脚本验不了。"
+      "verdict": "绑 127.0.0.1 时监听行（LISTENING / LISTEN）的本地地址是 127.0.0.1:62841，绑 0.0.0.0 时是 0.0.0.0:62849。从本机局域网 IP 192.168.190.1 去连：绑 127.0.0.1 的端口连不上（timeout），绑 0.0.0.0 的端口连得上（两次走回环 127.0.0.1 都是连得上 / 连得上）。同一端口下还各看到 3 条与 3 条 TIME_WAIT 记录（客户端临时端口 → 服务端口），所以「只看 LISTENING 那一行、读本地地址」不是讲究，是必要。注：这是本机自测；Access 登录策略与公网入口那几步需要 Cloudflare 账号，脚本验不了。"
     },
     "power-bill": {
       "title": "待机 3–5 瓦的盒子，一年电费到底多少",
@@ -172,6 +172,85 @@
         "maxWattUnder20": 3.8
       },
       "verdict": "5 瓦一年 26.28 元、40 瓦旧电脑 210.24 元，和 FAQ 写的「约 26 元」「约 210 元」对得上；「一年不到 20 块」只在 3.8 瓦以内成立（3 瓦 15.77 元），4 瓦就已经 21.02 元。导语已按这次实算改成「约 16 到 26 块」。硬件刷机步骤需要真机，这里验不了。"
+    },
+    "model-footprint": {
+      "title": "本地模型占多大内存：4 位公式 vs 官方注册表、KV 缓存涨多少",
+      "question": "教程说「7B 的 Q4 约 3.9GB、14B 约 7.8GB、32B 约 18GB」「7B 开 32K 比 4K 多吃 2GB 以上」，站得住吗？",
+      "method": "权重：按「参数量 × 4 位 ÷ 8」算 3.2B / 7.6B / 8.0B / 14.8B / 32.8B 五档，再对照 Ollama 官方注册表（2026-12-27）里对应 Q4_K_M 模型层的实际大小（llama3.2:3b、qwen2.5-coder:7b/14b/32b、llama3.1:8b），换算平均每参数实际占几位。KV 缓存：按 Qwen2.5-7B（28 层 / 4 个 KV 头 / head_dim 128）与 Llama 3.1 8B（32 层 / 8 个 KV 头 / head_dim 128）的公开配置，用 f16 口径算每 token 字节数，再乘 32K − 4K = 28,672 个 token。",
+      "metrics": {
+        "rows": [
+          {
+            "tag": "llama3.2:3b",
+            "paramsB": 3.2,
+            "formulaQ4": 1.6,
+            "realQ4KM": 2.02,
+            "ratio": 1.26,
+            "effBits": 5.05
+          },
+          {
+            "tag": "qwen2.5-coder:7b",
+            "paramsB": 7.6,
+            "formulaQ4": 3.8,
+            "realQ4KM": 4.68,
+            "ratio": 1.23,
+            "effBits": 4.93
+          },
+          {
+            "tag": "llama3.1:8b",
+            "paramsB": 8,
+            "formulaQ4": 4,
+            "realQ4KM": 4.92,
+            "ratio": 1.23,
+            "effBits": 4.92
+          },
+          {
+            "tag": "qwen2.5-coder:14b",
+            "paramsB": 14.8,
+            "formulaQ4": 7.4,
+            "realQ4KM": 8.99,
+            "ratio": 1.21,
+            "effBits": 4.86
+          },
+          {
+            "tag": "qwen2.5-coder:32b",
+            "paramsB": 32.8,
+            "formulaQ4": 16.4,
+            "realQ4KM": 19.85,
+            "ratio": 1.21,
+            "effBits": 4.84
+          }
+        ],
+        "avgRatio": 1.23,
+        "effBitsAvg": 4.92,
+        "kv": [
+          {
+            "name": "Qwen2.5-7B",
+            "layers": 28,
+            "kvHeads": 4,
+            "bytesPerToken": 57344,
+            "deltaGB": 1.64
+          },
+          {
+            "name": "Llama 3.1 8B",
+            "layers": 32,
+            "kvHeads": 8,
+            "bytesPerToken": 131072,
+            "deltaGB": 3.76
+          }
+        ],
+        "guideClaims": {
+          "q4_7b": 3.9,
+          "q4_14b": 7.8,
+          "q4_32b": 18,
+          "kv32kVs4k": "2GB+"
+        },
+        "claimGapPct": {
+          "c7": 20,
+          "c14": 15.26,
+          "c32": 10.28
+        }
+      },
+      "verdict": "按 4 位公式算 7B 只有 3.8GB，但 Ollama 官方注册表里 Q4_K_M 实际 4.68GB（3B 2.02 / 8B 4.92 / 14B 8.99 / 32B 19.85GB），五个模型平均是公式的 1.23 倍（约 4.92 位/参数）；教程写的 3.9 / 7.8 / 18GB 也偏低 10–20%。KV 缓存 32K 比 4K 多吃：Qwen2.5-7B 1.64GB、Llama 3.1 8B 3.76GB（f16）——「可能 2GB 以上」要看 KV 头数，不是每个 7B 都到。两处正文已按实测改。"
     }
   }
 }

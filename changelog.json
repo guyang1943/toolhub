@@ -2,6 +2,15 @@
   "entries": [
 
   {
+   "date": "2026-12-27",
+   "version": "v3.60",
+   "items": [
+    "优惠已核实层巡检（超 14 天未复核的 13 条全部处理）：8 条重读官方页仍有效、更新 lastVerifiedAt 为 2026-12-27 并补全条件——BEA 虚拟信用卡 HK$200 回赠（id 55，推广期至 2027-01-13、须 2027-02-13 前获批）、创兴银行跨境财富最高 HK$29,500（id 60，至 12-31）、Metropolitan Bank $188（id 57，存 $8,888 维持 6 个月、须网点开户）、Associated Bank 最高 $600（id 58，90 天内直存 $500 起、按平均日余额分 $100–$600 四档）、Wilson Bank 最高 $1,000（id 136，$600 支票 + $400 储蓄，12-31 截止）、Bitunix Card 8% 返现（id 90，11-01 起首次激活 30 天内、上限 5 USDT）、CSB $400 或礼品（id 122，10-05 至 12-31、限爱荷华州）、Bluevine $500（id 246，开户 30 天内存 $5,000 并维持 90 天）；3 条活动已结束设 endAt 下架——Binance U 空投（id 128，12-25）、Swarms 万圣节优惠（id 125，11-07）、Banner Bank $250（id 92，官方活动页已撤下，原注明 10-31 截止）；2 条 Gate 活动（id 126 infiniFi、id 153 USDD）来源页返回 Access Denied 无法复核，改回 pending 并在 riskNote 写明。数据 updated_at → 2026-12-27T10:35:00+08:00；页面在库 224 / 已核实 29 / 已核实精选 11 / 待核实 195（counts 原始 241 / 38 / 203）。",
+    "教程实测 +1（实测 7 → 8/30，脚本实验 6 → 7 个）：ai-model-pick（按你的机器选一个能跑的模型）挂 model-footprint 实验。按「参数量 × 4 位 ÷ 8」算 7B 只有 3.8GB，但 Ollama 官方注册表（12-27 查得）Q4_K_M 模型层实际为 3B 2.02 / 7B 4.68 / 8B 4.92 / 14B 8.99 / 32B 19.85GB，五个模型平均是公式的 1.23 倍（约 4.92 位/参数）；教程原写的 3.9 / 7.8 / 18GB 偏低 10–20%，第 2 步正文已改为实测值。KV 缓存按 f16 口径算 32K 比 4K 多吃：Qwen2.5-7B 1.64GB、Llama 3.1 8B 3.76GB（差别在 KV 头数）——第 4 步「可能多吃 2GB 以上」改为「1.6–3.8GB」；lastChecked 更新为 2026-12-27。verify 的实测闸门逐字比对页面结论与 tutorial-lab.json，重跑脚本后已重建。",
+    "资源合集复核：icons（免费图标库）10 条链接重新探活，10/10 返回 HTTP 200（Lucide、Icones、Simple Icons、Tabler、Iconify、Remix Icon、Heroicons、Phosphor、Feather、Iconfont），checkedAt 全部更新为 2026-12-27；resources.json 的 updated 改为 2026-12-27。8 个合集 64 条全部带合法核查日期。",
+    "本周周更窗口前移（today=2026-12-27）：now.json 周表本周变为 2026-12-21 ~ 2026-12-27——教程实测 3 篇（tv-box-server、cloudflare-tunnel-home、ai-model-pick）、优惠核实 3 批（12-23 / 12-24 / 12-27）、资源合集 8 个（7 个 12-23 + icons 12-27），三件事齐全；首页更新流与 /now/ 由同一 buildNowCore 重算。"
+   ]
+  },    {
    "date": "2026-12-24",
    "version": "v3.59",
    "items": [

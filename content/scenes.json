@@ -76,7 +76,7 @@
         "ollama-local-ai", "ai-local-rag", "ai-model-pick", "local-ai-coding",
         "ai-cost-control", "ai-team-gateway", "ai-mcp-first", "ai-write-draft"
       ],
-      "deals": [83, 101, 125, 259, 247],
+      "deals": [83, 101, 27, 259, 247],
       "subpages": [
         { "href": "/ai/", "zh": "AI 中心" },
         { "href": "/ai/where/", "zh": "这件事该在哪跑" },

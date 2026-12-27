@@ -522,6 +522,76 @@ function labPowerBill() {
   };
 }
 
+/* ---------- 实验 6：本地模型到底占多大内存 ----------
+   教程「按你的机器选一个能跑的模型」第 2 步写：
+   「权重体积 ≈ 参数量 × 量化位数 ÷ 8，7B 的 Q4 约 3.9GB、14B 约 7.8GB、32B 约 18GB」；
+   第 4 步写「7B 模型开 32K 上下文，可能比开 4K 多吃 2GB 以上内存」。
+   两句都是可复算的：权重按 4 位公式算一遍，再对上 Ollama 官方注册表里模型层的实际大小
+   （Q4_K_M）；KV 缓存按各模型公开的层数 / KV 头数 / head_dim，用 f16 口径算每 token 字节数。 */
+function labModelFootprint() {
+  // Ollama 官方注册表 registry.ollama.ai/v2/library/<name>/manifests/<tag> 的 model 层大小（2026-12-27 查得，十进制 GB）
+  const BLOBS = [
+    { tag: 'llama3.2:3b', paramsB: 3.2, gb: 2.02 },
+    { tag: 'qwen2.5-coder:7b', paramsB: 7.6, gb: 4.68 },
+    { tag: 'llama3.1:8b', paramsB: 8.0, gb: 4.92 },
+    { tag: 'qwen2.5-coder:14b', paramsB: 14.8, gb: 8.99 },
+    { tag: 'qwen2.5-coder:32b', paramsB: 32.8, gb: 19.85 },
+  ];
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const rows = BLOBS.map((b) => {
+    const formulaQ4 = (b.paramsB * 4) / 8;
+    return {
+      tag: b.tag,
+      paramsB: b.paramsB,
+      formulaQ4: r2(formulaQ4),
+      realQ4KM: b.gb,
+      ratio: r2(b.gb / formulaQ4),
+      effBits: r2((b.gb * 8) / b.paramsB),
+    };
+  });
+  const avgRatio = r2(rows.reduce((a, r) => a + r.ratio, 0) / rows.length);
+  const effBitsAvg = r2(rows.reduce((a, r) => a + r.effBits, 0) / rows.length);
+
+  // KV 缓存：每 token 字节 = 2(K/V) × 层数 × KV 头数 × head_dim × 2 字节（f16）
+  const ARCH = [
+    { name: 'Qwen2.5-7B', layers: 28, kvHeads: 4, headDim: 128 },
+    { name: 'Llama 3.1 8B', layers: 32, kvHeads: 8, headDim: 128 },
+  ];
+  const kv = ARCH.map((a) => {
+    const bytesPerToken = 2 * a.layers * a.kvHeads * a.headDim * 2;
+    return {
+      name: a.name,
+      layers: a.layers,
+      kvHeads: a.kvHeads,
+      bytesPerToken,
+      deltaGB: r2(((32768 - 4096) * bytesPerToken) / 1e9),
+    };
+  });
+  const [q, l] = kv;
+  const g7 = rows.find((r) => r.tag === 'qwen2.5-coder:7b');
+  const g14 = rows.find((r) => r.tag === 'qwen2.5-coder:14b');
+  const g32 = rows.find((r) => r.tag === 'qwen2.5-coder:32b');
+  return {
+    title: '本地模型占多大内存：4 位公式 vs 官方注册表、KV 缓存涨多少',
+    question: '教程说「7B 的 Q4 约 3.9GB、14B 约 7.8GB、32B 约 18GB」「7B 开 32K 比 4K 多吃 2GB 以上」，站得住吗？',
+    method: `权重：按「参数量 × 4 位 ÷ 8」算 3.2B / 7.6B / 8.0B / 14.8B / 32.8B 五档，再对照 Ollama 官方注册表（2026-12-27）里对应 Q4_K_M 模型层的实际大小（llama3.2:3b、qwen2.5-coder:7b/14b/32b、llama3.1:8b），换算平均每参数实际占几位。KV 缓存：按 Qwen2.5-7B（28 层 / 4 个 KV 头 / head_dim 128）与 Llama 3.1 8B（32 层 / 8 个 KV 头 / head_dim 128）的公开配置，用 f16 口径算每 token 字节数，再乘 32K − 4K = 28,672 个 token。`,
+    metrics: {
+      rows,
+      avgRatio,
+      effBitsAvg,
+      kv,
+      guideClaims: { q4_7b: 3.9, q4_14b: 7.8, q4_32b: 18, kv32kVs4k: '2GB+' },
+      claimGapPct: {
+        c7: r2(((g7.realQ4KM - 3.9) / 3.9) * 100),
+        c14: r2(((g14.realQ4KM - 7.8) / 7.8) * 100),
+        c32: r2(((g32.realQ4KM - 18) / 18) * 100),
+      },
+    },
+    verdict:
+      `按 4 位公式算 7B 只有 ${g7.formulaQ4}GB，但 Ollama 官方注册表里 Q4_K_M 实际 ${g7.realQ4KM}GB（3B 2.02 / 8B 4.92 / 14B ${g14.realQ4KM} / 32B ${g32.realQ4KM}GB），五个模型平均是公式的 ${avgRatio} 倍（约 ${effBitsAvg} 位/参数）；教程写的 3.9 / 7.8 / 18GB 也偏低 ${Math.round(((g32.realQ4KM - 18) / 18) * 100)}–${Math.round(((g7.realQ4KM - 3.9) / 3.9) * 100)}%。KV 缓存 32K 比 4K 多吃：Qwen2.5-7B ${q.deltaGB}GB、Llama 3.1 8B ${l.deltaGB}GB（f16）——「可能 2GB 以上」要看 KV 头数，不是每个 7B 都到。两处正文已按实测改。`,
+  };
+}
+
 /* ---------- 跑 ---------- */
 const started = Date.now();
 const labs = {
@@ -530,6 +600,7 @@ const labs = {
   'cost-repeat': labCostRepeat(),
   'listen-bind': await labListenBind(),
   'power-bill': labPowerBill(),
+  'model-footprint': labModelFootprint(),
 };
 
 const out = {

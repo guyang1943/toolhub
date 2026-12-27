@@ -1,7 +1,7 @@
 {
   "freshDays": 30,
-  "today": "2026-12-24",
-  "updated": "2026-12-24",
+  "today": "2026-12-27",
+  "updated": "2026-12-27",
   "hot": [
     "图片压缩",
     "PDF",
@@ -15,24 +15,24 @@
     "resources": 64,
     "collections": 8,
     "guides": 30,
-    "dealsVerified": 35,
-    "dealsFeatured": 12,
-    "dealsLive": 230,
+    "dealsVerified": 29,
+    "dealsFeatured": 11,
+    "dealsLive": 224,
     "dealsPending": 195,
-    "dealsRisk": 136
+    "dealsRisk": 131
   },
   "updates": [
     {
-      "zh": "本周更新 · 教程实测 3 篇 · 优惠巡检 16 条 · 资源复核 8 项",
-      "en": "This week · 3 guide lab tests · 16 deals re-verified · 8 resource collections checked",
-      "date": "2026-12-24",
+      "zh": "本周更新 · 教程实测 3 篇 · 优惠巡检 21 条 · 资源复核 8 项",
+      "en": "This week · 3 guide lab tests · 21 deals re-verified · 8 resource collections checked",
+      "date": "2026-12-27",
       "href": "/now/",
       "spa": true
     },
     {
-      "zh": "优惠库更新 2026-12-24 · 在库 230 条（已核实 35）",
-      "en": "Deals updated 2026-12-24 · 230 live (35 verified)",
-      "date": "2026-12-24",
+      "zh": "优惠库更新 2026-12-27 · 在库 224 条（已核实 29）",
+      "en": "Deals updated 2026-12-27 · 224 live (29 verified)",
+      "date": "2026-12-27",
       "href": "/deals/",
       "spa": true
     },
@@ -44,9 +44,9 @@
       "spa": true
     },
     {
-      "zh": "教程实测 7/30 篇 · 最近 2026-12-23",
-      "en": "Guides lab-tested 7/30 · latest 2026-12-23",
-      "date": "2026-12-23",
+      "zh": "教程实测 8/30 篇 · 最近 2026-12-27",
+      "en": "Guides lab-tested 8/30 · latest 2026-12-27",
+      "date": "2026-12-27",
       "href": "/guides/",
       "spa": true
     },
@@ -76,16 +76,16 @@
       "kind": "deal"
     },
     {
-      "title": "旧电视盒子改成小型服务器",
-      "sub": "30 元级的闲置机顶盒刷成 Armbian，当低功耗下载机、家庭文件服务和全屋去广告 DNS。",
-      "why": "待机 3–5 瓦。同样常年在线的旧 x86 主机是 30–60 瓦，差一个数量级，噪音也完全不同（盒子没有风扇）。",
-      "who": "自建与内网 · 中等 · 约 40 分钟",
-      "cost": "免费 · 前置 5 项 · 风险高",
+      "title": "按你的机器选一个能跑的模型",
+      "sub": "别问「哪个模型最强」，先问「我这张卡放得下谁」。一条公式、三个参数、十分钟试跑。",
+      "why": "榜单测的是别人的任务。数学、代码、多语言各有一张榜，没有一张榜在测你手里的那份合同或那段 SQL。",
+      "who": "AI 与效率 · 入门 · 约 30 分钟",
+      "cost": "免费 · 前置 4 项 · 风险低",
       "ev": "tested",
-      "evZh": "实测 2026-12-23",
-      "evEn": "Tested 2026-12-23",
-      "date": "2026-12-23",
-      "href": "/guides/tv-box-server/",
+      "evZh": "实测 2026-12-27",
+      "evEn": "Tested 2026-12-27",
+      "date": "2026-12-27",
+      "href": "/guides/ai-model-pick/",
       "spa": true,
       "tagZh": "实测教程",
       "tagEn": "Tested guide",
@@ -108,16 +108,16 @@
       "kind": "pick"
     },
     {
-      "title": "域名解析不对时，按这四步查",
-      "sub": "改了 DNS 不生效？分清是缓存、记录写错还是权威服务器没更新，比反复刷新快得多。",
-      "why": "域名问题会伪装成别的问题。站点打不开、证书签发失败、邮件进垃圾箱、小程序校验不通过，根因都可能在一条 TXT 或 CNAME 上。",
-      "who": "建站与上线 · 入门 · 约 30 分钟",
-      "cost": "免费 · 前置 3 项 · 风险低",
+      "title": "旧电视盒子改成小型服务器",
+      "sub": "30 元级的闲置机顶盒刷成 Armbian，当低功耗下载机、家庭文件服务和全屋去广告 DNS。",
+      "why": "待机 3–5 瓦。同样常年在线的旧 x86 主机是 30–60 瓦，差一个数量级，噪音也完全不同（盒子没有风扇）。",
+      "who": "自建与内网 · 中等 · 约 40 分钟",
+      "cost": "免费 · 前置 5 项 · 风险高",
       "ev": "tested",
-      "evZh": "实测 2026-12-19",
-      "evEn": "Tested 2026-12-19",
-      "date": "2026-12-19",
-      "href": "/guides/dns-troubleshoot/",
+      "evZh": "实测 2026-12-23",
+      "evEn": "Tested 2026-12-23",
+      "date": "2026-12-23",
+      "href": "/guides/tv-box-server/",
       "spa": true,
       "tagZh": "实测教程",
       "tagEn": "Tested guide",
@@ -148,8 +148,8 @@
       "desc": "本机模型、免费额度、账单减半——不先买会员",
       "descEn": "Local models, free tiers and halved bills — before buying a subscription",
       "count": 5,
-      "tested": 2,
-      "testedAt": "2026-12-07",
+      "tested": 3,
+      "testedAt": "2026-12-27",
       "href": "/guides/ollama-local-ai/",
       "spa": true,
       "goZh": "打开代表教程 →",
@@ -198,7 +198,7 @@
       "goEn": "Open the images & docs category →"
     }
   ],
-  "routesUpdated": "2026-12-19",
+  "routesUpdated": "2026-12-27",
   "deals": [
     {
       "id": "23",
@@ -323,7 +323,7 @@
       "license": "逐条标注（4 种授权）"
     }
   ],
-  "resourcesChecked": "2026-12-23",
+  "resourcesChecked": "2026-12-27",
   "toolbox": {
     "tools": [
       {
@@ -418,5 +418,5 @@
       }
     ]
   },
-  "dealsUpdated": "2026-12-24"
+  "dealsUpdated": "2026-12-27"
 }

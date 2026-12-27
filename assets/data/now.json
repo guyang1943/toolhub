@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "today": "2026-12-24",
+  "today": "2026-12-27",
   "quota": {
     "guides": 1,
     "deals": 1,
@@ -8,15 +8,15 @@
   },
   "week": {
     "index": 0,
-    "start": "2026-12-18",
-    "end": "2026-12-24",
-    "label": "2026-12-18 ~ 2026-12-24",
+    "start": "2026-12-21",
+    "end": "2026-12-27",
+    "label": "2026-12-21 ~ 2026-12-27",
     "guides": 3,
-    "deals": 16,
+    "deals": 21,
     "dealSessions": 3,
     "resources": 8,
     "resourceItems": 64,
-    "changelog": 5,
+    "changelog": 4,
     "done": {
       "guides": true,
       "deals": true,
@@ -27,15 +27,15 @@
   "weeks": [
     {
       "index": 0,
-      "start": "2026-12-18",
-      "end": "2026-12-24",
-      "label": "2026-12-18 ~ 2026-12-24",
+      "start": "2026-12-21",
+      "end": "2026-12-27",
+      "label": "2026-12-21 ~ 2026-12-27",
       "guides": 3,
-      "deals": 16,
+      "deals": 21,
       "dealSessions": 3,
       "resources": 8,
       "resourceItems": 64,
-      "changelog": 5,
+      "changelog": 4,
       "done": {
         "guides": true,
         "deals": true,
@@ -45,17 +45,17 @@
     },
     {
       "index": 1,
-      "start": "2026-12-11",
-      "end": "2026-12-17",
-      "label": "2026-12-11 ~ 2026-12-17",
-      "guides": 0,
-      "deals": 9,
+      "start": "2026-12-14",
+      "end": "2026-12-20",
+      "label": "2026-12-14 ~ 2026-12-20",
+      "guides": 1,
+      "deals": 11,
       "dealSessions": 2,
       "resources": 0,
       "resourceItems": 0,
       "changelog": 7,
       "done": {
-        "guides": false,
+        "guides": true,
         "deals": true,
         "resources": false
       },
@@ -63,15 +63,15 @@
     },
     {
       "index": 2,
-      "start": "2026-12-04",
-      "end": "2026-12-10",
-      "label": "2026-12-04 ~ 2026-12-10",
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "label": "2026-12-07 ~ 2026-12-13",
       "guides": 3,
-      "deals": 3,
+      "deals": 5,
       "dealSessions": 3,
       "resources": 0,
       "resourceItems": 0,
-      "changelog": 1,
+      "changelog": 3,
       "done": {
         "guides": true,
         "deals": true,
@@ -81,28 +81,36 @@
     },
     {
       "index": 3,
-      "start": "2026-11-27",
-      "end": "2026-12-03",
-      "label": "2026-11-27 ~ 2026-12-03",
+      "start": "2026-11-30",
+      "end": "2026-12-06",
+      "label": "2026-11-30 ~ 2026-12-06",
       "guides": 0,
-      "deals": 4,
-      "dealSessions": 3,
+      "deals": 0,
+      "dealSessions": 0,
       "resources": 0,
       "resourceItems": 0,
-      "changelog": 6,
+      "changelog": 0,
       "done": {
         "guides": false,
-        "deals": true,
+        "deals": false,
         "resources": false
       },
       "complete": false
     }
   ],
-  "lastActivity": "2026-12-24",
-  "liveDeals": 230,
-  "verified": 40,
+  "lastActivity": "2026-12-27",
+  "liveDeals": 224,
+  "verified": 38,
   "streams": {
     "guides": [
+      {
+        "slug": "ai-model-pick",
+        "title": "按你的机器选一个能跑的模型",
+        "category": "AI 与效率",
+        "date": "2026-12-27",
+        "claim": "第 2 步的权重公式、3.9 / 7.8 / 18GB 三个数，第 4 步「7B 开 32K 比 4K 多吃 2GB 以上」",
+        "href": "/guides/ai-model-pick/"
+      },
       {
         "slug": "cloudflare-tunnel-home",
         "title": "把家里的服务安全地放到公网（Cloudflare Tunnel）",
@@ -162,79 +170,87 @@
     ],
     "deals": [
       {
-        "id": "159",
-        "title": "Citizens 新支票账户 $400 奖励（单开账户）",
-        "date": "2026-12-24",
+        "id": "55",
+        "title": "BEA Virtual Credit Card 迎新优惠 HK$200 回赠",
+        "date": "2026-12-27",
         "risk": true,
         "category": "银行开户",
-        "endAt": "2026-12-31",
+        "endAt": "2027-01-13",
         "href": "/deals/?view=featured"
       },
       {
-        "id": "262",
-        "title": "Citizens 首个支票与储蓄账户最高 $400 奖励（组合）",
-        "date": "2026-12-24",
+        "id": "57",
+        "title": "Metropolitan Bank $188新户现金返还优惠",
+        "date": "2026-12-27",
         "risk": true,
         "category": "银行开户",
-        "endAt": "2026-12-31",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "8",
-        "title": "Bitget Launches New Agentic Account Airdrop Round",
-        "date": "2026-12-23",
-        "risk": true,
-        "category": "加密 / 空投",
         "endAt": "",
         "href": "/deals/?view=featured"
       },
       {
-        "id": "9",
-        "title": "HK Airwallex Visa Card 2026 1% Cash Rebate Campaign for New Sign Up Promotion Terms",
-        "date": "2026-12-23",
+        "id": "58",
+        "title": "Associated Bank Bank at Work最高$600开户奖励",
+        "date": "2026-12-27",
+        "risk": true,
+        "category": "银行开户",
+        "endAt": "2026-12-31",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "60",
+        "title": "Chong Hing Bank跨境财富迎新奖励最高HK$29,500",
+        "date": "2026-12-27",
+        "risk": true,
+        "category": "银行开户",
+        "endAt": "2026-12-31",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "90",
+        "title": "Bitunix Card 新用户 8% 返现活动",
+        "date": "2026-12-27",
         "risk": true,
         "category": "虚拟卡 / 支付",
-        "endAt": "2026-12-31",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "23",
-        "title": "Oracle Cloud Always Free 免费VPS",
-        "date": "2026-12-23",
-        "risk": false,
-        "category": "云主机 / VPS",
         "endAt": "",
         "href": "/deals/?view=featured"
       },
       {
-        "id": "26",
-        "title": "GitHub Student Developer Pack",
-        "date": "2026-12-23",
-        "risk": false,
-        "category": "软件订阅",
+        "id": "92",
+        "title": "Banner Bank 新账户优惠 - $250支票奖金",
+        "date": "2026-12-27",
+        "risk": true,
+        "category": "银行开户",
+        "endAt": "2026-10-31",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "122",
+        "title": "CSB 支票账户开户奖励",
+        "date": "2026-12-27",
+        "risk": true,
+        "category": "银行开户",
         "endAt": "",
         "href": "/deals/?view=featured"
       },
       {
-        "id": "27",
-        "title": "Zed Pro for Students",
-        "date": "2026-12-23",
+        "id": "125",
+        "title": "Swarms万圣节优惠：API 5折及首月免费Pro",
+        "date": "2026-12-27",
         "risk": false,
-        "category": "软件订阅",
-        "endAt": "",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "28",
-        "title": "Office 365 Education",
-        "date": "2026-12-23",
-        "risk": false,
-        "category": "软件订阅",
-        "endAt": "",
+        "category": "AI / 模型额度",
+        "endAt": "2026-11-07",
         "href": "/deals/?view=featured"
       }
     ],
     "resources": [
+      {
+        "slug": "icons",
+        "title": "免费图标库",
+        "total": 10,
+        "checked": 10,
+        "date": "2026-12-27",
+        "href": "/resources/icons/"
+      },
       {
         "slug": "colors",
         "title": "配色方案与调色板",
@@ -258,17 +274,19 @@
         "checked": 8,
         "date": "2026-12-23",
         "href": "/resources/fonts/"
-      },
-      {
-        "slug": "gov-doc-fonts",
-        "title": "公文写作字库",
-        "total": 8,
-        "checked": 8,
-        "date": "2026-12-23",
-        "href": "/resources/gov-doc-fonts/"
       }
     ],
     "changelog": [
+      {
+        "version": "v3.60",
+        "date": "2026-12-27",
+        "items": [
+          "优惠已核实层巡检（超 14 天未复核的 13 条全部处理）：8 条重读官方页仍有效、更新 lastVerifiedAt 为 2026-12-27 并补全条件——BEA 虚拟信用卡 HK$200 回赠（id 55，推广期至 2027-01-13、须 2027-02-13 前获批）、创兴银行跨境财富最高 HK$29,500（id 60，至 12-31）、Metropolitan Bank $188（id 57，存 $8,888 维持 6 个月、须网点开户）、Associated Bank 最高 $600（id 58，90 天内直存 $500 起、按平均日余额分 $100–$600 四档）、Wilson Bank 最高 $1,000（id 136，$600 支票 + $400 储蓄，12-31 截止）、Bitunix Card 8% 返现（id 90，11-01 起首次激活 30 天内、上限 5 USDT）、CSB $400 或礼品（id 122，10-05 至 12-31、限爱荷华州）、Bluevine $500（id 246，开户 30 天内存 $5,000 并维持 90 天）；3 条活动已结束设 endAt 下架——Binance U 空投（id 128，12-25）、Swarms 万圣节优惠（id 125，11-07）、Banner Bank $250（id 92，官方活动页已撤下，原注明 10-31 截止）；2 条 Gate 活动（id 126 infiniFi、id 153 USDD）来源页返回 Access Denied 无法复核，改回 pending 并在 riskNote 写明。数据 updated_at → 2026-12-27T10:35:00+08:00；页面在库 224 / 已核实 29 / 已核实精选 11 / 待核实 195（counts 原始 241 / 38 / 203）。",
+          "教程实测 +1（实测 7 → 8/30，脚本实验 6 → 7 个）：ai-model-pick（按你的机器选一个能跑的模型）挂 model-footprint 实验。按「参数量 × 4 位 ÷ 8」算 7B 只有 3.8GB，但 Ollama 官方注册表（12-27 查得）Q4_K_M 模型层实际为 3B 2.02 / 7B 4.68 / 8B 4.92 / 14B 8.99 / 32B 19.85GB，五个模型平均是公式的 1.23 倍（约 4.92 位/参数）；教程原写的 3.9 / 7.8 / 18GB 偏低 10–20%，第 2 步正文已改为实测值。KV 缓存按 f16 口径算 32K 比 4K 多吃：Qwen2.5-7B 1.64GB、Llama 3.1 8B 3.76GB（差别在 KV 头数）——第 4 步「可能多吃 2GB 以上」改为「1.6–3.8GB」；lastChecked 更新为 2026-12-27。verify 的实测闸门逐字比对页面结论与 tutorial-lab.json，重跑脚本后已重建。",
+          "资源合集复核：icons（免费图标库）10 条链接重新探活，10/10 返回 HTTP 200（Lucide、Icones、Simple Icons、Tabler、Iconify、Remix Icon、Heroicons、Phosphor、Feather、Iconfont），checkedAt 全部更新为 2026-12-27；resources.json 的 updated 改为 2026-12-27。8 个合集 64 条全部带合法核查日期。",
+          "本周周更窗口前移（today=2026-12-27）：now.json 周表本周变为 2026-12-21 ~ 2026-12-27——教程实测 3 篇（tv-box-server、cloudflare-tunnel-home、ai-model-pick）、优惠核实 3 批（12-23 / 12-24 / 12-27）、资源合集 8 个（7 个 12-23 + icons 12-27），三件事齐全；首页更新流与 /now/ 由同一 buildNowCore 重算。"
+        ]
+      },
       {
         "version": "v3.59",
         "date": "2026-12-24",
@@ -289,17 +307,6 @@
           "AI 能力矩阵补 multiAgent 列 5 格：Claude Code、Codex CLI、Gemini CLI、OpenCode、GitHub Copilot CLI 按各自官方子代理文档原文填 true，每条同时把 source 换到该文档页、evidence 换成原文摘录、checkedAt 更新为 2026-12-23（旧来源页写进 note）；已核 116 → 121 格、待核 80 → 75 格、multiAgent 列未知 24 → 19 格。Cursor 文档站核对时已重定向到 docs.grok.com、未取到可引用的官方原文，Continue 与 Aider 文档里没有子代理机制的原文，三者保持问号；MCP 服务端与本地推理引擎条目该属性不适用，也留问号。矩阵 updated 改为 2026-12-23。",
           "教程实测补两篇 high 风险（high 未实测清零，实测 5 → 7 篇 = 脚本 6 + 手工 1）：旧电视盒子（tv-box-server）挂 power-bill 实验——按 24×365 小时、0.6 元/度复算电费，5 瓦 26.28 元、40 瓦旧电脑 210.24 元与 FAQ 一致，但导语「3 到 5 瓦一年不到 20 块」只在 3.8 瓦以内成立（4 瓦就 21.02 元），导语据此改成「约 16 到 26 块」；Cloudflare Tunnel（cloudflare-tunnel-home）挂 listen-bind 实验——Node 起同一个 HTTP 服务分别绑 127.0.0.1 与 0.0.0.0，读系统 netstat：监听行本地地址分别为 127.0.0.1:端口 与 0.0.0.0:端口，从本机局域网 IP 去连前者连不上、后者连得上，同端口下还各有 3 条 TIME_WAIT 客户端记录，「只看 LISTENING 那行读本地地址」成立。两篇的硬件 / 公网步骤脚本验不了，verdict 里写明。",
           "verify 新增「内容补账基线（v3.58）」：资源条目必须带合法 checkedAt 且不在未来、标了 risk: high 的教程必须有 testedBy——把这两类欠账从「清单里提醒」升级成「构建期拦下」；docs/CONTENT-DEBT.md 按 2026-12-23 口径重新生成。"
-        ]
-      },
-      {
-        "version": "v3.57",
-        "date": "2026-12-21",
-        "items": [
-          "导航收敛为 4 + 更多：工具 / 资源 / 教程 / 优惠 / 更多（5 栏）；AI 中心、测评、精选、专题、工作流、对比从主导航撤下，全部收进新增的 /more/ 更多栏目页（台账落盘 assets/data/columns.json，不进启动数据、不进首屏 CORE、进完整离线包；静态页与 SPA 共用 assets/lib/columns.js 的 columnsBody()）。页脚加 /ai/ 与 /more/ 入口，去掉已并入工具目录的 /compare/。",
-          "栏目按数据日期判新（站内统计关着，不看访问量）：scripts/lib/columns.mjs 从各栏目自己的数据字段推「最近更新」，≤ 30 天进「更多」的「还在更新的栏目」卡片（现在：本周更新、更新日志、每周精选、AI 中心），超窗或没有日期 → 停更留档、撤出入口、页面仍可查（现在：专题 57 天、测评 49 天）；kind=tool 的工作流与对比不按日期判、单列「工具型入口」（对比标注已并入 /tools/）。topics.json 与 workflows/workflows.json 补 updated 字段。",
-          "首页只留有真实更新的区块：撤掉 AI 决策区（#home-ai，AI 经 /more/ 卡片、页脚与更新流可达）；最近更新、精选卡、教程路线、优惠雷达、资源清单各自带数据日期，超过 30 天的条目 / 卡片 / 整块路线由 scripts/lib/home-data.mjs 自动撤下（精选过滤后仍交替混排保持跨方向）；资源清单日期改取条目 checkedAt 最大值（2026-11-06 → 2026-12-19）；首页更新流与路线卡补 data-tested-at。",
-          "栏目准入标准落成项目约定 docs/COLUMN-POLICY.md（先有稳定内容来源 → 再给首页入口 → 首页位只给四根柱子与有真实更新的区块），/more/ 页尾、README 与 docs/CONTENT-DEBT.md 引用同一份口径；content:debt 增加第 8 节「栏目台账」（有更新 / 停更留档 / 工具型），按 2026-12-21 口径重新生成。",
-          "verify 新增「首页只留有真实更新的区块（v3.57）」与「更多栏目页与栏目台账（v3.57）」断言（台账重算逐字比对、三态判定、/more/ 三块数量与数据一致、导航 5 栏、页脚、路由 / 标题 / 样式 / 注册表 / sitemap / 离线包、把 today 拨到 60 天后首页更新 / 精选 / 路线自动撤下），旧「四方向入口与导航」与「首页 AI 决策区」改写为 v3.57 口径；SPA 渲染测试、真浏览器套件同步更新导航、首页模块顺序并各加 /more/ 用例。"
         ]
       }
     ]

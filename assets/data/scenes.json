@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-24",
+  "updated": "2026-12-27",
   "scenes": [
     {
       "slug": "image-pdf",
@@ -958,7 +958,7 @@
           "slug": "ai-model-pick",
           "title": "按你的机器选一个能跑的模型",
           "category": "AI 与效率",
-          "tested": false
+          "tested": true
         },
         {
           "slug": "local-ai-coding",
@@ -1013,13 +1013,13 @@
           "endAt": "2026-12-31"
         },
         {
-          "id": 125,
-          "title": "Swarms万圣节优惠：API 5折及首月免费Pro",
-          "valueText": "免费1个月Pro / API 5折",
-          "category": "ai",
-          "categoryLabel": "AI / 模型额度",
+          "id": 27,
+          "title": "Zed Pro for Students",
+          "valueText": "免费 1 年，每月 $10 AI 额度",
+          "category": "software",
+          "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-01",
+          "verifiedAt": "2026-12-23",
           "endAt": ""
         },
         {

@@ -7,6 +7,20 @@
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>更新日志 v3.60 · 2026-12-27</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.60</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.60</guid>
+      <description>优惠已核实层巡检（超 14 天未复核的 13 条全部处理）：8 条重读官方页仍有效、更新 lastVerifiedAt 为 2026-12-27 并补全条件——BEA 虚拟信用卡 HK$200 回赠（id 55，推广期至 2027-01-13、须 2027-02-13 前获批）、创兴银行跨境财富最高 HK$29,500（id 60，至 12-31）、Metropolitan Bank $188（id 57，存 $8,888 维持 6 个月、须网点开户）、Associated Bank 最高 $600（id 58，90 天内直存 $500 起、按平均日余额分 $100–$600 四档）、Wilson Bank 最高 $1,000（id 136，$600 支票 + $400 储蓄，12-31 截止）、Bitunix Card 8% 返现（id 90，11-01 起首次激活 30 天内、上限 5 USDT）、CSB $400 或礼品（id 122，10-05 至 12-31、限爱荷华州）、Bluevine $500（id 246，开户 30 天内存 $5,000 并维持 90 天）；3 条活动已结束设 endAt 下架——Binance U 空投（id 128，12-25）、Swarms 万圣节优惠（id 125，11-07）、Banner Bank $250（id 92，官方活动页已撤下，原注明 10-31 截止）；2 条 Gate 活动（id 126 infiniFi、id 153 USDD）来源页返回 Access Denied 无法复核，改回 pending 并在 riskNote 写明。数据 updated_at → 2026-12-27T10:35:00+08:00；页面在库 224 / 已核实 29 / 已核实精选 11 / 待核实 195（counts 原始 241 / 38 / 203）。</description>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>实测教程 · 按你的机器选一个能跑的模型</title>
+      <link>https://toolhub.bot.cd/guides/ai-model-pick/</link>
+      <guid>https://toolhub.bot.cd/guides/ai-model-pick/#tested-2026-12-27</guid>
+      <description>实测 2026-12-27：第 2 步的权重公式、3.9 / 7.8 / 18GB 三个数，第 4 步「7B 开 32K 比 4K 多吃 2GB 以上」</description>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>更新日志 v3.59 · 2026-12-24</title>
       <link>https://toolhub.bot.cd/changelog/#v3.59</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.59</guid>
@@ -91,13 +105,6 @@
       <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
-      <title>更新日志 v3.55 · 2026-12-18</title>
-      <link>https://toolhub.bot.cd/changelog/#v3.55</link>
-      <guid>https://toolhub.bot.cd/changelog/#v3.55</guid>
-      <description>新增六个场景 Hub：/scenes/image-pdf/（做图与 PDF）、/scenes/site-build/（建站上线）、/scenes/writing-office/（写作办公）、/scenes/data-table/（数据表格）、/scenes/local-ai/（本地 AI）、/scenes/save-money/（省钱）。每页四栏——工具 / 资源 / 教程 / 优惠——全部引用站内已有条目，不新造数据：归属写在 content/scenes.json，构建期 scripts/lib/scene-data.mjs 解析成 assets/data/scenes.json（不进启动数据、进离线包）；四栏为空、引用不存在的 id、优惠已过期或 slug 顺序不对都会让构建失败。</description>
-      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
       <title>实测教程 · 把 API 账单砍一半，不改代码的那种</title>
       <link>https://toolhub.bot.cd/guides/ai-cost-control/</link>
       <guid>https://toolhub.bot.cd/guides/ai-cost-control/#tested-2026-12-07</guid>
@@ -109,13 +116,6 @@
       <link>https://toolhub.bot.cd/guides/ai-local-rag/</link>
       <guid>https://toolhub.bot.cd/guides/ai-local-rag/#tested-2026-12-07</guid>
       <description>实测 2026-12-07：第 2 步「一块 300–800 字」与第 3 步「关键词检索命中率就已经很高」</description>
-      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>实测教程 · 把一堆乱 CSV 洗成一张能用的表</title>
-      <link>https://toolhub.bot.cd/guides/csv-clean-merge/</link>
-      <guid>https://toolhub.bot.cd/guides/csv-clean-merge/#tested-2026-12-07</guid>
-      <description>实测 2026-12-07：第 4 步「不要用字符串 split(&apos;,&apos;)——那就是错位的来源」</description>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
