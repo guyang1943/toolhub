@@ -15,7 +15,7 @@ import { GUIDE_CATEGORIES, guideAnchor } from '../../assets/lib/guide-meta.js';
 import { buildNowCore } from './now-core.mjs';
 
 const RISK_ZH = { low: '低', mid: '中', high: '高' };
-const RUNS_ZH = { docker: '一个容器', binary: '一个二进制', node: '一个 Node 服务' };
+const RUNS_ZH = { docker: '一个容器', binary: '一个二进制', node: '一个 Node 服务', compose: '一份 compose 文件' };
 const CAT_LABEL = Object.fromEntries(DEAL_CATEGORIES.map((c) => [c.id, c.label]));
 const COST_LABEL = Object.fromEntries(DEAL_COSTS.map((c) => [c.id, c.label]));
 

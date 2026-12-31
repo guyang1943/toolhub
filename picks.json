@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29",
+  "updated": "2026-12-31",
   "policy": "不定期。攒够五个才发一期，凑不够就空着——列表一旦按周更承诺，停一期就开始掉信任，所以这里不承诺周期。每一条都写清它替掉哪个付费服务、要一台什么机器、以及不适合谁。不写星标数与版本号：那些数字每周都在变，抄一次就旧一次。",
   "issues": [
     {
@@ -62,6 +62,69 @@
           "for": "想把自己的私人仓库放回自己机器、又不想丢掉 CI 的人",
           "notFor": "重度依赖 GitHub 生态的人：Marketplace、Pages、免费额度这些在自建里都没有",
           "guide": "github-actions-deploy"
+        }
+      ]
+    },
+    {
+      "no": 2,
+      "date": "2026-12-31",
+      "theme": "用量越大越贵的五件事，自己装一份",
+      "note": "这一期的共同点是计费跟着用量走：照片按容量、签名按份数、工单按人头、统计按页面量、智能家居按设备和服务。自己装一份，边际成本只剩电费和硬盘。代价也统一：它们都不是装完就不用管的——要备份数据库、要跟着升级、要盯内存，Immich 官方写的最低内存要求就是 6GB，旧笔记本别硬上。",
+      "items": [
+        {
+          "name": "Immich",
+          "url": "https://github.com/immich-app/immich",
+          "license": "AGPL-3.0",
+          "runs": "compose",
+          "replaces": "Google 相册 / iCloud 照片（按容量按月收费）",
+          "why": "手机装官方 App，相册自动备份原图到自己的硬盘；网页端按日期、地点、人脸翻看，体验接近云相册。代价官方文档写得很直白：最低 6GB 内存、建议 8GB，4GB 的机器只能关掉机器学习硬跑；数据库和人脸索引都要跟着照片一起备份。",
+          "for": "手机相册早超过免费额度、又想要「按时间地点翻照片」体验的人",
+          "notFor": "只有 2–4GB 内存的旧笔记本；或者只需要把照片同步到硬盘、不想要 Web 界面的人——那种情况用 Syncthing 就够",
+          "guide": ""
+        },
+        {
+          "name": "Home Assistant",
+          "url": "https://github.com/home-assistant/core",
+          "license": "Apache-2.0",
+          "runs": "docker",
+          "replaces": "米家 / 涂鸦 / 各家智能家居 App 与云服务",
+          "why": "把不同品牌的灯、插座、传感器接进一个本地中枢，自动化规则在本地跑，断网也能开关灯；网页和手机 App 是同一套界面。代价是各品牌集成靠社区维护，偶尔要跟着升级修；Zigbee、蓝牙设备还得另配网关棒，配置要读文档。",
+          "for": "家里智能设备超过两三个品牌、不想被某一个 App 锁死的人",
+          "notFor": "只买了两个智能插座的人；不想读文档、希望装完就能用的人",
+          "guide": "tv-box-server"
+        },
+        {
+          "name": "DocuSeal",
+          "url": "https://github.com/docusealco/docuseal",
+          "license": "AGPL-3.0",
+          "runs": "docker",
+          "replaces": "DocuSign / PandaDoc 这类按份数收费的电子签",
+          "why": "上传 PDF 或 DOCX 模板，拖上签名、日期字段，发给对方在浏览器里填和签，签完回传带签署记录的 PDF；也提供 API 与嵌入组件，能接进自己的表单流程。代价是签署记录和文件都在你自己的服务器上，日志要备份、服务器时间要准，出了纠纷得自己拿得出证据。",
+          "for": "每月要签几份合同、又不想按份数买套餐的小团队或个体户",
+          "notFor": "需要公证、实名核验或监管认可的强合规场景；也没有维护服务器打算的人",
+          "guide": ""
+        },
+        {
+          "name": "Plane",
+          "url": "https://github.com/makeplane/plane",
+          "license": "AGPL-3.0",
+          "runs": "compose",
+          "replaces": "Jira / Linear / Trello / ClickUp（按人头按月收费）",
+          "why": "看板、列表、表格、甘特图、周期、文档都有，开源版可以自托管，官方支持从 Jira、Linear、Asana 等导入。代价是它不是「一个容器」：要自带 Postgres、Redis 和 S3 兼容存储，备份、升级、扩容都得当基础设施来管。",
+          "for": "10 人以内、想要工单加周期加文档、又不想按人头续费的小团队",
+          "notFor": "只需要一张共享待办清单的人；需要 Jira 那种插件生态和复杂权限流程的大团队",
+          "guide": ""
+        },
+        {
+          "name": "Plausible",
+          "url": "https://github.com/plausible/analytics",
+          "license": "AGPL-3.0",
+          "runs": "compose",
+          "replaces": "Google Analytics",
+          "why": "社区版（Community Edition）自托管，不用 cookie、不收集个人数据，页面加一段脚本就能看访问量、来源、页面和转化目标，仪表盘只有一页。代价是社区版比云版少东西：漏斗、用户旅程、SSO、站点 API 都没有；升级、备份和垃圾流量过滤也得自己来。",
+          "for": "独立站或小站主，只想看「多少人从哪来、看了什么」",
+          "notFor": "要做广告归因、复杂漏斗分析的人；不想维护服务器的人——用它的云版，或换更轻的 Umami",
+          "guide": ""
         }
       ]
     }

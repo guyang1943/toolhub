@@ -15,12 +15,14 @@ export const PICKS_LEAD =
 
 /** 数据闸门允许的取值。新增取值必须同时改这里，避免页面上出现「授权：随便」这种字。 */
 export const PICKS_LICENSE = ['MIT', 'Apache-2.0', 'AGPL-3.0', 'GPL-3.0-or-later'];
-export const PICKS_RUNS = ['docker', 'binary', 'node'];
+export const PICKS_RUNS = ['docker', 'binary', 'node', 'compose'];
 
 const RUNS_TEXT = {
   docker: '一个容器',
   binary: '一个二进制',
   node: '一个 Node 服务',
+  // v3.61：Immich / Plane / Plausible CE 这类一个服务要起好几个容器的，不能写「一个容器」
+  compose: '一份 compose 文件',
 };
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

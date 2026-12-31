@@ -2,6 +2,14 @@
   "entries": [
 
   {
+   "date": "2026-12-31",
+   "version": "v3.61",
+   "items": [
+    "每周精选第 2 期上线（2026-12-31）：主题「用量越大越贵的五件事，自己装一份」——Immich（替 Google 相册 / iCloud 照片，官方最低 6GB 内存、建议 8GB）、Home Assistant（替各家智能家居 App 与云服务，Apache-2.0）、DocuSeal（替 DocuSign / PandaDoc 电子签）、Plane（替 Jira / Linear / Trello / ClickUp）、Plausible CE（替 Google Analytics；社区版不含漏斗、用户旅程、SSO、站点 API）。每条写清替掉谁、代价、适合谁、不适合谁，授权与部署要求逐条核对 GitHub 仓库与官方文档；picks.updated 2026-11-29 → 2026-12-31。第 1 期（11-29）在 12-29 后已超过 30 天：不补这一期，/picks/ 会在栏目台账里掉进「停更」、首页「本期精选」的每周精选卡与更新流条目也会自动撤下；补上后三处都随数据日期自动恢复，没有手改产物。",
+    "精选运行形态新增 compose 一档：picks.js 的 PICKS_RUNS 加 compose（渲染为「一份 compose 文件」），Immich / Plane / Plausible CE 一个服务要起好几个容器，不能再标「一个容器」；home-data.mjs 的 RUNS_ZH 同步加这一档。第 1 期的条目不受影响。",
+    "首页与栏目台账随数据自动更新：首页「本期精选」恢复 5 张卡（含新一期精选卡，日期 2026-12-31）、更新流新增「每周精选第 2 期 · 2026-12-31」、/more/ 的每周精选列回到「有更新」（0 天前）、/picks/ 第 2 期置顶并带锚点 #n2、feed.xml 新增第 2 期条目。"
+   ]
+  },    {
    "date": "2026-12-27",
    "version": "v3.60",
    "items": [
