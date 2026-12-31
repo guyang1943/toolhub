@@ -14,8 +14,9 @@
 //   node scripts/sync-evidence.mjs --report r.json         # 指定报告
 //   node scripts/sync-evidence.mjs --dry-run               # 只报告会更新多少条，不落盘
 //
-// CI 里由 .github/workflows/links.yml 在探活成功后调用，随后自动开 PR。不直接推 main：
-// 证据是状态变更，走 PR 才有人工复核的入口。
+// CI 里由 .github/workflows/links.yml 在探活成功后调用，随后重建产物一起直推 main。
+// v3.63 之前是「推分支 + 开 PR 等人工复核」，但仓库不允许 Actions 建 PR，分支堆了 5 周没合——
+// 详见 links.yml 里回写步骤的注释。
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

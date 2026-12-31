@@ -17,5 +17,10 @@ Desktop.ini
 # 本地临时脚本与日志
 _out/
 
+# 巡检 / 体检报告（health-check.mjs / audit.mjs 的输出，CI 里走 artifact，不进仓库）
+health-report.json
+health-report.md
+audit-report.json
+
 # 项目记忆（只留本地，不进仓库）
 .workbuddy/

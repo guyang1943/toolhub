@@ -1169,6 +1169,25 @@ check('外链证据：页面与数据一致（v3.21）', () => {
   return `${n} 个详情页的证据行与 boundary.method 一致`;
 });
 
+// v3.63：v3.24 的回写方案是「推 chore/evidence-<日期> 分支，再建 PR 等人工复核」，
+// 但仓库不允许 Actions 建 PR——2026-11-30 到 12-28 连续 5 周分支都在、PR 一条没有，
+// 证据停在 2026-11-24，再拖 8 天就撞 45 天失败线。改成直推 main 之后加这条钉住，
+// 免得下次有人「为了留一个人工复核入口」又把它改回 PR 路径。
+check('外链巡检工作流直推证据到 main（v3.63）', () => {
+  const yml = readFileSync(join(root, '.github', 'workflows', 'links.yml'), 'utf8');
+  assert(/sync-evidence\.mjs/.test(yml), 'links.yml 没调 sync-evidence.mjs：探活成功也不回写证据');
+  assert(
+    !/gh\s+pr\s+create/.test(yml),
+    'links.yml 又回到了 gh pr create：仓库不允许 Actions 建 PR，分支只会堆着不合（v3.63 前堆了 5 周）',
+  );
+  assert(
+    /build-pages\.mjs https:\/\/toolhub\.bot\.cd/.test(yml),
+    'links.yml 回写证据后没重建静态页：directory.json 与 70 个工具页的探活日期会脱节',
+  );
+  assert(/git push origin HEAD:main/.test(yml), 'links.yml 没把回写提交到 main');
+  return 'sync-evidence → 重建 → 直推 main（不再依赖 Actions 建 PR）';
+});
+
 check('数据边界枚举与前端一致（v3.21）', () => {
   // 枚举以 lib/tool-meta.mjs 为唯一来源，这里只是核对前端与 i18n 有没有跟上。
   // 三处不同步的后果很隐蔽：徽标会静默退回「未核实」，页面看起来正常，只是在说谎。

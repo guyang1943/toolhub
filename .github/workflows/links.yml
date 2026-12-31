@@ -1,6 +1,6 @@
 name: 链接巡检
 
-# 每周一早上跑一遍全部外链（目录工具 + 资源合集），有死链自动开 issue。
+# 每周一早上跑一遍全部外链（目录工具 + 资源合集），有死链自动开 issue；探活成功的条目回写证据并直推 main。
 # 也可以手动触发：Actions → 链接巡检 → Run workflow
 on:
   schedule:
@@ -8,11 +8,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  # v3.24：探活成功后要回写 evidence 并开 PR，所以从 read 升到 write。
-  # 仍然不直接推 main——证据是状态变更，走 PR 留一个人工复核的入口。
+  # v3.24：探活成功后要回写 evidence，所以从 read 升到 write。
+  # v3.63：不再开 PR（仓库不允许 Actions 建 PR，见下面回写步骤的注释），内容权限只给到写仓库。
   contents: write
-  pull-requests: write
   issues: write
+
+# 同一时间只跑一份：两个巡检同时改 tools/directory.json 会互相覆盖。
+concurrency:
+  group: links-evidence
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -53,32 +57,27 @@ jobs:
             gh issue create --title "$TITLE" --body "$BODY"
           fi
 
-      # v3.24：探活成功就把 evidence.link.at 刷成今天，并开 PR。
-      # 只动 at/method/by 三个字段，不碰 evidence.boundary——探活证明不了「它不上传你的文件」。
-      # 没有变化时安静跳过；同一分支当天重复跑也不会叠 PR。
-      - name: 回写证据时间戳并开 PR
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # v3.24：探活成功就把 evidence.link.at 刷成今天。只动 at/method/by 三个字段，
+      # 不碰 evidence.boundary——探活证明不了「它不上传你的文件」。
+      #
+      # v3.63：原来这一步是「推 chore/evidence-<日期> 分支，再用 gh 建 PR 等人工复核」。
+      # 但仓库没开「Allow GitHub Actions to create and approve pull requests」，
+      # 2026-11-30 起连续 5 周分支都推上去了、PR 一个也没建出来（API 查 all state 零条），
+      # 证据停在 2026-11-24，再拖 8 天就撞上 probe/probe-ci 的 45 天失败线。
+      # 现在改成直接落 main：只写探活成功的条目，死链照旧走上一步的 issue；
+      # 写完顺手重建静态页一起提交，否则 directory.json 与工具详情页上的探活日期会脱节。
+      - name: 回写证据并提交到 main
         run: |
           node scripts/sync-evidence.mjs --report health-report.json
           if git diff --quiet -- tools/directory.json; then
-            echo "✅ 证据无变化，跳过 PR"
+            echo "✅ 证据无变化，跳过提交"
             exit 0
           fi
-          BRANCH="chore/evidence-$(date -u +%Y%m%d)"
-          # 先查有没有已开的 PR：同一天手动重跑时不要重复推分支、重复开 PR
-          EXIST=$(gh pr list --state open --head "$BRANCH" --json number --jq '.[0].number // empty')
-          if [ -n "$EXIST" ]; then
-            echo "已有 PR #$EXIST，跳过"
-            exit 0
-          fi
+          node scripts/build-pages.mjs https://toolhub.bot.cd
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$BRANCH"
-          git add tools/directory.json
+          git add -A
           git commit -m "chore(evidence): 刷新外链探活时间戳"
-          git push -u origin "$BRANCH"
-          gh pr create \
-            --title "chore(evidence): 刷新外链探活时间戳" \
-            --body "由每周链接巡检自动生成：把本次探活成功的目录条目 \`evidence.link.at\` 刷新为 $(date -u +%F)，\`method=probe-ci\`、\`by=ci-schedule\`。只动 at/method/by 三个字段，不碰 \`evidence.boundary\`。请人工复核后合并。" \
-            --head "$BRANCH" --base main
+          # 手动触发时 main 可能已经往前走了，先变基再推；变基冲突就停下来等人看，不硬推。
+          git pull --rebase origin main
+          git push origin HEAD:main

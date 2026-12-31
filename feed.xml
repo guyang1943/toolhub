@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>更新日志 v3.63 · 2026-12-31</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.63</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.63</guid>
+      <description>外链证据收口（5 周欠账）：2026-11-30、12-07、12-14、12-21、12-28 五个周一的链接巡检分支 chore/evidence-&lt;日期&gt; 都推上去了，但 PR 一条也没建出来（仓库没开「Allow GitHub Actions to create and approve pull requests」，查 pulls?state=all 无一条 head 是 chore/evidence-*），tools/directory.json 的 evidence.link.at 一直停在 2026-11-24（另 cline 一条 manual 停在 11-05）——37 天，已过 14 天警告线，距 probe/probe-ci 的 45 天失败线只差 8 天（2027-01-08）。取 12-28 那周巡检分支（12-28 探活 70/70 全部成功）合入：70 条 evidence.link 刷成 at 2026-12-28 / method probe-ci / by ci-schedule，70 个工具详情页的「证据」行同步重建（每页 1 行日期），构建期 24 条「已 37 天未探活」警告归零；evidence.boundary 一个字段没动（探活证明不了隐私边界）。</description>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>更新日志 v3.62 · 2026-12-31</title>
       <link>https://toolhub.bot.cd/changelog/#v3.62</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.62</guid>
@@ -61,13 +68,6 @@
       <guid>https://toolhub.bot.cd/changelog/#v3.59</guid>
       <description>首页口径拆数：home.json 的 counts.dealsVerified 改回「在库已核实总数」（35），新增 counts.dealsFeatured 表示其中进首屏「已核实精选」的条数（12）。首页优惠块分别用两个数渲染——「全部 35 条已核实」链到 /deals/?view=all&amp;ver=verified，「已核实精选 12 条」链到 /deals/?view=featured，不再把精选数写成已核实总数；updates 里 /deals/ 一条也改用总数。旧版把 dealsVerified 填成 featured.length，首页因此写出「全部 14 条已核实」。verify 断言：data-verified = 在库已核实总数、data-featured = 精选数、home.json 两字段各自对得上，且两数不同时首页不得出现「全部 &lt;精选数&gt; 条已核实」。</description>
       <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>更新日志 v3.58 · 2026-12-23</title>
-      <link>https://toolhub.bot.cd/changelog/#v3.58</link>
-      <guid>https://toolhub.bot.cd/changelog/#v3.58</guid>
-      <description>优惠库复核（超龄的 3 条已核实条目全部处理）：Bitget 新手 AI 交易活动（id 8）与 Airwallex Visa 1% 美元返现（id 9）重读来源页后仍有效、lastVerifiedAt 更新为 2026-12-23，其中 Airwallex 按官方条款页补全条件（最终报名截止 2026-12-31、返现期 90 天且不超过 2027-03-31、单笔消费满 30 美元、仅限受邀的香港注册新企业客户、部分商户类别除外）与步骤、风险提示；恒生优越理财（id 22）原来源域名已不存在（DNS 查不到，www 站 403 拦爬虫），无法复核 → verification 改回 pending 并在 riskNote 写明。另新核实 6 条学生与云福利：GitHub Student Developer Pack（id 26）、JetBrains 教育免费许可（id 222）、Zed Pro for Students（id 27）、Office 365 Education A1（id 28）、Oracle Cloud Always Free（id 23、161），逐条照官方页重写 offerContent / conditions / steps / riskNote 并换上官方 source_url。counts 重算：verified 35 → 40、pending 206 → 201（在库 241）。</description>
-      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>已核实优惠 · Oracle Cloud Always Free 免费VPS</title>

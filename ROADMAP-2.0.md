@@ -77,10 +77,17 @@
 **维护机制已改为自动保鲜（v3.24 修订）。** 不再靠「分批人工补」——人工补只能补一次，
 补完又会一起过期，只是把悬崖推后。现在由每周一的链接巡检 CI（`.github/workflows/links.yml`）
 在探活成功后跑 `scripts/sync-evidence.mjs`：把成功名单对应条目的 `evidence.link.at` 刷成
-探活日期，`method` 记 `probe-ci`、`by` 记 `ci-schedule`，自动开 PR，人工只做两件事——
-合 PR、看死链 issue。构建期加过期闸门：`at` 距今 > 14 天警告、> 45 天失败（阈值与 v3.28
+探活日期，`method` 记 `probe-ci`、`by` 记 `ci-schedule`，随重建产物一起直推 main，
+人只看死链 issue。构建期加过期闸门：`at` 距今 > 14 天警告、> 45 天失败（阈值与 v3.28
 快照过期闸门一致）。**新条目录入时的首次边界核验仍由人工做（`method: manual`）**：探活
 只能证明站点活着，证明不了它不上传你的文件。
+
+> **v3.63 修订**：原来这里写的是「自动开 PR，人工合 PR」。跑了一个月发现 PR 根本建不出来——
+> 仓库没开「Allow GitHub Actions to create and approve pull requests」，2026-11-30 到 12-28
+> 连续 5 周的分支都推上去了、PR 一条也没建出来（API 查 all state 零条），证据停在 11-24，
+> 再拖 8 天就撞 45 天的失败线。改成直接落 main：`sync-evidence` 只写探活成功的条目，死链仍走
+> issue；写完重建静态页一起提交（否则 `directory.json` 和 70 个工具页上的探活日期脱节）。
+> `verify` 加断言钉住「不再出现 `gh pr create`、必须有 `build-pages` 与 `push origin HEAD:main`」。
 
 ### 四个要顺手修掉的缺陷（P0）
 
