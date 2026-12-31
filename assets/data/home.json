@@ -15,24 +15,24 @@
     "resources": 64,
     "collections": 8,
     "guides": 30,
-    "dealsVerified": 29,
+    "dealsVerified": 28,
     "dealsFeatured": 11,
-    "dealsLive": 224,
+    "dealsLive": 223,
     "dealsPending": 195,
-    "dealsRisk": 131
+    "dealsRisk": 130
   },
   "updates": [
     {
-      "zh": "本周更新 · 教程实测 1 篇 · 优惠巡检 11 条 · 资源复核 1 项",
-      "en": "This week · 1 guide lab tests · 11 deals re-verified · 1 resource collections checked",
+      "zh": "本周更新 · 教程实测 2 篇 · 优惠巡检 16 条 · 资源复核 2 项",
+      "en": "This week · 2 guide lab tests · 16 deals re-verified · 2 resource collections checked",
       "date": "2026-12-31",
       "href": "/now/",
       "spa": true
     },
     {
-      "zh": "优惠库更新 2026-12-27 · 在库 224 条（已核实 29）",
-      "en": "Deals updated 2026-12-27 · 224 live (29 verified)",
-      "date": "2026-12-27",
+      "zh": "优惠库更新 2026-12-31 · 在库 223 条（已核实 28）",
+      "en": "Deals updated 2026-12-31 · 223 live (28 verified)",
+      "date": "2026-12-31",
       "href": "/deals/",
       "spa": true
     },
@@ -44,9 +44,9 @@
       "spa": true
     },
     {
-      "zh": "教程实测 8/30 篇 · 最近 2026-12-27",
-      "en": "Guides lab-tested 8/30 · latest 2026-12-27",
-      "date": "2026-12-27",
+      "zh": "教程实测 9/30 篇 · 最近 2026-12-31",
+      "en": "Guides lab-tested 9/30 · latest 2026-12-31",
+      "date": "2026-12-31",
       "href": "/guides/",
       "spa": true
     },
@@ -76,16 +76,16 @@
       "kind": "deal"
     },
     {
-      "title": "按你的机器选一个能跑的模型",
-      "sub": "别问「哪个模型最强」，先问「我这张卡放得下谁」。一条公式、三个参数、十分钟试跑。",
-      "why": "榜单测的是别人的任务。数学、代码、多语言各有一张榜，没有一张榜在测你手里的那份合同或那段 SQL。",
-      "who": "AI 与效率 · 入门 · 约 30 分钟",
-      "cost": "免费 · 前置 4 项 · 风险低",
+      "title": "在自己电脑上跑一个离线 AI 对话（Ollama 篇）",
+      "sub": "免费开源模型本地跑，聊天记录不出设备；旧电脑也能跑小模型。",
+      "why": "隐私：聊天记录只存在你的电脑上，不上传、不留痕，问私事也安心。",
+      "who": "自建与内网 · 中等 · 约 60 分钟",
+      "cost": "免费 · 前置 4 项 · 风险中",
       "ev": "tested",
-      "evZh": "实测 2026-12-27",
-      "evEn": "Tested 2026-12-27",
-      "date": "2026-12-27",
-      "href": "/guides/ai-model-pick/",
+      "evZh": "实测 2026-12-31",
+      "evEn": "Tested 2026-12-31",
+      "date": "2026-12-31",
+      "href": "/guides/ollama-local-ai/",
       "spa": true,
       "tagZh": "实测教程",
       "tagEn": "Tested guide",
@@ -108,16 +108,16 @@
       "kind": "pick"
     },
     {
-      "title": "旧电视盒子改成小型服务器",
-      "sub": "30 元级的闲置机顶盒刷成 Armbian，当低功耗下载机、家庭文件服务和全屋去广告 DNS。",
-      "why": "待机 3–5 瓦。同样常年在线的旧 x86 主机是 30–60 瓦，差一个数量级，噪音也完全不同（盒子没有风扇）。",
-      "who": "自建与内网 · 中等 · 约 40 分钟",
-      "cost": "免费 · 前置 5 项 · 风险高",
+      "title": "按你的机器选一个能跑的模型",
+      "sub": "别问「哪个模型最强」，先问「我这张卡放得下谁」。一条公式、三个参数、十分钟试跑。",
+      "why": "榜单测的是别人的任务。数学、代码、多语言各有一张榜，没有一张榜在测你手里的那份合同或那段 SQL。",
+      "who": "AI 与效率 · 入门 · 约 30 分钟",
+      "cost": "免费 · 前置 4 项 · 风险低",
       "ev": "tested",
-      "evZh": "实测 2026-12-23",
-      "evEn": "Tested 2026-12-23",
-      "date": "2026-12-23",
-      "href": "/guides/tv-box-server/",
+      "evZh": "实测 2026-12-27",
+      "evEn": "Tested 2026-12-27",
+      "date": "2026-12-27",
+      "href": "/guides/ai-model-pick/",
       "spa": true,
       "tagZh": "实测教程",
       "tagEn": "Tested guide",
@@ -148,8 +148,8 @@
       "desc": "本机模型、免费额度、账单减半——不先买会员",
       "descEn": "Local models, free tiers and halved bills — before buying a subscription",
       "count": 5,
-      "tested": 3,
-      "testedAt": "2026-12-27",
+      "tested": 4,
+      "testedAt": "2026-12-31",
       "href": "/guides/ollama-local-ai/",
       "spa": true,
       "goZh": "打开代表教程 →",
@@ -198,7 +198,7 @@
       "goEn": "Open the images & docs category →"
     }
   ],
-  "routesUpdated": "2026-12-27",
+  "routesUpdated": "2026-12-31",
   "deals": [
     {
       "id": "23",
@@ -227,10 +227,10 @@
     {
       "id": "83",
       "title": "Claude Team科学家计划优惠",
-      "conditions": "仅限符合条件的实验室和研究团队（科学家）",
+      "conditions": "PI（首席研究员）或同等角色，供职于认可大学或非营利研究机构，领域为自然科学、数学、计算机、工程及相关；营利公司、合同研究组织（CRO）与产业研发团队不符合资格；PI 通过验证后可添加实验室成员（博士后、研究生、研究员），每个 Plan 1–25 个席位、每个实验室限 1 个 Plan；须有 Anthropic 账号、所在地区可用并提供有效支付方式",
       "period": "2026-08-27 起 · 截止未注明",
       "value": "Standard席位免费（$0/月），Premium席位$15/月",
-      "verifiedAt": "2026-12-14"
+      "verifiedAt": "2026-12-31"
     },
     {
       "id": "222",
@@ -323,7 +323,7 @@
       "license": "逐条标注（4 种授权）"
     }
   ],
-  "resourcesChecked": "2026-12-27",
+  "resourcesChecked": "2026-12-31",
   "toolbox": {
     "tools": [
       {
@@ -418,5 +418,5 @@
       }
     ]
   },
-  "dealsUpdated": "2026-12-27"
+  "dealsUpdated": "2026-12-31"
 }

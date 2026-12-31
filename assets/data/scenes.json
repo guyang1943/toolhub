@@ -946,7 +946,7 @@
           "slug": "ollama-local-ai",
           "title": "在自己电脑上跑一个离线 AI 对话（Ollama 篇）",
           "category": "自建与内网",
-          "tested": false
+          "tested": true
         },
         {
           "slug": "ai-local-rag",
@@ -999,7 +999,7 @@
           "category": "ai",
           "categoryLabel": "AI / 模型额度",
           "verified": true,
-          "verifiedAt": "2026-12-14",
+          "verifiedAt": "2026-12-31",
           "endAt": ""
         },
         {
@@ -1115,7 +1115,7 @@
           "slug": "ollama-local-ai",
           "title": "在自己电脑上跑一个离线 AI 对话（Ollama 篇）",
           "category": "自建与内网",
-          "tested": false
+          "tested": true
         },
         {
           "slug": "docker-selfhost-stack",

@@ -7,10 +7,31 @@
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>更新日志 v3.62 · 2026-12-31</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.62</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.62</guid>
+      <description>优惠已核实层巡检（年末）：超过 14 天未复核的 5 条已核实优惠逐条重读官方页与条款。Claude Team 科学家计划（id 83）官方条款 PDF 仍在：优惠价 Standard $0 / Premium $15 每席每月，优惠期为注册日或计划上线日（2026-08-27）较晚者起 12 个月，期满按标准价自动续订；补全资格（认可大学/非营利研究机构 PI，营利公司、CRO、产业研发不符合，1–25 席、每实验室 1 个 Plan）与连续 90 天无合格使用可提前终止优惠价。Community BT $300（id 59）Q4 活动 10-01 至 12-31，补全达标条件（90 天内 15 笔合格 Visa 借记卡 POS 消费 + 合计 $500 合格直接存款，账户开立满 90 天；BankOn Checking 不参与），成本类型从 unknown 改为 deposit、地区改为美国、标题补空格。Fidelity Bank 最高 $600（id 254）12-31 前用促销码 FBRA600 开户，补齐此前写「未完整列明」的 $250 储蓄奖励条件（30 天内开立个人储蓄账户并维持 $1,000 最低日余额 60 天），$350 支票奖励条件按官方页重写。中信银行国际 inMotion 推荐计划（id 276）2026 Q4 推荐计划 10-01 至 12-31（HKT），补全新客定义（开户当月前 12 个月未持该行账户或信用卡，私人银行新客不参与）、被推荐人须为香港居民并持香港永久性居民身份证、须在 inMotion 提交申请时填入推荐码、最高 HK$2,900 的五项构成（FX 交易 / MOTION 存款 / 多币种借记卡 / PAYROLLplus 各 HK$100 + 总资产增长最高 HK$2,500，最多 10 位）。Binance Alpha 第二轮 ZEST 空投（id 52）领取窗口按公告日 2026-11-19 起 24 小时内，早已截止，设 endAt 2026-11-20 下架。</description>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>更新日志 v3.61 · 2026-12-31</title>
       <link>https://toolhub.bot.cd/changelog/#v3.61</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.61</guid>
       <description>每周精选第 2 期上线（2026-12-31）：主题「用量越大越贵的五件事，自己装一份」——Immich（替 Google 相册 / iCloud 照片，官方最低 6GB 内存、建议 8GB）、Home Assistant（替各家智能家居 App 与云服务，Apache-2.0）、DocuSeal（替 DocuSign / PandaDoc 电子签）、Plane（替 Jira / Linear / Trello / ClickUp）、Plausible CE（替 Google Analytics；社区版不含漏斗、用户旅程、SSO、站点 API）。每条写清替掉谁、代价、适合谁、不适合谁，授权与部署要求逐条核对 GitHub 仓库与官方文档；picks.updated 2026-11-29 → 2026-12-31。第 1 期（11-29）在 12-29 后已超过 30 天：不补这一期，/picks/ 会在栏目台账里掉进「停更」、首页「本期精选」的每周精选卡与更新流条目也会自动撤下；补上后三处都随数据日期自动恢复，没有手改产物。</description>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · Claude Team科学家计划优惠</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d83-2026-12-31T14:40:00+08:00</guid>
+      <description>AI / 模型额度 · 免费 · 2026-08-27 起。条件：PI（首席研究员）或同等角色，供职于认可大学或非营利研究机构，领域为自然科学、数学、计算机、工程及相关；营利公司、合同研究组织（CRO）与产业研发团队不符合资格；PI 通过验证后可添加实验室成员（博士后、研究生、研究员），每个 Plan 1–25 个席位、每个实验室限 1 个 Plan；须有 Anthropic 账号、所在地区可用并提供有效支付方式　（assets.claude.com）</description>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>实测教程 · 在自己电脑上跑一个离线 AI 对话（Ollama 篇）</title>
+      <link>https://toolhub.bot.cd/guides/ollama-local-ai/</link>
+      <guid>https://toolhub.bot.cd/guides/ollama-local-ai/#tested-2026-12-31</guid>
+      <description>实测 2026-12-31：第 2 步「安装包约 1.7 GB，比模型本体还大」，第 4 步「llama3.2:3b 约 2GB」，第 6 步「qwen2.5:7b 约 4.7GB」</description>
       <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
@@ -77,13 +98,6 @@
       <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
-      <title>已核实优惠 · Office 365 Education</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d28-2026-12-23T10:00:00+08:00</guid>
-      <description>软件订阅 · 免费 · 未注截止（长期或未公布）。条件：拥有符合条件的学校教育邮箱地址的学生或教师；需在符合条件的教育机构就读/任职（资格可能被重新验证）　（www.microsoft.com）</description>
-      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
       <title>实测教程 · 把家里的服务安全地放到公网（Cloudflare Tunnel）</title>
       <link>https://toolhub.bot.cd/guides/cloudflare-tunnel-home/</link>
       <guid>https://toolhub.bot.cd/guides/cloudflare-tunnel-home/#tested-2026-12-23</guid>
@@ -98,13 +112,6 @@
       <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
-      <title>更新日志 v3.57 · 2026-12-21</title>
-      <link>https://toolhub.bot.cd/changelog/#v3.57</link>
-      <guid>https://toolhub.bot.cd/changelog/#v3.57</guid>
-      <description>导航收敛为 4 + 更多：工具 / 资源 / 教程 / 优惠 / 更多（5 栏）；AI 中心、测评、精选、专题、工作流、对比从主导航撤下，全部收进新增的 /more/ 更多栏目页（台账落盘 assets/data/columns.json，不进启动数据、不进首屏 CORE、进完整离线包；静态页与 SPA 共用 assets/lib/columns.js 的 columnsBody()）。页脚加 /ai/ 与 /more/ 入口，去掉已并入工具目录的 /compare/。</description>
-      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
       <title>实测教程 · 域名解析不对时，按这四步查</title>
       <link>https://toolhub.bot.cd/guides/dns-troubleshoot/</link>
       <guid>https://toolhub.bot.cd/guides/dns-troubleshoot/#tested-2026-12-19</guid>
@@ -116,13 +123,6 @@
       <link>https://toolhub.bot.cd/guides/ai-cost-control/</link>
       <guid>https://toolhub.bot.cd/guides/ai-cost-control/#tested-2026-12-07</guid>
       <description>实测 2026-12-07：第 4 步「8 万 token 的输入，其中 7 万是重复的」</description>
-      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>实测教程 · 让 AI 读你自己的资料（本机检索，不上传）</title>
-      <link>https://toolhub.bot.cd/guides/ai-local-rag/</link>
-      <guid>https://toolhub.bot.cd/guides/ai-local-rag/#tested-2026-12-07</guid>
-      <description>实测 2026-12-07：第 2 步「一块 300–800 字」与第 3 步「关键词检索命中率就已经很高」</description>
       <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>

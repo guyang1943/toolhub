@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-27T02:16:41.962Z",
-  "day": "2026-12-27",
+  "at": "2026-12-31T06:20:17.899Z",
+  "day": "2026-12-31",
   "rig": {
     "os": "Windows_NT 10.0.26300",
     "cpu": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
@@ -9,7 +9,7 @@
     "node": "v22.23.4",
     "arch": "x64"
   },
-  "elapsedMs": 3509,
+  "elapsedMs": 3358,
   "labs": {
     "csv-awk-quote": {
       "title": "awk -F, 切带引号的 CSV，错位多少行",
@@ -24,11 +24,11 @@
         "awkRate": 15.46,
         "parserMisaligned": 0,
         "commaRecovered": 3092,
-        "msParser": 39,
+        "msParser": 40,
         "msAll": [
-          38,
-          39,
-          39
+          28,
+          40,
+          52
         ]
       },
       "verdict": "20000 行里 3092 行带引号逗号，awk -F, 把这 3092 行全部切错（15.5%），一个不落；引号感知解析器 0 行错位。"
@@ -36,27 +36,27 @@
     "rag-keyword": {
       "title": "关键词检索（不用向量）在真实中文文档上的命中率",
       "question": "教程说「先别装向量库，关键词检索命中率已经很高」，真的够吗？「一块 300–800 字」有没有依据？",
-      "method": "语料取本站 30 篇教程正文（108970 字，真实中文长文）；按段落切块，在 200/400/800/1600 字四档目标块大小下各建一次 bigram + TF-IDF 索引；用 10 个口语化问题检索（不含教程原文术语，检索器不知道答案），看答案所在篇目是否落在前 1/3/5 块。",
+      "method": "语料取本站 30 篇教程正文（109240 字，真实中文长文）；按段落切块，在 200/400/800/1600 字四档目标块大小下各建一次 bigram + TF-IDF 索引；用 10 个口语化问题检索（不含教程原文术语，检索器不知道答案），看答案所在篇目是否落在前 1/3/5 块。",
       "metrics": {
         "corpusGuides": 30,
-        "corpusChars": 108970,
+        "corpusChars": 109240,
         "questions": 10,
         "sizes": [
           {
             "target": 200,
-            "chunks": 564,
+            "chunks": 566,
             "avgChars": 193,
             "top1": 60,
             "top3": 80,
             "top5": 100,
             "charsAt3": 584,
-            "msPerQuery": 0.1,
+            "msPerQuery": 0.2,
             "misses": []
           },
           {
             "target": 400,
             "chunks": 259,
-            "avgChars": 421,
+            "avgChars": 422,
             "top1": 70,
             "top3": 90,
             "top5": 90,
@@ -69,11 +69,11 @@
           {
             "target": 800,
             "chunks": 128,
-            "avgChars": 851,
+            "avgChars": 853,
             "top1": 60,
             "top3": 80,
             "top5": 80,
-            "charsAt3": 2865,
+            "charsAt3": 2887,
             "msPerQuery": 0,
             "misses": [
               "提完代码网站能不能自动更新",
@@ -83,11 +83,11 @@
           {
             "target": 1600,
             "chunks": 64,
-            "avgChars": 1703,
+            "avgChars": 1707,
             "top1": 60,
             "top3": 80,
             "top5": 100,
-            "charsAt3": 5646,
+            "charsAt3": 5673,
             "msPerQuery": 0,
             "misses": []
           }
@@ -95,7 +95,7 @@
         "best": {
           "target": 400,
           "chunks": 259,
-          "avgChars": 421,
+          "avgChars": 422,
           "top1": 70,
           "top3": 90,
           "top5": 90,
@@ -106,10 +106,10 @@
           ]
         },
         "charsAt3": 1362,
-        "fullChars": 108970,
-        "ratioFullToHit3": 80
+        "fullChars": 109240,
+        "ratioFullToHit3": 80.2
       },
-      "verdict": "四档块大小 top-3 都在 80–90%、top-1 在 60–70%：10 个问题的样本里，这点差距落在噪声内，不能说「400 字最优」。能确定的有两件——每次只读千把字（整份语料的 1/80）就能命中九成；以及它只认字面，问「老笔记本带得动大模型吗」这句大白话，原文写的是「显存」「量化」，这条连前 5 都没进来。"
+      "verdict": "四档块大小 top-3 都在 80–90%、top-1 在 60–70%：10 个问题的样本里，这点差距落在噪声内，不能说「400 字最优」。能确定的有两件——每次只读千把字（整份语料的 1/80.2）就能命中九成；以及它只认字面，问「老笔记本带得动大模型吗」这句大白话，原文写的是「显存」「量化」，这条连前 5 都没进来。"
     },
     "cost-repeat": {
       "title": "一份 2148 字的文档，聊 10 轮，重贴几次",
@@ -137,26 +137,26 @@
         "lanIp": "192.168.190.1",
         "loopbackBind": {
           "bind": "127.0.0.1",
-          "port": 62841,
+          "port": 50579,
           "readOk": true,
           "listeningLines": 1,
-          "local": "127.0.0.1:62841",
+          "local": "127.0.0.1:50579",
           "timeWait": 3,
           "loop": "ok",
           "fromLan": "timeout"
         },
         "openBind": {
           "bind": "0.0.0.0",
-          "port": 62849,
+          "port": 50587,
           "readOk": true,
           "listeningLines": 1,
-          "local": "0.0.0.0:62849",
+          "local": "0.0.0.0:50587",
           "timeWait": 3,
           "loop": "ok",
           "fromLan": "ok"
         }
       },
-      "verdict": "绑 127.0.0.1 时监听行（LISTENING / LISTEN）的本地地址是 127.0.0.1:62841，绑 0.0.0.0 时是 0.0.0.0:62849。从本机局域网 IP 192.168.190.1 去连：绑 127.0.0.1 的端口连不上（timeout），绑 0.0.0.0 的端口连得上（两次走回环 127.0.0.1 都是连得上 / 连得上）。同一端口下还各看到 3 条与 3 条 TIME_WAIT 记录（客户端临时端口 → 服务端口），所以「只看 LISTENING 那一行、读本地地址」不是讲究，是必要。注：这是本机自测；Access 登录策略与公网入口那几步需要 Cloudflare 账号，脚本验不了。"
+      "verdict": "绑 127.0.0.1 时监听行（LISTENING / LISTEN）的本地地址是 127.0.0.1:50579，绑 0.0.0.0 时是 0.0.0.0:50587。从本机局域网 IP 192.168.190.1 去连：绑 127.0.0.1 的端口连不上（timeout），绑 0.0.0.0 的端口连得上（两次走回环 127.0.0.1 都是连得上 / 连得上）。同一端口下还各看到 3 条与 3 条 TIME_WAIT 记录（客户端临时端口 → 服务端口），所以「只看 LISTENING 那一行、读本地地址」不是讲究，是必要。注：这是本机自测；Access 登录策略与公网入口那几步需要 Cloudflare 账号，脚本验不了。"
     },
     "power-bill": {
       "title": "待机 3–5 瓦的盒子，一年电费到底多少",
@@ -251,6 +251,52 @@
         }
       },
       "verdict": "按 4 位公式算 7B 只有 3.8GB，但 Ollama 官方注册表里 Q4_K_M 实际 4.68GB（3B 2.02 / 8B 4.92 / 14B 8.99 / 32B 19.85GB），五个模型平均是公式的 1.23 倍（约 4.92 位/参数）；教程写的 3.9 / 7.8 / 18GB 也偏低 10–20%。KV 缓存 32K 比 4K 多吃：Qwen2.5-7B 1.64GB、Llama 3.1 8B 3.76GB（f16）——「可能 2GB 以上」要看 KV 头数，不是每个 7B 都到。两处正文已按实测改。"
+    },
+    "ollama-download": {
+      "title": "Ollama 安装包与模型到底多大：1.7GB 的安装包还「比模型本体大」吗",
+      "question": "教程说「安装包约 1.7 GB，比模型本体还大」「llama3.2:3b 约 2GB」「qwen2.5:7b 约 4.7GB」，站得住吗？",
+      "method": "安装包：取 GitHub ollama/ollama 最新 release（v0.40.26，2026-12-24 发布）assets 页列出的文件大小（OllamaSetup.exe 1.96GB、Ollama.dmg 232MB、linux tar.zst 1.64GB、windows zip 1.69GB）。模型：取 Ollama 官方注册表 registry.ollama.ai/v2/library/<name>/manifests/<tag> 里 model 层的大小（十进制 GB）。再把教程写的三个数与实际值逐项比对，算出偏差百分比。",
+      "metrics": {
+        "release": {
+          "tag": "v0.40.26",
+          "date": "2026-12-24",
+          "setupExeGB": 1.96,
+          "dmgGB": 0.232,
+          "linuxTarballGB": 1.64,
+          "windowsZipGB": 1.69
+        },
+        "rows": [
+          {
+            "item": "OllamaSetup.exe",
+            "unit": "GB",
+            "claim": 1.7,
+            "actual": 1.96,
+            "gapPct": 15.3
+          },
+          {
+            "item": "llama3.2:3b 模型层",
+            "unit": "GB",
+            "claim": 2,
+            "actual": 2.02,
+            "gapPct": 1
+          },
+          {
+            "item": "qwen2.5:7b 模型层",
+            "unit": "GB",
+            "claim": 4.7,
+            "actual": 4.68,
+            "gapPct": -0.4
+          }
+        ],
+        "installerVs3bGB": -0.06,
+        "installerBiggerThanModel": false,
+        "claims": {
+          "installerGB": 1.7,
+          "llama3bGB": 2,
+          "qwen7bGB": 4.7
+        }
+      },
+      "verdict": "OllamaSetup.exe 实际 1.96GB（v0.40.26，2026-12-24），比教程写的 1.7GB 高 15.3%；它比 llama3.2:3b 的模型层（2.02GB）还小 0.06GB，所以「比模型本体还大」不再成立。模型体积两个数都对得上：llama3.2:3b 实际 2.02GB（约 2GB）、qwen2.5:7b 实际 4.68GB（约 4.7GB）。第 2 步正文已按实测改。"
     }
   }
 }

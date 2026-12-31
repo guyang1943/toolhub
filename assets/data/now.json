@@ -11,12 +11,12 @@
     "start": "2026-12-25",
     "end": "2026-12-31",
     "label": "2026-12-25 ~ 2026-12-31",
-    "guides": 1,
-    "deals": 11,
-    "dealSessions": 1,
-    "resources": 1,
-    "resourceItems": 10,
-    "changelog": 2,
+    "guides": 2,
+    "deals": 16,
+    "dealSessions": 2,
+    "resources": 2,
+    "resourceItems": 18,
+    "changelog": 3,
     "done": {
       "guides": true,
       "deals": true,
@@ -30,12 +30,12 @@
       "start": "2026-12-25",
       "end": "2026-12-31",
       "label": "2026-12-25 ~ 2026-12-31",
-      "guides": 1,
-      "deals": 11,
-      "dealSessions": 1,
-      "resources": 1,
-      "resourceItems": 10,
-      "changelog": 2,
+      "guides": 2,
+      "deals": 16,
+      "dealSessions": 2,
+      "resources": 2,
+      "resourceItems": 18,
+      "changelog": 3,
       "done": {
         "guides": true,
         "deals": true,
@@ -51,8 +51,8 @@
       "guides": 3,
       "deals": 16,
       "dealSessions": 3,
-      "resources": 7,
-      "resourceItems": 54,
+      "resources": 6,
+      "resourceItems": 46,
       "changelog": 5,
       "done": {
         "guides": true,
@@ -67,8 +67,8 @@
       "end": "2026-12-17",
       "label": "2026-12-11 ~ 2026-12-17",
       "guides": 0,
-      "deals": 8,
-      "dealSessions": 2,
+      "deals": 3,
+      "dealSessions": 1,
       "resources": 0,
       "resourceItems": 0,
       "changelog": 7,
@@ -99,10 +99,18 @@
     }
   ],
   "lastActivity": "2026-12-31",
-  "liveDeals": 224,
+  "liveDeals": 223,
   "verified": 38,
   "streams": {
     "guides": [
+      {
+        "slug": "ollama-local-ai",
+        "title": "在自己电脑上跑一个离线 AI 对话（Ollama 篇）",
+        "category": "自建与内网",
+        "date": "2026-12-31",
+        "claim": "第 2 步「安装包约 1.7 GB，比模型本体还大」，第 4 步「llama3.2:3b 约 2GB」，第 6 步「qwen2.5:7b 约 4.7GB」",
+        "href": "/guides/ollama-local-ai/"
+      },
       {
         "slug": "ai-model-pick",
         "title": "按你的机器选一个能跑的模型",
@@ -158,17 +166,54 @@
         "date": "2026-12-07",
         "claim": "第 4 步「不要用字符串 split(',')——那就是错位的来源」",
         "href": "/guides/csv-clean-merge/"
-      },
-      {
-        "slug": "pwa-install",
-        "title": "把网站变成手机 App（PWA 篇）",
-        "category": "建站与上线",
-        "date": "2026-11-06",
-        "claim": "第 5 步「断网后首页与工具页都照常打开」",
-        "href": "/guides/pwa-install/"
       }
     ],
     "deals": [
+      {
+        "id": "52",
+        "title": "Binance Alpha 第二轮空投：280 ZEST 代币",
+        "date": "2026-12-31",
+        "risk": true,
+        "category": "加密 / 空投",
+        "endAt": "2026-11-20",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "59",
+        "title": "Community BT 开户奖励：$300 现金或礼品",
+        "date": "2026-12-31",
+        "risk": true,
+        "category": "银行开户",
+        "endAt": "2026-12-31",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "83",
+        "title": "Claude Team科学家计划优惠",
+        "date": "2026-12-31",
+        "risk": false,
+        "category": "AI / 模型额度",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "254",
+        "title": "Fidelity Bank 支票与储蓄账户最高 $600 奖励",
+        "date": "2026-12-31",
+        "risk": true,
+        "category": "银行开户",
+        "endAt": "2026-12-31",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "276",
+        "title": "中信银行国际 inMotion 推荐开户最高 HK$2,900 奖励",
+        "date": "2026-12-31",
+        "risk": true,
+        "category": "银行开户",
+        "endAt": "2026-12-31",
+        "href": "/deals/?view=featured"
+      },
       {
         "id": "55",
         "title": "BEA Virtual Credit Card 迎新优惠 HK$200 回赠",
@@ -195,54 +240,17 @@
         "category": "银行开户",
         "endAt": "2026-12-31",
         "href": "/deals/?view=featured"
-      },
-      {
-        "id": "60",
-        "title": "Chong Hing Bank跨境财富迎新奖励最高HK$29,500",
-        "date": "2026-12-27",
-        "risk": true,
-        "category": "银行开户",
-        "endAt": "2026-12-31",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "90",
-        "title": "Bitunix Card 新用户 8% 返现活动",
-        "date": "2026-12-27",
-        "risk": true,
-        "category": "虚拟卡 / 支付",
-        "endAt": "",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "92",
-        "title": "Banner Bank 新账户优惠 - $250支票奖金",
-        "date": "2026-12-27",
-        "risk": true,
-        "category": "银行开户",
-        "endAt": "2026-10-31",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "122",
-        "title": "CSB 支票账户开户奖励",
-        "date": "2026-12-27",
-        "risk": true,
-        "category": "银行开户",
-        "endAt": "",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "125",
-        "title": "Swarms万圣节优惠：API 5折及首月免费Pro",
-        "date": "2026-12-27",
-        "risk": false,
-        "category": "AI / 模型额度",
-        "endAt": "2026-11-07",
-        "href": "/deals/?view=featured"
       }
     ],
     "resources": [
+      {
+        "slug": "fonts",
+        "title": "免费商用字体",
+        "total": 8,
+        "checked": 8,
+        "date": "2026-12-31",
+        "href": "/resources/fonts/"
+      },
       {
         "slug": "icons",
         "title": "免费图标库",
@@ -266,17 +274,19 @@
         "checked": 6,
         "date": "2026-12-23",
         "href": "/resources/dev-clients/"
-      },
-      {
-        "slug": "fonts",
-        "title": "免费商用字体",
-        "total": 8,
-        "checked": 8,
-        "date": "2026-12-23",
-        "href": "/resources/fonts/"
       }
     ],
     "changelog": [
+      {
+        "version": "v3.62",
+        "date": "2026-12-31",
+        "items": [
+          "优惠已核实层巡检（年末）：超过 14 天未复核的 5 条已核实优惠逐条重读官方页与条款。Claude Team 科学家计划（id 83）官方条款 PDF 仍在：优惠价 Standard $0 / Premium $15 每席每月，优惠期为注册日或计划上线日（2026-08-27）较晚者起 12 个月，期满按标准价自动续订；补全资格（认可大学/非营利研究机构 PI，营利公司、CRO、产业研发不符合，1–25 席、每实验室 1 个 Plan）与连续 90 天无合格使用可提前终止优惠价。Community BT $300（id 59）Q4 活动 10-01 至 12-31，补全达标条件（90 天内 15 笔合格 Visa 借记卡 POS 消费 + 合计 $500 合格直接存款，账户开立满 90 天；BankOn Checking 不参与），成本类型从 unknown 改为 deposit、地区改为美国、标题补空格。Fidelity Bank 最高 $600（id 254）12-31 前用促销码 FBRA600 开户，补齐此前写「未完整列明」的 $250 储蓄奖励条件（30 天内开立个人储蓄账户并维持 $1,000 最低日余额 60 天），$350 支票奖励条件按官方页重写。中信银行国际 inMotion 推荐计划（id 276）2026 Q4 推荐计划 10-01 至 12-31（HKT），补全新客定义（开户当月前 12 个月未持该行账户或信用卡，私人银行新客不参与）、被推荐人须为香港居民并持香港永久性居民身份证、须在 inMotion 提交申请时填入推荐码、最高 HK$2,900 的五项构成（FX 交易 / MOTION 存款 / 多币种借记卡 / PAYROLLplus 各 HK$100 + 总资产增长最高 HK$2,500，最多 10 位）。Binance Alpha 第二轮 ZEST 空投（id 52）领取窗口按公告日 2026-11-19 起 24 小时内，早已截止，设 endAt 2026-11-20 下架。",
+          "12-31 收盘口径：在库 223 / 已核实 28 / 已核实精选 11 / 待核实 195（id 52 下架后已核实 29 → 28、在库 224 → 223）；deals.json 的 updated_at 更新为 2026-12-31T14:40:00+08:00。当天到期的 10 条已核实条目（9、58、60、101、136、159、246、254、262、276）明日起由前端按当前日期自动下架，不需要手工改数据。",
+          "教程实测 9/30：ollama-local-ai 挂上第 7 个实验 ollama-download —— 对照 GitHub ollama/ollama 最新 release v0.40.26（12-24 发布）的 assets 与 Ollama 官方注册表：OllamaSetup.exe 实际 1.96GB，比教程写的 1.7GB 高 15.3%，且比 llama3.2:3b 模型层 2.02GB 还小 0.06GB，「安装包比模型本体还大」不再成立；llama3.2:3b 2.02GB、qwen2.5:7b 4.68GB 与教程的「约 2GB」「约 4.7GB」对得上。第 2 步正文已按实测改写，lastChecked → 2026-12-31。",
+          "资源复核：fonts（免费商用字体）合集的 8 条链接重新探活，7 条 200、Font Squirrel 返 403（站点拦爬虫，按口径算在线），checkedAt → 2026-12-31，resources.json 的 updated → 2026-12-31。"
+        ]
+      },
       {
         "version": "v3.61",
         "date": "2026-12-31",
@@ -294,17 +304,6 @@
           "教程实测 +1（实测 7 → 8/30，脚本实验 6 → 7 个）：ai-model-pick（按你的机器选一个能跑的模型）挂 model-footprint 实验。按「参数量 × 4 位 ÷ 8」算 7B 只有 3.8GB，但 Ollama 官方注册表（12-27 查得）Q4_K_M 模型层实际为 3B 2.02 / 7B 4.68 / 8B 4.92 / 14B 8.99 / 32B 19.85GB，五个模型平均是公式的 1.23 倍（约 4.92 位/参数）；教程原写的 3.9 / 7.8 / 18GB 偏低 10–20%，第 2 步正文已改为实测值。KV 缓存按 f16 口径算 32K 比 4K 多吃：Qwen2.5-7B 1.64GB、Llama 3.1 8B 3.76GB（差别在 KV 头数）——第 4 步「可能多吃 2GB 以上」改为「1.6–3.8GB」；lastChecked 更新为 2026-12-27。verify 的实测闸门逐字比对页面结论与 tutorial-lab.json，重跑脚本后已重建。",
           "资源合集复核：icons（免费图标库）10 条链接重新探活，10/10 返回 HTTP 200（Lucide、Icones、Simple Icons、Tabler、Iconify、Remix Icon、Heroicons、Phosphor、Feather、Iconfont），checkedAt 全部更新为 2026-12-27；resources.json 的 updated 改为 2026-12-27。8 个合集 64 条全部带合法核查日期。",
           "本周周更窗口前移（today=2026-12-27）：now.json 周表本周变为 2026-12-21 ~ 2026-12-27——教程实测 3 篇（tv-box-server、cloudflare-tunnel-home、ai-model-pick）、优惠核实 3 批（12-23 / 12-24 / 12-27）、资源合集 8 个（7 个 12-23 + icons 12-27），三件事齐全；首页更新流与 /now/ 由同一 buildNowCore 重算。"
-        ]
-      },
-      {
-        "version": "v3.59",
-        "date": "2026-12-24",
-        "items": [
-          "首页口径拆数：home.json 的 counts.dealsVerified 改回「在库已核实总数」（35），新增 counts.dealsFeatured 表示其中进首屏「已核实精选」的条数（12）。首页优惠块分别用两个数渲染——「全部 35 条已核实」链到 /deals/?view=all&ver=verified，「已核实精选 12 条」链到 /deals/?view=featured，不再把精选数写成已核实总数；updates 里 /deals/ 一条也改用总数。旧版把 dealsVerified 填成 featured.length，首页因此写出「全部 14 条已核实」。verify 断言：data-verified = 在库已核实总数、data-featured = 精选数、home.json 两字段各自对得上，且两数不同时首页不得出现「全部 <精选数> 条已核实」。",
-          "重复来源合并（dupOf）：数据新增可选字段 dupOf（指向保留条目的 id）。Oracle Cloud Always Free 的同来源两条（id 161 → 23）、Squarespace 免费域名首年的英文与中文两条（id 63 → 72）标为合并：featuredDeals 排除 dupOf，两条不进精选、不重复计数，精选 14 → 12；页面上被合并的行显示「合并：与 #23 为同一条优惠的同一来源页」，精选说明写明「同一来源页的重复条目 2 条已合并」。dealsValidate 新增闸门：同一来源页（hostname 去 www + pathname 去尾斜杠，忽略查询串，dealSourceKey）的已核实条目必须用 dupOf 合并到只剩一条；dupOf 不能指向自己、不存在的条目或另一条被合并的条目。Citizens 现存已核实两条已确认是两个独立官方活动并按官方页改写区分：id 159 单开首个个人支票账户 $400 奖励（60 天内单笔 $1,000 及以上直接存款），id 262 首个支票与储蓄组合最高 $400（支票 60 天内单笔 $500 直存得 $300 + 储蓄连续 3 个月每月存 $350 得 $100），来源页各自独立；另外两条 Citizens（id 143、157）已于 12-20 截止，不在库。",
-          "日期与过期实时化：deals.json 的 updated_at 随本月新核实内容更新为 2026-12-24T11:00:00+08:00，页头「数据更新」不再是 12-19；dealsValidate 新增闸门 updated_at 不得早于任一 lastVerifiedAt（否则报「核实内容后要把数据日期一起更新」）。mountDeals 启用脚本后以 Date.now() 为 now：首次渲染即按打开页面时的当前日期重算页头计数、数据年龄、精选说明、剩余天数与过期下架，此后每分钟比对日期/年龄/在库数变化才重绘（并清 baseCache）；静态 HTML 是构建当天快照，脚本可用时以实时为准。12-24 打开页面，12-31 截止条目显示「还剩 7 天」（此前停在构建日的 8 天）；新增说明小节「过期与天数按哪一天算」。当日自然过期 1 条（id 228，12-23 截止），在库 231 → 230、待核实 196 → 195，已核实 35、精选 12 不变。",
-          "定位文案同步：首页 <title> / og:title / twitter:title、RSS <title>、app.js 的 SITE 与英文 title 统一为「ToolHub · 免费资源与实用教程 / ToolHub · Free resources and practical guides」；logo 副标改「免费资源 · 实用教程」，页脚改「免费资源与实用教程聚合」。首页 H1 本就写「免费资源与实用教程，先查清再动手」，标题与页脚还停在旧定位「本地执行的开源在线工具 / 开源项目工具化平台」属于口径漂移，故一并改齐；meta description 与「144 个精选开源工具」的计数未动。",
-          "场景页日期格式化：scene-data.mjs 产出 scenes.json 时把优惠的 verifiedAt / endAt 用 fmtDate 转成 YYYY-MM-DD（+08 口径，与优惠库一致），/scenes/<slug>/ 不再露原始 ISO 时间戳（如 2026-12-12T11:29:02.789Z）；verify 对每条断言日期格式，并对整页断言不出现 ISO 时间戳。verify 另新增「定位文案与标题同步（v3.59）」并补 dupOf / updated_at / 天数年龄随 now 重算的断言（共 102 项）。"
         ]
       }
     ]

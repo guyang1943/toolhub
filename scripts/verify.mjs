@@ -2413,9 +2413,12 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   const aged = (d) => {
     const c = JSON.parse(JSON.stringify(data));
     c.updated_at = new Date(now - d * DAY).toISOString();
+    const cut = Date.parse(c.updated_at);
     for (const x of c.deals) {
       const t = Date.parse(x.lastVerifiedAt || '');
-      if (Number.isFinite(t)) x.lastVerifiedAt = new Date(t - d * DAY).toISOString();
+      // 跟着往前挪，但不能晚于数据日期：v3.59 起 updated_at 不得早于任何 lastVerifiedAt。
+      // 核实批次可能发生在当天下午（晚于 now=今天中午），直接平移会让两者倒挂，测到的不再是年龄线。
+      if (Number.isFinite(t)) x.lastVerifiedAt = new Date(Math.min(t - d * DAY, cut)).toISOString();
     }
     return c;
   };

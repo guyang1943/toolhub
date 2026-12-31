@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated": "2026-12-27",
+  "updated": "2026-12-31",
   "policy": "本站只做整理与外链，不镜像、不托管任何第三方素材。每条资源标注来源站点与授权方式，使用前请以原站授权条款为准。",
   "groups": [
     {
@@ -177,7 +177,7 @@
             "字重全"
           ],
           "recommended": true,
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2026-12-31"
         },
         {
           "name": "MiSans",
@@ -189,7 +189,7 @@
             "现代"
           ],
           "recommended": true,
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2026-12-31"
         },
         {
           "name": "HarmonyOS Sans",
@@ -200,7 +200,7 @@
             "中文",
             "多设备"
           ],
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2026-12-31"
         },
         {
           "name": "得意黑 Smiley Sans",
@@ -212,7 +212,7 @@
             "OFL"
           ],
           "recommended": true,
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2026-12-31"
         },
         {
           "name": "站酷系列字体",
@@ -223,7 +223,7 @@
             "中文",
             "设计感"
           ],
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2026-12-31"
         },
         {
           "name": "Inter",
@@ -235,7 +235,7 @@
             "界面"
           ],
           "recommended": true,
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2026-12-31"
         },
         {
           "name": "JetBrains Mono",
@@ -246,7 +246,7 @@
             "等宽",
             "代码"
           ],
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2026-12-31"
         },
         {
           "name": "Font Squirrel",
@@ -257,7 +257,7 @@
             "聚合",
             "需核授权"
           ],
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2026-12-31"
         }
       ]
     },

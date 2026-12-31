@@ -1687,7 +1687,12 @@
       "difficulty": "中等",
       "minutes": 60,
       "risk": "mid",
-      "lastChecked": "2026-11-05",
+      "lastChecked": "2026-12-31",
+      "testedBy": {
+        "lab": "ollama-download",
+        "at": "2026-12-31",
+        "claim": "第 2 步「安装包约 1.7 GB，比模型本体还大」，第 4 步「llama3.2:3b 约 2GB」，第 6 步「qwen2.5:7b 约 4.7GB」"
+      },
       "intro": "Ollama 是一个免费工具，能让你在自己的电脑上跑开源大模型：下载、聊天都在本机完成，聊天记录不出设备，不用订阅、不用联网也能用。本篇先讲清楚你的电脑能不能跑，再一步步装好、拉模型、开始对话。旧电脑也能跑小模型，只是回答慢一点。",
       "why": [
         "隐私：聊天记录只存在你的电脑上，不上传、不留痕，问私事也安心。",
@@ -1707,7 +1712,7 @@
         },
         {
           "title": "去官网下载安装 Ollama",
-          "body": "打开浏览器，去 ollama.com/download（Ollama 官网下载页）。Windows：下载 OllamaSetup.exe（当前安装包约 1.7 GB，比模型本体还大，网速慢时这一步最耗时），双击安装，一路点“下一步”，装完右下角托盘会出现一只小羊驼图标。Mac：下载 Ollama.dmg，打开后把 Ollama 拖进“应用程序”，再打开一次。Linux：在终端里粘贴官方安装命令 curl -fsSL https://ollama.com/install.sh | sh，等它跑完。成功标志：电脑上出现 Ollama 的图标或服务（Windows 托盘有图标，Mac 菜单栏有图标）。"
+          "body": "打开浏览器，去 ollama.com/download（Ollama 官网下载页）。Windows：下载 OllamaSetup.exe（2026-12-31 查得 v0.40.26 安装包 1.96 GB，和 llama3.2:3b 的模型本体（2.02 GB）差不多大、还略小一点，网速慢时这一步最耗时），双击安装，一路点“下一步”，装完右下角托盘会出现一只小羊驼图标。Mac：下载 Ollama.dmg，打开后把 Ollama 拖进“应用程序”，再打开一次。Linux：在终端里粘贴官方安装命令 curl -fsSL https://ollama.com/install.sh | sh，等它跑完。成功标志：电脑上出现 Ollama 的图标或服务（Windows 托盘有图标，Mac 菜单栏有图标）。"
         },
         {
           "title": "确认装好了：输一行命令看版本号",

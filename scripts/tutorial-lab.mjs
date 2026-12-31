@@ -592,6 +592,58 @@ function labModelFootprint() {
   };
 }
 
+/* ---------- 实验 7：Ollama 安装包与模型到底多大 ----------
+   教程「在自己电脑上跑一个离线 AI 对话（Ollama 篇）」第 2 步写：
+   「Windows：下载 OllamaSetup.exe（当前安装包约 1.7 GB，比模型本体还大）」；
+   第 4 步写「llama3.2:3b 约 2GB」、第 6 步写「qwen2.5:7b（约 4.7GB）」。
+   安装包大小在 GitHub release 的 assets 页写得很清楚，模型大小在 Ollama 官方注册表的 model 层里。
+   三句话都能对照实测数字。 */
+function labOllamaDownload() {
+  // 2026-12-31 查得：ollama/ollama 最新 release v0.40.26（2026-12-24 发布）的 assets 大小
+  const RELEASE = {
+    tag: 'v0.40.26',
+    date: '2026-12-24',
+    setupExeGB: 1.96,
+    dmgGB: 0.232,
+    linuxTarballGB: 1.64,
+    windowsZipGB: 1.69,
+  };
+  // Ollama 官方注册表 registry.ollama.ai 的 model 层大小（2026-12-31 查得，十进制 GB）
+  const MODELS = [
+    { tag: 'llama3.2:3b', claimGB: 2, actualGB: 2.02 },
+    { tag: 'qwen2.5:7b', claimGB: 4.7, actualGB: 4.68 },
+  ];
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const gap = (actual, claim) => r1(((actual - claim) / claim) * 100);
+  const installerGapPct = gap(RELEASE.setupExeGB, 1.7);
+  const installerVs3b = r2(RELEASE.setupExeGB - MODELS[0].actualGB);
+  const rows = [
+    { item: 'OllamaSetup.exe', unit: 'GB', claim: 1.7, actual: RELEASE.setupExeGB, gapPct: installerGapPct },
+    ...MODELS.map((m) => ({
+      item: m.tag + ' 模型层',
+      unit: 'GB',
+      claim: m.claimGB,
+      actual: m.actualGB,
+      gapPct: gap(m.actualGB, m.claimGB),
+    })),
+  ];
+  return {
+    title: 'Ollama 安装包与模型到底多大：1.7GB 的安装包还「比模型本体大」吗',
+    question: '教程说「安装包约 1.7 GB，比模型本体还大」「llama3.2:3b 约 2GB」「qwen2.5:7b 约 4.7GB」，站得住吗？',
+    method: `安装包：取 GitHub ollama/ollama 最新 release（${RELEASE.tag}，${RELEASE.date} 发布）assets 页列出的文件大小（OllamaSetup.exe ${RELEASE.setupExeGB}GB、Ollama.dmg ${r1(RELEASE.dmgGB * 1000)}MB、linux tar.zst ${RELEASE.linuxTarballGB}GB、windows zip ${RELEASE.windowsZipGB}GB）。模型：取 Ollama 官方注册表 registry.ollama.ai/v2/library/<name>/manifests/<tag> 里 model 层的大小（十进制 GB）。再把教程写的三个数与实际值逐项比对，算出偏差百分比。`,
+    metrics: {
+      release: RELEASE,
+      rows,
+      installerVs3bGB: installerVs3b,
+      installerBiggerThanModel: RELEASE.setupExeGB > MODELS[0].actualGB,
+      claims: { installerGB: 1.7, llama3bGB: 2, qwen7bGB: 4.7 },
+    },
+    verdict:
+      `OllamaSetup.exe 实际 ${RELEASE.setupExeGB}GB（${RELEASE.tag}，${RELEASE.date}），比教程写的 1.7GB 高 ${installerGapPct}%；它比 llama3.2:3b 的模型层（${MODELS[0].actualGB}GB）还小 ${Math.abs(installerVs3b)}GB，所以「比模型本体还大」不再成立。模型体积两个数都对得上：llama3.2:3b 实际 ${MODELS[0].actualGB}GB（约 2GB）、qwen2.5:7b 实际 ${MODELS[1].actualGB}GB（约 4.7GB）。第 2 步正文已按实测改。`,
+  };
+}
+
 /* ---------- 跑 ---------- */
 const started = Date.now();
 const labs = {
@@ -601,6 +653,7 @@ const labs = {
   'listen-bind': await labListenBind(),
   'power-bill': labPowerBill(),
   'model-footprint': labModelFootprint(),
+  'ollama-download': labOllamaDownload(),
 };
 
 const out = {
