@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>更新日志 v3.64 · 2026-12-31</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.64</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.64</guid>
+      <description>教程实测 +1（9 → 10 / 30）：ai-mcp-first「第一次给编辑器接一个 MCP」挂上 mcp-fs-readonly 实验。实测把教程里「只读的文件系统」这句验翻了——@modelcontextprotocol/server-filesystem 2.6.0 按第 3 步原来的配置（args 只有包名和目录）启动，实际列给模型 18 个工具，其中 8 个会改磁盘（write_file、append_file、edit_file、create_directory、move_file、copy_file、delete_file、delete_directory）；write_file 实测把新文件写进了允许目录，delete_file 在未获用户确认时被服务端拦下没删，读目录外文件被 Access denied。加上 --read-only 后只剩 10 个只读工具、可写工具 0 个，delete_file / write_file 调用直接返回 Tool not found。「只读」是 --read-only 这个参数给的，不是 server 的默认行为。</description>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>更新日志 v3.63 · 2026-12-31</title>
       <link>https://toolhub.bot.cd/changelog/#v3.63</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.63</guid>
@@ -32,6 +39,13 @@
       <link>https://toolhub.bot.cd/deals/?view=featured</link>
       <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d83-2026-12-31T14:40:00+08:00</guid>
       <description>AI / 模型额度 · 免费 · 2026-08-27 起。条件：PI（首席研究员）或同等角色，供职于认可大学或非营利研究机构，领域为自然科学、数学、计算机、工程及相关；营利公司、合同研究组织（CRO）与产业研发团队不符合资格；PI 通过验证后可添加实验室成员（博士后、研究生、研究员），每个 Plan 1–25 个席位、每个实验室限 1 个 Plan；须有 Anthropic 账号、所在地区可用并提供有效支付方式　（assets.claude.com）</description>
+      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>实测教程 · 第一次给编辑器接一个 MCP</title>
+      <link>https://toolhub.bot.cd/guides/ai-mcp-first/</link>
+      <guid>https://toolhub.bot.cd/guides/ai-mcp-first/#tested-2026-12-31</guid>
+      <description>实测 2026-12-31：第 2 步「能力：读文件、列目录、搜索文件名」、第 3 步的配置、第 5 步「让它删除一个文件：应该没有这个工具，或者被拒绝」——默认启动实测 18 个工具、8 个会改磁盘、write_file 写入成功；加 --read-only 后只剩 10 个只读工具</description>
       <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
@@ -61,13 +75,6 @@
       <guid>https://toolhub.bot.cd/guides/ai-model-pick/#tested-2026-12-27</guid>
       <description>实测 2026-12-27：第 2 步的权重公式、3.9 / 7.8 / 18GB 三个数，第 4 步「7B 开 32K 比 4K 多吃 2GB 以上」</description>
       <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>更新日志 v3.59 · 2026-12-24</title>
-      <link>https://toolhub.bot.cd/changelog/#v3.59</link>
-      <guid>https://toolhub.bot.cd/changelog/#v3.59</guid>
-      <description>首页口径拆数：home.json 的 counts.dealsVerified 改回「在库已核实总数」（35），新增 counts.dealsFeatured 表示其中进首屏「已核实精选」的条数（12）。首页优惠块分别用两个数渲染——「全部 35 条已核实」链到 /deals/?view=all&amp;ver=verified，「已核实精选 12 条」链到 /deals/?view=featured，不再把精选数写成已核实总数；updates 里 /deals/ 一条也改用总数。旧版把 dealsVerified 填成 featured.length，首页因此写出「全部 14 条已核实」。verify 断言：data-verified = 在库已核实总数、data-featured = 精选数、home.json 两字段各自对得上，且两数不同时首页不得出现「全部 &lt;精选数&gt; 条已核实」。</description>
-      <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>已核实优惠 · Oracle Cloud Always Free 免费VPS</title>
@@ -117,13 +124,6 @@
       <guid>https://toolhub.bot.cd/guides/dns-troubleshoot/#tested-2026-12-19</guid>
       <description>实测 2026-12-19：第二步「A / CNAME / TXT 各有各的用途」与第三步「按权威 → 公共 → 本机的顺序问」</description>
       <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>实测教程 · 把 API 账单砍一半，不改代码的那种</title>
-      <link>https://toolhub.bot.cd/guides/ai-cost-control/</link>
-      <guid>https://toolhub.bot.cd/guides/ai-cost-control/#tested-2026-12-07</guid>
-      <description>实测 2026-12-07：第 4 步「8 万 token 的输入，其中 7 万是重复的」</description>
-      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>第 1 期 · 用自托管替掉五个云服务</title>

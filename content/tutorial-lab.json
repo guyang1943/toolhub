@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-31T06:20:17.899Z",
+  "at": "2026-12-31T13:50:06.922Z",
   "day": "2026-12-31",
   "rig": {
     "os": "Windows_NT 10.0.26300",
@@ -9,7 +9,7 @@
     "node": "v22.23.4",
     "arch": "x64"
   },
-  "elapsedMs": 3358,
+  "elapsedMs": 4987,
   "labs": {
     "csv-awk-quote": {
       "title": "awk -F, 切带引号的 CSV，错位多少行",
@@ -24,11 +24,11 @@
         "awkRate": 15.46,
         "parserMisaligned": 0,
         "commaRecovered": 3092,
-        "msParser": 40,
+        "msParser": 30,
         "msAll": [
-          28,
-          40,
-          52
+          26,
+          30,
+          40
         ]
       },
       "verdict": "20000 行里 3092 行带引号逗号，awk -F, 把这 3092 行全部切错（15.5%），一个不落；引号感知解析器 0 行错位。"
@@ -36,20 +36,20 @@
     "rag-keyword": {
       "title": "关键词检索（不用向量）在真实中文文档上的命中率",
       "question": "教程说「先别装向量库，关键词检索命中率已经很高」，真的够吗？「一块 300–800 字」有没有依据？",
-      "method": "语料取本站 30 篇教程正文（109240 字，真实中文长文）；按段落切块，在 200/400/800/1600 字四档目标块大小下各建一次 bigram + TF-IDF 索引；用 10 个口语化问题检索（不含教程原文术语，检索器不知道答案），看答案所在篇目是否落在前 1/3/5 块。",
+      "method": "语料取本站 30 篇教程正文（109292 字，真实中文长文）；按段落切块，在 200/400/800/1600 字四档目标块大小下各建一次 bigram + TF-IDF 索引；用 10 个口语化问题检索（不含教程原文术语，检索器不知道答案），看答案所在篇目是否落在前 1/3/5 块。",
       "metrics": {
         "corpusGuides": 30,
-        "corpusChars": 109240,
+        "corpusChars": 109292,
         "questions": 10,
         "sizes": [
           {
             "target": 200,
-            "chunks": 566,
+            "chunks": 567,
             "avgChars": 193,
             "top1": 60,
             "top3": 80,
             "top5": 100,
-            "charsAt3": 584,
+            "charsAt3": 589,
             "msPerQuery": 0.2,
             "misses": []
           },
@@ -61,7 +61,7 @@
             "top3": 90,
             "top5": 90,
             "charsAt3": 1362,
-            "msPerQuery": 0.1,
+            "msPerQuery": 0.2,
             "misses": [
               "老笔记本带得动大模型吗"
             ]
@@ -69,12 +69,12 @@
           {
             "target": 800,
             "chunks": 128,
-            "avgChars": 853,
+            "avgChars": 854,
             "top1": 60,
             "top3": 80,
             "top5": 80,
             "charsAt3": 2887,
-            "msPerQuery": 0,
+            "msPerQuery": 0.1,
             "misses": [
               "提完代码网站能不能自动更新",
               "老笔记本带得动大模型吗"
@@ -83,7 +83,7 @@
           {
             "target": 1600,
             "chunks": 64,
-            "avgChars": 1707,
+            "avgChars": 1708,
             "top1": 60,
             "top3": 80,
             "top5": 100,
@@ -100,13 +100,13 @@
           "top3": 90,
           "top5": 90,
           "charsAt3": 1362,
-          "msPerQuery": 0.1,
+          "msPerQuery": 0.2,
           "misses": [
             "老笔记本带得动大模型吗"
           ]
         },
         "charsAt3": 1362,
-        "fullChars": 109240,
+        "fullChars": 109292,
         "ratioFullToHit3": 80.2
       },
       "verdict": "四档块大小 top-3 都在 80–90%、top-1 在 60–70%：10 个问题的样本里，这点差距落在噪声内，不能说「400 字最优」。能确定的有两件——每次只读千把字（整份语料的 1/80.2）就能命中九成；以及它只认字面，问「老笔记本带得动大模型吗」这句大白话，原文写的是「显存」「量化」，这条连前 5 都没进来。"
@@ -137,26 +137,26 @@
         "lanIp": "192.168.190.1",
         "loopbackBind": {
           "bind": "127.0.0.1",
-          "port": 50579,
+          "port": 56006,
           "readOk": true,
           "listeningLines": 1,
-          "local": "127.0.0.1:50579",
+          "local": "127.0.0.1:56006",
           "timeWait": 3,
           "loop": "ok",
           "fromLan": "timeout"
         },
         "openBind": {
           "bind": "0.0.0.0",
-          "port": 50587,
+          "port": 56015,
           "readOk": true,
           "listeningLines": 1,
-          "local": "0.0.0.0:50587",
+          "local": "0.0.0.0:56015",
           "timeWait": 3,
           "loop": "ok",
           "fromLan": "ok"
         }
       },
-      "verdict": "绑 127.0.0.1 时监听行（LISTENING / LISTEN）的本地地址是 127.0.0.1:50579，绑 0.0.0.0 时是 0.0.0.0:50587。从本机局域网 IP 192.168.190.1 去连：绑 127.0.0.1 的端口连不上（timeout），绑 0.0.0.0 的端口连得上（两次走回环 127.0.0.1 都是连得上 / 连得上）。同一端口下还各看到 3 条与 3 条 TIME_WAIT 记录（客户端临时端口 → 服务端口），所以「只看 LISTENING 那一行、读本地地址」不是讲究，是必要。注：这是本机自测；Access 登录策略与公网入口那几步需要 Cloudflare 账号，脚本验不了。"
+      "verdict": "绑 127.0.0.1 时监听行（LISTENING / LISTEN）的本地地址是 127.0.0.1:56006，绑 0.0.0.0 时是 0.0.0.0:56015。从本机局域网 IP 192.168.190.1 去连：绑 127.0.0.1 的端口连不上（timeout），绑 0.0.0.0 的端口连得上（两次走回环 127.0.0.1 都是连得上 / 连得上）。同一端口下还各看到 3 条与 3 条 TIME_WAIT 记录（客户端临时端口 → 服务端口），所以「只看 LISTENING 那一行、读本地地址」不是讲究，是必要。注：这是本机自测；Access 登录策略与公网入口那几步需要 Cloudflare 账号，脚本验不了。"
     },
     "power-bill": {
       "title": "待机 3–5 瓦的盒子，一年电费到底多少",
@@ -297,6 +297,62 @@
         }
       },
       "verdict": "OllamaSetup.exe 实际 1.96GB（v0.40.26，2026-12-24），比教程写的 1.7GB 高 15.3%；它比 llama3.2:3b 的模型层（2.02GB）还小 0.06GB，所以「比模型本体还大」不再成立。模型体积两个数都对得上：llama3.2:3b 实际 2.02GB（约 2GB）、qwen2.5:7b 实际 4.68GB（约 4.7GB）。第 2 步正文已按实测改。"
+    },
+    "mcp-fs-readonly": {
+      "title": "文件系统 MCP server 不带参数启动，真的是只读吗",
+      "question": "教程说「第一个只接只读的文件系统」「能力：读文件、列目录、搜索文件名」「让它删除一个文件：应该没有这个工具，或者被拒绝」——按第 3 步的配置启动，是这样吗？",
+      "method": "把 @modelcontextprotocol/server-filesystem@2.6.0 装到临时目录，按教程第 3 步的配置（args 只有包名与目录）和加了 --read-only 的配置各启动一次，走真实的 stdio JSON-RPC：initialize → tools/list → tools/call。分别数工具总数与「会改磁盘」的工具（write_/append_/edit_/create_/move_/copy_/delete_ 开头），并实际调 delete_file（目录内 doomed.txt）、write_file（目录内 new.txt）、read_text_file（目录外 secret.txt）、list_directory（目录内），看文件是否被删/被写、目录外是否被拒。",
+      "metrics": {
+        "pkg": {
+          "name": "@modelcontextprotocol/server-filesystem",
+          "version": "2.6.0",
+          "engines": ">=24",
+          "published": "2026-12-25T23:46:43.479Z",
+          "unpackedSize": 347432,
+          "versions": 31
+        },
+        "node": "v22.23.4",
+        "default": {
+          "server": "secure-filesystem-server",
+          "protocol": "2025-06-18",
+          "tools": 18,
+          "writeTools": 8,
+          "writeToolNames": [
+            "write_file",
+            "append_file",
+            "edit_file",
+            "create_directory",
+            "move_file",
+            "copy_file",
+            "delete_file",
+            "delete_directory"
+          ],
+          "deleteFileListed": true,
+          "deleteFileLeft": true,
+          "deleteNeededConfirm": true,
+          "deleteNotFound": false,
+          "writeFileSucceeded": true,
+          "writeFileNotFound": false,
+          "readInsideOk": true,
+          "readOutsideDenied": true
+        },
+        "readOnly": {
+          "server": "secure-filesystem-server",
+          "protocol": "2025-06-18",
+          "tools": 10,
+          "writeTools": 0,
+          "writeToolNames": [],
+          "deleteFileListed": false,
+          "deleteFileLeft": true,
+          "deleteNeededConfirm": false,
+          "deleteNotFound": true,
+          "writeFileSucceeded": false,
+          "writeFileNotFound": true,
+          "readInsideOk": true,
+          "readOutsideDenied": true
+        }
+      },
+      "verdict": "按教程第 3 步原先的配置（args 里只有包名和目录）启动，server 暴露了 18 个工具，其中 8 个会改磁盘（write_file、append_file、edit_file、create_directory、move_file、copy_file、delete_file、delete_directory）；实测 write_file 把新文件写进了目录；delete_file 要求用户确认，未确认时没有删。加上 --read-only 之后只剩 10 个只读工具、可写工具 0 个：delete_file 和 write_file 调用直接返回 Tool not found，读目录内正常、读目录外仍被 Access denied。所以「只读」是 --read-only 这个参数给的，不是这个 server 的默认——第 2、3、5、7 步已按实测改。包声明 Node >=24，本机 v22.23.4 实测可跑。"
     }
   }
 }

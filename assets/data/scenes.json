@@ -580,7 +580,7 @@
           "slug": "ai-mcp-first",
           "title": "第一次给编辑器接一个 MCP",
           "category": "AI 与效率",
-          "tested": false
+          "tested": true
         },
         {
           "slug": "workbuddy-workbench",
@@ -982,7 +982,7 @@
           "slug": "ai-mcp-first",
           "title": "第一次给编辑器接一个 MCP",
           "category": "AI 与效率",
-          "tested": false
+          "tested": true
         },
         {
           "slug": "ai-write-draft",

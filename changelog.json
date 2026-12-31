@@ -3,6 +3,15 @@
 
   {
    "date": "2026-12-31",
+   "version": "v3.64",
+   "items": [
+    "教程实测 +1（9 → 10 / 30）：ai-mcp-first「第一次给编辑器接一个 MCP」挂上 mcp-fs-readonly 实验。实测把教程里「只读的文件系统」这句验翻了——@modelcontextprotocol/server-filesystem 2.6.0 按第 3 步原来的配置（args 只有包名和目录）启动，实际列给模型 18 个工具，其中 8 个会改磁盘（write_file、append_file、edit_file、create_directory、move_file、copy_file、delete_file、delete_directory）；write_file 实测把新文件写进了允许目录，delete_file 在未获用户确认时被服务端拦下没删，读目录外文件被 Access denied。加上 --read-only 后只剩 10 个只读工具、可写工具 0 个，delete_file / write_file 调用直接返回 Tool not found。「只读」是 --read-only 这个参数给的，不是 server 的默认行为。",
+    "按实测改写教程：第 3 步的 JSON 配置在 args 里补上 \"--read-only\"，并说明不带它时 8 个写工具会一起列给模型；第 2 步的「能力」拆成「加 --read-only：读文件、列目录、搜索文件名」与「默认还带 8 个写工具」；第 5 步第 3 个测试从「应该没有这个工具，或者被拒绝」改成「加了 --read-only 应直接报没有 delete_file，工具还列得出来就是配置缺参数」；第 7 步「写/删文件」改为默认就带写工具、第一周把 --read-only 留着；导语、tagline、前置条件同步（包 2.6.0 声明 Node ≥ 24，本机 Node 22.23.4 实测可跑）；lastChecked → 2026-12-31。",
+    "新实验 mcp-fs-readonly（scripts/tutorial-lab.mjs 第 8 个实验）：把包装到系统临时目录（首次约 30 秒，需联网一次），分别以默认与 --read-only 两种配置各启动一次，走真实的 stdio JSON-RPC（initialize → tools/list → tools/call），实际调 delete_file / write_file / list_directory（目录内）与 read_text_file（目录外），按磁盘上文件是否被删、被写判定结果；同时从 npm 注册表取版本、发布日期与解包体积（2.6.0 发布于 2026-12-25、解包 347,432 B、历史上共 31 个版本）。",
+    "断言与产物：scripts/verify.mjs 加「MCP 只读配置与实测一致（v3.64）」（verify 103 → 104 项）——ai-mcp-first 必须挂 mcp-fs-readonly、配置必须保留 \"--read-only\"、实测必须记录默认有写工具且 write_file 写入成功 / --read-only 0 个可写且未写入、静态页含 --read-only；guides.json 只动 ai-mcp-first 一篇；tutorial-lab.json 重写（8 个实验，day 2026-12-31）；docs/CONTENT-DEBT.md 重生成（教程已实测 10 / 30，未实测 20 篇 · mid 7）；首屏 86,086 B / 9 请求（较 v3.63 −41 B，全在文档层：首页更新流「教程实测 2 → 3 篇」「9/30 → 10/30」、路线「实测 0/4 → 1/4」、精选卡换成 ai-mcp-first 后文案略短；样式 11,500 / 脚本 17,238 / 启动数据 43,812 不变），余 12,218 B，上限未动。"
+   ]
+  },    {
+   "date": "2026-12-31",
    "version": "v3.63",
    "items": [
     "外链证据收口（5 周欠账）：2026-11-30、12-07、12-14、12-21、12-28 五个周一的链接巡检分支 chore/evidence-<日期> 都推上去了，但 PR 一条也没建出来（仓库没开「Allow GitHub Actions to create and approve pull requests」，查 pulls?state=all 无一条 head 是 chore/evidence-*），tools/directory.json 的 evidence.link.at 一直停在 2026-11-24（另 cline 一条 manual 停在 11-05）——37 天，已过 14 天警告线，距 probe/probe-ci 的 45 天失败线只差 8 天（2027-01-08）。取 12-28 那周巡检分支（12-28 探活 70/70 全部成功）合入：70 条 evidence.link 刷成 at 2026-12-28 / method probe-ci / by ci-schedule，70 个工具详情页的「证据」行同步重建（每页 1 行日期），构建期 24 条「已 37 天未探活」警告归零；evidence.boundary 一个字段没动（探活证明不了隐私边界）。",

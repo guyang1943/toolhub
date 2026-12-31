@@ -1690,6 +1690,36 @@ check('教程实测（v3.47）', () => {
   return `${withLab.length} 篇有实测（脚本 ${withLab.filter((g) => g.testedBy.kind !== 'manual').length} · 手工 ${withLab.filter((g) => g.testedBy.kind === 'manual').length}）· ${without.length} 篇明说没测`;
 });
 
+// ---------- v3.64：MCP 教程的「只读」必须有 --read-only 顶着 ----------
+// 实测（mcp-fs-readonly）发现 @modelcontextprotocol/server-filesystem 2.6.0 默认启动
+// 会带 8 个写/删工具（write_file 直接写入成功），只读是靠 --read-only 参数给的。
+// 教程第 3 步的配置因此必须保留 "--read-only"；删掉它页面照常渲染，只有这条断言看得见。
+// 另外把实测的两组对照钉住：默认有写工具、--read-only 没有——数据变了就得重跑、重写。
+check('MCP 只读配置与实测一致（v3.64）', () => {
+  const gf = JSON.parse(readFileSync(join(root, 'content', 'guides.json'), 'utf8')).guides;
+  const g = gf.find((x) => x.slug === 'ai-mcp-first');
+  assert(g, 'ai-mcp-first 不在 guides.json 里');
+  assert(g.testedBy && g.testedBy.lab === 'mcp-fs-readonly', 'ai-mcp-first 没挂 mcp-fs-readonly 实测');
+  const cfg = (g.steps || []).map((s) => s.body).join('\n');
+  assert(cfg.includes('"--read-only"'), '教程配置里没有 --read-only——默认启动的文件系统 server 带写/删工具，实测过的事不能改回去');
+  const labFile = JSON.parse(readFileSync(join(root, 'content', 'tutorial-lab.json'), 'utf8'));
+  const lab = (labFile.labs || {})['mcp-fs-readonly'];
+  assert(lab, 'tutorial-lab.json 缺 mcp-fs-readonly 实验');
+  const m = lab.metrics || {};
+  assert(m.default && m.readOnly, 'mcp-fs-readonly 缺默认 / --read-only 两组对照数据');
+  assert(
+    m.default.writeTools > 0 && m.default.writeFileSucceeded === true,
+    `默认启动应带写工具且 write_file 能写入（实测 ${m.default.writeTools} 个写工具）`
+  );
+  assert(
+    m.readOnly.writeTools === 0 && m.readOnly.writeFileSucceeded === false,
+    '加 --read-only 后不应有写工具、不应写入成功'
+  );
+  const html = readFileSync(join(root, 'guides', 'ai-mcp-first', 'index.html'), 'utf8');
+  assert(html.includes('--read-only'), '教程静态页没有 --read-only');
+  return `默认 ${m.default.tools} 工具 / ${m.default.writeTools} 个可写 → --read-only ${m.readOnly.tools} 工具 / 0 可写`;
+});
+
 // ---------- v3.53：首页重构后，精选卡与统计仍必须从数据推出来 ----------
 // 旧版（v3.33）钉的是「教程栏 + 入口卡」；首页改成「本期精选 3–5 张 + 各模块」后，同样的风险还在：
 // 精选里写了不存在的 slug、混进待核实优惠或没实测的教程、改了数据忘了重建、手写死数字。

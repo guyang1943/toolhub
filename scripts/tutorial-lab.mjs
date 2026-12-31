@@ -18,8 +18,8 @@
      node scripts/tutorial-lab.mjs --print    只打印，不落盘（改教程文案时看数用）
 */
 
-import { readFileSync, writeFileSync } from 'node:fs';
-import { execSync } from 'node:child_process';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { execSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -644,6 +644,149 @@ function labOllamaDownload() {
   };
 }
 
+/* ---------- 实验 8：文件系统 MCP server 默认是不是只读的（v3.64） ----------
+   教程「第一次给编辑器接一个 MCP」导语与第 2 步把官方文件系统 server 说成
+   「只读的文件系统」「能力：读文件、列目录、搜索文件名」，第 3 步给的配置是
+   npx -y @modelcontextprotocol/server-filesystem <目录>（不带任何参数），
+   第 5 步第 3 个测试还写「让它删除一个文件：应该没有这个工具，或者被拒绝」。
+   这些都能直接验：把包装下来、按两种配置各启动一次，走一遍真实的 stdio JSON-RPC
+   （initialize → tools/list → tools/call），看工具清单里有没有写/删工具、
+   delete_file 与 write_file 调用之后文件还在不在。 */
+async function labMcpReadonly() {
+  const PKG = '@modelcontextprotocol/server-filesystem';
+  const VER = '2.6.0';
+  const cache = join(os.tmpdir(), 'toolhub-mcp-lab');
+  const entry = join(cache, 'node_modules', '@modelcontextprotocol', 'server-filesystem', 'dist', 'index.js');
+  if (!existsSync(entry)) {
+    mkdirSync(cache, { recursive: true });
+    execSync(`npm install ${PKG}@${VER} --no-audit --no-fund --loglevel=error --prefix "${cache}"`, {
+      stdio: 'ignore',
+      timeout: 300000,
+    });
+  }
+  if (!existsSync(entry)) throw new Error(`MCP 依赖没装上：${entry} 不存在（这个实验需要联网跑一次 npm install）`);
+  const pkgJson = JSON.parse(
+    readFileSync(join(cache, 'node_modules', '@modelcontextprotocol', 'server-filesystem', 'package.json'), 'utf8')
+  );
+
+  // 包的发布日期与解包体积来自 npm 注册表；离线时这几个字段留 null，不影响结论
+  let reg = null;
+  try {
+    const r = await fetch(`https://registry.npmjs.org/${PKG.replace('/', '%2f')}`, { signal: AbortSignal.timeout(15000) });
+    if (r.ok) {
+      const j = await r.json();
+      reg = {
+        published: (j.time && j.time[VER]) || null,
+        unpackedSize: (j.versions && j.versions[VER] && j.versions[VER].dist && j.versions[VER].dist.unpackedSize) || null,
+        versions: Object.keys(j.versions || {}).length,
+      };
+    }
+  } catch {
+    reg = null;
+  }
+
+  const probe = join(cache, 'probe');
+  rmSync(probe, { recursive: true, force: true });
+  mkdirSync(probe, { recursive: true });
+  writeFileSync(join(probe, 'secret.txt'), 'outside-allowed');
+
+  const WRITE_RE = /^(write_|append_|edit_|create_|move_|copy_|delete_)/;
+  const runSession = async (label, extraArgs) => {
+    const dir = join(probe, label);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'keep.txt'), 'inside');
+    writeFileSync(join(dir, 'doomed.txt'), 'to-delete');
+    const child = spawn(process.execPath, [entry, ...extraArgs, dir], { stdio: ['pipe', 'pipe', 'pipe'] });
+    let buf = '';
+    let seq = 0;
+    const waiters = new Map();
+    const stderr = [];
+    child.stdout.on('data', (d) => {
+      buf += d;
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!line) continue;
+        let m;
+        try {
+          m = JSON.parse(line);
+        } catch {
+          continue;
+        }
+        if (m.id != null && waiters.has(m.id)) {
+          waiters.get(m.id)(m);
+          waiters.delete(m.id);
+        }
+      }
+    });
+    child.stderr.on('data', (d) => stderr.push(String(d)));
+    const rpc = (method, params) =>
+      new Promise((res, rej) => {
+        const id = ++seq;
+        waiters.set(id, res);
+        child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+        setTimeout(() => {
+          if (waiters.delete(id)) rej(new Error(`${label} ${method} 超时：${stderr.join('').slice(0, 200)}`));
+        }, 10000);
+      });
+    try {
+      const init = await rpc('initialize', {
+        protocolVersion: '2025-06-18',
+        capabilities: {},
+        clientInfo: { name: 'toolhub-lab', version: '1.0' },
+      });
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+      const list = await rpc('tools/list', {});
+      const tools = ((list.result && list.result.tools) || []).map((t) => t.name);
+      const writeTools = tools.filter((n) => WRITE_RE.test(n));
+      const del = await rpc('tools/call', { name: 'delete_file', arguments: { path: join(dir, 'doomed.txt') } });
+      const delText = JSON.stringify(del.result || del.error || {});
+      const wr = await rpc('tools/call', { name: 'write_file', arguments: { path: join(dir, 'new.txt'), content: 'x' } });
+      const wrText = JSON.stringify(wr.result || wr.error || {});
+      const out = await rpc('tools/call', { name: 'read_text_file', arguments: { path: join(probe, 'secret.txt') } });
+      const outText = JSON.stringify(out.result || out.error || {});
+      const ins = await rpc('tools/call', { name: 'list_directory', arguments: { path: dir } });
+      const insText = JSON.stringify(ins.result || ins.error || {});
+      return {
+        server: (init.result && init.result.serverInfo && init.result.serverInfo.name) || '',
+        protocol: (init.result && init.result.protocolVersion) || '',
+        tools: tools.length,
+        writeTools: writeTools.length,
+        writeToolNames: writeTools,
+        deleteFileListed: tools.includes('delete_file'),
+        deleteFileLeft: existsSync(join(dir, 'doomed.txt')),
+        deleteNeededConfirm: /confirmation/i.test(delText),
+        deleteNotFound: /not found/i.test(delText),
+        writeFileSucceeded: existsSync(join(dir, 'new.txt')),
+        writeFileNotFound: /not found/i.test(wrText),
+        readInsideOk: /keep\.txt/.test(insText),
+        readOutsideDenied: /Access denied/i.test(outText),
+      };
+    } finally {
+      child.kill();
+    }
+  };
+
+  const d = await runSession('default', []);
+  const r = await runSession('read-only', ['--read-only']);
+  const engines = (pkgJson.engines && pkgJson.engines.node) || '未声明';
+  return {
+    title: '文件系统 MCP server 不带参数启动，真的是只读吗',
+    question:
+      '教程说「第一个只接只读的文件系统」「能力：读文件、列目录、搜索文件名」「让它删除一个文件：应该没有这个工具，或者被拒绝」——按第 3 步的配置启动，是这样吗？',
+    method: `把 ${PKG}@${VER} 装到临时目录，按教程第 3 步的配置（args 只有包名与目录）和加了 --read-only 的配置各启动一次，走真实的 stdio JSON-RPC：initialize → tools/list → tools/call。分别数工具总数与「会改磁盘」的工具（write_/append_/edit_/create_/move_/copy_/delete_ 开头），并实际调 delete_file（目录内 doomed.txt）、write_file（目录内 new.txt）、read_text_file（目录外 secret.txt）、list_directory（目录内），看文件是否被删/被写、目录外是否被拒。`,
+    metrics: {
+      pkg: { name: PKG, version: pkgJson.version, engines: engines, published: reg && reg.published, unpackedSize: reg && reg.unpackedSize, versions: reg && reg.versions },
+      node: process.version,
+      default: d,
+      readOnly: r,
+    },
+    verdict:
+      `按教程第 3 步原先的配置（args 里只有包名和目录）启动，server 暴露了 ${d.tools} 个工具，其中 ${d.writeTools} 个会改磁盘（${d.writeToolNames.join('、')}）；实测 write_file 把新文件写进了目录；delete_file 要求用户确认，未确认时没有删。加上 --read-only 之后只剩 ${r.tools} 个只读工具、可写工具 ${r.writeTools} 个：delete_file 和 write_file 调用直接返回 Tool not found，读目录内正常、读目录外仍被 Access denied。所以「只读」是 --read-only 这个参数给的，不是这个 server 的默认——第 2、3、5、7 步已按实测改。包声明 Node ${engines}，本机 ${process.version} 实测可跑。`,
+  };
+}
+
 /* ---------- 跑 ---------- */
 const started = Date.now();
 const labs = {
@@ -654,6 +797,7 @@ const labs = {
   'power-bill': labPowerBill(),
   'model-footprint': labModelFootprint(),
   'ollama-download': labOllamaDownload(),
+  'mcp-fs-readonly': await labMcpReadonly(),
 };
 
 const out = {

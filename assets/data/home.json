@@ -23,8 +23,8 @@
   },
   "updates": [
     {
-      "zh": "本周更新 · 教程实测 2 篇 · 优惠巡检 16 条 · 资源复核 2 项",
-      "en": "This week · 2 guide lab tests · 16 deals re-verified · 2 resource collections checked",
+      "zh": "本周更新 · 教程实测 3 篇 · 优惠巡检 16 条 · 资源复核 2 项",
+      "en": "This week · 3 guide lab tests · 16 deals re-verified · 2 resource collections checked",
       "date": "2026-12-31",
       "href": "/now/",
       "spa": true
@@ -44,8 +44,8 @@
       "spa": true
     },
     {
-      "zh": "教程实测 9/30 篇 · 最近 2026-12-31",
-      "en": "Guides lab-tested 9/30 · latest 2026-12-31",
+      "zh": "教程实测 10/30 篇 · 最近 2026-12-31",
+      "en": "Guides lab-tested 10/30 · latest 2026-12-31",
       "date": "2026-12-31",
       "href": "/guides/",
       "spa": true
@@ -108,16 +108,16 @@
       "kind": "pick"
     },
     {
-      "title": "按你的机器选一个能跑的模型",
-      "sub": "别问「哪个模型最强」，先问「我这张卡放得下谁」。一条公式、三个参数、十分钟试跑。",
-      "why": "榜单测的是别人的任务。数学、代码、多语言各有一张榜，没有一张榜在测你手里的那份合同或那段 SQL。",
-      "who": "AI 与效率 · 入门 · 约 30 分钟",
-      "cost": "免费 · 前置 4 项 · 风险低",
+      "title": "第一次给编辑器接一个 MCP",
+      "sub": "MCP 是「让模型调用本机工具」的插口。第一个接官方的文件系统 server，用 --read-only 锁成只读，跑通再谈写权限。",
+      "why": "没有 MCP 时，你只能复制粘贴代码给模型；有了它，模型能自己按需读文件、列目录。",
+      "who": "AI 与效率 · 中等 · 约 40 分钟",
+      "cost": "免费 · 前置 4 项 · 风险中",
       "ev": "tested",
-      "evZh": "实测 2026-12-27",
-      "evEn": "Tested 2026-12-27",
-      "date": "2026-12-27",
-      "href": "/guides/ai-model-pick/",
+      "evZh": "实测 2026-12-31",
+      "evEn": "Tested 2026-12-31",
+      "date": "2026-12-31",
+      "href": "/guides/ai-mcp-first/",
       "spa": true,
       "tagZh": "实测教程",
       "tagEn": "Tested guide",
@@ -176,8 +176,8 @@
       "desc": "写简历周报、起草改稿、搭工作台、接一个 MCP",
       "descEn": "Résumés and weekly reports, drafting, a back-office workbench and a first MCP",
       "count": 4,
-      "tested": 0,
-      "testedAt": "",
+      "tested": 1,
+      "testedAt": "2026-12-31",
       "href": "/guides/ai-prompts-resume/",
       "spa": true,
       "goZh": "打开代表教程 →",
