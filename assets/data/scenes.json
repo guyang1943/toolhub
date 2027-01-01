@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "scenes": [
     {
       "slug": "image-pdf",
@@ -207,11 +207,11 @@
         {
           "id": 188,
           "title": "WASDEV 终身许可限时优惠",
-          "valueText": "节省约$300，$699终身许可",
+          "valueText": "节省 $300，终身许可 $699（原价 $999）",
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-19",
+          "verifiedAt": "2027-01-01",
           "endAt": ""
         }
       ]
@@ -380,7 +380,7 @@
           "category": "other",
           "categoryLabel": "其他",
           "verified": true,
-          "verifiedAt": "2026-12-19",
+          "verifiedAt": "2027-01-01",
           "endAt": ""
         },
         {
@@ -390,7 +390,7 @@
           "category": "other",
           "categoryLabel": "其他",
           "verified": true,
-          "verifiedAt": "2026-12-19",
+          "verifiedAt": "2027-01-01",
           "endAt": ""
         },
         {
@@ -787,7 +787,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-19",
+          "verifiedAt": "2027-01-01",
           "endAt": ""
         },
         {
@@ -1003,14 +1003,14 @@
           "endAt": ""
         },
         {
-          "id": 101,
-          "title": "Freshservice Freddy AI Agent Studio 免费使用",
-          "valueText": "免费使用，金额未知",
-          "category": "ai",
-          "categoryLabel": "AI / 模型额度",
+          "id": 26,
+          "title": "GitHub Student Developer Pack",
+          "valueText": "免费开发者工具包（含 Copilot 等）",
+          "category": "software",
+          "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-19",
-          "endAt": "2026-12-31"
+          "verifiedAt": "2026-12-23",
+          "endAt": ""
         },
         {
           "id": 27,
@@ -1138,7 +1138,7 @@
           "category": "software",
           "categoryLabel": "软件订阅",
           "verified": true,
-          "verifiedAt": "2026-12-19",
+          "verifiedAt": "2027-01-01",
           "endAt": ""
         },
         {

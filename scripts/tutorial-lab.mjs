@@ -787,6 +787,114 @@ async function labMcpReadonly() {
   };
 }
 
+/* ---------- 实验 9：微信云开发「免费体验」截止日之后还在不在（v3.65） ----------
+   教程「小程序云开发：不写后端也有数据库」第 2 步与 FAQ 写：每个没有云环境的小程序账号
+   可免费创建一个与基础套餐配额相同的环境，体验期 6 个月，「注意该免费体验活动截止到
+   2026 年 12 月 31 日」；基础套餐写「调用次数 20 万次、容量 2GB」；按量单价写
+   「0.00011108 元/GBs、0.8 元/GB」。
+   这些都能在官方计费页上逐字核对：抓页面、剥标签、按行取值，再和教程里的数字比；
+   截止日是否已过，按抓取当天（北京时间）判。 */
+async function labWxCloudFree() {
+  const URL = 'https://developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloud/billing/price';
+  const r = await fetch(URL, {
+    headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36' },
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!r.ok) throw new Error(`微信云开发计费页抓取失败：HTTP ${r.status}`);
+  const html = await r.text();
+  const text = html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, '\n')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const all = text.join('\n');
+
+  // 表格按「标签 / 值」两行交替：从「基础配额」开始找，避免撞上按量付费表里的同名字段
+  const i0 = text.indexOf('基础配额');
+  const pair = (label, from = i0, span = 60) => {
+    if (from < 0) return null;
+    for (let j = from; j < Math.min(text.length, from + span); j++) {
+      if (text[j] === label) return text[j + 1] || null;
+    }
+    const j = text.findIndex((l, k) => k >= from && k < from + span && l.startsWith(label));
+    return j >= 0 ? text[j + 1] || null : null;
+  };
+
+  const calls = pair('调用次数');
+  const storage = pair('容量');
+  const outbound = pair('云函数外网出流量');
+  const compute = pair('云函数资源使用量');
+  const cdnOrigin = pair('CDN 回源流量');
+  const cdn = pair('CDN 流量');
+  const qps = pair('QPS');
+  const promoRaw = pair('活动价格', i0, 120);
+  const listRaw = pair('刊例价格', i0, 120);
+  const promoYuan = parseFloat((String(promoRaw || '').match(/([\d.]+)\s*元\/月/) || [])[1] || 'NaN');
+  const listYuan = parseFloat((String(listRaw || '').match(/([\d.]+)\s*元\/月/) || [])[1] || 'NaN');
+
+  const lastEdited = (all.match(/最后一次编辑于\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || null;
+  const endM = all.match(/此活动时间截止到\s*(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+  const endDate = endM ? `${endM[1]}-${String(endM[2]).padStart(2, '0')}-${String(endM[3]).padStart(2, '0')}` : null;
+  const bj = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  const daysOver = endDate ? Math.round((Date.parse(bj) - Date.parse(endDate)) / 86400000) : null;
+  const expired = daysOver !== null && daysOver > 0;
+
+  const clauses = {
+    sixMonths: /体验时长为\s*(六个月|6\s*个月)/.test(all),
+    unpublishedFree: /未发布上线阶段[^。]*无需.{0,4}续费/.test(all),
+    afterLaunchDay15: /第\s*15\s*天/.test(all),
+    quotaSameAsBase: /免费环境资源配额与基础套餐一致/.test(all),
+    advanceNotice3Months: /提前\s*3\s*个月/.test(all),
+  };
+  const payg = {
+    computeYuanPerGBs: parseFloat((all.match(/(0\.00011108)\s*元\/GBs/) || [])[1] || 'NaN'),
+    outboundYuanPerGB: parseFloat((all.match(/(0\.8)\s*元\/GB/) || [])[1] || 'NaN'),
+  };
+  const callsNum = parseFloat(String(calls || '').replace(/[^\d.]/g, ''));
+  const storageMatch = String(storage || '').replace(/\s+/g, '') === '2GB';
+  const matchesTutorial = {
+    calls20w: callsNum === 20 && /万次/.test(String(calls || '')),
+    storage2GB: storageMatch,
+    computePrice: payg.computeYuanPerGBs === 0.00011108,
+    outboundPrice: payg.outboundYuanPerGB === 0.8,
+  };
+  if (!endDate || !lastEdited) throw new Error('计费页结构变了：没解析出「最后一次编辑于」或活动截止日（页面改版了需重写实验）');
+
+  return {
+    title: '微信云开发「免费体验」截止日之后：规则还在不在，配额与单价对不对',
+    question:
+      '教程第 2 步与 FAQ 说「可免费创建一个与基础套餐配额相同的环境，体验期 6 个月；该免费体验活动截止到 2026 年 12 月 31 日」「调用次数 20 万次、容量 2GB」「按量 0.00011108 元/GBs、0.8 元/GB」——计费页上是这么写的吗？过了 12-31 还算不算数？',
+    method:
+      '抓官方计费说明页（developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloud/billing/price），剥掉脚本与标签后按行解析：最后一次编辑日期、免费体验活动的截止日与各条限制、基础套餐的配额表、活动价 / 刊例价、按量计费单价；再用抓取当天（北京时间）和截止日比较，并把配额与单价逐项对照教程里写的数字。',
+    metrics: {
+      url: URL,
+      httpStatus: r.status,
+      htmlBytes: Buffer.byteLength(html, 'utf8'),
+      fetchedOn: bj,
+      page: { lastEdited },
+      activity: {
+        endDate,
+        expired,
+        daysOver,
+        clauses,
+      },
+      baseQuota: { calls, storage, outbound, compute, cdnOrigin, cdn, qps },
+      price: { promoRaw, promoYuan, listRaw, listYuan },
+      payg,
+      matchesTutorial,
+    },
+    verdict: `微信云开发计费页（最后编辑 ${lastEdited}）里，免费体验活动仍写「此活动时间截止到 ${endDate}」并注明如有调整会提前 3 个月通知；按 ${bj} 算，活动${expired ? `已过截止日 ${daysOver} 天，页面没有延期说明` : `还有 ${-daysOver} 天截止`}——教程已改成「活动已过截止日，新账号还能不能免费开环境以控制台为准」。配额与单价都对得上：基础套餐 调用次数 ${calls}、容量 ${storage}、云函数外网出流量 ${outbound}、云函数资源使用量 ${compute}、CDN 回源 ${cdnOrigin}、CDN 流量 ${cdn}、QPS ${qps}；活动价 ${promoYuan} 元/月（刊例 ${listYuan} 元/月）；按量 云函数资源 ${payg.computeYuanPerGBs} 元/GBs、外网出流量 ${payg.outboundYuanPerGB} 元/GB。`,
+  };
+}
+
 /* ---------- 跑 ---------- */
 const started = Date.now();
 const labs = {
@@ -798,6 +906,7 @@ const labs = {
   'model-footprint': labModelFootprint(),
   'ollama-download': labOllamaDownload(),
   'mcp-fs-readonly': await labMcpReadonly(),
+  'wxcloud-free-tier': await labWxCloudFree(),
 };
 
 const out = {

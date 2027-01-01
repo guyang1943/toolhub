@@ -7,6 +7,48 @@
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>更新日志 v3.65 · 2027-01-01</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.65</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.65</guid>
+      <description>优惠已核实层巡检（6 条超期全部处理）：逐条重读官方页与条款——GitKraken Student Pack（66，补「须用 GitHub 方式登录才会同步学生许可、6 个月自原账户创建日算起、删号重建不重置」）、Squarespace 免费域名首年（72 与合并条目 63，补「Mobile Start 与月付不参与、仅最低价档 TLD 含 .com、一年内取消年付会失去优惠」）、xCloud 终身用户 Holiday Deal 2026（73，官方页已从 Black Friday 改名 Holiday Deal：10% off 自动生效、免费附加组件只随新购 12/24 个月服务器赠送、新终身套餐已停售）、WASDEV 终身许可（188，补「个人 1 用户 / 最多 2 台 PC + 2 台平板、含 1 年更新」）、UUPAY 黑五虚拟卡（79，补「虚拟卡专享 9 USDT 发行费券 7 天有效、按政府证件去重每人一次」，活动已于 2026-12-19 结束留档）。lastVerifiedAt 全部 → 2027-01-01。</description>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · GitKraken Student Pack</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d66-2027-01-01T10:30:00+08:00</guid>
+      <description>软件订阅 · 试用 · 未注截止（长期或未公布）。条件：需通过 GitHub Student Developer Pack 验证学生身份；须用 GitHub 方式登录 GitKraken 账号才能同步许可（其他登录方式不同步）　（help.gitkraken.com）</description>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · Squarespace 免费域名首年</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d72-2027-01-01T10:30:00+08:00</guid>
+      <description>其他 · 付费折扣 · 未注截止（长期或未公布）。条件：需注册 Squarespace 年付网站套餐（Mobile Start 与月付套餐不参与）；须在注册或切换至年付套餐后 1 年内领取　（support.squarespace.com）</description>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · Holiday Deal 2026 for xCloud Lifetime Deal Owners</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d73-2027-01-01T10:30:00+08:00</guid>
+      <description>软件订阅 · 付费折扣 · 未注截止（长期或未公布）。条件：仅限 xCloud 终身套餐用户；10% off 需登录拥有终身套餐的团队后自动生效；免费附加组件只随新购 12/24 个月服务器赠送，升级套餐只加服务器名额、不送附加组件　（xcloud.host）</description>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>已核实优惠 · WASDEV 终身许可限时优惠</title>
+      <link>https://toolhub.bot.cd/deals/?view=featured</link>
+      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d188-2027-01-01T10:30:00+08:00</guid>
+      <description>软件订阅 · 付费折扣 · 未注截止（长期或未公布）。条件：限时 Launch offer；个人许可 1 名用户，最多 2 台在用 PC + 2 台平板；含 1 年更新　（www.wasdev.ai）</description>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>实测教程 · 小程序云开发：不写后端也有数据库</title>
+      <link>https://toolhub.bot.cd/guides/miniprogram-cloud/</link>
+      <guid>https://toolhub.bot.cd/guides/miniprogram-cloud/#tested-2027-01-01</guid>
+      <description>实测 2027-01-01：第 2 步与 FAQ 的免费环境规则、活动截止日、基础套餐配额——官方计费页（最后编辑 2026-12-10）仍写活动截止到 2026-12-31（已过期）、配额 调用次数 20 万次 / 容量 2GB / 云函数资源使用量 10 万 GBs、按量 0.00011108 元/GBs 与 0.8 元/GB，与教程一致</description>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>更新日志 v3.64 · 2026-12-31</title>
       <link>https://toolhub.bot.cd/changelog/#v3.64</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.64</guid>
@@ -63,46 +105,11 @@
       <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
-      <title>更新日志 v3.60 · 2026-12-27</title>
-      <link>https://toolhub.bot.cd/changelog/#v3.60</link>
-      <guid>https://toolhub.bot.cd/changelog/#v3.60</guid>
-      <description>优惠已核实层巡检（超 14 天未复核的 13 条全部处理）：8 条重读官方页仍有效、更新 lastVerifiedAt 为 2026-12-27 并补全条件——BEA 虚拟信用卡 HK$200 回赠（id 55，推广期至 2027-01-13、须 2027-02-13 前获批）、创兴银行跨境财富最高 HK$29,500（id 60，至 12-31）、Metropolitan Bank $188（id 57，存 $8,888 维持 6 个月、须网点开户）、Associated Bank 最高 $600（id 58，90 天内直存 $500 起、按平均日余额分 $100–$600 四档）、Wilson Bank 最高 $1,000（id 136，$600 支票 + $400 储蓄，12-31 截止）、Bitunix Card 8% 返现（id 90，11-01 起首次激活 30 天内、上限 5 USDT）、CSB $400 或礼品（id 122，10-05 至 12-31、限爱荷华州）、Bluevine $500（id 246，开户 30 天内存 $5,000 并维持 90 天）；3 条活动已结束设 endAt 下架——Binance U 空投（id 128，12-25）、Swarms 万圣节优惠（id 125，11-07）、Banner Bank $250（id 92，官方活动页已撤下，原注明 10-31 截止）；2 条 Gate 活动（id 126 infiniFi、id 153 USDD）来源页返回 Access Denied 无法复核，改回 pending 并在 riskNote 写明。数据 updated_at → 2026-12-27T10:35:00+08:00；页面在库 224 / 已核实 29 / 已核实精选 11 / 待核实 195（counts 原始 241 / 38 / 203）。</description>
-      <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
       <title>实测教程 · 按你的机器选一个能跑的模型</title>
       <link>https://toolhub.bot.cd/guides/ai-model-pick/</link>
       <guid>https://toolhub.bot.cd/guides/ai-model-pick/#tested-2026-12-27</guid>
       <description>实测 2026-12-27：第 2 步的权重公式、3.9 / 7.8 / 18GB 三个数，第 4 步「7B 开 32K 比 4K 多吃 2GB 以上」</description>
       <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>已核实优惠 · Oracle Cloud Always Free 免费VPS</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d23-2026-12-23T10:00:00+08:00</guid>
-      <description>云主机 / VPS · 免费 · 未注截止（长期或未公布）。条件：注册 Oracle Cloud Free Tier 账号即可使用 Always Free 资源；官方页面写明 $300 试用额度 30 天，到期后仍保留 Always Free 服务　（www.oracle.com）</description>
-      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>已核实优惠 · GitHub Student Developer Pack</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d26-2026-12-23T10:00:00+08:00</guid>
-      <description>软件订阅 · 免费 · 未注截止（长期或未公布）。条件：在读学位/文凭项目（高中、大学等）；拥有个人 GitHub 账号；至少 13 岁；需用学校邮箱或学生证/课程表/成绩单等文件证明学生身份（部分学校要求学术邮箱）　（docs.github.com）</description>
-      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>已核实优惠 · Zed Pro for Students</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d27-2026-12-23T10:00:00+08:00</guid>
-      <description>软件订阅 · 免费 · 未注截止（长期或未公布）。条件：目前在认可大学在读且年满 18 岁；用注册超过 30 天的 GitHub 账号登录并提供有效大学邮箱（用 JetBrains 开源大学域名库验证）　（zed.dev）</description>
-      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>已核实优惠 · JetBrains 教育免费许可</title>
-      <link>https://toolhub.bot.cd/deals/?view=featured</link>
-      <guid isPermaLink="false">https://toolhub.bot.cd/deals/#d222-2026-12-23T10:00:00+08:00</guid>
-      <description>软件订阅 · 免费 · 未注截止（长期或未公布）。条件：全日制学生（在读学制一年以上项目）；用学校邮箱、ISIC/ITIC 卡或 GitHub Student Developer Pack 验证；学生许可仅限非商业教育用途，每年在 JetBrains Account 续期　（www.jetbrains.com）</description>
-      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>实测教程 · 把家里的服务安全地放到公网（Cloudflare Tunnel）</title>
@@ -117,13 +124,6 @@
       <guid>https://toolhub.bot.cd/guides/tv-box-server/#tested-2026-12-23</guid>
       <description>实测 2026-12-23：导语与 FAQ 里的年电费口径：3–5 瓦的盒子按 0.6 元一度算一年多少、40 瓦旧电脑的对照值</description>
       <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>实测教程 · 域名解析不对时，按这四步查</title>
-      <link>https://toolhub.bot.cd/guides/dns-troubleshoot/</link>
-      <guid>https://toolhub.bot.cd/guides/dns-troubleshoot/#tested-2026-12-19</guid>
-      <description>实测 2026-12-19：第二步「A / CNAME / TXT 各有各的用途」与第三步「按权威 → 公共 → 本机的顺序问」</description>
-      <pubDate>Sat, 19 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>第 1 期 · 用自托管替掉五个云服务</title>

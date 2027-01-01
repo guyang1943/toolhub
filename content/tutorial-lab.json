@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-31T13:50:06.922Z",
-  "day": "2026-12-31",
+  "at": "2027-01-01T02:37:09.746Z",
+  "day": "2027-01-01",
   "rig": {
     "os": "Windows_NT 10.0.26300",
     "cpu": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
@@ -9,7 +9,7 @@
     "node": "v22.23.4",
     "arch": "x64"
   },
-  "elapsedMs": 4987,
+  "elapsedMs": 16218,
   "labs": {
     "csv-awk-quote": {
       "title": "awk -F, 切带引号的 CSV，错位多少行",
@@ -24,11 +24,11 @@
         "awkRate": 15.46,
         "parserMisaligned": 0,
         "commaRecovered": 3092,
-        "msParser": 30,
+        "msParser": 34,
         "msAll": [
-          26,
-          30,
-          40
+          27,
+          34,
+          37
         ]
       },
       "verdict": "20000 行里 3092 行带引号逗号，awk -F, 把这 3092 行全部切错（15.5%），一个不落；引号感知解析器 0 行错位。"
@@ -36,31 +36,31 @@
     "rag-keyword": {
       "title": "关键词检索（不用向量）在真实中文文档上的命中率",
       "question": "教程说「先别装向量库，关键词检索命中率已经很高」，真的够吗？「一块 300–800 字」有没有依据？",
-      "method": "语料取本站 30 篇教程正文（109292 字，真实中文长文）；按段落切块，在 200/400/800/1600 字四档目标块大小下各建一次 bigram + TF-IDF 索引；用 10 个口语化问题检索（不含教程原文术语，检索器不知道答案），看答案所在篇目是否落在前 1/3/5 块。",
+      "method": "语料取本站 30 篇教程正文（110454 字，真实中文长文）；按段落切块，在 200/400/800/1600 字四档目标块大小下各建一次 bigram + TF-IDF 索引；用 10 个口语化问题检索（不含教程原文术语，检索器不知道答案），看答案所在篇目是否落在前 1/3/5 块。",
       "metrics": {
         "corpusGuides": 30,
-        "corpusChars": 109292,
+        "corpusChars": 110454,
         "questions": 10,
         "sizes": [
           {
             "target": 200,
-            "chunks": 567,
+            "chunks": 573,
             "avgChars": 193,
             "top1": 60,
             "top3": 80,
             "top5": 100,
-            "charsAt3": 589,
+            "charsAt3": 603,
             "msPerQuery": 0.2,
             "misses": []
           },
           {
             "target": 400,
-            "chunks": 259,
+            "chunks": 262,
             "avgChars": 422,
             "top1": 70,
             "top3": 90,
             "top5": 90,
-            "charsAt3": 1362,
+            "charsAt3": 1336,
             "msPerQuery": 0.2,
             "misses": [
               "老笔记本带得动大模型吗"
@@ -68,13 +68,13 @@
           },
           {
             "target": 800,
-            "chunks": 128,
-            "avgChars": 854,
+            "chunks": 129,
+            "avgChars": 856,
             "top1": 60,
             "top3": 80,
             "top5": 80,
-            "charsAt3": 2887,
-            "msPerQuery": 0.1,
+            "charsAt3": 2856,
+            "msPerQuery": 0,
             "misses": [
               "提完代码网站能不能自动更新",
               "老笔记本带得动大模型吗"
@@ -83,33 +83,33 @@
           {
             "target": 1600,
             "chunks": 64,
-            "avgChars": 1708,
+            "avgChars": 1726,
             "top1": 60,
             "top3": 80,
             "top5": 100,
-            "charsAt3": 5673,
+            "charsAt3": 5669,
             "msPerQuery": 0,
             "misses": []
           }
         ],
         "best": {
           "target": 400,
-          "chunks": 259,
+          "chunks": 262,
           "avgChars": 422,
           "top1": 70,
           "top3": 90,
           "top5": 90,
-          "charsAt3": 1362,
+          "charsAt3": 1336,
           "msPerQuery": 0.2,
           "misses": [
             "老笔记本带得动大模型吗"
           ]
         },
-        "charsAt3": 1362,
-        "fullChars": 109292,
-        "ratioFullToHit3": 80.2
+        "charsAt3": 1336,
+        "fullChars": 110454,
+        "ratioFullToHit3": 82.7
       },
-      "verdict": "四档块大小 top-3 都在 80–90%、top-1 在 60–70%：10 个问题的样本里，这点差距落在噪声内，不能说「400 字最优」。能确定的有两件——每次只读千把字（整份语料的 1/80.2）就能命中九成；以及它只认字面，问「老笔记本带得动大模型吗」这句大白话，原文写的是「显存」「量化」，这条连前 5 都没进来。"
+      "verdict": "四档块大小 top-3 都在 80–90%、top-1 在 60–70%：10 个问题的样本里，这点差距落在噪声内，不能说「400 字最优」。能确定的有两件——每次只读千把字（整份语料的 1/82.7）就能命中九成；以及它只认字面，问「老笔记本带得动大模型吗」这句大白话，原文写的是「显存」「量化」，这条连前 5 都没进来。"
     },
     "cost-repeat": {
       "title": "一份 2148 字的文档，聊 10 轮，重贴几次",
@@ -137,26 +137,26 @@
         "lanIp": "192.168.190.1",
         "loopbackBind": {
           "bind": "127.0.0.1",
-          "port": 56006,
+          "port": 52061,
           "readOk": true,
           "listeningLines": 1,
-          "local": "127.0.0.1:56006",
+          "local": "127.0.0.1:52061",
           "timeWait": 3,
           "loop": "ok",
           "fromLan": "timeout"
         },
         "openBind": {
           "bind": "0.0.0.0",
-          "port": 56015,
+          "port": 52068,
           "readOk": true,
           "listeningLines": 1,
-          "local": "0.0.0.0:56015",
+          "local": "0.0.0.0:52068",
           "timeWait": 3,
           "loop": "ok",
           "fromLan": "ok"
         }
       },
-      "verdict": "绑 127.0.0.1 时监听行（LISTENING / LISTEN）的本地地址是 127.0.0.1:56006，绑 0.0.0.0 时是 0.0.0.0:56015。从本机局域网 IP 192.168.190.1 去连：绑 127.0.0.1 的端口连不上（timeout），绑 0.0.0.0 的端口连得上（两次走回环 127.0.0.1 都是连得上 / 连得上）。同一端口下还各看到 3 条与 3 条 TIME_WAIT 记录（客户端临时端口 → 服务端口），所以「只看 LISTENING 那一行、读本地地址」不是讲究，是必要。注：这是本机自测；Access 登录策略与公网入口那几步需要 Cloudflare 账号，脚本验不了。"
+      "verdict": "绑 127.0.0.1 时监听行（LISTENING / LISTEN）的本地地址是 127.0.0.1:52061，绑 0.0.0.0 时是 0.0.0.0:52068。从本机局域网 IP 192.168.190.1 去连：绑 127.0.0.1 的端口连不上（timeout），绑 0.0.0.0 的端口连得上（两次走回环 127.0.0.1 都是连得上 / 连得上）。同一端口下还各看到 3 条与 3 条 TIME_WAIT 记录（客户端临时端口 → 服务端口），所以「只看 LISTENING 那一行、读本地地址」不是讲究，是必要。注：这是本机自测；Access 登录策略与公网入口那几步需要 Cloudflare 账号，脚本验不了。"
     },
     "power-bill": {
       "title": "待机 3–5 瓦的盒子，一年电费到底多少",
@@ -307,9 +307,9 @@
           "name": "@modelcontextprotocol/server-filesystem",
           "version": "2.6.0",
           "engines": ">=24",
-          "published": "2026-12-25T23:46:43.479Z",
-          "unpackedSize": 347432,
-          "versions": 31
+          "published": null,
+          "unpackedSize": null,
+          "versions": null
         },
         "node": "v22.23.4",
         "default": {
@@ -353,6 +353,58 @@
         }
       },
       "verdict": "按教程第 3 步原先的配置（args 里只有包名和目录）启动，server 暴露了 18 个工具，其中 8 个会改磁盘（write_file、append_file、edit_file、create_directory、move_file、copy_file、delete_file、delete_directory）；实测 write_file 把新文件写进了目录；delete_file 要求用户确认，未确认时没有删。加上 --read-only 之后只剩 10 个只读工具、可写工具 0 个：delete_file 和 write_file 调用直接返回 Tool not found，读目录内正常、读目录外仍被 Access denied。所以「只读」是 --read-only 这个参数给的，不是这个 server 的默认——第 2、3、5、7 步已按实测改。包声明 Node >=24，本机 v22.23.4 实测可跑。"
+    },
+    "wxcloud-free-tier": {
+      "title": "微信云开发「免费体验」截止日之后：规则还在不在，配额与单价对不对",
+      "question": "教程第 2 步与 FAQ 说「可免费创建一个与基础套餐配额相同的环境，体验期 6 个月；该免费体验活动截止到 2026 年 12 月 31 日」「调用次数 20 万次、容量 2GB」「按量 0.00011108 元/GBs、0.8 元/GB」——计费页上是这么写的吗？过了 12-31 还算不算数？",
+      "method": "抓官方计费说明页（developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloud/billing/price），剥掉脚本与标签后按行解析：最后一次编辑日期、免费体验活动的截止日与各条限制、基础套餐的配额表、活动价 / 刊例价、按量计费单价；再用抓取当天（北京时间）和截止日比较，并把配额与单价逐项对照教程里写的数字。",
+      "metrics": {
+        "url": "https://developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloud/billing/price",
+        "httpStatus": 200,
+        "htmlBytes": 1074160,
+        "fetchedOn": "2027-01-01",
+        "page": {
+          "lastEdited": "2026-12-10"
+        },
+        "activity": {
+          "endDate": "2026-12-31",
+          "expired": true,
+          "daysOver": 1,
+          "clauses": {
+            "sixMonths": true,
+            "unpublishedFree": true,
+            "afterLaunchDay15": true,
+            "quotaSameAsBase": true,
+            "advanceNotice3Months": true
+          }
+        },
+        "baseQuota": {
+          "calls": "20 万次",
+          "storage": "2GB",
+          "outbound": "2GB",
+          "compute": "10 万 GBs",
+          "cdnOrigin": "5GB",
+          "cdn": "5GB",
+          "qps": "500"
+        },
+        "price": {
+          "promoRaw": "19.9 元/月(连续包月)",
+          "promoYuan": 19.9,
+          "listRaw": "39 元/月",
+          "listYuan": 39
+        },
+        "payg": {
+          "computeYuanPerGBs": 0.00011108,
+          "outboundYuanPerGB": 0.8
+        },
+        "matchesTutorial": {
+          "calls20w": true,
+          "storage2GB": true,
+          "computePrice": true,
+          "outboundPrice": true
+        }
+      },
+      "verdict": "微信云开发计费页（最后编辑 2026-12-10）里，免费体验活动仍写「此活动时间截止到 2026-12-31」并注明如有调整会提前 3 个月通知；按 2027-01-01 算，活动已过截止日 1 天，页面没有延期说明——教程已改成「活动已过截止日，新账号还能不能免费开环境以控制台为准」。配额与单价都对得上：基础套餐 调用次数 20 万次、容量 2GB、云函数外网出流量 2GB、云函数资源使用量 10 万 GBs、CDN 回源 5GB、CDN 流量 5GB、QPS 500；活动价 19.9 元/月（刊例 39 元/月）；按量 云函数资源 0.00011108 元/GBs、外网出流量 0.8 元/GB。"
     }
   }
 }

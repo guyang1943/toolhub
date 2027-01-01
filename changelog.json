@@ -2,6 +2,17 @@
   "entries": [
 
   {
+   "date": "2027-01-01",
+   "version": "v3.65",
+   "items": [
+    "优惠已核实层巡检（6 条超期全部处理）：逐条重读官方页与条款——GitKraken Student Pack（66，补「须用 GitHub 方式登录才会同步学生许可、6 个月自原账户创建日算起、删号重建不重置」）、Squarespace 免费域名首年（72 与合并条目 63，补「Mobile Start 与月付不参与、仅最低价档 TLD 含 .com、一年内取消年付会失去优惠」）、xCloud 终身用户 Holiday Deal 2026（73，官方页已从 Black Friday 改名 Holiday Deal：10% off 自动生效、免费附加组件只随新购 12/24 个月服务器赠送、新终身套餐已停售）、WASDEV 终身许可（188，补「个人 1 用户 / 最多 2 台 PC + 2 台平板、含 1 年更新」）、UUPAY 黑五虚拟卡（79，补「虚拟卡专享 9 USDT 发行费券 7 天有效、按政府证件去重每人一次」，活动已于 2026-12-19 结束留档）。lastVerifiedAt 全部 → 2027-01-01。",
+    "今日口径（2027-01-01）：12-31 到期的已核实优惠今天起在前端自动下架，在库 206 条 / 已核实 17 条 / 已核实精选 10 条 / 待核实 189 条（deals.json 的 counts 仍是含过期归档的 241 / 38 / 203）；updated_at → 2027-01-01T10:30:00+08:00。",
+    "教程实测 +1（10 → 11 / 30）：miniprogram-cloud「小程序云开发：不写后端也有数据库」挂上 wxcloud-free-tier 实验。抓官方计费页（最后编辑 2026-12-10）核对：免费体验活动仍写「此活动时间截止到 2026 年 12 月 31 日」并注明如有调整提前 3 个月通知，按 2027-01-01 算已过截止日 1 天、页面没有延期说明；基础套餐配额 调用次数 20 万次 / 容量 2GB / 云函数外网出流量 2GB / 云函数资源使用量 10 万 GBs / CDN 回源流量 5GB / CDN 流量 5GB / QPS 500，活动价 19.9 元/月（刊例 39 元/月），按量 云函数资源 0.00011108 元/GBs、外网出流量 0.8 元/GB——与教程写的数字一致。教程第 2、8 步与两条 FAQ 改为「活动已过截止日，新账号还能不能免费开环境以控制台为准」并补全配额；lastChecked → 2027-01-01。",
+    "新实验 wxcloud-free-tier（scripts/tutorial-lab.mjs 第 9 个实验，tutorial-lab.json 现 9 个实验）：每次运行现场抓官方计费页，剥标签后按行解析最后一次编辑日期、活动截止日与各条限制、基础配额表、活动价 / 刊例价、按量单价，按北京时间判断是否已过截止日，并逐项对照教程写的数字；页面改版或缺字段直接失败。",
+    "资源复核：colors（配色方案与调色板）合集重新探活——7 条返回 200（Radix Colors、Open Color、ColorBrewer、OKLCH Color Picker、Tailwind 调色板、Color Hunt、Huemint），uicolors.app TLS 握手失败、HTTP 504，按口径记 unreachable 不动它的 checkedAt；7 条 checkedAt → 2027-01-01，resources.json updated → 2027-01-01。",
+    "断言与产物：scripts/verify.mjs 加「云开发免费体验截止日与配额与实测一致（v3.65）」（verify 104 → 105 项）——miniprogram-cloud 必须挂 wxcloud-free-tier、文案必须保留截止日 2026-12-31 与 20 万次 / 10 万 GBs 且不得再写「开发阶段免费环境一直能用」、实测必须记录 expired 且四项数字与教程一致、静态页含截止日与实测块；guides.json 只动 miniprogram-cloud。"
+   ]
+  },    {
    "date": "2026-12-31",
    "version": "v3.64",
    "items": [

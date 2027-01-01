@@ -1,7 +1,7 @@
 {
   "freshDays": 30,
-  "today": "2026-12-31",
-  "updated": "2026-12-31",
+  "today": "2027-01-01",
+  "updated": "2027-01-01",
   "hot": [
     "图片压缩",
     "PDF",
@@ -15,24 +15,24 @@
     "resources": 64,
     "collections": 8,
     "guides": 30,
-    "dealsVerified": 28,
-    "dealsFeatured": 11,
-    "dealsLive": 223,
-    "dealsPending": 195,
-    "dealsRisk": 130
+    "dealsVerified": 17,
+    "dealsFeatured": 10,
+    "dealsLive": 206,
+    "dealsPending": 189,
+    "dealsRisk": 115
   },
   "updates": [
     {
-      "zh": "本周更新 · 教程实测 3 篇 · 优惠巡检 16 条 · 资源复核 2 项",
-      "en": "This week · 3 guide lab tests · 16 deals re-verified · 2 resource collections checked",
-      "date": "2026-12-31",
+      "zh": "本周更新 · 教程实测 4 篇 · 优惠巡检 22 条 · 资源复核 3 项",
+      "en": "This week · 4 guide lab tests · 22 deals re-verified · 3 resource collections checked",
+      "date": "2027-01-01",
       "href": "/now/",
       "spa": true
     },
     {
-      "zh": "优惠库更新 2026-12-31 · 在库 223 条（已核实 28）",
-      "en": "Deals updated 2026-12-31 · 223 live (28 verified)",
-      "date": "2026-12-31",
+      "zh": "优惠库更新 2027-01-01 · 在库 206 条（已核实 17）",
+      "en": "Deals updated 2027-01-01 · 206 live (17 verified)",
+      "date": "2027-01-01",
       "href": "/deals/",
       "spa": true
     },
@@ -44,9 +44,9 @@
       "spa": true
     },
     {
-      "zh": "教程实测 10/30 篇 · 最近 2026-12-31",
-      "en": "Guides lab-tested 10/30 · latest 2026-12-31",
-      "date": "2026-12-31",
+      "zh": "教程实测 11/30 篇 · 最近 2027-01-01",
+      "en": "Guides lab-tested 11/30 · latest 2027-01-01",
+      "date": "2027-01-01",
       "href": "/guides/",
       "spa": true
     },
@@ -76,16 +76,16 @@
       "kind": "deal"
     },
     {
-      "title": "在自己电脑上跑一个离线 AI 对话（Ollama 篇）",
-      "sub": "免费开源模型本地跑，聊天记录不出设备；旧电脑也能跑小模型。",
-      "why": "隐私：聊天记录只存在你的电脑上，不上传、不留痕，问私事也安心。",
-      "who": "自建与内网 · 中等 · 约 60 分钟",
-      "cost": "免费 · 前置 4 项 · 风险中",
+      "title": "小程序云开发：不写后端也有数据库",
+      "sub": "云函数 + 云数据库，做一个打卡/记账小程序，免服务器。",
+      "why": "不用买服务器。数据库和接口都在微信云上，个人练手和小流量应用基本不用花钱。",
+      "who": "小程序与手机 · 中等 · 约 60 分钟",
+      "cost": "免费 · 前置 3 项 · 风险中",
       "ev": "tested",
-      "evZh": "实测 2026-12-31",
-      "evEn": "Tested 2026-12-31",
-      "date": "2026-12-31",
-      "href": "/guides/ollama-local-ai/",
+      "evZh": "实测 2027-01-01",
+      "evEn": "Tested 2027-01-01",
+      "date": "2027-01-01",
+      "href": "/guides/miniprogram-cloud/",
       "spa": true,
       "tagZh": "实测教程",
       "tagEn": "Tested guide",
@@ -108,16 +108,16 @@
       "kind": "pick"
     },
     {
-      "title": "第一次给编辑器接一个 MCP",
-      "sub": "MCP 是「让模型调用本机工具」的插口。第一个接官方的文件系统 server，用 --read-only 锁成只读，跑通再谈写权限。",
-      "why": "没有 MCP 时，你只能复制粘贴代码给模型；有了它，模型能自己按需读文件、列目录。",
-      "who": "AI 与效率 · 中等 · 约 40 分钟",
+      "title": "在自己电脑上跑一个离线 AI 对话（Ollama 篇）",
+      "sub": "免费开源模型本地跑，聊天记录不出设备；旧电脑也能跑小模型。",
+      "why": "隐私：聊天记录只存在你的电脑上，不上传、不留痕，问私事也安心。",
+      "who": "自建与内网 · 中等 · 约 60 分钟",
       "cost": "免费 · 前置 4 项 · 风险中",
       "ev": "tested",
       "evZh": "实测 2026-12-31",
       "evEn": "Tested 2026-12-31",
       "date": "2026-12-31",
-      "href": "/guides/ai-mcp-first/",
+      "href": "/guides/ollama-local-ai/",
       "spa": true,
       "tagZh": "实测教程",
       "tagEn": "Tested guide",
@@ -127,12 +127,12 @@
       "title": "GitKraken Student Pack",
       "sub": "软件订阅 · 试用",
       "why": "学生可免费使用 GitKraken Desktop、GitLens、CLI 和 GitKraken.dev 的 Pro 功能 6 个月",
-      "who": "只限：需通过 GitHub Student Developer Pack 验证学生身份",
+      "who": "只限：需通过 GitHub Student Developer Pack 验证学生身份；须用 GitHub 方式登录 GitKraken 账号才能同步许可（其他登录方式不同步）",
       "cost": "免费6个月 Pro 功能 · 期限：截止未注明",
       "ev": "verified",
-      "evZh": "已核实 2026-12-19",
-      "evEn": "Verified 2026-12-19",
-      "date": "2026-12-19",
+      "evZh": "已核实 2027-01-01",
+      "evEn": "Verified 2027-01-01",
+      "date": "2027-01-01",
       "href": "/deals/?view=featured",
       "spa": true,
       "tagZh": "已核实优惠",
@@ -323,7 +323,7 @@
       "license": "逐条标注（4 种授权）"
     }
   ],
-  "resourcesChecked": "2026-12-31",
+  "resourcesChecked": "2027-01-01",
   "toolbox": {
     "tools": [
       {
@@ -418,5 +418,5 @@
       }
     ]
   },
-  "dealsUpdated": "2026-12-31"
+  "dealsUpdated": "2027-01-01"
 }

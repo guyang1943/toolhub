@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "today": "2026-12-31",
+  "today": "2027-01-01",
   "quota": {
     "guides": 1,
     "deals": 1,
@@ -8,15 +8,15 @@
   },
   "week": {
     "index": 0,
-    "start": "2026-12-25",
-    "end": "2026-12-31",
-    "label": "2026-12-25 ~ 2026-12-31",
-    "guides": 3,
-    "deals": 16,
-    "dealSessions": 2,
-    "resources": 2,
-    "resourceItems": 18,
-    "changelog": 5,
+    "start": "2026-12-26",
+    "end": "2027-01-01",
+    "label": "2026-12-26 ~ 2027-01-01",
+    "guides": 4,
+    "deals": 22,
+    "dealSessions": 3,
+    "resources": 3,
+    "resourceItems": 26,
+    "changelog": 6,
     "done": {
       "guides": true,
       "deals": true,
@@ -27,15 +27,15 @@
   "weeks": [
     {
       "index": 0,
-      "start": "2026-12-25",
-      "end": "2026-12-31",
-      "label": "2026-12-25 ~ 2026-12-31",
-      "guides": 3,
-      "deals": 16,
-      "dealSessions": 2,
-      "resources": 2,
-      "resourceItems": 18,
-      "changelog": 5,
+      "start": "2026-12-26",
+      "end": "2027-01-01",
+      "label": "2026-12-26 ~ 2027-01-01",
+      "guides": 4,
+      "deals": 22,
+      "dealSessions": 3,
+      "resources": 3,
+      "resourceItems": 26,
+      "changelog": 6,
       "done": {
         "guides": true,
         "deals": true,
@@ -45,15 +45,15 @@
     },
     {
       "index": 1,
-      "start": "2026-12-18",
-      "end": "2026-12-24",
-      "label": "2026-12-18 ~ 2026-12-24",
+      "start": "2026-12-19",
+      "end": "2026-12-25",
+      "label": "2026-12-19 ~ 2026-12-25",
       "guides": 3,
-      "deals": 16,
+      "deals": 11,
       "dealSessions": 3,
-      "resources": 6,
-      "resourceItems": 46,
-      "changelog": 5,
+      "resources": 5,
+      "resourceItems": 38,
+      "changelog": 4,
       "done": {
         "guides": true,
         "deals": true,
@@ -63,9 +63,9 @@
     },
     {
       "index": 2,
-      "start": "2026-12-11",
-      "end": "2026-12-17",
-      "label": "2026-12-11 ~ 2026-12-17",
+      "start": "2026-12-12",
+      "end": "2026-12-18",
+      "label": "2026-12-12 ~ 2026-12-18",
       "guides": 0,
       "deals": 3,
       "dealSessions": 1,
@@ -81,15 +81,15 @@
     },
     {
       "index": 3,
-      "start": "2026-12-04",
-      "end": "2026-12-10",
-      "label": "2026-12-04 ~ 2026-12-10",
+      "start": "2026-12-05",
+      "end": "2026-12-11",
+      "label": "2026-12-05 ~ 2026-12-11",
       "guides": 3,
       "deals": 2,
       "dealSessions": 2,
       "resources": 0,
       "resourceItems": 0,
-      "changelog": 1,
+      "changelog": 2,
       "done": {
         "guides": true,
         "deals": true,
@@ -98,11 +98,19 @@
       "complete": false
     }
   ],
-  "lastActivity": "2026-12-31",
-  "liveDeals": 223,
+  "lastActivity": "2027-01-01",
+  "liveDeals": 206,
   "verified": 38,
   "streams": {
     "guides": [
+      {
+        "slug": "miniprogram-cloud",
+        "title": "小程序云开发：不写后端也有数据库",
+        "category": "小程序与手机",
+        "date": "2027-01-01",
+        "claim": "第 2 步与 FAQ 的免费环境规则、活动截止日、基础套餐配额——官方计费页（最后编辑 2026-12-10）仍写活动截止到 2026-12-31（已过期）、配额 调用次数 20 万次 / 容量 2GB / 云函数资源使用量 10 万 GBs、按量 0.00011108 元/GBs 与 0.8 元/GB，与教程一致",
+        "href": "/guides/miniprogram-cloud/"
+      },
       {
         "slug": "ai-mcp-first",
         "title": "第一次给编辑器接一个 MCP",
@@ -158,17 +166,63 @@
         "date": "2026-12-07",
         "claim": "第 4 步「8 万 token 的输入，其中 7 万是重复的」",
         "href": "/guides/ai-cost-control/"
-      },
-      {
-        "slug": "ai-local-rag",
-        "title": "让 AI 读你自己的资料（本机检索，不上传）",
-        "category": "AI 与效率",
-        "date": "2026-12-07",
-        "claim": "第 2 步「一块 300–800 字」与第 3 步「关键词检索命中率就已经很高」",
-        "href": "/guides/ai-local-rag/"
       }
     ],
     "deals": [
+      {
+        "id": "63",
+        "title": "Get a free domain for your first year",
+        "date": "2027-01-01",
+        "risk": false,
+        "category": "其他",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "66",
+        "title": "GitKraken Student Pack",
+        "date": "2027-01-01",
+        "risk": false,
+        "category": "软件订阅",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "72",
+        "title": "Squarespace 免费域名首年",
+        "date": "2027-01-01",
+        "risk": false,
+        "category": "其他",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "73",
+        "title": "Holiday Deal 2026 for xCloud Lifetime Deal Owners",
+        "date": "2027-01-01",
+        "risk": false,
+        "category": "软件订阅",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "79",
+        "title": "UUPAY Black Friday：虚拟卡开卡优惠",
+        "date": "2027-01-01",
+        "risk": false,
+        "category": "虚拟卡 / 支付",
+        "endAt": "2026-12-19",
+        "href": "/deals/?view=featured"
+      },
+      {
+        "id": "188",
+        "title": "WASDEV 终身许可限时优惠",
+        "date": "2027-01-01",
+        "risk": false,
+        "category": "软件订阅",
+        "endAt": "",
+        "href": "/deals/?view=featured"
+      },
       {
         "id": "52",
         "title": "Binance Alpha 第二轮空投：280 ZEST 代币",
@@ -186,63 +240,17 @@
         "category": "银行开户",
         "endAt": "2026-12-31",
         "href": "/deals/?view=featured"
-      },
-      {
-        "id": "83",
-        "title": "Claude Team科学家计划优惠",
-        "date": "2026-12-31",
-        "risk": false,
-        "category": "AI / 模型额度",
-        "endAt": "",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "254",
-        "title": "Fidelity Bank 支票与储蓄账户最高 $600 奖励",
-        "date": "2026-12-31",
-        "risk": true,
-        "category": "银行开户",
-        "endAt": "2026-12-31",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "276",
-        "title": "中信银行国际 inMotion 推荐开户最高 HK$2,900 奖励",
-        "date": "2026-12-31",
-        "risk": true,
-        "category": "银行开户",
-        "endAt": "2026-12-31",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "55",
-        "title": "BEA Virtual Credit Card 迎新优惠 HK$200 回赠",
-        "date": "2026-12-27",
-        "risk": true,
-        "category": "银行开户",
-        "endAt": "2027-01-13",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "57",
-        "title": "Metropolitan Bank $188新户现金返还优惠",
-        "date": "2026-12-27",
-        "risk": true,
-        "category": "银行开户",
-        "endAt": "",
-        "href": "/deals/?view=featured"
-      },
-      {
-        "id": "58",
-        "title": "Associated Bank Bank at Work最高$600开户奖励",
-        "date": "2026-12-27",
-        "risk": true,
-        "category": "银行开户",
-        "endAt": "2026-12-31",
-        "href": "/deals/?view=featured"
       }
     ],
     "resources": [
+      {
+        "slug": "colors",
+        "title": "配色方案与调色板",
+        "total": 8,
+        "checked": 8,
+        "date": "2027-01-01",
+        "href": "/resources/colors/"
+      },
       {
         "slug": "fonts",
         "title": "免费商用字体",
@@ -260,14 +268,6 @@
         "href": "/resources/icons/"
       },
       {
-        "slug": "colors",
-        "title": "配色方案与调色板",
-        "total": 8,
-        "checked": 8,
-        "date": "2026-12-23",
-        "href": "/resources/colors/"
-      },
-      {
         "slug": "dev-clients",
         "title": "本地优先的开发者客户端",
         "total": 6,
@@ -277,6 +277,18 @@
       }
     ],
     "changelog": [
+      {
+        "version": "v3.65",
+        "date": "2027-01-01",
+        "items": [
+          "优惠已核实层巡检（6 条超期全部处理）：逐条重读官方页与条款——GitKraken Student Pack（66，补「须用 GitHub 方式登录才会同步学生许可、6 个月自原账户创建日算起、删号重建不重置」）、Squarespace 免费域名首年（72 与合并条目 63，补「Mobile Start 与月付不参与、仅最低价档 TLD 含 .com、一年内取消年付会失去优惠」）、xCloud 终身用户 Holiday Deal 2026（73，官方页已从 Black Friday 改名 Holiday Deal：10% off 自动生效、免费附加组件只随新购 12/24 个月服务器赠送、新终身套餐已停售）、WASDEV 终身许可（188，补「个人 1 用户 / 最多 2 台 PC + 2 台平板、含 1 年更新」）、UUPAY 黑五虚拟卡（79，补「虚拟卡专享 9 USDT 发行费券 7 天有效、按政府证件去重每人一次」，活动已于 2026-12-19 结束留档）。lastVerifiedAt 全部 → 2027-01-01。",
+          "今日口径（2027-01-01）：12-31 到期的已核实优惠今天起在前端自动下架，在库 206 条 / 已核实 17 条 / 已核实精选 10 条 / 待核实 189 条（deals.json 的 counts 仍是含过期归档的 241 / 38 / 203）；updated_at → 2027-01-01T10:30:00+08:00。",
+          "教程实测 +1（10 → 11 / 30）：miniprogram-cloud「小程序云开发：不写后端也有数据库」挂上 wxcloud-free-tier 实验。抓官方计费页（最后编辑 2026-12-10）核对：免费体验活动仍写「此活动时间截止到 2026 年 12 月 31 日」并注明如有调整提前 3 个月通知，按 2027-01-01 算已过截止日 1 天、页面没有延期说明；基础套餐配额 调用次数 20 万次 / 容量 2GB / 云函数外网出流量 2GB / 云函数资源使用量 10 万 GBs / CDN 回源流量 5GB / CDN 流量 5GB / QPS 500，活动价 19.9 元/月（刊例 39 元/月），按量 云函数资源 0.00011108 元/GBs、外网出流量 0.8 元/GB——与教程写的数字一致。教程第 2、8 步与两条 FAQ 改为「活动已过截止日，新账号还能不能免费开环境以控制台为准」并补全配额；lastChecked → 2027-01-01。",
+          "新实验 wxcloud-free-tier（scripts/tutorial-lab.mjs 第 9 个实验，tutorial-lab.json 现 9 个实验）：每次运行现场抓官方计费页，剥标签后按行解析最后一次编辑日期、活动截止日与各条限制、基础配额表、活动价 / 刊例价、按量单价，按北京时间判断是否已过截止日，并逐项对照教程写的数字；页面改版或缺字段直接失败。",
+          "资源复核：colors（配色方案与调色板）合集重新探活——7 条返回 200（Radix Colors、Open Color、ColorBrewer、OKLCH Color Picker、Tailwind 调色板、Color Hunt、Huemint），uicolors.app TLS 握手失败、HTTP 504，按口径记 unreachable 不动它的 checkedAt；7 条 checkedAt → 2027-01-01，resources.json updated → 2027-01-01。",
+          "断言与产物：scripts/verify.mjs 加「云开发免费体验截止日与配额与实测一致（v3.65）」（verify 104 → 105 项）——miniprogram-cloud 必须挂 wxcloud-free-tier、文案必须保留截止日 2026-12-31 与 20 万次 / 10 万 GBs 且不得再写「开发阶段免费环境一直能用」、实测必须记录 expired 且四项数字与教程一致、静态页含截止日与实测块；guides.json 只动 miniprogram-cloud。"
+        ]
+      },
       {
         "version": "v3.64",
         "date": "2026-12-31",
@@ -294,16 +306,6 @@
           "外链证据收口（5 周欠账）：2026-11-30、12-07、12-14、12-21、12-28 五个周一的链接巡检分支 chore/evidence-<日期> 都推上去了，但 PR 一条也没建出来（仓库没开「Allow GitHub Actions to create and approve pull requests」，查 pulls?state=all 无一条 head 是 chore/evidence-*），tools/directory.json 的 evidence.link.at 一直停在 2026-11-24（另 cline 一条 manual 停在 11-05）——37 天，已过 14 天警告线，距 probe/probe-ci 的 45 天失败线只差 8 天（2027-01-08）。取 12-28 那周巡检分支（12-28 探活 70/70 全部成功）合入：70 条 evidence.link 刷成 at 2026-12-28 / method probe-ci / by ci-schedule，70 个工具详情页的「证据」行同步重建（每页 1 行日期），构建期 24 条「已 37 天未探活」警告归零；evidence.boundary 一个字段没动（探活证明不了隐私边界）。",
           "修复断掉的回写路径（.github/workflows/links.yml）：回写步骤从「推 chore/evidence-<日期> 分支 + gh pr create 等人工复核」改成「sync-evidence → build-pages.mjs https://toolhub.bot.cd 重建静态页 → 提交 → git pull --rebase origin main → 直推 main」。原因就是上面那条：PR 路径跑了五周一次都没通，证据因此长期躺平；死链仍由前一步开 issue，回写只写探活成功的条目。同时去掉用不上的 pull-requests: write 权限，加 concurrency（同组 links-evidence，不并发，避免两次巡检互相覆盖 directory.json）；.gitignore 补上 health-report.json / health-report.md / audit-report.json（巡检与体检的本地输出，配合 git add -A 不误提交）。",
           "资料与断言：ROADMAP-2.0.md 在「自动保鲜」那节补 v3.63 修订说明；scripts/sync-evidence.mjs 头部注释同步；scripts/verify.mjs 加「外链巡检工作流直推证据到 main（v3.63）」——links.yml 必须调 sync-evidence.mjs、不得再出现 gh pr create、必须带重建静态页与 git push origin HEAD:main（防回归；verify 102 → 103 项）。远端 8 个过期的 chore/evidence-* 分支（11-09 起共 8 个，含 5 周未开的）一并删除。"
-        ]
-      },
-      {
-        "version": "v3.62",
-        "date": "2026-12-31",
-        "items": [
-          "优惠已核实层巡检（年末）：超过 14 天未复核的 5 条已核实优惠逐条重读官方页与条款。Claude Team 科学家计划（id 83）官方条款 PDF 仍在：优惠价 Standard $0 / Premium $15 每席每月，优惠期为注册日或计划上线日（2026-08-27）较晚者起 12 个月，期满按标准价自动续订；补全资格（认可大学/非营利研究机构 PI，营利公司、CRO、产业研发不符合，1–25 席、每实验室 1 个 Plan）与连续 90 天无合格使用可提前终止优惠价。Community BT $300（id 59）Q4 活动 10-01 至 12-31，补全达标条件（90 天内 15 笔合格 Visa 借记卡 POS 消费 + 合计 $500 合格直接存款，账户开立满 90 天；BankOn Checking 不参与），成本类型从 unknown 改为 deposit、地区改为美国、标题补空格。Fidelity Bank 最高 $600（id 254）12-31 前用促销码 FBRA600 开户，补齐此前写「未完整列明」的 $250 储蓄奖励条件（30 天内开立个人储蓄账户并维持 $1,000 最低日余额 60 天），$350 支票奖励条件按官方页重写。中信银行国际 inMotion 推荐计划（id 276）2026 Q4 推荐计划 10-01 至 12-31（HKT），补全新客定义（开户当月前 12 个月未持该行账户或信用卡，私人银行新客不参与）、被推荐人须为香港居民并持香港永久性居民身份证、须在 inMotion 提交申请时填入推荐码、最高 HK$2,900 的五项构成（FX 交易 / MOTION 存款 / 多币种借记卡 / PAYROLLplus 各 HK$100 + 总资产增长最高 HK$2,500，最多 10 位）。Binance Alpha 第二轮 ZEST 空投（id 52）领取窗口按公告日 2026-11-19 起 24 小时内，早已截止，设 endAt 2026-11-20 下架。",
-          "12-31 收盘口径：在库 223 / 已核实 28 / 已核实精选 11 / 待核实 195（id 52 下架后已核实 29 → 28、在库 224 → 223）；deals.json 的 updated_at 更新为 2026-12-31T14:40:00+08:00。当天到期的 10 条已核实条目（9、58、60、101、136、159、246、254、262、276）明日起由前端按当前日期自动下架，不需要手工改数据。",
-          "教程实测 9/30：ollama-local-ai 挂上第 7 个实验 ollama-download —— 对照 GitHub ollama/ollama 最新 release v0.40.26（12-24 发布）的 assets 与 Ollama 官方注册表：OllamaSetup.exe 实际 1.96GB，比教程写的 1.7GB 高 15.3%，且比 llama3.2:3b 模型层 2.02GB 还小 0.06GB，「安装包比模型本体还大」不再成立；llama3.2:3b 2.02GB、qwen2.5:7b 4.68GB 与教程的「约 2GB」「约 4.7GB」对得上。第 2 步正文已按实测改写，lastChecked → 2026-12-31。",
-          "资源复核：fonts（免费商用字体）合集的 8 条链接重新探活，7 条 200、Font Squirrel 返 403（站点拦爬虫，按口径算在线），checkedAt → 2026-12-31，resources.json 的 updated → 2026-12-31。"
         ]
       }
     ]

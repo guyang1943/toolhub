@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "policy": "本站只做整理与外链，不镜像、不托管任何第三方素材。每条资源标注来源站点与授权方式，使用前请以原站授权条款为准。",
   "groups": [
     {
@@ -289,7 +289,7 @@
             "深色模式"
           ],
           "recommended": true,
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2027-01-01"
         },
         {
           "name": "Open Color",
@@ -301,7 +301,7 @@
             "轻量"
           ],
           "recommended": true,
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2027-01-01"
         },
         {
           "name": "ColorBrewer",
@@ -313,7 +313,7 @@
             "色盲友好"
           ],
           "recommended": true,
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2027-01-01"
         },
         {
           "name": "OKLCH Color Picker",
@@ -324,7 +324,7 @@
             "oklch",
             "现代"
           ],
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2027-01-01"
         },
         {
           "name": "Tailwind 调色板",
@@ -335,7 +335,7 @@
             "色阶",
             "tailwind"
           ],
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2027-01-01"
         },
         {
           "name": "UI Colors",
@@ -355,7 +355,7 @@
           "tags": [
             "灵感"
           ],
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2027-01-01"
         },
         {
           "name": "Huemint",
@@ -366,7 +366,7 @@
             "ai 配色",
             "灵感"
           ],
-          "checkedAt": "2026-12-23"
+          "checkedAt": "2027-01-01"
         }
       ]
     },

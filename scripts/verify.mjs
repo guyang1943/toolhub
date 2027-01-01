@@ -1720,6 +1720,40 @@ check('MCP 只读配置与实测一致（v3.64）', () => {
   return `默认 ${m.default.tools} 工具 / ${m.default.writeTools} 个可写 → --read-only ${m.readOnly.tools} 工具 / 0 可写`;
 });
 
+// ---------- v3.65：微信云开发「免费体验」截止日与配额，必须和计费页对得上 ----------
+// 实测（wxcloud-free-tier）抓官方计费页核对：活动截止日 2026-12-31 已过期、基础套餐配额
+// 20 万次 / 2GB / 10 万 GBs、按量 0.00011108 元/GBs 与 0.8 元/GB。
+// 活动过期后教程必须写「以控制台为准」，不能再写「开发阶段免费环境一直能用」。
+check('云开发免费体验截止日与配额与实测一致（v3.65）', () => {
+  const gf = JSON.parse(readFileSync(join(root, 'content', 'guides.json'), 'utf8')).guides;
+  const g = gf.find((x) => x.slug === 'miniprogram-cloud');
+  assert(g, 'miniprogram-cloud 不在 guides.json 里');
+  assert(g.testedBy && g.testedBy.lab === 'wxcloud-free-tier', 'miniprogram-cloud 没挂 wxcloud-free-tier 实测');
+  const text = JSON.stringify(g);
+  assert(text.includes('2026 年 12 月 31 日'), '教程没有写免费体验活动的截止日 2026-12-31');
+  assert(text.includes('20 万次') && text.includes('10 万 GBs'), '教程没有写基础套餐配额 20 万次 / 10 万 GBs');
+  assert(!text.includes('开发阶段免费环境一直能用'), '活动已过期，教程还写「一直能用」');
+  assert(text.includes('以控制台') || text.includes('控制台为准'), '教程没写「过期后以控制台为准」的口径');
+  const labFile = JSON.parse(readFileSync(join(root, 'content', 'tutorial-lab.json'), 'utf8'));
+  const lab = (labFile.labs || {})['wxcloud-free-tier'];
+  assert(lab, 'tutorial-lab.json 缺 wxcloud-free-tier 实验');
+  const m = lab.metrics || {};
+  assert(m.activity && m.activity.endDate === '2026-12-31', `活动截止日应为 2026-12-31（实测 ${m.activity && m.activity.endDate}）`);
+  assert(m.activity.expired === true, '活动应已过期（expired）——没过期就重跑脚本并改文案');
+  assert(
+    m.matchesTutorial &&
+      m.matchesTutorial.calls20w &&
+      m.matchesTutorial.storage2GB &&
+      m.matchesTutorial.computePrice &&
+      m.matchesTutorial.outboundPrice,
+    '官方配额/单价与教程写的数字对不上'
+  );
+  const html = readFileSync(join(root, 'guides', 'miniprogram-cloud', 'index.html'), 'utf8');
+  assert(html.includes('2026 年 12 月 31 日'), '教程静态页没有免费体验截止日');
+  assert(html.includes('guide-lab'), '教程静态页没有实测块');
+  return `截止 ${m.activity.endDate}（过期 ${m.activity.daysOver} 天）· 配额 ${m.baseQuota.calls} / ${m.baseQuota.storage} / ${m.baseQuota.compute} · 活动价 ${m.price.promoYuan} 元/月`;
+});
+
 // ---------- v3.53：首页重构后，精选卡与统计仍必须从数据推出来 ----------
 // 旧版（v3.33）钉的是「教程栏 + 入口卡」；首页改成「本期精选 3–5 张 + 各模块」后，同样的风险还在：
 // 精选里写了不存在的 slug、混进待核实优惠或没实测的教程、改了数据忘了重建、手写死数字。
