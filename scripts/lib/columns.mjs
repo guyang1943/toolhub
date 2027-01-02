@@ -93,10 +93,12 @@ export function buildColumns({ def = {}, today, guides = [], deals = {}, resourc
   const nowCore = buildNowCore({ guides, deals, resources, changelog: { entries: changelog }, today });
   const s = { now: nowCore, changelog, picks, matrix, topics, evaluations, workflows };
   const columns = (def.columns || []).map((c) => {
-    const kind = c.kind === 'tool' ? 'tool' : 'stream';
+    // v3.68：archived 是正式决策（归档 / 并入），不像停更那样等数据日期刷新自动恢复——
+    // 所以它必须显式写进台账，并且「更多」不列、页脚照旧留档。
+    const kind = c.kind === 'tool' ? 'tool' : c.kind === 'archived' ? 'archived' : 'stream';
     const latest = kind === 'tool' && c.id === 'compare' ? '' : latestOf(c.id, s);
     const ageDays = latest ? diffDays(today, latest) : null;
-    const status = kind === 'tool' ? 'tool' : !latest ? 'undated' : ageDays <= freshDays ? 'fresh' : 'stale';
+    const status = kind === 'tool' ? 'tool' : kind === 'archived' ? 'archived' : !latest ? 'undated' : ageDays <= freshDays ? 'fresh' : 'stale';
     return {
       id: c.id,
       zh: c.zh || c.id,
@@ -104,6 +106,8 @@ export function buildColumns({ def = {}, today, guides = [], deals = {}, resourc
       href: c.href || '',
       kind,
       desc: c.desc || '',
+      ...(c.archivedAt ? { archivedAt: c.archivedAt } : {}),
+      ...(c.archivedNote ? { archivedNote: c.archivedNote } : {}),
       ...(c.mergedInto ? { mergedInto: c.mergedInto } : {}),
       latest,
       ageDays,
@@ -117,6 +121,6 @@ export function buildColumns({ def = {}, today, guides = [], deals = {}, resourc
     today: dayOf(today) || today,
     freshDays,
     columns,
-    lists: { fresh: ids('fresh'), stale: columns.filter((c) => c.status === 'stale' || c.status === 'undated').map((c) => c.id), tool: ids('tool') },
+    lists: { fresh: ids('fresh'), stale: columns.filter((c) => c.status === 'stale' || c.status === 'undated').map((c) => c.id), tool: ids('tool'), archived: ids('archived') },
   };
 }

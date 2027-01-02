@@ -46,7 +46,7 @@ import {
 // 否则同一段正文在「爬虫看到的」和「用户看到的」之间会悄悄长出两套样子。
 import { guideText, labHTML, untestedNote } from '../assets/lib/guide-text.js';
 // 教程分类：分类名、顺序、锚点只在这个模块里定义一次（v3.34）。
-import { groupGuides, guideNavHTML, guideAnchor } from '../assets/lib/guide-meta.js';
+import { groupGuides, guideNavHTML, guideAnchor, labReportsHTML } from '../assets/lib/guide-meta.js';
 // v3.53：首页静态化与数据。正文只在 assets/lib/home-view.js 写一次；数据由 scripts/lib/home-data.mjs
 // 从 tools/resources/guides/picks/deals/ai-matrix 推导，verify 用同一个函数重算对账。
 import { homeSections, heroHot } from '../assets/lib/home-view.js';
@@ -1384,6 +1384,7 @@ for (const p of staticPages) {
             c.items.map(guideRow).join('')
         )
         .join('') +
+      labReportsHTML(evaluations.evaluations) +
       `<h2 class="res-group-title">这一类内容的三条纪律</h2>` +
       `<ul>` +
       `<li><b>先写前置条件。</b>芯片型号对不上、U 盘容量不够、没有网线——这些没写清楚，人会在第三步才发现白忙一场。</li>` +
@@ -1427,6 +1428,15 @@ for (const p of staticPages) {
           // 两者都在这份只按需取的小索引里，不占首屏。
           category: g.category,
           tools: g.tools || [],
+        })),
+        // v3.68：实测报告（原测评）跟着教程索引一起下发，SPA 与静态页同一区块同一数据。
+        labReports: evIndex.evaluations.map((ev) => ({
+          slug: ev.slug,
+          title: ev.title,
+          date: ev.date,
+          summary: ev.summary,
+          verdict: (evaluations.evaluations.find((x) => x.slug === ev.slug) || {}).verdict || '',
+          itemCount: ev.itemCount,
         })),
       }),
       'utf8'
@@ -1549,7 +1559,13 @@ for (const p of staticPages) {
     botInject: `window.__PAGE__='topics';`,
     jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'ToolHub 专题合集', url },
   });
-  html = html.replace(/<main class="container"[^>]*>/, `<main class="container" id="main-content" tabindex="-1">${seoBlock({ h1: '专题合集', desc: '按场景打包好的工具组合，不用自己从一堆工具里挑。', extra: list + '<p><a href="/">← 返回首页</a></p>' })}`);
+  html = html.replace(/<main class="container"[^>]*>/, `<main class="container" id="main-content" tabindex="-1">${seoBlock({
+    h1: '专题合集（已归档）',
+    desc: '把工具按「要完成的事」打包：前端调试、图片处理、数据清洗、写作、接口联调、开源替代。栏目已于 2027-01 归档，不再新增。',
+    extra:
+      `<div class="res-intro"><b>本栏目已归档（2027-01-02）。</b>专题是工具的组合清单，停更 60 天后正式归档：下面 10 个专题的内容继续有效、入口保留，但不再新增或修订。按任务找工具的去处：六个场景页（首页场景入口）与<a href="/tools/">工具目录</a>是现在的活清单。</div>` +
+      list + '<p><a href="/">← 返回首页</a></p>',
+  })}`);
   writeFileSync(join(dir, 'index.html'), html, 'utf8');
   count++;
 
@@ -1569,6 +1585,7 @@ for (const p of staticPages) {
       h1: t.title,
       desc: t.desc,
       extra:
+        `<p class="res-intro">本专题所属栏目已归档（2027-01-02）：内容继续有效，不再修订。按任务找工具看<a href="/tools/">工具目录</a>，或从<a href="/">首页场景入口</a>进对应场景页。</p>` +
         `<h2>专题说明</h2><p>${t.intro}</p>` +
         `<h2>包含工具（按建议顺序）</h2><ol>${toolNames.map((n) => `<li>${n}</li>`).join('')}</ol>` +
         (t.guides?.length ? `<h2>常见问题</h2>${t.guides.map((g) => `<h3>${g.title}</h3><p>${g.body}</p>`).join('')}` : '') +
@@ -1599,18 +1616,21 @@ for (const p of staticPages) {
     )
     .join('');
   let html = fillMeta(tpl, {
-    title: '工具测评 · 单款深度测评与横向实测 · ToolHub',
+    title: '实测报告 · 单款深度测评与横向实测 · ToolHub',
     desc: '开源工具怎么选：既有同类工具横向实测，也有单款深度测评与可照着做的使用说明。每篇标注测试方式与日期，结论随版本更新。',
     url,
     botInject: `window.__PAGE__='evaluations';`,
-    jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'ToolHub 工具测评', url },
+    jsonld: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'ToolHub 实测报告', url },
   });
   html = html.replace(
     /<main class="container"[^>]*>/,
     `<main class="container" id="main-content" tabindex="-1">${seoBlock({
-      h1: '工具测评',
-      desc: '横向实测加单款深挖：不吹不黑，把隐私边界、速度体验和功能取舍讲清楚，该给使用说明的地方就给到能照着做的程度。',
-      extra: list + '<p><a href="/">← 返回首页</a></p>',
+      h1: '实测报告',
+      desc: '横向实测加单款深挖：不吹不黑，把隐私边界、速度体验和功能取舍讲清楚，该给使用说明的地方就给到能照着做的程度。本栏目已并入教程体系的实测报告分区。',
+      extra:
+        `<div class="res-intro">v3.68 起本栏目并入教程体系，作为教程的「实测报告」分区：同一套纪律（怎么测的、哪天测的），教程页按任务找，本页按篇目归档，两边数据同源。</div>` +
+        `<p><a href="/guides/#gcat-lab">← 去教程页按任务看实测报告</a> · <a href="/">返回首页</a></p>` +
+        list + '<p><a href="/">← 返回首页</a></p>',
     })}`
   );
   writeFileSync(join(dir, 'index.html'), html, 'utf8');

@@ -48,3 +48,27 @@ export function guideNavHTML(groups) {
     .join('');
   return `<nav class="gcat-nav" aria-label="教程分类">${chips}</nav>`;
 }
+
+/** 实测报告（v3.68）：测评栏目并入教程体系后的共享渲染。
+ *  静态构建与 SPA 用同一份函数——两个实现迟早有一份先坏，这是 v3.34 立的规矩。
+ *  每篇必带 tested（method + at）：报告的价值就在「怎么测的、哪天测的」，
+ *  没有这两样的条目不许进这个区块（verify 会挡）。 */
+export function labReportsHTML(reports = [], opts = {}) {
+  const rows = reports
+    .map(
+      (ev) => `<a class="list-row" ${opts.spa ? 'data-spa ' : ''}href="/evaluations/${ev.slug}/">
+        <div>
+          <h2 class="lr-title">${ev.title}<span class="badge">实测报告</span></h2>
+          <div class="lr-desc">${ev.verdict ? '<b>结论：</b>' + ev.verdict : ev.summary || ''}</div>
+        </div>
+        <span class="lr-meta">${ev.date}<br>${ev.itemCount} 款对比</span>
+      </a>`
+    )
+    .join('');
+  return (
+    `<h2 class="res-group-title" id="gcat-lab">实测报告 · ${reports.length} 篇</h2>` +
+    `<p class="gcat-desc">原「测评」栏目（v3.68 并入教程体系）。同一套纪律：每篇都写清「怎么测的、哪天测的」——五篇横评是同一环境同素材各跑一遍，三篇单款深评依据官方仓库的 README、Release 资产与公开 issue 核对。看结论之前先看方法。</p>` +
+    rows +
+    `<p class="gcat-desc">全部 8 篇的完整报告在 <a href="/evaluations/">实测报告页</a>（含使用说明与逐款对比）。</p>`
+  );
+}

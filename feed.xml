@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>更新日志 v3.68 · 2027-01-02</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.68</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.68</guid>
+      <description>栏目清淤收口（v3.57 台账机制跑了两周后的正式决策）：topics 停更 60 天正式归档——10 个专题内容继续有效、页面保留（页脚留档），/topics/ 与每个专题详情页加归档横幅写明去向（工具目录与场景页）；evaluations 并入教程体系成为「实测报告」分区，两个栏目不再作为独立流栏目进台账。</description>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>更新日志 v3.67 · 2027-01-02</title>
       <link>https://toolhub.bot.cd/changelog/#v3.67</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.67</guid>
@@ -67,13 +74,6 @@
       <link>https://toolhub.bot.cd/changelog/#v3.64</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.64</guid>
       <description>教程实测 +1（9 → 10 / 30）：ai-mcp-first「第一次给编辑器接一个 MCP」挂上 mcp-fs-readonly 实验。实测把教程里「只读的文件系统」这句验翻了——@modelcontextprotocol/server-filesystem 2.6.0 按第 3 步原来的配置（args 只有包名和目录）启动，实际列给模型 18 个工具，其中 8 个会改磁盘（write_file、append_file、edit_file、create_directory、move_file、copy_file、delete_file、delete_directory）；write_file 实测把新文件写进了允许目录，delete_file 在未获用户确认时被服务端拦下没删，读目录外文件被 Access denied。加上 --read-only 后只剩 10 个只读工具、可写工具 0 个，delete_file / write_file 调用直接返回 Tool not found。「只读」是 --read-only 这个参数给的，不是 server 的默认行为。</description>
-      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>更新日志 v3.63 · 2026-12-31</title>
-      <link>https://toolhub.bot.cd/changelog/#v3.63</link>
-      <guid>https://toolhub.bot.cd/changelog/#v3.63</guid>
-      <description>外链证据收口（5 周欠账）：2026-11-30、12-07、12-14、12-21、12-28 五个周一的链接巡检分支 chore/evidence-&lt;日期&gt; 都推上去了，但 PR 一条也没建出来（仓库没开「Allow GitHub Actions to create and approve pull requests」，查 pulls?state=all 无一条 head 是 chore/evidence-*），tools/directory.json 的 evidence.link.at 一直停在 2026-11-24（另 cline 一条 manual 停在 11-05）——37 天，已过 14 天警告线，距 probe/probe-ci 的 45 天失败线只差 8 天（2027-01-08）。取 12-28 那周巡检分支（12-28 探活 70/70 全部成功）合入：70 条 evidence.link 刷成 at 2026-12-28 / method probe-ci / by ci-schedule，70 个工具详情页的「证据」行同步重建（每页 1 行日期），构建期 24 条「已 37 天未探活」警告归零；evidence.boundary 一个字段没动（探活证明不了隐私边界）。</description>
       <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>

@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "updated": "2026-11-02",
-  "note": "评测分两类，方法都写在每篇的「怎么测的」里。2026-10-24 的五篇横评是同一环境下同素材各跑一遍的实测；2026-11-02 新增的三篇是单款深度测评，基于官方仓库的 README、Release 资产清单、公开 issue 与官网核实，并对照站内同类工具——没有在本机安装运行的部分会明说，不写成实测。结论会随工具版本变化，欢迎反馈勘误。（列表只带摘要，全文在 evaluations/<slug>.json，页面用到时才取。）",
+  "note": "评测分两类，方法都写在每篇的「怎么测的」里。2026-10-24 的五篇横评是同一环境下同素材各跑一遍的实测；2026-11-02 新增的三篇是单款深度测评，基于官方仓库的 README、Release 资产清单、公开 issue 与官网核对，未实机安装运行。v3.68 起索引层带 tested（method + at），与教程 testedBy 同一精神：结论必须带测试方式与日期；本栏目同时并入教程体系，作为教程的「实测报告」分区（/guides/）——静态页与 SPA 同一渲染函数。",
   "evaluations": [
     {
       "slug": "filee-review",
@@ -10,7 +10,11 @@
       "date": "2026-11-02",
       "summary": "一个 2026-09-29 才建仓的 C# 项目，一个月拿到 2 万星，卖点只有一句「文件不出这台电脑」。把 255 种格式的转换塞进一次拖拽，代价是 150MB 安装包和「必须装软件」。值不值，看你转文件的频率。",
       "itemCount": 3,
-      "hasUsage": true
+      "hasUsage": true,
+      "tested": {
+        "method": "依据官方仓库的 README、Release 资产清单、公开 issue 与官网核对",
+        "at": "2026-11-02"
+      }
     },
     {
       "slug": "voicestudio-review",
@@ -19,7 +23,11 @@
       "date": "2026-11-02",
       "summary": "声音克隆、配音、转录、有声书全在本机跑，646 种语言，98,113 星。它确实是目前最像样的开源 ElevenLabs 替代品，但版本号还停在 0.5.7，而「本地」的代价是一套模型和一块还行的显卡。",
       "itemCount": 3,
-      "hasUsage": true
+      "hasUsage": true,
+      "tested": {
+        "method": "依据官方仓库的 README、Release 资产清单、公开 issue 与官网核对",
+        "at": "2026-11-02"
+      }
     },
     {
       "slug": "photocraft-review",
@@ -28,7 +36,11 @@
       "date": "2026-11-02",
       "summary": "2026-09-30 才建仓的纯 Rust 项目，一个月 75,942 星。图层、蒙版、调整图层、图层样式、文字、矢量、真 PSD 往返——Photoshop 最难的那层地基它都做了，还不用订阅、不上传。但它自己写着 early alpha。",
       "itemCount": 3,
-      "hasUsage": true
+      "hasUsage": true,
+      "tested": {
+        "method": "依据官方仓库的 README、Release 资产清单、公开 issue 与官网核对",
+        "at": "2026-11-02"
+      }
     },
     {
       "slug": "image-compress-shootout",
@@ -37,7 +49,11 @@
       "date": "2026-10-24",
       "summary": "同样的截图分别过四类图片压缩方案：本站本地工具、Squoosh、BentoPDF、以及最常见的「上传型在线压缩站」。测完一个明确的结论：日常压缩用本地派，只有批量处理特殊格式才考虑上传派。",
       "itemCount": 4,
-      "hasUsage": false
+      "hasUsage": false,
+      "tested": {
+        "method": "同一环境、同一素材各跑一遍的横向实测（2026-10-24 五篇同批）",
+        "at": "2026-10-24"
+      }
     },
     {
       "slug": "markdown-editors",
@@ -46,7 +62,11 @@
       "date": "2026-10-24",
       "summary": "StackEdit、Dillinger、CryptPad 和本站的 Markdown 预览，分别代表四种取向：云同步型、导出型、协作型、纯本地型。按你的内容存哪来决定用哪个。",
       "itemCount": 4,
-      "hasUsage": false
+      "hasUsage": false,
+      "tested": {
+        "method": "同一环境、同一素材各跑一遍的横向实测（2026-10-24 五篇同批）",
+        "at": "2026-10-24"
+      }
     },
     {
       "slug": "pdf-tools",
@@ -55,7 +75,11 @@
       "date": "2026-10-24",
       "summary": "两个开源 PDF 工具箱代表两条路线：BentoPDF 坚持浏览器本地处理，Stirling-PDF 用功能广度取胜（官方演示站为服务器处理）。加上「上传型在线 PDF 站」作为反面参照，一次说清怎么选。",
       "itemCount": 3,
-      "hasUsage": false
+      "hasUsage": false,
+      "tested": {
+        "method": "同一环境、同一素材各跑一遍的横向实测（2026-10-24 五篇同批）",
+        "at": "2026-10-24"
+      }
     },
     {
       "slug": "password-tools",
@@ -64,7 +88,11 @@
       "date": "2026-10-24",
       "summary": "对比 Bitwarden、1Password 和本站的本地密码生成器。结论可能和你想的相反：生成器本身不重要，重要的是生成之后密码存在哪、怎么同步。",
       "itemCount": 3,
-      "hasUsage": false
+      "hasUsage": false,
+      "tested": {
+        "method": "同一环境、同一素材各跑一遍的横向实测（2026-10-24 五篇同批）",
+        "at": "2026-10-24"
+      }
     },
     {
       "slug": "json-tools",
@@ -73,7 +101,11 @@
       "date": "2026-10-24",
       "summary": "本站 JSON 格式化、JSON Hero、JSON Crack、CyberChef 四款工具同场竞技：扁平 JSON 谁都行，深层嵌套和「既要转换又要看」的场景才见高下。",
       "itemCount": 4,
-      "hasUsage": false
+      "hasUsage": false,
+      "tested": {
+        "method": "同一环境、同一素材各跑一遍的横向实测（2026-10-24 五篇同批）",
+        "at": "2026-10-24"
+      }
     }
   ]
 }

@@ -278,6 +278,9 @@ check('评测数据结构', () => {
     if (!ev.slug || !ev.title || !ev.summary || !ev.date) bad.push(ev.slug + '(索引缺字段)');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')) bad.push(ev.slug + '(日期格式)');
     if (typeof ev.itemCount !== 'number' || ev.itemCount < 2) bad.push(ev.slug + '(对比项 <2)');
+    // v3.68：并入教程体系的代价是报告也吃同一套纪律——结论必须带「怎么测的、哪天测的」
+    if (!ev.tested || !ev.tested.method || !/^\d{4}-\d{2}-\d{2}$/.test(ev.tested.at || '')) bad.push(ev.slug + '(缺 tested：method + at)');
+    else if (ev.tested.at !== ev.date) bad.push(ev.slug + '(tested.at 与 date 不一致)');
     if (!existsSync(join(root, 'evaluations', ev.slug, 'index.html'))) bad.push(ev.slug + '(缺静态页)');
     const bodyPath = join(root, 'evaluations', ev.slug + '.json');
     if (!existsSync(bodyPath)) {
@@ -2768,6 +2771,37 @@ check('导航 4+更多与四方向入口（v3.53 → v3.57）', () => {
   assert(!foot.includes('href="/compare/"'), '页脚又出现了 /compare/——v3.57 起对比并入工具目录，留档在 /more/');
   assert(/href="https:\/\/github\.com\/guyang1943\/toolhub"/.test(foot), '页脚缺 GitHub 仓库链接');
 
+  // 5b) v3.68 栏目清淤：测评并入教程体系（实测报告分区）+ 专题正式归档。
+  //     归档/并入都不是删页：/evaluations/ 与 /topics/ 都保留，但栏目关系必须真实——
+  //     教程页真有实测报告区块、专题页真写着已归档、台账里也真没有这两栏。
+  {
+    const gi = JSON.parse(readFileSync(join(root, 'guides', 'index.json'), 'utf8'));
+    const lab = gi.labReports || [];
+    assert(
+      lab.length === evals.evaluations.length,
+      `guides/index.json 的 labReports ${lab.length} 篇，与测评索引 ${evals.evaluations.length} 篇不一致`
+    );
+    for (const lr of lab) {
+      const idx = evals.evaluations.find((x) => x.slug === lr.slug);
+      assert(idx && lr.title === idx.title && lr.date === idx.date, `labReports 的 ${lr.slug} 与测评索引不同源`);
+      const body = JSON.parse(readFileSync(join(root, 'evaluations', lr.slug + '.json'), 'utf8'));
+      assert(body.verdict && lr.verdict === body.verdict, `labReports 的 ${lr.slug} 结论与正文不同源或缺结论`);
+    }
+    const guidesHtml = readFileSync(join(root, 'guides', 'index.html'), 'utf8');
+    assert(guidesHtml.includes('id="gcat-lab"'), '/guides/ 静态页没有实测报告区块');
+    for (const ev of evals.evaluations) {
+      assert(guidesHtml.includes(`/evaluations/${ev.slug}/`), `/guides/ 实测报告区块缺 ${ev.slug}`);
+    }
+    const evalPage = readFileSync(join(root, 'evaluations', 'index.html'), 'utf8');
+    assert(evalPage.includes('实测报告'), '/evaluations/ 没有改版头——并入教程体系后栏目名要跟着换');
+    assert(evalPage.includes('href="/guides/'), '/evaluations/ 缺指向教程页的并入链接——读者要从这里被带到新家');
+    const topicsHtml = readFileSync(join(root, 'topics', 'index.html'), 'utf8');
+    assert(topicsHtml.includes('已归档'), '/topics/ 没有归档横幅——清淤必须明说，不能悄悄挂着');
+    assert(topicsHtml.includes('href="/tools/"'), '/topics/ 归档横幅没写工具去向');
+    const topicDetail = readFileSync(join(root, 'topics', 'frontend-debug', 'index.html'), 'utf8');
+    assert(topicDetail.includes('已归档'), '专题详情页缺归档提示');
+  }
+
   return `导航 ${labels.length} 栏（${labels.join('/')}）· 场景入口 ${qLinks.length} 个 · 四方向入口与页脚目标全部有产物`;
 });
 // ---------- v3.53：首页重构的整页闸门 ----------
@@ -3561,13 +3595,18 @@ checkAsync('更多栏目页与栏目台账（v3.57）', async () => {
 
   // 1) 台账口径：有更新 / 停更 / 工具型 三态互斥，判定可复算
   assert(COL.freshDays === 30, `freshDays 被改成了 ${COL.freshDays}（与首页同口径 30 天）`);
-  assert(COL.columns.length === 8, `栏目台账 ${COL.columns.length} 条，应为 8`);
+  // v3.68 清淤：topics 归档、evaluations 并入教程后，台账是 6 个活栏目 + 2 个已归档
+  assert(COL.columns.length === 8, `栏目台账 ${COL.columns.length} 条，应为 8（6 活 + 2 已归档）`);
   for (const c of COL.columns) {
     assert(c.latest === '' || /^\d{4}-\d{2}-\d{2}$/.test(c.latest), `栏目 ${c.id} 的最近更新日期不合法：${c.latest}`);
     if (c.status === 'fresh') {
       assert(c.ageDays != null && c.ageDays >= 0 && c.ageDays <= COL.freshDays, `栏目 ${c.id} 标了「有更新」但距今 ${c.ageDays} 天`);
     } else if (c.status === 'stale' || c.status === 'undated') {
       assert(c.ageDays == null || c.ageDays > COL.freshDays, `栏目 ${c.id} 标了停更但距今只有 ${c.ageDays} 天`);
+    } else if (c.status === 'archived') {
+      // v3.68：归档是正式决策——kind 必须是 archived、必须有归档日期与说明，「更多」不列它
+      assert(c.kind === 'archived' && c.archivedAt && c.archivedNote, `栏目 ${c.id} 缺归档字段（archivedAt / archivedNote）`);
+      assert(['topics', 'evaluations'].includes(c.id), `${c.id} 不是 v3.68 归档决策里的栏目——归档只许来自明确决策`);
     } else {
       assert(c.status === 'tool' && c.kind === 'tool', `栏目 ${c.id} 状态未知：${c.status}`);
     }
@@ -3575,12 +3614,20 @@ checkAsync('更多栏目页与栏目台账（v3.57）', async () => {
   const byStatus = (st) => COL.columns.filter((c) => c.status === st).map((c) => c.id);
   assert(COL.lists.fresh.join(',') === byStatus('fresh').join(','), 'lists.fresh 与 columns 状态不一致');
   assert(COL.lists.tool.join(',') === byStatus('tool').join(','), 'lists.tool 与 columns 状态不一致');
+  assert(
+    [...COL.lists.archived].sort().join(',') === 'evaluations,topics',
+    `lists.archived 与归档决策不一致：[${COL.lists.archived.join(',')}]`
+  );
   assert(COL.lists.stale.join(',') === [...byStatus('stale'), ...byStatus('undated')].join(','), 'lists.stale 与 columns 状态不一致');
-  for (const id of ['topics', 'evaluations', 'workflows']) {
+  for (const id of ['workflows']) {
     const c = COL.columns.find((x) => x.id === id);
     assert(c && c.latest, `栏目 ${id} 缺 updated 字段——没有日期就无法判新`);
   }
-
+  // v3.68：topics 已归档、evaluations 已并入教程——两者必须以 archived 态留在台账（正式决策不许悄悄消失）
+  {
+    const arc = COL.columns.filter((c) => c.status === 'archived').map((c) => c.id).sort();
+    assert(arc.join(',') === 'evaluations,topics', `台账已归档栏目是 [${arc}]，应为 evaluations,topics`);
+  }
   // 2) /more/ 静态页：正文与 columnsBody(COL) 逐字一致，三块齐全（有更新的卡 / 停更表 / 工具型）
   const pagePath = join(root, 'more', 'index.html');
   assert(existsSync(pagePath), '/more/ 没有产物——注册表加了页面，但 build-pages 没生成');
@@ -3590,7 +3637,12 @@ checkAsync('更多栏目页与栏目台账（v3.57）', async () => {
   const staleRows = (html.match(/class="cl-row"/g) || []).length;
   const toolRows = (html.match(/class="cl-tool"/g) || []).length;
   assert(freshCards === COL.lists.fresh.length, `/more/ 有更新卡片 ${freshCards} 张，台账里是 ${COL.lists.fresh.length} 条`);
-  assert(staleRows === COL.lists.stale.length, `/more/ 停更表 ${staleRows} 行，台账里是 ${COL.lists.stale.length} 条`);
+  // v3.68：停更表行 = 停更 + 已归档（归档行复用 cl-row，data-status=archived）
+  assert(
+    staleRows === COL.lists.stale.length + COL.lists.archived.length,
+    `/more/ 停更+归档表 ${staleRows} 行，台账里是 ${COL.lists.stale.length} + ${COL.lists.archived.length} 条`
+  );
+  assert(html.includes('已归档（正式决策）') && html.includes('data-status="archived"'), '/more/ 缺已归档一节——清淤决策必须显式可见');
   assert(toolRows === COL.lists.tool.length, `/more/ 工具型入口 ${toolRows} 个，台账里是 ${COL.lists.tool.length} 条`);
   assert(html.includes('class="cl-table"') && html.includes('class="cl-rule"') && html.includes('栏目准入标准'), '/more/ 缺停更表或栏目准入标准');
   assert(!/class="cl-card"[^>]*data-status="(stale|tool)"/.test(html), '/more/ 把停更或工具型栏目放进了「有更新」卡片区');

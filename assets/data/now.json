@@ -16,7 +16,7 @@
     "dealSessions": 3,
     "resources": 3,
     "resourceItems": 26,
-    "changelog": 8,
+    "changelog": 9,
     "done": {
       "guides": true,
       "deals": true,
@@ -35,7 +35,7 @@
       "dealSessions": 3,
       "resources": 3,
       "resourceItems": 26,
-      "changelog": 8,
+      "changelog": 9,
       "done": {
         "guides": true,
         "deals": true,
@@ -278,6 +278,16 @@
     ],
     "changelog": [
       {
+        "version": "v3.68",
+        "date": "2027-01-02",
+        "items": [
+          "栏目清淤收口（v3.57 台账机制跑了两周后的正式决策）：topics 停更 60 天正式归档——10 个专题内容继续有效、页面保留（页脚留档），/topics/ 与每个专题详情页加归档横幅写明去向（工具目录与场景页）；evaluations 并入教程体系成为「实测报告」分区，两个栏目不再作为独立流栏目进台账。",
+          "实测报告并入：evaluations.json 索引层每篇加 tested（method + at，横评「同一环境同素材各跑一遍」/深评「依据官方仓库 README、Release 资产与公开 issue 核对」），与教程 testedBy 同一精神；/guides/ 教程页新增「实测报告」区块（8 篇，带结论一行，锚点 gcat-lab），静态页与 SPA 共用 guide-meta.js 的 labReportsHTML（两份实现迟早坏一份）；guides/index.json 带 labReports 字段随教程索引下发；/evaluations/ 改版头「实测报告」并加指向教程页的并入链接，对比入口与逐款对比保留。",
+          "专题归档的判断修正：原计划「专题并入场景页」，侦察发现 6 个场景装不下 10 个跨类专题（前端调试 / 接口联调 / 开发者速查等横跨多场景），硬塞会破坏场景页的任务导向——改为归档而非搬家。专题页内容不动，只加归档说明与去向。",
+          "断言：verify 新增三组闸门（测评索引 tested 完整性与日期一致 / labReports 与测评索引、正文结论三方同源 / 教程页区块、测评页改版头、专题页归档横幅与去向链接），台账断言钉死 topics/evaluations 不许回台账；spa-test 测评列表用例改钉「实测报告」+ 并入链接。页脚 专题/评测 入口保留（留档铁律：栏目降级不许变孤岛）。"
+        ]
+      },
+      {
         "version": "v3.67",
         "date": "2027-01-02",
         "items": [
@@ -294,18 +304,6 @@
           "「全部在库」视图顺序降权：高风险条目（加密 / 银行 / 需入金 / 需交易）排到非高风险之后——只是排序不是隐藏，条数一条不少，要专看它们仍有「高风险」标签。视图提示文案同步改为「含待核实；要先看条件的排在后面」。",
           "首页优惠模块入口升级：「全部 N 条已核实」入口从 ?view=all&ver=verified 筛选态改指独立已核实视图；链接行新增「已核实全部 N 条」与「已核实优惠 RSS →」（deals.xml），原 feed.xml 全站订阅仍在页脚与头部。",
           "断言跟进（verify 仍 105 项，优惠检查块内新增五组）：已核实视图纯净（每条 verified 且非 dupOf，条数与数据对账）、全部在库条数不变且高风险必排在非高风险之后、视图切换条含已核实标签、deals.xml 条目数与已核实视图严格一致（两处筛选必须同源）且逐条 GUID / 链接 / 条件 / pubDate 齐全、首页头部与优惠页正文必须带 deals.xml；spa-render-test 加 ?view=verified 直达两条断言。"
-        ]
-      },
-      {
-        "version": "v3.65",
-        "date": "2027-01-01",
-        "items": [
-          "优惠已核实层巡检（6 条超期全部处理）：逐条重读官方页与条款——GitKraken Student Pack（66，补「须用 GitHub 方式登录才会同步学生许可、6 个月自原账户创建日算起、删号重建不重置」）、Squarespace 免费域名首年（72 与合并条目 63，补「Mobile Start 与月付不参与、仅最低价档 TLD 含 .com、一年内取消年付会失去优惠」）、xCloud 终身用户 Holiday Deal 2026（73，官方页已从 Black Friday 改名 Holiday Deal：10% off 自动生效、免费附加组件只随新购 12/24 个月服务器赠送、新终身套餐已停售）、WASDEV 终身许可（188，补「个人 1 用户 / 最多 2 台 PC + 2 台平板、含 1 年更新」）、UUPAY 黑五虚拟卡（79，补「虚拟卡专享 9 USDT 发行费券 7 天有效、按政府证件去重每人一次」，活动已于 2026-12-19 结束留档）。lastVerifiedAt 全部 → 2027-01-01。",
-          "今日口径（2027-01-01）：12-31 到期的已核实优惠今天起在前端自动下架，在库 206 条 / 已核实 17 条 / 已核实精选 10 条 / 待核实 189 条（deals.json 的 counts 仍是含过期归档的 241 / 38 / 203）；updated_at → 2027-01-01T10:30:00+08:00。",
-          "教程实测 +1（10 → 11 / 30）：miniprogram-cloud「小程序云开发：不写后端也有数据库」挂上 wxcloud-free-tier 实验。抓官方计费页（最后编辑 2026-12-10）核对：免费体验活动仍写「此活动时间截止到 2026 年 12 月 31 日」并注明如有调整提前 3 个月通知，按 2027-01-01 算已过截止日 1 天、页面没有延期说明；基础套餐配额 调用次数 20 万次 / 容量 2GB / 云函数外网出流量 2GB / 云函数资源使用量 10 万 GBs / CDN 回源流量 5GB / CDN 流量 5GB / QPS 500，活动价 19.9 元/月（刊例 39 元/月），按量 云函数资源 0.00011108 元/GBs、外网出流量 0.8 元/GB——与教程写的数字一致。教程第 2、8 步与两条 FAQ 改为「活动已过截止日，新账号还能不能免费开环境以控制台为准」并补全配额；lastChecked → 2027-01-01。",
-          "新实验 wxcloud-free-tier（scripts/tutorial-lab.mjs 第 9 个实验，tutorial-lab.json 现 9 个实验）：每次运行现场抓官方计费页，剥标签后按行解析最后一次编辑日期、活动截止日与各条限制、基础配额表、活动价 / 刊例价、按量单价，按北京时间判断是否已过截止日，并逐项对照教程写的数字；页面改版或缺字段直接失败。",
-          "资源复核：colors（配色方案与调色板）合集重新探活——7 条返回 200（Radix Colors、Open Color、ColorBrewer、OKLCH Color Picker、Tailwind 调色板、Color Hunt、Huemint），uicolors.app TLS 握手失败、HTTP 504，按口径记 unreachable 不动它的 checkedAt；7 条 checkedAt → 2027-01-01，resources.json updated → 2027-01-01。",
-          "断言与产物：scripts/verify.mjs 加「云开发免费体验截止日与配额与实测一致（v3.65）」（verify 104 → 105 项）——miniprogram-cloud 必须挂 wxcloud-free-tier、文案必须保留截止日 2026-12-31 与 20 万次 / 10 万 GBs 且不得再写「开发阶段免费环境一直能用」、实测必须记录 expired 且四项数字与教程一致、静态页含截止日与实测块；guides.json 只动 miniprogram-cloud。"
         ]
       }
     ]

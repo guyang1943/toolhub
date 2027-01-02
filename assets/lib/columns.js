@@ -53,6 +53,29 @@ function staleRows(cols, freshDays) {
   );
 }
 
+/** 已归档栏目（v3.68）：与停更不同——这是「正式决策」，数据日期刷新不会自动恢复。
+ *  行结构与停更表同一套 class（cl-table / cl-row），只是 data-status=archived、
+ *  多一列归档说明，页脚照旧有链接。 */
+function archivedRows(cols, freshDays) {
+  const rows = cols
+    .map(
+      (c) =>
+        `<tr class="cl-row" data-column="${at(c.id)}" data-status="archived" data-latest="${at(c.latest)}">` +
+        `<td><b>${esc(c.zh)}</b><span class="cl-why">${esc(c.archivedNote || c.desc)}</span></td>` +
+        `<td>${esc(c.latest || '无日期')}</td>` +
+        `<td>${esc(c.stat)}</td>` +
+        `<td>归档于 ${esc(c.archivedAt || '')}</td>` +
+        `<td><a href="${at(c.href)}" data-spa>留档页 →</a></td>` +
+        `</tr>`
+    )
+    .join('');
+  return (
+    `<table class="cl-table"><thead><tr><th>栏目</th><th>最后更新</th><th>存量</th><th>归档</th><th>留档</th></tr></thead>` +
+    `<tbody>${rows}</tbody></table>` +
+    `<p class="cl-note">已归档与「停更」不同：停更是超过 ${freshDays} 天没更新、数据日期一刷新自动回来；已归档是正式决策（栏目并入别处或永久停止更新），不会自动恢复。页面与页脚入口保留。</p>`
+  );
+}
+
 function toolList(cols) {
   if (!cols.length) return '';
   const items = cols
@@ -80,12 +103,14 @@ export function columnsBody(d) {
   const fresh = d.columns.filter((c) => c.status === 'fresh');
   const stale = d.columns.filter((c) => c.status === 'stale' || c.status === 'undated');
   const tools = d.columns.filter((c) => c.status === 'tool');
+  const archived = d.columns.filter((c) => c.status === 'archived');
   return (
     `<p class="cl-lead">四根柱子（工具 / 资源 / 教程 / 优惠）之外，站里还有这几栏。「更多」只列最近 <b>${freshDays} 天</b>内有更新的栏目——日期全部从各自数据的日期字段推出来，不手写。超过 ${freshDays} 天没更新的写进「停更留档」，撤出入口，页面仍然可查；数据日期一刷新，它自己会回到上面。站内访问统计关着（analytics.json 里 provider=none），所以这里只按数据日期判，不猜访问量。</p>` +
     `<h2>还在更新的栏目</h2>` +
     (fresh.length ? freshCards(fresh) : `<p class="cl-empty">最近 ${freshDays} 天没有栏目更新。</p>`) +
     `<h2>停更留档</h2>` +
     staleRows(stale, freshDays) +
+    (archived.length ? `<h2>已归档（正式决策）</h2>` + archivedRows(archived, freshDays) : '') +
     (tools.length ? `<h2>工具型入口</h2><p class="cl-note">不是内容栏目，不按更新日期判：用的时候才来。</p>` + toolList(tools) : '') +
     `<h2>栏目准入标准</h2>` +
     `<ol class="cl-rule">` +

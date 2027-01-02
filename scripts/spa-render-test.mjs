@@ -197,10 +197,11 @@ async function go(path) {
   }
   await sleep(50);
 }
-// 1) 评测列表页（v3.13 起是列表行，不再是卡片网格）
+// 1) 实测报告列表页（v3.13 起是列表行；v3.68 并入教程体系，栏目名改「实测报告」）
 await go('/evaluations');
 const listHtml = document.getElementById('page-body').innerHTML;
-check('测评列表页渲染', listHtml.includes('工具测评') && listHtml.includes('list-row'), `#page-body ${listHtml.length} 字符`);
+check('实测报告列表页渲染', listHtml.includes('实测报告') && listHtml.includes('list-row'), `#page-body ${listHtml.length} 字符`);
+check('实测报告页有并入教程的链接', listHtml.includes('href="/guides/"'), '并入链接缺失');
 // v3.16：对比从顶级导航撤下，测评页第一屏必须给出它的入口，而且要排在那 8 篇之前
 check(
   '测评页第一屏有对比入口',
@@ -752,9 +753,9 @@ await waitFor(() => (document.getElementById('page-body').innerHTML || '').inclu
     `${(h.match(/class="cl-card"/g) || []).length} / ${COL.lists.fresh.length}`
   );
   check(
-    '/more/ 停更表行数与台账一致',
-    (h.match(/class="cl-row"/g) || []).length === COL.lists.stale.length,
-    `${(h.match(/class="cl-row"/g) || []).length} / ${COL.lists.stale.length}`
+    '/more/ 停更表行数与台账一致（停更 + 已归档，v3.68）',
+    (h.match(/class="cl-row"/g) || []).length === COL.lists.stale.length + (COL.lists.archived || []).length,
+    `${(h.match(/class="cl-row"/g) || []).length} / ${COL.lists.stale.length} + ${(COL.lists.archived || []).length}`
   );
   check(
     '/more/ 工具型入口齐全',

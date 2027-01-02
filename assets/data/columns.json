@@ -24,7 +24,7 @@
       "desc": "每个版本改了什么，按日期倒序；RSS 首条就是最新一条更新日志。",
       "latest": "2027-01-02",
       "ageDays": 0,
-      "stat": "85 个版本",
+      "stat": "86 个版本",
       "status": "fresh"
     },
     {
@@ -52,30 +52,6 @@
       "status": "fresh"
     },
     {
-      "id": "topics",
-      "zh": "专题",
-      "en": "Topics",
-      "href": "/topics/",
-      "kind": "stream",
-      "desc": "按任务把工具、资源、教程串成一条线，一个专题解决一类事。",
-      "latest": "2026-10-25",
-      "ageDays": 69,
-      "stat": "10 个专题",
-      "status": "stale"
-    },
-    {
-      "id": "evaluations",
-      "zh": "测评",
-      "en": "Reviews",
-      "href": "/evaluations/",
-      "kind": "stream",
-      "desc": "同类工具横评与单款深评，每篇写清测试方式与日期。",
-      "latest": "2026-11-02",
-      "ageDays": 61,
-      "stat": "8 篇",
-      "status": "stale"
-    },
-    {
       "id": "workflows",
       "zh": "工作流",
       "en": "Workflows",
@@ -99,6 +75,34 @@
       "ageDays": null,
       "stat": "工具型 · 不按日期判",
       "status": "tool"
+    },
+    {
+      "id": "topics",
+      "zh": "专题",
+      "en": "Topics",
+      "href": "/topics/",
+      "kind": "archived",
+      "desc": "",
+      "archivedAt": "2027-01-02",
+      "archivedNote": "停更 60 天后正式归档：10 个专题内容继续有效、页面保留，但不再新增或修订。按任务找工具去工具目录与场景页。",
+      "latest": "2026-10-25",
+      "ageDays": 69,
+      "stat": "10 个专题",
+      "status": "archived"
+    },
+    {
+      "id": "evaluations",
+      "zh": "实测报告",
+      "en": "Lab reports",
+      "href": "/evaluations/",
+      "kind": "archived",
+      "desc": "",
+      "archivedAt": "2027-01-02",
+      "archivedNote": "并入教程体系成为教程页的「实测报告」分区（/guides/ 与 /evaluations/ 数据同源）；不再作为独立栏目更新。",
+      "latest": "2026-11-02",
+      "ageDays": 61,
+      "stat": "8 篇",
+      "status": "archived"
     }
   ],
   "lists": {
@@ -108,13 +112,14 @@
       "picks",
       "ai"
     ],
-    "stale": [
-      "topics",
-      "evaluations"
-    ],
+    "stale": [],
     "tool": [
       "workflows",
       "compare"
+    ],
+    "archived": [
+      "topics",
+      "evaluations"
     ]
   }
 }

@@ -8,7 +8,7 @@
 import { guideText, labHTML, untestedNote } from './lib/guide-text.js';
 // v3.34：教程分类只在这个模块里定义一次，静态构建 import 的是同一个文件。
 // 分类锚点必须两边一致——从首页跳进 /guides/ 再点分类，落点错了就是「点了没反应」。
-import { groupGuides, guideNavHTML, guideAnchor } from './lib/guide-meta.js';
+import { groupGuides, guideNavHTML, guideAnchor, labReportsHTML } from './lib/guide-meta.js';
 
 let $, $$, esc, t, catName, toolMeta, CAT_ICONS, isLocalTool, stateHTML, kbLink, navigate, bindSpaLinks, setView, renderNavActive, loadI18n, loadRegistry, loadResources, loadEvaluations, SITE, ensureCss;
 let store, toggleFav, favs, usageMap, recentIds, taskList, getLang;
@@ -188,9 +188,11 @@ let GUIDE_INDEX = null;
 async function loadGuideIndex() {
   if (GUIDE_INDEX) return GUIDE_INDEX;
   try {
-    GUIDE_INDEX = (await (await fetch('/guides/index.json')).json()).guides || [];
+    const d = await (await fetch('/guides/index.json')).json();
+    // v3.68：索引带上实测报告（原测评）——与静态页同一份数据、同一渲染函数。
+    GUIDE_INDEX = { guides: d.guides || [], labReports: d.labReports || [] };
   } catch {
-    GUIDE_INDEX = [];
+    GUIDE_INDEX = { guides: [], labReports: [] };
   }
   return GUIDE_INDEX;
 }
@@ -216,7 +218,7 @@ async function openGuides() {
   setView('page');
   document.title = `教程 · ${SITE}`;
   renderNavActive('/guides');
-  const groups = groupGuides(idx);
+  const groups = groupGuides(idx.guides);
   const rows = groups
     .map(
       (c) =>
@@ -233,12 +235,14 @@ async function openGuides() {
           .join('')
     )
     .join('');
+  const labHTMLReports = labReportsHTML(idx.labReports, { spa: true });
   $('#page-body').innerHTML = `
     <div class="page" style="max-width:880px">
       <h1>教程</h1>
       <p class="lead">要先装、先配、先走一遍才能用起来的东西。和工具清单分开，是因为门槛完全不同：工具是打开网页就能用，教程是一条要走完的路。</p>
       ${guideNavHTML(groups)}
       ${rows}
+      ${labHTMLReports}
       <h2 class="res-group-title">这一类内容的三条纪律</h2>
       <ul>
         <li><b>先写前置条件。</b>芯片型号对不上、U 盘容量不够、没有网线——这些没写清楚，人会在第三步才发现白忙一场。</li>
@@ -336,8 +340,9 @@ async function openTopics() {
   renderNavActive('');
   $('#page-body').innerHTML = `
     <div class="page" style="max-width:1000px">
-      <h1>专题合集</h1>
+      <h1>专题合集（已归档）</h1>
       <p class="lead">按「要完成的事」打包好的工具组合，不用自己从 ${reg.tools.length} 个工具里挑。每个专题都包含使用顺序、关联资源与常见问题。</p>
+      <p><b>本栏目已归档（2027-01-02）。</b>停更 60 天后正式归档：下面 10 个专题的内容继续有效、入口保留，但不再新增或修订。按任务找工具看<a data-spa href="/tools/">工具目录</a>，或从首页场景入口进对应场景页。</p>
       <div class="topic-grid">
         ${data.topics
           .map(
@@ -373,6 +378,7 @@ async function openTopic(slug) {
       <div class="crumb" style="margin-bottom:10px"><a href="/topics/">← 全部专题</a></div>
       <h1>${tp.title}</h1>
       <p class="lead">${tp.desc}</p>
+      <p><b>本专题所属栏目已归档（2027-01-02）。</b>内容继续有效，不再修订。按任务找工具看<a data-spa href="/tools/">工具目录</a>，或从首页场景入口进对应场景页。</p>
       <div class="res-intro">${tp.intro}</div>
 
       <h2 class="res-group-title">按顺序用</h2>
@@ -426,7 +432,7 @@ async function openEvaluations() {
   const data = await loadEvaluations();
   await loadI18n();
   setView('page');
-  document.title = `工具测评 · ${SITE}`;
+  document.title = `实测报告 · ${SITE}`;
   renderNavActive('/evaluations');
   // v3.16：对比从顶级导航撤下来，改在这一页第一屏给出入口。
   // 理由：对比本身就是「平行比较」，和测评回答的是同一个问题；单独占一栏，
@@ -438,8 +444,9 @@ async function openEvaluations() {
     </a>`;
   $('#page-body').innerHTML = `
     <div class="page" style="max-width:880px">
-      <h1>工具测评</h1>
+      <h1>实测报告</h1>
       <p class="lead">横向实测加单款深挖：不吹不黑，把隐私边界、速度体验和功能取舍讲清楚，该给使用说明的地方就给到能照着做的程度。每篇都标注测试方式与日期，结论会随工具版本变化。</p>
+      <p>v3.68 起本栏目并入教程体系，作为教程的「实测报告」分区：<a data-spa href="/guides/">去教程页按任务看 →</a>。本页按篇目归档，两边数据同源。</p>
       ${cmpCta}
       ${data.evaluations
         .map(
@@ -469,7 +476,7 @@ async function openEvaluation(slug) {
   await loadI18n();
   const reg = await loadRegistry();
   setView('page');
-  document.title = `${ev.title} · 工具测评 · ${SITE}`;
+  document.title = `${ev.title} · 实测报告 · ${SITE}`;
   renderNavActive('/evaluations');
   const pvClass = (p) => {
     if (p === '完全本地' || p === '本地优先') return 'ok';
