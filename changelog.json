@@ -3,6 +3,17 @@
 
   {
    "date": "2027-01-02",
+   "version": "v3.70",
+   "items": [
+    "MCP server 上线（scripts/mcp-server.mjs）：把 144 个工具、31 篇教程与已核实优惠暴露给本机 MCP 客户端。零依赖（不用 SDK，一个文件）、纯本地 stdio（不开端口、不收请求、不存用户数据）——它是发现层不是执行层：AI 能搜工具、读教程步骤、列已核实优惠，真正跑工具仍要打开网页（74 个本地工具全在浏览器沙箱里跑），这是刻意的边界。实现 initialize / tools/list / tools/call 最小协议集；数据读构建产物（api/tools.json 等），与站内同源，没有第二份清单。",
+    "五个工具：toolhub_search_tools（搜索，本地优先排序）、toolhub_get_tool（详情 + 相关教程）、toolhub_list_guides / toolhub_get_guide（教程骨架：前置、步骤、坑、FAQ）、toolhub_verified_deals（直接调站内 verifiedDeals()，不另写第二套筛选）。",
+    "配套教程 mcp-toolhub（教程实测 12/31 篇）：配置、握手、三次真实调用；真实 stdio 实测（第 10 个实验 mcp-toolhub）spawn server 走 JSON-RPC 全通——tools/list 5 个工具、搜索「json」命中 10 行（7 条本站可跑）、ai-mcp-first 读回 7 步、已核实优惠 17 条，数字与构建产物逐一对账一致。教程已进 /ai/how/「写代码与接工具」组。",
+    "断言：verify 新增「MCP server 与站内目录同源」闸门（106 项）：server 文件存在、优惠清单走 verifiedDeals()、三份构建产物在盘、教程挂实测且实测记录 consistent=true、工具数与目录数对账。静态页 241 → 242、sitemap 242 → 243、离线包 446 → 448 地址。"
+   ]
+  },
+
+  {
+   "date": "2027-01-02",
    "version": "v3.69",
    "items": [
     "触达最小改版：RSS 从页脚提为显式入口。无服务端边界（2026-11-27 决策三）下 RSS 是唯一自动触达手段，此前全站只有页脚一条小链接和几个栏目页脚注——藏起来的订阅等于没有。首页「最近更新」流加 RSS 订阅链接（hu-rss，与列表同排），教程页（静态与 SPA 同一位置同一文案）加「想跟上更新」段：全站 feed.xml + 已核实优惠 deals.xml，写明没有邮件、不用留地址。",

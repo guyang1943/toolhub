@@ -1,6 +1,6 @@
 // 由 scripts/gen-sw.mjs 生成，请勿手改（改模板请改脚本）
-// 版本：toolhub-v3.69 · 预缓存 446 个地址 · 约 8.3 MB
-const VERSION = "toolhub-v3.69";
+// 版本：toolhub-v3.70 · 预缓存 448 个地址 · 约 8.3 MB
+const VERSION = "toolhub-v3.70";
 const CORE = [
   "/",
   "/offline/",
@@ -453,6 +453,8 @@ const FULL = [
   "/guides/index.json",
   "/guides/local-ai-coding/",
   "/guides/local-ai-coding.json",
+  "/guides/mcp-toolhub/",
+  "/guides/mcp-toolhub.json",
   "/guides/miniprogram-cloud/",
   "/guides/miniprogram-cloud.json",
   "/guides/ollama-local-ai/",

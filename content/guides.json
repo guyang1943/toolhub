@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28",
+  "updated": "2027-01-02",
   "picks": [
     "toolhub-image-pipeline",
     "ai-model-pick",
@@ -1157,12 +1157,32 @@
           "body": "「变砖」在这种玩法里几乎都是可逆的：因为引导顺序是 U 盘优先，只要 U 盘还能起来，就能重刷或恢复备份。真正不可逆的情况是 eMMC 被写坏且 U 盘也起不来，那时候才需要短接。所以第 2 步的备份和第 3 步的写盘校验，是把「不可逆」压到最低的两个动作。"
         }
       ],
-      "tools": ["file-hash", "qrcode", "cron-parser"],
+      "tools": [
+        "file-hash",
+        "qrcode",
+        "cron-parser"
+      ],
       "links": [
-        { "name": "Armbian", "url": "https://www.armbian.com/", "note": "镜像下载与机型支持列表，先在这里确认你的盒子在不在名单里" },
-        { "name": "balenaEtcher", "url": "https://etcher.balena.io/", "note": "跨平台写盘工具，写 .img 最省事" },
-        { "name": "Rufus", "url": "https://rufus.ie/", "note": "Windows 下的写盘工具，注意选「DD 模式」" },
-        { "name": "EmuELEC", "url": "https://emuelec.cn/", "note": "同一个盒子的另一种玩法：刷成复古游戏机" }
+        {
+          "name": "Armbian",
+          "url": "https://www.armbian.com/",
+          "note": "镜像下载与机型支持列表，先在这里确认你的盒子在不在名单里"
+        },
+        {
+          "name": "balenaEtcher",
+          "url": "https://etcher.balena.io/",
+          "note": "跨平台写盘工具，写 .img 最省事"
+        },
+        {
+          "name": "Rufus",
+          "url": "https://rufus.ie/",
+          "note": "Windows 下的写盘工具，注意选「DD 模式」"
+        },
+        {
+          "name": "EmuELEC",
+          "url": "https://emuelec.cn/",
+          "note": "同一个盒子的另一种玩法：刷成复古游戏机"
+        }
       ]
     },
     {
@@ -1258,10 +1278,20 @@
           "body": "GitHub Pages 内置 Jekyll 主题，在仓库里加一个 _config.yml 文件写一行 theme: jekyll-theme-minimal 就能换——但只对 Markdown 页面生效，本篇的纯 HTML index.html 不受它影响。这是进阶玩法，先把这篇跑通再说。"
         }
       ],
-      "tools": ["qrcode"],
+      "tools": [
+        "qrcode"
+      ],
       "links": [
-        { "name": "GitHub Pages 快速上手（官方）", "url": "https://docs.github.com/en/pages/quickstart", "note": "从建仓库到上线，官方原版步骤" },
-        { "name": "GitHub Pages 限额（官方）", "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits", "note": "网站大小、流量、构建次数的官方数字" }
+        {
+          "name": "GitHub Pages 快速上手（官方）",
+          "url": "https://docs.github.com/en/pages/quickstart",
+          "note": "从建仓库到上线，官方原版步骤"
+        },
+        {
+          "name": "GitHub Pages 限额（官方）",
+          "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits",
+          "note": "网站大小、流量、构建次数的官方数字"
+        }
       ]
     },
     {
@@ -1357,11 +1387,25 @@
           "body": "域名是你的，改解析就行：把 CNAME/A 记录指向新地方，地址不变，访客无感。这就是自己域名的好处。"
         }
       ],
-      "tools": ["qrcode"],
+      "tools": [
+        "qrcode"
+      ],
       "links": [
-        { "name": "GitHub 自定义域名管理（官方）", "url": "https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site", "note": "A 记录 IP 与 Enforce HTTPS 的官方步骤" },
-        { "name": "DNSHE 官网", "url": "https://my.dnshe.com/", "note": "免费域名注册与 DNS 管理" },
-        { "name": "DNS Checker", "url": "https://dnschecker.org/", "note": "查你的域名在全球生效了没有" }
+        {
+          "name": "GitHub 自定义域名管理（官方）",
+          "url": "https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site",
+          "note": "A 记录 IP 与 Enforce HTTPS 的官方步骤"
+        },
+        {
+          "name": "DNSHE 官网",
+          "url": "https://my.dnshe.com/",
+          "note": "免费域名注册与 DNS 管理"
+        },
+        {
+          "name": "DNS Checker",
+          "url": "https://dnschecker.org/",
+          "note": "查你的域名在全球生效了没有"
+        }
       ]
     },
     {
@@ -1461,8 +1505,16 @@
       ],
       "tools": [],
       "links": [
-        { "name": "Cloudflare 套餐（官方）", "url": "https://www.cloudflare.com/plans/", "note": "免费版包含内容，以官网为准" },
-        { "name": "Development Mode（官方文档）", "url": "https://developers.cloudflare.com/cache/reference/development-mode/", "note": "开发模式 3 小时绕过缓存的官方说明" }
+        {
+          "name": "Cloudflare 套餐（官方）",
+          "url": "https://www.cloudflare.com/plans/",
+          "note": "免费版包含内容，以官网为准"
+        },
+        {
+          "name": "Development Mode（官方文档）",
+          "url": "https://developers.cloudflare.com/cache/reference/development-mode/",
+          "note": "开发模式 3 小时绕过缓存的官方说明"
+        }
       ]
     },
     {
@@ -1568,9 +1620,21 @@
       ],
       "tools": [],
       "links": [
-        { "name": "注册 GitHub 账号（官方）", "url": "https://docs.github.com/en/account-and-profile/how-tos/account-management/creating-an-account-on-github", "note": "邮箱验证与免费账号的官方说明" },
-        { "name": "在 GitHub 上创建合并请求（Microsoft Learn）", "url": "https://learn.microsoft.com/en-us/contribute/content/create-pull-request", "note": "从 fork 到 PR 的网页端完整流程" },
-        { "name": "ToolHub 开源仓库", "url": "https://github.com/guyang1943/toolhub", "note": "练手用的公开仓库：可以 Star、Fork，也可以从改文档开始提 PR" }
+        {
+          "name": "注册 GitHub 账号（官方）",
+          "url": "https://docs.github.com/en/account-and-profile/how-tos/account-management/creating-an-account-on-github",
+          "note": "邮箱验证与免费账号的官方说明"
+        },
+        {
+          "name": "在 GitHub 上创建合并请求（Microsoft Learn）",
+          "url": "https://learn.microsoft.com/en-us/contribute/content/create-pull-request",
+          "note": "从 fork 到 PR 的网页端完整流程"
+        },
+        {
+          "name": "ToolHub 开源仓库",
+          "url": "https://github.com/guyang1943/toolhub",
+          "note": "练手用的公开仓库：可以 Star、Fork，也可以从改文档开始提 PR"
+        }
       ]
     },
     {
@@ -1671,11 +1735,29 @@
           "body": "能，这些工具都是网页，手机浏览器打开一样跑，压缩也在手机本地完成。但 iOS 相册给的是 HEIC，先在相册里另存为 JPG，或者用格式转换工具转一次再进流程。"
         }
       ],
-      "tools": ["image-resize", "image-compress", "image-convert", "image-info", "exif-strip"],
+      "tools": [
+        "image-resize",
+        "image-compress",
+        "image-convert",
+        "image-info",
+        "exif-strip"
+      ],
       "links": [
-        { "name": "MDN：图片文件类型与浏览器支持", "url": "https://developer.mozilla.org/zh-CN/docs/Web/Media/Guides/Formats/Image_types", "note": "JPEG / PNG / WebP 各自适合什么、透明与有损的差别" },
-        { "name": "Squoosh（Google 开源）", "url": "https://squoosh.app/", "note": "同一张图逐档对比画质与体积，用来判断「压到多小还算能看」" },
-        { "name": "MDN：Canvas toBlob", "url": "https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLCanvasElement/toBlob", "note": "本站压缩与转码用的就是这个浏览器接口，质量参数怎么起作用" }
+        {
+          "name": "MDN：图片文件类型与浏览器支持",
+          "url": "https://developer.mozilla.org/zh-CN/docs/Web/Media/Guides/Formats/Image_types",
+          "note": "JPEG / PNG / WebP 各自适合什么、透明与有损的差别"
+        },
+        {
+          "name": "Squoosh（Google 开源）",
+          "url": "https://squoosh.app/",
+          "note": "同一张图逐档对比画质与体积，用来判断「压到多小还算能看」"
+        },
+        {
+          "name": "MDN：Canvas toBlob",
+          "url": "https://developer.mozilla.org/zh-CN/docs/Web/API/HTMLCanvasElement/toBlob",
+          "note": "本站压缩与转码用的就是这个浏览器接口，质量参数怎么起作用"
+        }
       ]
     },
     {
@@ -1786,10 +1868,26 @@
       ],
       "tools": [],
       "links": [
-        { "name": "Ollama 官网下载", "url": "https://ollama.com/download", "note": "Windows、Mac、Linux 安装包都在这里" },
-        { "name": "Ollama 模型库", "url": "https://ollama.com/library", "note": "查每个模型的大小和名字，拉之前先看" },
-        { "name": "GPT4All 官网", "url": "https://gpt4all.io", "note": "不想敲命令时的图形界面替代，免费开源" },
-        { "name": "Ollama GitHub 仓库", "url": "https://github.com/ollama/ollama", "note": "硬件要求和安装说明的出处" }
+        {
+          "name": "Ollama 官网下载",
+          "url": "https://ollama.com/download",
+          "note": "Windows、Mac、Linux 安装包都在这里"
+        },
+        {
+          "name": "Ollama 模型库",
+          "url": "https://ollama.com/library",
+          "note": "查每个模型的大小和名字，拉之前先看"
+        },
+        {
+          "name": "GPT4All 官网",
+          "url": "https://gpt4all.io",
+          "note": "不想敲命令时的图形界面替代，免费开源"
+        },
+        {
+          "name": "Ollama GitHub 仓库",
+          "url": "https://github.com/ollama/ollama",
+          "note": "硬件要求和安装说明的出处"
+        }
       ]
     },
     {
@@ -1926,11 +2024,31 @@
       ],
       "tools": [],
       "links": [
-        { "name": "Cloudflare Tunnel（官方文档总览）", "url": "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/", "note": "Tunnel 是什么、怎么连、有哪些边界" },
-        { "name": "创建 Tunnel（面板版，官方）", "url": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/", "note": "面板里每一步的按钮与 Published application 路由的填法" },
-        { "name": "把自建应用发布到公网并加 Access（官方）", "url": "https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/", "note": "Access 应用的创建步骤，以及「先建应用再建路由」这条建议的出处" },
-        { "name": "cloudflared 下载页（官方）", "url": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/", "note": "Windows / macOS / Linux 各平台的安装方式，Windows 版不自动更新" },
-        { "name": "cloudflared GitHub Releases", "url": "https://github.com/cloudflare/cloudflared/releases", "note": "官方发布页，msi 与各平台二进制都从这里取" }
+        {
+          "name": "Cloudflare Tunnel（官方文档总览）",
+          "url": "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/",
+          "note": "Tunnel 是什么、怎么连、有哪些边界"
+        },
+        {
+          "name": "创建 Tunnel（面板版，官方）",
+          "url": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/",
+          "note": "面板里每一步的按钮与 Published application 路由的填法"
+        },
+        {
+          "name": "把自建应用发布到公网并加 Access（官方）",
+          "url": "https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/",
+          "note": "Access 应用的创建步骤，以及「先建应用再建路由」这条建议的出处"
+        },
+        {
+          "name": "cloudflared 下载页（官方）",
+          "url": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/",
+          "note": "Windows / macOS / Linux 各平台的安装方式，Windows 版不自动更新"
+        },
+        {
+          "name": "cloudflared GitHub Releases",
+          "url": "https://github.com/cloudflare/cloudflared/releases",
+          "note": "官方发布页，msi 与各平台二进制都从这里取"
+        }
       ]
     },
     {
@@ -2009,10 +2127,22 @@
         "iPhone 上找不到「添加到主屏幕」：Safari 里做最稳妥；iOS 16.4 起，Chrome、Edge 等第三方浏览器的分享菜单里也有「添加到主屏幕」，效果一样；点 Safari 底部中间的分享按钮（方框带向上箭头），往下划找「添加到主屏幕」；如果分享菜单里没有，先确认打开的是 Safari 而不是别的浏览器。"
       ],
       "pitfalls": [
-        {"title":"manifest 里图标路径写错","body":"icons 里的 src 是相对网站根目录的路径，图标文件放根目录就写 \"/icon-192.png\"；路径错一个字，浏览器就认不到图标，安装直接失败。改完后在 F12 → Application → Manifest 里看图标能不能正常显示。"},
-        {"title":"Service Worker 放进子文件夹","body":"sw.js 必须放在网站根目录，它的作用范围就是它所在的文件夹及以下；放进 /js/ 里，它就只能管 /js/ 下的页面，首页缓存不了。"},
-        {"title":"display 写了 browser","body":"display 必须是 standalone（或 fullscreen、minimal-ui），写 browser 等于告诉浏览器「还按网页打开」，装完还是带地址栏的普通网页，等于白装。"},
-        {"title":"只在电脑上测，不在手机上测","body":"电脑 Chrome 能装不代表手机能装——图标在手机桌面上的效果、iPhone 只能 Safari 手动加、离线表现，都要在真机上验一遍。"}
+        {
+          "title": "manifest 里图标路径写错",
+          "body": "icons 里的 src 是相对网站根目录的路径，图标文件放根目录就写 \"/icon-192.png\"；路径错一个字，浏览器就认不到图标，安装直接失败。改完后在 F12 → Application → Manifest 里看图标能不能正常显示。"
+        },
+        {
+          "title": "Service Worker 放进子文件夹",
+          "body": "sw.js 必须放在网站根目录，它的作用范围就是它所在的文件夹及以下；放进 /js/ 里，它就只能管 /js/ 下的页面，首页缓存不了。"
+        },
+        {
+          "title": "display 写了 browser",
+          "body": "display 必须是 standalone（或 fullscreen、minimal-ui），写 browser 等于告诉浏览器「还按网页打开」，装完还是带地址栏的普通网页，等于白装。"
+        },
+        {
+          "title": "只在电脑上测，不在手机上测",
+          "body": "电脑 Chrome 能装不代表手机能装——图标在手机桌面上的效果、iPhone 只能 Safari 手动加、离线表现，都要在真机上验一遍。"
+        }
       ],
       "faq": [
         {
@@ -2036,10 +2166,21 @@
           "body": "会。下次联网打开时，浏览器会检查 Service Worker 有没有新版本，有就后台更新，下次打开生效。改了 manifest（比如换图标）后，已安装的图标可能要卸载重装才换。"
         }
       ],
-      "tools": ["image-resize", "image-convert"],
+      "tools": [
+        "image-resize",
+        "image-convert"
+      ],
       "links": [
-        { "name": "MDN：制作可安装的 PWA", "url": "https://developer.mozilla.org/zh-CN/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable", "note": "浏览器判定「可安装」的要求：manifest 必填成员、HTTPS、带 fetch 处理的 Service Worker" },
-        { "name": "ToolHub", "url": "https://toolhub.bot.cd/", "note": "本站自己就是 PWA，可以直接在手机上安装体验" }
+        {
+          "name": "MDN：制作可安装的 PWA",
+          "url": "https://developer.mozilla.org/zh-CN/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable",
+          "note": "浏览器判定「可安装」的要求：manifest 必填成员、HTTPS、带 fetch 处理的 Service Worker"
+        },
+        {
+          "name": "ToolHub",
+          "url": "https://toolhub.bot.cd/",
+          "note": "本站自己就是 PWA，可以直接在手机上安装体验"
+        }
       ]
     },
     {
@@ -2104,10 +2245,22 @@
         "自动化运行时弹了询问还要手动点：个别操作可能仍需单独授权或在锁屏下受限，以实际测试为准，这是系统限制，不是设置错了；如果某一步总弹确认，把它换成通知提醒、手动确认后再做。"
       ],
       "pitfalls": [
-        {"title":"定位权限只给「使用期间」","body":"位置触发的自动化在锁屏时也要靠定位判断，「使用期间」权限下锁屏后收不到位置，触发不了；必须设「始终允许」。"},
-        {"title":"忘了关「运行前询问」","body":"默认开着的话，每次触发只弹通知问「要不要运行」，还得手动点，自动化白做了；建好后第一时间关掉。个别操作可能仍需单独授权或在锁屏下受限，以实际测试为准。"},
-        {"title":"Tasker 没进电池优化白名单","body":"安卓系统会在后台杀掉 Tasker，时间到了也不执行；长按 Tasker 图标 → 应用信息 → 电池 → 选「无限制」（或「不优化」，不同手机叫法不同）；三星还需检查「电池 → 后台使用限制」，小米还需在「设置 → 应用 → 自启动」里打开 Tasker。找不到时直接在设置顶部的搜索框搜「电池优化」。"},
-        {"title":"夜间模式没有退出任务","body":"只做了 23:00 进夜间模式、没做 7:00 的退出任务，早上起来手机还留在勿扰和暗屏状态；配置文件和退出任务要成对做。"}
+        {
+          "title": "定位权限只给「使用期间」",
+          "body": "位置触发的自动化在锁屏时也要靠定位判断，「使用期间」权限下锁屏后收不到位置，触发不了；必须设「始终允许」。"
+        },
+        {
+          "title": "忘了关「运行前询问」",
+          "body": "默认开着的话，每次触发只弹通知问「要不要运行」，还得手动点，自动化白做了；建好后第一时间关掉。个别操作可能仍需单独授权或在锁屏下受限，以实际测试为准。"
+        },
+        {
+          "title": "Tasker 没进电池优化白名单",
+          "body": "安卓系统会在后台杀掉 Tasker，时间到了也不执行；长按 Tasker 图标 → 应用信息 → 电池 → 选「无限制」（或「不优化」，不同手机叫法不同）；三星还需检查「电池 → 后台使用限制」，小米还需在「设置 → 应用 → 自启动」里打开 Tasker。找不到时直接在设置顶部的搜索框搜「电池优化」。"
+        },
+        {
+          "title": "夜间模式没有退出任务",
+          "body": "只做了 23:00 进夜间模式、没做 7:00 的退出任务，早上起来手机还留在勿扰和暗屏状态；配置文件和退出任务要成对做。"
+        }
       ],
       "faq": [
         {
@@ -2133,8 +2286,16 @@
       ],
       "tools": [],
       "links": [
-        { "name": "Apple 支持：快捷指令自动化", "url": "https://support.apple.com/zh-cn/guide/shortcuts/apd602971e63/ios", "note": "哪些自动化可以\"不询问直接运行\"的官方清单" },
-        { "name": "Tasker 官网", "url": "https://tasker.joaoapps.com/", "note": "7 天免费试用版下载、价格与使用说明" }
+        {
+          "name": "Apple 支持：快捷指令自动化",
+          "url": "https://support.apple.com/zh-cn/guide/shortcuts/apd602971e63/ios",
+          "note": "哪些自动化可以\"不询问直接运行\"的官方清单"
+        },
+        {
+          "name": "Tasker 官网",
+          "url": "https://tasker.joaoapps.com/",
+          "note": "7 天免费试用版下载、价格与使用说明"
+        }
       ]
     },
     {
@@ -2203,10 +2364,22 @@
         "发布后发现严重问题：后台「版本管理」里可以回退到上一个版本（可指定最近 5 个版本中的一个；注意：回退后的版本不能再次回退，灰度中的版本也不能回退），所以发布前务必用体验版完整跑一遍。"
       ],
       "pitfalls": [
-        {"title":"类目选错","body":"个人号只开放工具、生活服务、快递、出行等少数非经营类目（以官方《小程序开放的服务类目》为准），类目与功能不符是审核被拒最常见的原因；想卖货、收款的，先去办个体工商户执照再注册企业或个体户主体。"},
-        {"title":"一打开就强制要求授权登录","body":"审核员会直接拒；先让用户不登录也能看主要内容，登录只在真正需要时再要。"},
-        {"title":"没配用户隐私保护指引","body":"上线前要在「设置 → 服务内容声明 → 用户隐私保护指引」里填好，漏了会被拒。"},
-        {"title":"用个人号硬上电商、收款","body":"标准微信支付不对个人主体开放，硬上电商类目审不过；2026 年 8 月底起个人主体在「工具」类目下可开通虚拟支付（只卖虚拟商品），月限额 10 万元，开放时间以官网公告为准。"}
+        {
+          "title": "类目选错",
+          "body": "个人号只开放工具、生活服务、快递、出行等少数非经营类目（以官方《小程序开放的服务类目》为准），类目与功能不符是审核被拒最常见的原因；想卖货、收款的，先去办个体工商户执照再注册企业或个体户主体。"
+        },
+        {
+          "title": "一打开就强制要求授权登录",
+          "body": "审核员会直接拒；先让用户不登录也能看主要内容，登录只在真正需要时再要。"
+        },
+        {
+          "title": "没配用户隐私保护指引",
+          "body": "上线前要在「设置 → 服务内容声明 → 用户隐私保护指引」里填好，漏了会被拒。"
+        },
+        {
+          "title": "用个人号硬上电商、收款",
+          "body": "标准微信支付不对个人主体开放，硬上电商类目审不过；2026 年 8 月底起个人主体在「工具」类目下可开通虚拟支付（只卖虚拟商品），月限额 10 万元，开放时间以官网公告为准。"
+        }
       ],
       "faq": [
         {
@@ -2232,10 +2405,26 @@
       ],
       "tools": [],
       "links": [
-        { "name": "微信公众平台", "url": "https://mp.weixin.qq.com/", "note": "小程序注册入口" },
-        { "name": "微信开发者工具下载", "url": "https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html", "note": "官方下载页，按系统选 Windows 或 macOS 版" },
-        { "name": "小程序协同工作和发布（官方）", "url": "https://developers.weixin.qq.com/miniprogram/dev/framework/quickstart/release.html", "note": "上传代码、设体验版、提交审核的官方流程" },
-        { "name": "常见拒绝情形（官方）", "url": "https://developers.weixin.qq.com/miniprogram/product/reject", "note": "审核会被拒的情形清单，提审前对照检查" }
+        {
+          "name": "微信公众平台",
+          "url": "https://mp.weixin.qq.com/",
+          "note": "小程序注册入口"
+        },
+        {
+          "name": "微信开发者工具下载",
+          "url": "https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html",
+          "note": "官方下载页，按系统选 Windows 或 macOS 版"
+        },
+        {
+          "name": "小程序协同工作和发布（官方）",
+          "url": "https://developers.weixin.qq.com/miniprogram/dev/framework/quickstart/release.html",
+          "note": "上传代码、设体验版、提交审核的官方流程"
+        },
+        {
+          "name": "常见拒绝情形（官方）",
+          "url": "https://developers.weixin.qq.com/miniprogram/product/reject",
+          "note": "审核会被拒的情形清单，提审前对照检查"
+        }
       ]
     },
     {
@@ -2248,7 +2437,11 @@
       "minutes": 60,
       "risk": "mid",
       "lastChecked": "2027-01-01",
-      "testedBy": {"lab":"wxcloud-free-tier","at":"2027-01-01","claim":"第 2 步与 FAQ 的免费环境规则、活动截止日、基础套餐配额——官方计费页（最后编辑 2026-12-10）仍写活动截止到 2026-12-31（已过期）、配额 调用次数 20 万次 / 容量 2GB / 云函数资源使用量 10 万 GBs、按量 0.00011108 元/GBs 与 0.8 元/GB，与教程一致"},
+      "testedBy": {
+        "lab": "wxcloud-free-tier",
+        "at": "2027-01-01",
+        "claim": "第 2 步与 FAQ 的免费环境规则、活动截止日、基础套餐配额——官方计费页（最后编辑 2026-12-10）仍写活动截止到 2026-12-31（已过期）、配额 调用次数 20 万次 / 容量 2GB / 云函数资源使用量 10 万 GBs、按量 0.00011108 元/GBs 与 0.8 元/GB，与教程一致"
+      },
       "intro": "小程序云开发是微信官方提供的\"免服务器\"后端：数据库、云函数、文件存储都在微信的云上，你只写小程序前端和几段云函数代码，不用买服务器、不用搭数据库、不用管域名备案。本篇用一个打卡小程序做例子：点一下\"打卡\"，记录就存进云数据库，列表里能看到最近 30 条打卡。",
       "why": [
         "不用买服务器。数据库和接口都在微信云上，个人练手和小流量应用基本不用花钱。",
@@ -2301,10 +2494,22 @@
         "打卡后列表没出现新记录：先看 addCheckin 的云函数日志有没有报错；再确认前端传的字段名和云函数里读的字段名一致；还不行就去控制台「云数据库」里直接看 checkins 集合里有没有这条记录，定位是写失败还是读失败。"
       ],
       "pitfalls": [
-        {"title":"免费环境当长期免费用","body":"小程序发布上线后，免费环境只保留到上线后第 15 天，到期前必须转成付费环境或把数据迁走，否则服务会停。"},
-        {"title":"环境 ID 写错或多环境搞混","body":"wx.cloud.init 里的 env 必须和控制台里选的是同一个环境；项目里有多个环境时，开发者工具右上角的环境切换也要一致。"},
-        {"title":"集合权限默认没改就做排行榜","body":"新建集合时权限选了「仅创建者可读写」，每个人只能看到自己的打卡；想做排行榜、全员可见，要去控制台改权限，改之前想清楚数据暴露范围。"},
-        {"title":"不看用量","body":"超出免费额度后按量收费（云函数资源用量约 0.00011108 元/GBs，外网出流量 0.8 元/GB），上线前去控制台「用量」里看一眼调用次数和容量，别等超了才发现。"}
+        {
+          "title": "免费环境当长期免费用",
+          "body": "小程序发布上线后，免费环境只保留到上线后第 15 天，到期前必须转成付费环境或把数据迁走，否则服务会停。"
+        },
+        {
+          "title": "环境 ID 写错或多环境搞混",
+          "body": "wx.cloud.init 里的 env 必须和控制台里选的是同一个环境；项目里有多个环境时，开发者工具右上角的环境切换也要一致。"
+        },
+        {
+          "title": "集合权限默认没改就做排行榜",
+          "body": "新建集合时权限选了「仅创建者可读写」，每个人只能看到自己的打卡；想做排行榜、全员可见，要去控制台改权限，改之前想清楚数据暴露范围。"
+        },
+        {
+          "title": "不看用量",
+          "body": "超出免费额度后按量收费（云函数资源用量约 0.00011108 元/GBs，外网出流量 0.8 元/GB），上线前去控制台「用量」里看一眼调用次数和容量，别等超了才发现。"
+        }
       ],
       "faq": [
         {
@@ -2330,8 +2535,16 @@
       ],
       "tools": [],
       "links": [
-        { "name": "云开发计费说明（官方）", "url": "https://developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloud/billing/price", "note": "免费环境规则、基础套餐配额、按量价格，以这页为准" },
-        { "name": "云开发快速开始（官方）", "url": "https://developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloud/basis/quickstart.html", "note": "开通环境、初始化、控制台入口的官方步骤" }
+        {
+          "name": "云开发计费说明（官方）",
+          "url": "https://developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloud/billing/price",
+          "note": "免费环境规则、基础套餐配额、按量价格，以这页为准"
+        },
+        {
+          "name": "云开发快速开始（官方）",
+          "url": "https://developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloud/basis/quickstart.html",
+          "note": "开通环境、初始化、控制台入口的官方步骤"
+        }
       ]
     },
     {
@@ -2395,10 +2608,22 @@
         "只想临时停用：去 Actions 页点左边的工作流名字，再点右上角三个点，选“Disable workflow”（停用工作流），想用时再启用。"
       ],
       "pitfalls": [
-        {"title":"permissions 里漏了 pages: write 或 id-token: write","body":"这是新手最常见的报错。没有这两个权限，deploy 那一步会报权限错误。照抄第 3 步的 permissions 三行，一个都不能少。"},
-        {"title":"动作版本号会变","body":"checkout@v6、deploy-pages@v4 这种 @v 后面的数字是版本号，官方会更新。照抄本文时如果报错，先去官方部署教程核对最新版本号，不要自己猜一个数字填上去。"},
-        {"title":"私有仓库有免费分钟数上限","body":"公开仓库的 Actions 用标准运行器是免费不限量的。私有仓库在免费账号下每月有 2000 分钟免费额度（Linux 等值分钟；Windows/macOS 消耗更快），用完当月就停了——但新账号默认有 0 元消费上限，不会偷偷扣费。个人小站一次部署只要 1 分钟左右，2000 分钟完全够用。"},
-        {"title":"在别的分支上 push 不会部署","body":"第 3 步的工作流只监听 main 分支的 push。你在别的分支上改东西，Actions 不会跑，也不会上线。确认自己提交到了 main 分支。"}
+        {
+          "title": "permissions 里漏了 pages: write 或 id-token: write",
+          "body": "这是新手最常见的报错。没有这两个权限，deploy 那一步会报权限错误。照抄第 3 步的 permissions 三行，一个都不能少。"
+        },
+        {
+          "title": "动作版本号会变",
+          "body": "checkout@v6、deploy-pages@v4 这种 @v 后面的数字是版本号，官方会更新。照抄本文时如果报错，先去官方部署教程核对最新版本号，不要自己猜一个数字填上去。"
+        },
+        {
+          "title": "私有仓库有免费分钟数上限",
+          "body": "公开仓库的 Actions 用标准运行器是免费不限量的。私有仓库在免费账号下每月有 2000 分钟免费额度（Linux 等值分钟；Windows/macOS 消耗更快），用完当月就停了——但新账号默认有 0 元消费上限，不会偷偷扣费。个人小站一次部署只要 1 分钟左右，2000 分钟完全够用。"
+        },
+        {
+          "title": "在别的分支上 push 不会部署",
+          "body": "第 3 步的工作流只监听 main 分支的 push。你在别的分支上改东西，Actions 不会跑，也不会上线。确认自己提交到了 main 分支。"
+        }
       ],
       "faq": [
         {
@@ -2424,9 +2649,21 @@
       ],
       "tools": [],
       "links": [
-        { "name": "GitHub 官方：用 Actions 自动部署网站", "url": "https://docs.github.com/en/get-started/start-your-journey/deploying-your-website-automatically", "note": "第 3 步工作流的出处，版本号以这里为准" },
-        { "name": "GitHub 官方：配置 Pages 发布源", "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site", "note": "第 1 步的官方说明，Source 选 GitHub Actions" },
-        { "name": "GitHub 官方：Actions 计费", "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions", "note": "免费额度：公开仓库免费，私有仓库免费账号每月 2000 分钟" }
+        {
+          "name": "GitHub 官方：用 Actions 自动部署网站",
+          "url": "https://docs.github.com/en/get-started/start-your-journey/deploying-your-website-automatically",
+          "note": "第 3 步工作流的出处，版本号以这里为准"
+        },
+        {
+          "name": "GitHub 官方：配置 Pages 发布源",
+          "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site",
+          "note": "第 1 步的官方说明，Source 选 GitHub Actions"
+        },
+        {
+          "name": "GitHub 官方：Actions 计费",
+          "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+          "note": "免费额度：公开仓库免费，私有仓库免费账号每月 2000 分钟"
+        }
       ]
     },
     {
@@ -2486,10 +2723,22 @@
         "想要更好的效果：把 AI 给的初稿当底稿，自己改一遍关键句子——AI 负责搭架子，你负责把关。"
       ],
       "pitfalls": [
-        {"title":"把敏感信息贴给 AI","body":"身份证号、薪资、合同、客户资料、公司内部文件都不要贴进免费聊天工具。免费版的聊天记录可能被用来改进模型，贴之前先问自己一句：这段话出现在网上，我介意吗？"},
-        {"title":"照单全收，不核对事实","body":"AI 会一本正经地编数字和经历：没做过的事它也敢写。简历、周报、方案发出去之前，逐条核对数字、时间、公司名和职位名。"},
-        {"title":"提示词写得太空","body":"“帮我写个简历”太空了，AI 只能给你通用套话。好提示词要给三样东西：背景（你是谁、应聘什么）、材料（你的三条成绩）、要求（多长、什么语气）。"},
-        {"title":"一次问到底，不追问","body":"一个大问题一次问到底，效果最差。先让 AI 出框架，再一段一段追问、改细节，最后让它给三个版本挑一个。"}
+        {
+          "title": "把敏感信息贴给 AI",
+          "body": "身份证号、薪资、合同、客户资料、公司内部文件都不要贴进免费聊天工具。免费版的聊天记录可能被用来改进模型，贴之前先问自己一句：这段话出现在网上，我介意吗？"
+        },
+        {
+          "title": "照单全收，不核对事实",
+          "body": "AI 会一本正经地编数字和经历：没做过的事它也敢写。简历、周报、方案发出去之前，逐条核对数字、时间、公司名和职位名。"
+        },
+        {
+          "title": "提示词写得太空",
+          "body": "“帮我写个简历”太空了，AI 只能给你通用套话。好提示词要给三样东西：背景（你是谁、应聘什么）、材料（你的三条成绩）、要求（多长、什么语气）。"
+        },
+        {
+          "title": "一次问到底，不追问",
+          "body": "一个大问题一次问到底，效果最差。先让 AI 出框架，再一段一段追问、改细节，最后让它给三个版本挑一个。"
+        }
       ],
       "faq": [
         {
@@ -2513,9 +2762,16 @@
           "body": "能，但要核对。AI 会一本正经地编数字和经历，写完逐条核对：数字、时间、公司名、职位名，错一处就改一处。"
         }
       ],
-      "tools": ["token-counter", "word-count"],
+      "tools": [
+        "token-counter",
+        "word-count"
+      ],
       "links": [
-        { "name": "ChatGPT", "url": "https://chatgpt.com", "note": "免费版日常文字聊天不限条数，上传、图片生成有限额" }
+        {
+          "name": "ChatGPT",
+          "url": "https://chatgpt.com",
+          "note": "免费版日常文字聊天不限条数，上传、图片生成有限额"
+        }
       ]
     },
     {
@@ -2579,10 +2835,22 @@
         "效果不好：先用 ToolHub 的图片工具把图裁小、调亮、转成 JPG 再试一次，清晰的图识别和抠图效果都更好。"
       ],
       "pitfalls": [
-        {"title":"免费不等于无限","body":"“免费”后面往往跟着三个限制：每月额度、导出分辨率、水印。动手之前先看清这三处，别做到一半才发现要付费。"},
-        {"title":"把隐私文件传上云","body":"身份证、合同、发票、带人脸的私人照片不要上传到任何在线 AI 工具。免费版的文字可能被用来改进算法。能本地做的事（压缩、转格式、合并 PDF）先在 ToolHub 的本地工具里做完。"},
-        {"title":"在 remove.bg 上建新流程","body":"remove.bg 的独立网站 2026 年 12 月 1 日关闭，免费下载只有 0.25MP（约 500×500 像素）。不要再拿它建新流程，旧流程也要尽快换掉。"},
-        {"title":"以为免费版能批量","body":"免费版多半一次只能处理一张，想一次传几十张要付费。量大的活先算好时间，或者先用本地工具批量预处理（压缩、改尺寸），再逐张过 AI。"}
+        {
+          "title": "免费不等于无限",
+          "body": "“免费”后面往往跟着三个限制：每月额度、导出分辨率、水印。动手之前先看清这三处，别做到一半才发现要付费。"
+        },
+        {
+          "title": "把隐私文件传上云",
+          "body": "身份证、合同、发票、带人脸的私人照片不要上传到任何在线 AI 工具。免费版的文字可能被用来改进算法。能本地做的事（压缩、转格式、合并 PDF）先在 ToolHub 的本地工具里做完。"
+        },
+        {
+          "title": "在 remove.bg 上建新流程",
+          "body": "remove.bg 的独立网站 2026 年 12 月 1 日关闭，免费下载只有 0.25MP（约 500×500 像素）。不要再拿它建新流程，旧流程也要尽快换掉。"
+        },
+        {
+          "title": "以为免费版能批量",
+          "body": "免费版多半一次只能处理一张，想一次传几十张要付费。量大的活先算好时间，或者先用本地工具批量预处理（压缩、改尺寸），再逐张过 AI。"
+        }
       ],
       "faq": [
         {
@@ -2602,11 +2870,29 @@
           "body": "Tesseract.js 不支持 PDF。先用 ToolHub 的“图片转 PDF”是反方向——正确做法是先把 PDF 的每一页转成图片（用截图或在线 PDF 转图片工具），再逐张识别。"
         }
       ],
-      "tools": ["image-compress", "image-convert", "img-to-pdf", "pdf-merge", "image-resize"],
+      "tools": [
+        "image-compress",
+        "image-convert",
+        "img-to-pdf",
+        "pdf-merge",
+        "image-resize"
+      ],
       "links": [
-        { "name": "Tesseract.js 官网", "url": "https://tesseract.projectnaptha.com/", "note": "免费开源 OCR，在浏览器本地跑，支持 100 多种语言" },
-        { "name": "Tesseract.js GitHub", "url": "https://github.com/naptha/tesseract.js", "note": "源码和文档，明确说明不支持 PDF" },
-        { "name": "Photopea", "url": "https://photopea.com", "note": "免费在线修图，无需注册，全分辨率导出" }
+        {
+          "name": "Tesseract.js 官网",
+          "url": "https://tesseract.projectnaptha.com/",
+          "note": "免费开源 OCR，在浏览器本地跑，支持 100 多种语言"
+        },
+        {
+          "name": "Tesseract.js GitHub",
+          "url": "https://github.com/naptha/tesseract.js",
+          "note": "源码和文档，明确说明不支持 PDF"
+        },
+        {
+          "name": "Photopea",
+          "url": "https://photopea.com",
+          "note": "免费在线修图，无需注册，全分辨率导出"
+        }
       ]
     },
     {
@@ -2677,10 +2963,22 @@
         "记录改乱了：用第 9 步导出的 CSV 重新导入成一张新表，把页面绑到新表上，逐条核对后再删旧表；旧表先留着，别一边改一边删。"
       ],
       "pitfalls": [
-        {"title":"把云端当本机硬盘","body":"资料库不在你电脑里，上传即离开本机。密码、密钥、未公开合同、身份证照片不要放进去；先用示例数据把流程走通，再决定哪些真实资料能上云。"},
-        {"title":"在 HTML 里写死内容","body":"看板的意义是数据驱动。把任务名直接写进页面，加一条任务就得重新生成，等于绕回静态网页；内容一律先进数据表。"},
-        {"title":"发布完不验权限","body":"默认不公开不等于永远不公开。公开链接不需要登录，发出去之前用未登录窗口开一次，确认范围再发。"},
-        {"title":"先建了一堆空目录","body":"正确顺序是：先有表、再有绑定它的页面、最后才整理目录树。反过来做，最后得到的是一棵没人用的空树。"}
+        {
+          "title": "把云端当本机硬盘",
+          "body": "资料库不在你电脑里，上传即离开本机。密码、密钥、未公开合同、身份证照片不要放进去；先用示例数据把流程走通，再决定哪些真实资料能上云。"
+        },
+        {
+          "title": "在 HTML 里写死内容",
+          "body": "看板的意义是数据驱动。把任务名直接写进页面，加一条任务就得重新生成，等于绕回静态网页；内容一律先进数据表。"
+        },
+        {
+          "title": "发布完不验权限",
+          "body": "默认不公开不等于永远不公开。公开链接不需要登录，发出去之前用未登录窗口开一次，确认范围再发。"
+        },
+        {
+          "title": "先建了一堆空目录",
+          "body": "正确顺序是：先有表、再有绑定它的页面、最后才整理目录树。反过来做，最后得到的是一棵没人用的空树。"
+        }
       ],
       "faq": [
         {
@@ -2700,12 +2998,34 @@
           "body": "不会。把空间或文档带入任务后，Agent 只读取当前用户有权访问的内容；人看不到的内容，Agent 也读不到。"
         }
       ],
-      "tools": ["csv-json", "json-format", "markdown-preview", "image-compress", "qrcode"],
+      "tools": [
+        "csv-json",
+        "json-format",
+        "markdown-preview",
+        "image-compress",
+        "qrcode"
+      ],
       "links": [
-        { "name": "WorkBuddy 简介", "url": "https://www.workbuddy.cn/docs/workbuddy/Overview", "note": "官方总览：任务、结果区、资料库等基本概念" },
-        { "name": "资料库（功能说明）", "url": "https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Library", "note": "我的文档 / 团队空间、MD·CSV·HTML 分工、添加到任务的闭环" },
-        { "name": "内容管理", "url": "https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Library/Content-Management", "note": "两条存入路径、发布为网站、目录树管理" },
-        { "name": "多人多 Agent 协作", "url": "https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Library/Collaboration", "note": "团队空间、四档权限、邀请成员与 Agent 权限继承" }
+        {
+          "name": "WorkBuddy 简介",
+          "url": "https://www.workbuddy.cn/docs/workbuddy/Overview",
+          "note": "官方总览：任务、结果区、资料库等基本概念"
+        },
+        {
+          "name": "资料库（功能说明）",
+          "url": "https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Library",
+          "note": "我的文档 / 团队空间、MD·CSV·HTML 分工、添加到任务的闭环"
+        },
+        {
+          "name": "内容管理",
+          "url": "https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Library/Content-Management",
+          "note": "两条存入路径、发布为网站、目录树管理"
+        },
+        {
+          "name": "多人多 Agent 协作",
+          "url": "https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Library/Collaboration",
+          "note": "团队空间、四档权限、邀请成员与 Agent 权限继承"
+        }
       ]
     },
     {
@@ -3345,6 +3665,114 @@
           "name": "Open WebUI",
           "url": "https://docs.openwebui.com",
           "note": "自建聊天界面，可接本地或云端模型"
+        }
+      ]
+    },
+    {
+      "slug": "mcp-toolhub",
+      "icon": "",
+      "title": "把 ToolHub 接进 MCP：让 AI 直接查工具、读教程、看优惠",
+      "tagline": "不用记网址，在对话里问一句「有什么工具能压缩图片」，AI 自己查站内清单——本站 144 个工具、30 篇教程与已核实优惠都进了一个本地 MCP server。",
+      "category": "AI 与效率",
+      "difficulty": "入门",
+      "minutes": 25,
+      "risk": "low",
+      "lastChecked": "2027-01-02",
+      "testedBy": {
+        "lab": "mcp-toolhub",
+        "at": "2027-01-02",
+        "claim": "第 2 步的配置、第 3 步「确认 5 个工具」、第 4 步的三个调用——实测 spawn stdio 握手全通：tools/list 给出 5 个工具，搜索「json」命中 10 行（7 条本站可跑），ai-mcp-first 教程读回 7 个步骤，已核实优惠 17 条；数字与构建产物逐一对账一致"
+      },
+      "intro": "上一篇《第一次给编辑器接一个 MCP》接的是官方文件系统 server——那是别人的 server。这一篇接的是本站自己的：ToolHub 把 144 个工具（74 个浏览器里直接可跑）、30 篇教程和已核实优惠打包成了一个零依赖的 MCP server（scripts/mcp-server.mjs），一个文件、不需要 npm install。它是个发现层：AI 能替你查「有什么工具能做这件事」「这篇教程第几步是配置」，真正跑工具仍然要打开对应的网页——这是刻意的边界，不是没做完。",
+      "why": [
+        "AI 最擅长在你描述需求之后替你找工具——前提是它能读到清单。接上之后，「有没有本地工具能把 JPG 压到 200KB」变成一句对话，不用你先开站翻分类。",
+        "教程不再是孤立的页面：AI 能按 slug 读回一篇教程的前置条件、步骤与坑，在你实际动手时逐步带着走。",
+        "数据与站内同源（都从构建产物读）：没有第二份清单要维护，站上加了工具、核了优惠，重建一次两边同步。"
+      ],
+      "prereqs": [
+        "一个支持 MCP 的客户端：Claude Desktop、Claude Code、Cline、WorkBuddy 等，任选一个。",
+        "Node.js 18 及以上（server 只用标准库，不用装任何依赖）。",
+        "ToolHub 仓库在本地（git clone github.com/guyang1943/toolhub）——它读的是仓库里的构建产物 api/tools.json，clone 下来就有。"
+      ],
+      "steps": [
+        {
+          "title": "确认仓库里有构建产物",
+          "body": "server 启动时要读三份数据：api/tools.json（工具目录）、guides/index.json（教程索引）、assets/data/deals.json（优惠库）。仓库里这三个文件是随每次发版提交的，clone 下来就有，不用先跑构建。自己改过数据的话，跑一次 npm run build:prod 让 MCP 的清单跟上。"
+        },
+        {
+          "title": "在客户端配置里加 toolhub server",
+          "body": "客户端的 MCP 配置都是同一个形状（Claude Desktop 的 claude_desktop_config.json、Cline 的 mcp_settings.json 等），把路径换成你自己的仓库路径：\n\n```json\n{\n  \"mcpServers\": {\n    \"toolhub\": {\n      \"command\": \"node\",\n      \"args\": [\"<仓库路径>/scripts/mcp-server.mjs\"]\n    }\n  }\n}\n```\n\n它走 stdio（标准输入输出），不开端口、不需要 API key。"
+        },
+        {
+          "title": "重启客户端，确认 5 个工具出现",
+          "body": "重启后客户端会自动握手。确认能看到 5 个工具：toolhub_search_tools（搜工具）、toolhub_get_tool（按 id 查详情）、toolhub_list_guides（列教程）、toolhub_get_guide（读教程正文骨架）、toolhub_verified_deals（已核实优惠）。只看到部分工具时先看下一步的排查。"
+        },
+        {
+          "title": "试三个真实调用",
+          "body": "别只看工具列表，各调一次：\n\n- 问「帮我找能处理 JSON 的工具」——应该命中 csv-json、json-format 一类，回答里会标「本站可跑」和链接。\n- 问「ai-mcp-first 这篇教程的步骤」——应该返回 7 个编号步骤与前置条件。\n- 问「现在有什么核实过的优惠」——应该返回已核实优惠清单，每条带核实日期与截止时间。"
+        },
+        {
+          "title": "认清边界：发现层，不是执行层",
+          "body": "MCP 返回的是工具说明与链接，不是工具本身。74 个本地工具全在浏览器里跑（数据不出本机），AI 给出建议后你仍要点开链接动手。这个边界是刻意的：把工具执行也接进 MCP 意味着把「能跑代码的能力」交给一个不经过浏览器沙箱的通道，代价远大于收益。"
+        },
+        {
+          "title": "数据更新：重建一次，两边同步",
+          "body": "站上内容更新后（git pull），MCP 读到的还是旧产物文件——跑一次 npm run build:prod 并重启客户端即可。不需要改配置，路径没变。"
+        }
+      ],
+      "fallback": [
+        "客户端里看不到任何工具：先在终端手动跑 node scripts/mcp-server.mjs，然后手敲一行 {\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"} 回车——有响应说明 server 本身没问题，回去检查客户端配置里的路径是不是绝对路径。",
+        "报「数据文件读取失败」：server 启动自检会写明缺哪个文件，跑一次 npm run build:prod 再重启。clone 下来的仓库不该出现这个错，出现说明 clone 不完整。"
+      ],
+      "pitfalls": [
+        {
+          "title": "把相对路径写进配置",
+          "body": "客户端拉起 server 时的工作目录不一定是你想的那一个。配置里写绝对路径（Windows 注意 JSON 里反斜杠要转义，或直接用正斜杠）。"
+        },
+        {
+          "title": "把它当成自动化执行器",
+          "body": "server 只有查目录、读教程、列优惠 5 个只读工具。想让 AI 「替你压缩图片」是接错了层——那是浏览器里工具页的事，MCP 这里只负责「找得到、说得清」。"
+        },
+        {
+          "title": "忘了他读的是构建产物",
+          "body": "直接改 content/ 下的源数据不会影响 MCP 返回的内容，要先 build。两边清单不一致时，第一反应是「好久没重建了」。"
+        }
+      ],
+      "faq": [
+        {
+          "q": "会不会把我的数据传到服务器？",
+          "body": "不会。server 是纯本地 stdio 进程，不开端口、不发请求，客户端拉起它、和它对话都在本机。这也是它能绕过本站「无服务端」边界的原因——它不是服务端，是你本机的子进程。"
+        },
+        {
+          "q": "和直接在站内搜索有什么区别？",
+          "body": "站内搜索要你先打开网页；MCP 让 AI 在对话里直接查。更深一层：AI 能把「教程步骤 + 工具链接」串成一条回答——先读教程骨架、再给工具清单，人少切几次窗口。"
+        },
+        {
+          "q": "支持远程部署吗？",
+          "body": "不支持，也不打算支持。远程部署需要服务端，直接撞上本站的无服务端边界。想给别人用，让他 clone 仓库自己起——反正零依赖。"
+        }
+      ],
+      "tools": [
+        "json-format",
+        "image-compress",
+        "csv-json",
+        "token-counter"
+      ],
+      "links": [
+        {
+          "name": "ToolHub 仓库（server 在 scripts/mcp-server.mjs）",
+          "url": "https://github.com/guyang1943/toolhub",
+          "note": "clone 后即可用，零依赖"
+        },
+        {
+          "name": "上一篇：第一次给编辑器接一个 MCP",
+          "url": "https://toolhub.bot.cd/guides/ai-mcp-first/",
+          "note": "MCP 概念与 --read-only 实测，先读它再接这一篇更顺"
+        },
+        {
+          "name": "MCP 官方文档",
+          "url": "https://modelcontextprotocol.io",
+          "note": "协议与各客户端的配置位置"
         }
       ]
     }

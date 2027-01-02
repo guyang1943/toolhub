@@ -1757,6 +1757,32 @@ check('云开发免费体验截止日与配额与实测一致（v3.65）', () =>
   return `截止 ${m.activity.endDate}（过期 ${m.activity.daysOver} 天）· 配额 ${m.baseQuota.calls} / ${m.baseQuota.storage} / ${m.baseQuota.compute} · 活动价 ${m.price.promoYuan} 元/月`;
 });
 
+
+// ---------- v3.70：MCP server 与站内目录必须同源 ----------
+// scripts/mcp-server.mjs 读的是构建产物（api/tools.json / guides/index.json / deals.json），
+// 教程 mcp-toolhub 钉的是这套实测。「发现层」的清单如果和站内对不上，MCP 给出的
+// 每一条链接都是在替站点说谎——所以条数对账钉死。
+check('MCP server 与站内目录同源（v3.70）', () => {
+  const hasFile = (f) => existsSync(join(root, f));
+  assert(hasFile('scripts/mcp-server.mjs'), 'scripts/mcp-server.mjs 不存在——教程 mcp-toolhub 教的东西没有实体');
+  const src = readFileSync(join(root, 'scripts', 'mcp-server.mjs'), 'utf8');
+  assert(src.includes("from '../assets/lib/deals.js'") && src.includes('verifiedDeals'), 'MCP 的优惠清单没有走 verifiedDeals()——另写第二套筛选迟早和站内分叉');
+  for (const f of ['api/tools.json', 'guides/index.json', 'assets/data/deals.json']) {
+    assert(hasFile(f), `MCP 依赖的构建产物 ${f} 缺失（先跑 npm run build:prod）`);
+  }
+  const gf = JSON.parse(readFileSync(join(root, 'content', 'guides.json'), 'utf8')).guides;
+  const g = gf.find((x) => x.slug === 'mcp-toolhub');
+  assert(g, 'mcp-toolhub 不在 guides.json 里');
+  assert(g.testedBy && g.testedBy.lab === 'mcp-toolhub', 'mcp-toolhub 没挂 mcp-toolhub 实测');
+  const labFile = JSON.parse(readFileSync(join(root, 'content', 'tutorial-lab.json'), 'utf8'));
+  const m = (labFile.labs || {})['mcp-toolhub'];
+  assert(m && m.metrics && m.metrics.consistent === true, 'mcp-toolhub 实测结果是「不一致」或缺失——server 改了没重跑实测？');
+  assert(m.metrics.toolNames.length === 5, `MCP 工具数 ${m.metrics.toolNames.length}，应为 5`);
+  const api = JSON.parse(readFileSync(join(root, 'api', 'tools.json'), 'utf8'));
+  assert(m.metrics.catalogTools === (api.tools || []).length, '实测记录的目录数与 api/tools.json 不一致——数据变了没重跑实验');
+  return `5 工具 · 搜索命中 ${m.metrics.searchHits} 行 · 教程 ${m.metrics.guideSteps} 步 · 优惠 ${m.metrics.dealsCount} 条 · 目录 ${m.metrics.catalogLocal}/${m.metrics.catalogTools} 对账一致`;
+});
+
 // ---------- v3.53：首页重构后，精选卡与统计仍必须从数据推出来 ----------
 // 旧版（v3.33）钉的是「教程栏 + 入口卡」；首页改成「本期精选 3–5 张 + 各模块」后，同样的风险还在：
 // 精选里写了不存在的 slug、混进待核实优惠或没实测的教程、改了数据忘了重建、手写死数字。

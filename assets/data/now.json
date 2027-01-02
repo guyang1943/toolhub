@@ -11,12 +11,12 @@
     "start": "2026-12-27",
     "end": "2027-01-02",
     "label": "2026-12-27 ~ 2027-01-02",
-    "guides": 4,
+    "guides": 5,
     "deals": 22,
     "dealSessions": 3,
     "resources": 3,
     "resourceItems": 26,
-    "changelog": 10,
+    "changelog": 11,
     "done": {
       "guides": true,
       "deals": true,
@@ -30,12 +30,12 @@
       "start": "2026-12-27",
       "end": "2027-01-02",
       "label": "2026-12-27 ~ 2027-01-02",
-      "guides": 4,
+      "guides": 5,
       "deals": 22,
       "dealSessions": 3,
       "resources": 3,
       "resourceItems": 26,
-      "changelog": 10,
+      "changelog": 11,
       "done": {
         "guides": true,
         "deals": true,
@@ -104,6 +104,14 @@
   "streams": {
     "guides": [
       {
+        "slug": "mcp-toolhub",
+        "title": "把 ToolHub 接进 MCP：让 AI 直接查工具、读教程、看优惠",
+        "category": "AI 与效率",
+        "date": "2027-01-02",
+        "claim": "第 2 步的配置、第 3 步「确认 5 个工具」、第 4 步的三个调用——实测 spawn stdio 握手全通：tools/list 给出 5 个工具，搜索「json」命中 10 行（7 条本站可跑），ai-mcp-first 教程读回 7 个步骤，已核实优惠 17 条；数字与构建产物逐一对账一致",
+        "href": "/guides/mcp-toolhub/"
+      },
+      {
         "slug": "miniprogram-cloud",
         "title": "小程序云开发：不写后端也有数据库",
         "category": "小程序与手机",
@@ -158,14 +166,6 @@
         "date": "2026-12-19",
         "claim": "第二步「A / CNAME / TXT 各有各的用途」与第三步「按权威 → 公共 → 本机的顺序问」",
         "href": "/guides/dns-troubleshoot/"
-      },
-      {
-        "slug": "ai-cost-control",
-        "title": "把 API 账单砍一半，不改代码的那种",
-        "category": "AI 与效率",
-        "date": "2026-12-07",
-        "claim": "第 4 步「8 万 token 的输入，其中 7 万是重复的」",
-        "href": "/guides/ai-cost-control/"
       }
     ],
     "deals": [
@@ -278,6 +278,16 @@
     ],
     "changelog": [
       {
+        "version": "v3.70",
+        "date": "2027-01-02",
+        "items": [
+          "MCP server 上线（scripts/mcp-server.mjs）：把 144 个工具、31 篇教程与已核实优惠暴露给本机 MCP 客户端。零依赖（不用 SDK，一个文件）、纯本地 stdio（不开端口、不收请求、不存用户数据）——它是发现层不是执行层：AI 能搜工具、读教程步骤、列已核实优惠，真正跑工具仍要打开网页（74 个本地工具全在浏览器沙箱里跑），这是刻意的边界。实现 initialize / tools/list / tools/call 最小协议集；数据读构建产物（api/tools.json 等），与站内同源，没有第二份清单。",
+          "五个工具：toolhub_search_tools（搜索，本地优先排序）、toolhub_get_tool（详情 + 相关教程）、toolhub_list_guides / toolhub_get_guide（教程骨架：前置、步骤、坑、FAQ）、toolhub_verified_deals（直接调站内 verifiedDeals()，不另写第二套筛选）。",
+          "配套教程 mcp-toolhub（教程实测 12/31 篇）：配置、握手、三次真实调用；真实 stdio 实测（第 10 个实验 mcp-toolhub）spawn server 走 JSON-RPC 全通——tools/list 5 个工具、搜索「json」命中 10 行（7 条本站可跑）、ai-mcp-first 读回 7 步、已核实优惠 17 条，数字与构建产物逐一对账一致。教程已进 /ai/how/「写代码与接工具」组。",
+          "断言：verify 新增「MCP server 与站内目录同源」闸门（106 项）：server 文件存在、优惠清单走 verifiedDeals()、三份构建产物在盘、教程挂实测且实测记录 consistent=true、工具数与目录数对账。静态页 241 → 242、sitemap 242 → 243、离线包 446 → 448 地址。"
+        ]
+      },
+      {
         "version": "v3.69",
         "date": "2027-01-02",
         "items": [
@@ -294,14 +304,6 @@
           "实测报告并入：evaluations.json 索引层每篇加 tested（method + at，横评「同一环境同素材各跑一遍」/深评「依据官方仓库 README、Release 资产与公开 issue 核对」），与教程 testedBy 同一精神；/guides/ 教程页新增「实测报告」区块（8 篇，带结论一行，锚点 gcat-lab），静态页与 SPA 共用 guide-meta.js 的 labReportsHTML（两份实现迟早坏一份）；guides/index.json 带 labReports 字段随教程索引下发；/evaluations/ 改版头「实测报告」并加指向教程页的并入链接，对比入口与逐款对比保留。",
           "专题归档的判断修正：原计划「专题并入场景页」，侦察发现 6 个场景装不下 10 个跨类专题（前端调试 / 接口联调 / 开发者速查等横跨多场景），硬塞会破坏场景页的任务导向——改为归档而非搬家。专题页内容不动，只加归档说明与去向。",
           "断言：verify 新增三组闸门（测评索引 tested 完整性与日期一致 / labReports 与测评索引、正文结论三方同源 / 教程页区块、测评页改版头、专题页归档横幅与去向链接），台账断言钉死 topics/evaluations 不许回台账；spa-test 测评列表用例改钉「实测报告」+ 并入链接。页脚 专题/评测 入口保留（留档铁律：栏目降级不许变孤岛）。"
-        ]
-      },
-      {
-        "version": "v3.67",
-        "date": "2027-01-02",
-        "items": [
-          "首页三段式重排（只换权重，模块一个没删）：站名口径 v3.59 起已是「免费资源与实用教程聚合」，但模块权重还停在工具站时代——教程路线压着优惠雷达（最厚的差异化内容排第五）、工具箱沉底、资源清单反而压在它上面。新序按「当下 → 干活 → 沉淀」排：最近更新 → 本期精选 → 已核实优惠橱窗（第一屏主轴，回答「为什么今天回来」）→ 教程路线 → 工具箱（办事入口）→ 资源清单（垫底，收藏性质不抢首屏）。HOME_ORDER 一处定义，构建期注入与 SPA 渲染同源跟随；verify 顺序断言自动按 HOME_ORDER 复核、注释同步，browser-test 顺序断言改钉新序（v3.66 的已核实视图入口正好落进第一屏橱窗位）。",
-          "断言与产物：verify 105 项（顺序闸门跟随 HOME_ORDER，无新增检查项）；browser-test 首页顺序用例更新为 home-updates → home-picks → home-deals → home-routes → home-toolbox → home-res → home-trust。首屏字节随数据日期自然浮动，预算上限未抬（v3.34.1 起口径）。"
         ]
       }
     ]

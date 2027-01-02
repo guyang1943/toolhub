@@ -1,6 +1,6 @@
 {
-  "at": "2027-01-01T02:37:09.746Z",
-  "day": "2027-01-01",
+  "at": "2027-01-02T15:14:26.276Z",
+  "day": "2027-01-02",
   "rig": {
     "os": "Windows_NT 10.0.26300",
     "cpu": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
@@ -9,7 +9,7 @@
     "node": "v22.23.4",
     "arch": "x64"
   },
-  "elapsedMs": 16218,
+  "elapsedMs": 7360,
   "labs": {
     "csv-awk-quote": {
       "title": "awk -F, 切带引号的 CSV，错位多少行",
@@ -137,26 +137,26 @@
         "lanIp": "192.168.190.1",
         "loopbackBind": {
           "bind": "127.0.0.1",
-          "port": 52061,
+          "port": 63682,
           "readOk": true,
           "listeningLines": 1,
-          "local": "127.0.0.1:52061",
+          "local": "127.0.0.1:63682",
           "timeWait": 3,
           "loop": "ok",
           "fromLan": "timeout"
         },
         "openBind": {
           "bind": "0.0.0.0",
-          "port": 52068,
+          "port": 63690,
           "readOk": true,
           "listeningLines": 1,
-          "local": "0.0.0.0:52068",
+          "local": "0.0.0.0:63690",
           "timeWait": 3,
           "loop": "ok",
           "fromLan": "ok"
         }
       },
-      "verdict": "绑 127.0.0.1 时监听行（LISTENING / LISTEN）的本地地址是 127.0.0.1:52061，绑 0.0.0.0 时是 0.0.0.0:52068。从本机局域网 IP 192.168.190.1 去连：绑 127.0.0.1 的端口连不上（timeout），绑 0.0.0.0 的端口连得上（两次走回环 127.0.0.1 都是连得上 / 连得上）。同一端口下还各看到 3 条与 3 条 TIME_WAIT 记录（客户端临时端口 → 服务端口），所以「只看 LISTENING 那一行、读本地地址」不是讲究，是必要。注：这是本机自测；Access 登录策略与公网入口那几步需要 Cloudflare 账号，脚本验不了。"
+      "verdict": "绑 127.0.0.1 时监听行（LISTENING / LISTEN）的本地地址是 127.0.0.1:63682，绑 0.0.0.0 时是 0.0.0.0:63690。从本机局域网 IP 192.168.190.1 去连：绑 127.0.0.1 的端口连不上（timeout），绑 0.0.0.0 的端口连得上（两次走回环 127.0.0.1 都是连得上 / 连得上）。同一端口下还各看到 3 条与 3 条 TIME_WAIT 记录（客户端临时端口 → 服务端口），所以「只看 LISTENING 那一行、读本地地址」不是讲究，是必要。注：这是本机自测；Access 登录策略与公网入口那几步需要 Cloudflare 账号，脚本验不了。"
     },
     "power-bill": {
       "title": "待机 3–5 瓦的盒子，一年电费到底多少",
@@ -307,9 +307,9 @@
           "name": "@modelcontextprotocol/server-filesystem",
           "version": "2.6.0",
           "engines": ">=24",
-          "published": null,
-          "unpackedSize": null,
-          "versions": null
+          "published": "2026-12-25T23:46:43.479Z",
+          "unpackedSize": 347432,
+          "versions": 32
         },
         "node": "v22.23.4",
         "default": {
@@ -362,14 +362,14 @@
         "url": "https://developers.weixin.qq.com/miniprogram/dev/wxcloudservice/wxcloud/billing/price",
         "httpStatus": 200,
         "htmlBytes": 1074160,
-        "fetchedOn": "2027-01-01",
+        "fetchedOn": "2027-01-02",
         "page": {
           "lastEdited": "2026-12-10"
         },
         "activity": {
           "endDate": "2026-12-31",
           "expired": true,
-          "daysOver": 1,
+          "daysOver": 2,
           "clauses": {
             "sixMonths": true,
             "unpublishedFree": true,
@@ -404,7 +404,37 @@
           "outboundPrice": true
         }
       },
-      "verdict": "微信云开发计费页（最后编辑 2026-12-10）里，免费体验活动仍写「此活动时间截止到 2026-12-31」并注明如有调整会提前 3 个月通知；按 2027-01-01 算，活动已过截止日 1 天，页面没有延期说明——教程已改成「活动已过截止日，新账号还能不能免费开环境以控制台为准」。配额与单价都对得上：基础套餐 调用次数 20 万次、容量 2GB、云函数外网出流量 2GB、云函数资源使用量 10 万 GBs、CDN 回源 5GB、CDN 流量 5GB、QPS 500；活动价 19.9 元/月（刊例 39 元/月）；按量 云函数资源 0.00011108 元/GBs、外网出流量 0.8 元/GB。"
+      "verdict": "微信云开发计费页（最后编辑 2026-12-10）里，免费体验活动仍写「此活动时间截止到 2026-12-31」并注明如有调整会提前 3 个月通知；按 2027-01-02 算，活动已过截止日 2 天，页面没有延期说明——教程已改成「活动已过截止日，新账号还能不能免费开环境以控制台为准」。配额与单价都对得上：基础套餐 调用次数 20 万次、容量 2GB、云函数外网出流量 2GB、云函数资源使用量 10 万 GBs、CDN 回源 5GB、CDN 流量 5GB、QPS 500；活动价 19.9 元/月（刊例 39 元/月）；按量 云函数资源 0.00011108 元/GBs、外网出流量 0.8 元/GB。"
+    },
+    "mcp-toolhub": {
+      "title": "ToolHub 自带的 MCP server：握手、清单与三次真实调用",
+      "question": "v3.70 把站里 144 个工具、30 篇教程与已核实优惠接进了 MCP（scripts/mcp-server.mjs，零依赖 stdio）——按教程的配置拉起来，握手、工具清单、搜索、教程正文、优惠这五件事真的都通吗？数字对得上构建产物吗？",
+      "method": "spawn node scripts/mcp-server.mjs，走真实 stdio JSON-RPC：initialize 握手（对 protocolVersion 与 serverInfo）→ tools/list 数工具 → 真调 toolhub_search_tools(json) / toolhub_get_guide(ai-mcp-first) / toolhub_verified_deals 各一次；把返回的工具数、命中数、步骤数、优惠条数与 api/tools.json、guides/index.json、deals.json 逐一对账。",
+      "metrics": {
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "toolhub",
+          "version": "1.0.0"
+        },
+        "handshakeMs": 122,
+        "toolNames": [
+          "toolhub_search_tools",
+          "toolhub_get_tool",
+          "toolhub_list_guides",
+          "toolhub_get_guide",
+          "toolhub_verified_deals"
+        ],
+        "searchHits": 10,
+        "searchLocalHits": 7,
+        "guideSteps": 7,
+        "dealsCount": 17,
+        "catalogTools": 144,
+        "catalogLocal": 74,
+        "catalogGuides": 30,
+        "consistent": true,
+        "stderrFirst200": ""
+      },
+      "verdict": "真实 stdio 往返全通：initialize 握手返回 serverInfo=toolhub（protocolVersion 2024-11-05），tools/list 给出全部 5 个工具（toolhub_search_tools、toolhub_get_tool、toolhub_list_guides、toolhub_get_guide、toolhub_verified_deals）；toolhub_search_tools 按「json」命中 10 行、其中 7 条标着「本站可跑」；toolhub_get_guide(ai-mcp-first) 返回带 7 个编号步骤的正文骨架；toolhub_verified_deals 列出 17 条已核实优惠。数字与构建产物一致：目录 74 本地 / 144 全量、教程 30 篇——MCP 清单与站内同源，没有第二份清单。"
     }
   }
 }

@@ -50,6 +50,7 @@ export const HOW_GROUPS = [
     items: [
       { slug: 'local-ai-coding', note: '本地模型接编辑器，什么时候够用、什么时候换云端' },
       { slug: 'ai-mcp-first', note: '第一次接 MCP：只读、限定目录、先验证边界' },
+      { slug: 'mcp-toolhub', note: '接本站的 MCP server：AI 直接查 144 个工具、读教程、看已核实优惠' },
       { slug: 'workbuddy-workbench', note: '把 AI 生成的东西变成一个有数据的页面' },
     ],
   },

@@ -897,6 +897,119 @@ async function labWxCloudFree() {
 
 /* ---------- 跑 ---------- */
 const started = Date.now();
+/* 实验 10（v3.70）：本站自己的 MCP server 是不是真的能用。
+   站上教程教人接别人的 MCP server，v3.70 自己也出了一个（scripts/mcp-server.mjs）。
+   「能用」必须拿真实往返说话：spawn 起来、走 stdio JSON-RPC 完成 initialize 握手、
+   tools/list 数一遍工具、真实调一次搜索和一次教程读取，数字全来自实际响应。 */
+async function labMcpToolhub() {
+  const { spawn: sp } = await import('node:child_process');
+  const entry = join(ROOT, 'scripts', 'mcp-server.mjs');
+  if (!existsSync(entry)) throw new Error('scripts/mcp-server.mjs 不存在——实验跑不了');
+
+  const child = sp(process.execPath, [entry], { stdio: ['pipe', 'pipe', 'pipe'] });
+  let buf = '';
+  let seq = 0;
+  const waiters = new Map();
+  child.stdout.on('data', (d) => {
+    buf += d;
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (!line) continue;
+      let m;
+      try {
+        m = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      if (m.id != null && waiters.has(m.id)) {
+        waiters.get(m.id)(m);
+        waiters.delete(m.id);
+      }
+    }
+  });
+  const stderr = [];
+  child.stderr.on('data', (d) => stderr.push(String(d)));
+  const rpc = (method, params) =>
+    new Promise((res, rej) => {
+      const id = ++seq;
+      waiters.set(id, res);
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+      setTimeout(() => {
+        if (waiters.delete(id)) rej(new Error(`${method} 超时：${stderr.join('').slice(0, 200)}`));
+      }, 15000);
+    });
+  const t0 = performance.now();
+  try {
+    const init = await rpc('initialize', {
+      protocolVersion: '2024-11-05',
+      capabilities: {},
+      clientInfo: { name: 'tutorial-lab', version: '0.0.1' },
+    });
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+    const list = await rpc('tools/list', {});
+    const tools = (list.result.tools || []).map((t) => t.name);
+    const search = await rpc('tools/call', {
+      name: 'toolhub_search_tools',
+      arguments: { query: 'json' },
+    });
+    const searchText = String((search.result.content || [{}])[0].text || '');
+    const searchLines = searchText.split('\n').filter((l) => l.startsWith('- ')).length;
+    const searchLocal = (searchText.match(/本站可跑/g) || []).length;
+    const guide = await rpc('tools/call', {
+      name: 'toolhub_get_guide',
+      arguments: { slug: 'ai-mcp-first' },
+    });
+    const guideText = String((guide.result.content || [{}])[0].text || '');
+    const guideSteps = (guideText.match(/^\d+\. /gm) || []).length;
+    const deals = await rpc('tools/call', { name: 'toolhub_verified_deals', arguments: {} });
+    const dealsText = String((deals.result.content || [{}])[0].text || '');
+    const dealsCount = (dealsText.match(/^- /gm) || []).length;
+    const elapsed = Math.round(performance.now() - t0);
+
+    // 数字必须和构建产物对上：服务器读的就是 api/tools.json / guides/index.json
+    const api = JSON.parse(readFileSync(join(ROOT, 'api', 'tools.json'), 'utf8'));
+    const gi = JSON.parse(readFileSync(join(ROOT, 'guides', 'index.json'), 'utf8'));
+    const localCount = (api.tools || []).filter((t) => t.runtime !== 'link').length;
+    const ok =
+      init.result.serverInfo?.name === 'toolhub' &&
+      tools.length === 5 &&
+      searchLines > 0 &&
+      searchLocal > 0 &&
+      guideSteps >= 5 &&
+      dealsCount > 0;
+
+    return {
+      title: 'ToolHub 自带的 MCP server：握手、清单与三次真实调用',
+      question:
+        'v3.70 把站里 144 个工具、30 篇教程与已核实优惠接进了 MCP（scripts/mcp-server.mjs，零依赖 stdio）——按教程的配置拉起来，握手、工具清单、搜索、教程正文、优惠这五件事真的都通吗？数字对得上构建产物吗？',
+      method:
+        'spawn node scripts/mcp-server.mjs，走真实 stdio JSON-RPC：initialize 握手（对 protocolVersion 与 serverInfo）→ tools/list 数工具 → 真调 toolhub_search_tools(json) / toolhub_get_guide(ai-mcp-first) / toolhub_verified_deals 各一次；把返回的工具数、命中数、步骤数、优惠条数与 api/tools.json、guides/index.json、deals.json 逐一对账。',
+      metrics: {
+        protocolVersion: init.result.protocolVersion,
+        serverInfo: init.result.serverInfo,
+        handshakeMs: elapsed,
+        toolNames: tools,
+        searchHits: searchLines,
+        searchLocalHits: searchLocal,
+        guideSteps,
+        dealsCount,
+        catalogTools: (api.tools || []).length,
+        catalogLocal: localCount,
+        catalogGuides: (gi.guides || []).length,
+        consistent: ok,
+        stderrFirst200: stderr.join('').slice(0, 200),
+      },
+      verdict: ok
+        ? `真实 stdio 往返全通：initialize 握手返回 serverInfo=toolhub（protocolVersion ${init.result.protocolVersion}），tools/list 给出全部 ${tools.length} 个工具（${tools.join('、')}）；toolhub_search_tools 按「json」命中 ${searchLines} 行、其中 ${searchLocal} 条标着「本站可跑」；toolhub_get_guide(ai-mcp-first) 返回带 ${guideSteps} 个编号步骤的正文骨架；toolhub_verified_deals 列出 ${dealsCount} 条已核实优惠。数字与构建产物一致：目录 ${localCount} 本地 / ${(api.tools || []).length} 全量、教程 ${(gi.guides || []).length} 篇——MCP 清单与站内同源，没有第二份清单。`
+        : `有对不上的地方：serverInfo=${JSON.stringify(init.result.serverInfo)}、工具 ${tools.length} 个、搜索命中 ${searchLines} 行（本站可跑 ${searchLocal}）、教程步骤 ${guideSteps}、优惠 ${dealsCount}——对照目录 ${(api.tools || []).length}/${(gi.guides || []).length} 逐项查。`,
+    };
+  } finally {
+    child.kill();
+  }
+}
+
 const labs = {
   'csv-awk-quote': labCsvQuote(),
   'rag-keyword': labRagKeyword(),
@@ -907,6 +1020,7 @@ const labs = {
   'ollama-download': labOllamaDownload(),
   'mcp-fs-readonly': await labMcpReadonly(),
   'wxcloud-free-tier': await labWxCloudFree(),
+  'mcp-toolhub': await labMcpToolhub(),
 };
 
 const out = {

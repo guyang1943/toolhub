@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>更新日志 v3.70 · 2027-01-02</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.70</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.70</guid>
+      <description>MCP server 上线（scripts/mcp-server.mjs）：把 144 个工具、31 篇教程与已核实优惠暴露给本机 MCP 客户端。零依赖（不用 SDK，一个文件）、纯本地 stdio（不开端口、不收请求、不存用户数据）——它是发现层不是执行层：AI 能搜工具、读教程步骤、列已核实优惠，真正跑工具仍要打开网页（74 个本地工具全在浏览器沙箱里跑），这是刻意的边界。实现 initialize / tools/list / tools/call 最小协议集；数据读构建产物（api/tools.json 等），与站内同源，没有第二份清单。</description>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>更新日志 v3.69 · 2027-01-02</title>
       <link>https://toolhub.bot.cd/changelog/#v3.69</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.69</guid>
@@ -35,11 +42,11 @@
       <pubDate>Sat, 02 Jan 2027 00:00:00 GMT</pubDate>
     </item>
     <item>
-      <title>更新日志 v3.65 · 2027-01-01</title>
-      <link>https://toolhub.bot.cd/changelog/#v3.65</link>
-      <guid>https://toolhub.bot.cd/changelog/#v3.65</guid>
-      <description>优惠已核实层巡检（6 条超期全部处理）：逐条重读官方页与条款——GitKraken Student Pack（66，补「须用 GitHub 方式登录才会同步学生许可、6 个月自原账户创建日算起、删号重建不重置」）、Squarespace 免费域名首年（72 与合并条目 63，补「Mobile Start 与月付不参与、仅最低价档 TLD 含 .com、一年内取消年付会失去优惠」）、xCloud 终身用户 Holiday Deal 2026（73，官方页已从 Black Friday 改名 Holiday Deal：10% off 自动生效、免费附加组件只随新购 12/24 个月服务器赠送、新终身套餐已停售）、WASDEV 终身许可（188，补「个人 1 用户 / 最多 2 台 PC + 2 台平板、含 1 年更新」）、UUPAY 黑五虚拟卡（79，补「虚拟卡专享 9 USDT 发行费券 7 天有效、按政府证件去重每人一次」，活动已于 2026-12-19 结束留档）。lastVerifiedAt 全部 → 2027-01-01。</description>
-      <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+      <title>实测教程 · 把 ToolHub 接进 MCP：让 AI 直接查工具、读教程、看优惠</title>
+      <link>https://toolhub.bot.cd/guides/mcp-toolhub/</link>
+      <guid>https://toolhub.bot.cd/guides/mcp-toolhub/#tested-2027-01-02</guid>
+      <description>实测 2027-01-02：第 2 步的配置、第 3 步「确认 5 个工具」、第 4 步的三个调用——实测 spawn stdio 握手全通：tools/list 给出 5 个工具，搜索「json」命中 10 行（7 条本站可跑），ai-mcp-first 教程读回 7 个步骤，已核实优惠 17 条；数字与构建产物逐一对账一致</description>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>已核实优惠 · GitKraken Student Pack</title>
@@ -116,13 +123,6 @@
       <link>https://toolhub.bot.cd/guides/cloudflare-tunnel-home/</link>
       <guid>https://toolhub.bot.cd/guides/cloudflare-tunnel-home/#tested-2026-12-23</guid>
       <description>实测 2026-12-23：第 2 步「只看 LISTENING 那一行读本地地址：127.0.0.1 只有本机能连、0.0.0.0 局域网都能连；输出里还多出 TIME_WAIT 客户端连接记录」</description>
-      <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>实测教程 · 旧电视盒子改成小型服务器</title>
-      <link>https://toolhub.bot.cd/guides/tv-box-server/</link>
-      <guid>https://toolhub.bot.cd/guides/tv-box-server/#tested-2026-12-23</guid>
-      <description>实测 2026-12-23：导语与 FAQ 里的年电费口径：3–5 瓦的盒子按 0.6 元一度算一年多少、40 瓦旧电脑的对照值</description>
       <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
