@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>更新日志 v3.69 · 2027-01-02</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.69</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.69</guid>
+      <description>触达最小改版：RSS 从页脚提为显式入口。无服务端边界（2026-11-27 决策三）下 RSS 是唯一自动触达手段，此前全站只有页脚一条小链接和几个栏目页脚注——藏起来的订阅等于没有。首页「最近更新」流加 RSS 订阅链接（hu-rss，与列表同排），教程页（静态与 SPA 同一位置同一文案）加「想跟上更新」段：全站 feed.xml + 已核实优惠 deals.xml，写明没有邮件、不用留地址。</description>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>更新日志 v3.68 · 2027-01-02</title>
       <link>https://toolhub.bot.cd/changelog/#v3.68</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.68</guid>
@@ -68,13 +75,6 @@
       <guid>https://toolhub.bot.cd/guides/miniprogram-cloud/#tested-2027-01-01</guid>
       <description>实测 2027-01-01：第 2 步与 FAQ 的免费环境规则、活动截止日、基础套餐配额——官方计费页（最后编辑 2026-12-10）仍写活动截止到 2026-12-31（已过期）、配额 调用次数 20 万次 / 容量 2GB / 云函数资源使用量 10 万 GBs、按量 0.00011108 元/GBs 与 0.8 元/GB，与教程一致</description>
       <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>更新日志 v3.64 · 2026-12-31</title>
-      <link>https://toolhub.bot.cd/changelog/#v3.64</link>
-      <guid>https://toolhub.bot.cd/changelog/#v3.64</guid>
-      <description>教程实测 +1（9 → 10 / 30）：ai-mcp-first「第一次给编辑器接一个 MCP」挂上 mcp-fs-readonly 实验。实测把教程里「只读的文件系统」这句验翻了——@modelcontextprotocol/server-filesystem 2.6.0 按第 3 步原来的配置（args 只有包名和目录）启动，实际列给模型 18 个工具，其中 8 个会改磁盘（write_file、append_file、edit_file、create_directory、move_file、copy_file、delete_file、delete_directory）；write_file 实测把新文件写进了允许目录，delete_file 在未获用户确认时被服务端拦下没删，读目录外文件被 Access denied。加上 --read-only 后只剩 10 个只读工具、可写工具 0 个，delete_file / write_file 调用直接返回 Tool not found。「只读」是 --read-only 这个参数给的，不是 server 的默认行为。</description>
-      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>
       <title>已核实优惠 · Claude Team科学家计划优惠</title>

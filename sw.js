@@ -1,6 +1,6 @@
 // 由 scripts/gen-sw.mjs 生成，请勿手改（改模板请改脚本）
-// 版本：toolhub-v3.68 · 预缓存 446 个地址 · 约 8.3 MB
-const VERSION = "toolhub-v3.68";
+// 版本：toolhub-v3.69 · 预缓存 446 个地址 · 约 8.3 MB
+const VERSION = "toolhub-v3.69";
 const CORE = [
   "/",
   "/offline/",

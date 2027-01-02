@@ -243,6 +243,7 @@ async function openGuides() {
       ${guideNavHTML(groups)}
       ${rows}
       ${labHTMLReports}
+      <p class="gcat-desc">想跟上更新：全站 RSS（<a data-spa href="/feed.xml">feed.xml</a>）按日期倒序推送新教程、实测报告与全部栏目动态，没有邮件、不用留地址；优惠有单独的 <a data-spa href="/deals.xml">已核实优惠 RSS</a>。</p>
       <h2 class="res-group-title">这一类内容的三条纪律</h2>
       <ul>
         <li><b>先写前置条件。</b>芯片型号对不上、U 盘容量不够、没有网线——这些没写清楚，人会在第三步才发现白忙一场。</li>

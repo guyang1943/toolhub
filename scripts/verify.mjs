@@ -2802,6 +2802,19 @@ check('导航 4+更多与四方向入口（v3.53 → v3.57）', () => {
     assert(topicDetail.includes('已归档'), '专题详情页缺归档提示');
   }
 
+  // 5c) v3.69 触达最小改版：RSS 从页脚提为显式入口。无服务端边界下 RSS 是唯一自动触达，
+  //     页脚一条小链接等于没有——首页更新流与教程页都要有看得见的订阅入口。
+  {
+    const homeSrc = readFileSync(join(root, 'assets', 'lib', 'home-view.js'), 'utf8');
+    assert(homeSrc.includes('class="hu-rss"') && homeSrc.includes('href="/feed.xml"'), '首页更新流模块缺 RSS 入口（hu-rss）——订阅仍藏在页脚');
+    assert(readFileSync(join(root, 'assets', 'style.css'), 'utf8').includes('.hu-rss'), '.hu-rss 没有样式——加了链接没加样式等于渲染裸文本');
+    const guidesHtml = readFileSync(join(root, 'guides', 'index.html'), 'utf8');
+    assert(guidesHtml.includes('href="/feed.xml"'), '/guides/ 静态页缺 RSS 入口');
+    assert(guidesHtml.includes('href="/deals.xml"'), '/guides/ 缺已核实优惠 RSS 的入口——v3.66 起它就有独立 feed，别让读者只知道一半');
+    const spaSrc = readFileSync(join(root, 'assets', 'content-pages.js'), 'utf8');
+    assert(spaSrc.includes('href="/feed.xml"') && spaSrc.includes('href="/deals.xml"'), 'SPA 教程视图缺 RSS 入口——静态与 SPA 必须同一批入口');
+  }
+
   return `导航 ${labels.length} 栏（${labels.join('/')}）· 场景入口 ${qLinks.length} 个 · 四方向入口与页脚目标全部有产物`;
 });
 // ---------- v3.53：首页重构的整页闸门 ----------

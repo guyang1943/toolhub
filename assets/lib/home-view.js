@@ -76,6 +76,9 @@ function updates(d) {
   return `<div class="hu" data-updated="${at(d.updated || '')}">` +
     `<span class="hu-lbl" data-zh="最近更新" data-en="Latest">最近更新</span>` +
     `<ul class="hu-list">${rows}</ul>` +
+    // v3.69：RSS 从页脚提到首页更新流——订阅是这个无服务端站点唯一的自动触达手段，
+    // 藏在页脚等于没有。优惠单独的 deals.xml 在优惠橱窗模块里（v3.66）。
+    `<a class="hu-rss" href="/feed.xml" data-zh="RSS 订阅 →" data-en="RSS feed →">RSS 订阅 →</a>` +
     `</div>`;
 }
 
