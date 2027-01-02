@@ -446,8 +446,8 @@ async function feedFile(selector, dataUrl, name, type) {
   check('导航 4+更多：工具/资源/教程/优惠/更多（v3.57 收敛）', navLabels === '工具/资源/教程/优惠/更多', navLabels);
   const homeOrder = await evaluate(`[...document.querySelectorAll('#view-home > [id]')].map((el) => el.id).join(',')`);
   check(
-    '首页模块顺序为 更新/精选/教程路线/优惠/资源/工具箱/信任区（v3.57 去掉 AI 决策区）',
-    homeOrder === 'home-updates,home-picks,home-routes,home-deals,home-res,home-toolbox,home-trust',
+    '首页模块顺序为 更新/精选/优惠/教程路线/工具箱/资源/信任区（v3.67 三段式：当下→干活→沉淀）',
+    homeOrder === 'home-updates,home-picks,home-deals,home-routes,home-toolbox,home-res,home-trust',
     homeOrder
   );
   check(

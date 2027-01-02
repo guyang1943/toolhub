@@ -14,14 +14,26 @@
  *   4. 模块顺序由 HOME_ORDER 定，构建期注入与 SPA 渲染都按它来；verify 会核对首页里这个顺序。
  */
 
+/**
+ * 首页三段式（v3.67 重排）。模块权重跟定位走——站名已经是「免费资源与实用教程聚合」，
+ * 首页第一屏就该回答「为什么今天回来」，工具是办事入口，资源是沉淀：
+ *
+ *   当下  updates → picks → deals   （最近更新 / 本期精选 / 已核实优惠橱窗）
+ *   干活  routes → toolbox          （教程路线 / 工具箱）
+ *   沉淀  res                       （资源清单垫底，收藏性质的栏目不抢首屏）
+ *
+ * 旧序（v3.53–v3.66）routes 压着 deals、toolbox 沉底，最厚的差异化内容排在第五位。
+ * 模块一个没删，只换权重；顺序由 HOME_ORDER 定，构建期注入与 SPA 渲染都按它来，
+ * verify 与 browser-test 双端钉住。
+ */
 export const HOME_ORDER = [
   'home-hero-stats',
   'home-updates',
   'home-picks',
-  'home-routes',
   'home-deals',
-  'home-res',
+  'home-routes',
   'home-toolbox',
+  'home-res',
 ];
 
 /** 首页模块对应的数据键（SPA 回首页时按这个顺序渲染） */

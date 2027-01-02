@@ -2775,7 +2775,8 @@ check('导航 4+更多与四方向入口（v3.53 → v3.57）', () => {
 // 最容易悄悄退化的六件事：
 //   1. 数据同源：用构建期同一份 loadHomeData 重算，落盘 home.json 与首页每个注入块逐字一致
 //      ——改了数据不重建、手改了产物都会红（「首页所有计数与日期可由数据推导」）；
-//   2. 模块顺序：home-hero-stats → updates → picks → routes → deals → res → toolbox → trust → footer；
+//   2. 模块顺序（v3.67 三段式）：hero-stats → updates → picks → deals → routes → toolbox → res → trust → footer
+//      （当下 updates/picks/deals → 干活 routes/toolbox → 沉淀 res）；
 //   3. 工具全量网格不在首页产物（筛选/排序/分页能力在 /tools/ 与 tools-page.js 里）；
 //   4. 无 JS 可读：精选卡、路线卡、优惠、资源、工具入口都在静态 HTML 里；
 //   5. 首页站内链接全部有产物（场景入口 + 模块链接，没有空链）；
