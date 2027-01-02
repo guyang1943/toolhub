@@ -2451,6 +2451,31 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
     'state.view 被赋值的地方不止「切视图」一处——「重置」大概也把视图清了，而要求是只清筛选'
   );
 
+  // 2f) 已核实视图与全部在库的顺序降权（v3.66）。已核实视图是「愿意担保核过」的完整货架：
+  //     一条待核实都不许混进来；合并条目照常列出（带「合并」说明），所以条数必须等于
+  //     在库已核实总数——页头说 17、货架就真得有 17。「全部在库」把高风险排到非高风险
+  //     之后——顺序降权不是隐藏，条数一条不许少。
+  const verifiedView = mod.verifiedDeals(data, now);
+  const verifiedCount = live.filter((x) => x.verification === 'verified').length;
+  assert(
+    verifiedView.length === verifiedCount && verifiedView.every((x) => x.verification === 'verified'),
+    `已核实视图不干净：${verifiedView.length} 条（应与在库已核实总数 ${verifiedCount} 一致），或混进了待核实`
+  );
+  const allView = mod.viewDeals(data, 'all', now);
+  assert(
+    allView.length === live.length,
+    `「全部在库」条数变了：${allView.length}（应 ${live.length}）——降权只是排序，不许删条目`
+  );
+  {
+    const lastSafe = allView.map((x, i) => (mod.isRisk(x) ? -1 : i)).reduce((a, b) => Math.max(a, b), -1);
+    const firstRisk = allView.findIndex((x) => mod.isRisk(x));
+    assert(
+      lastSafe < 0 || firstRisk < 0 || firstRisk > lastSafe,
+      `「全部在库」没有把高风险条目排到非高风险之后（首个高风险在第 ${firstRisk} 位，最后一条非高风险在第 ${lastSafe} 位）`
+    );
+  }
+  assert(new RegExp(`data-view="verified"`).test(tabsHTML[1]), '视图切换条缺已核实视图（v3.66）');
+
   // 3) 逐条：状态、条件、风险、来源、时间；高风险类必须把条件提到正文之前。
   //    「不得把待核实写成已核实」在这里是逐条断言，不是整体看一眼——203 条里混一条就够毁掉这一页。
   let risky = 0;
@@ -2587,7 +2612,10 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
   );
   const updDeal = (HOMEJ.updates || []).find((u) => u.href === '/deals/');
   assert(updDeal && updDeal.zh.includes(`已核实 ${nv}`), `首页更新流里的优惠条没写已核实总数 ${nv}（当前 ${updDeal ? updDeal.zh : '缺'}）`);
-  assert(hdBody.includes('href="/deals/?view=all&amp;ver=verified"'), '首页「全部已核实」入口没指向已核实筛选视图');
+  // v3.66：入口从「全部 + 已核实筛选」升级成独立「已核实」视图；RSS 指向只收已核实条目的 deals.xml。
+  assert(hdBody.includes('href="/deals/?view=verified"'), '首页「全部已核实」入口没指向已核实视图（/deals/?view=verified）');
+  assert(hdBody.includes('href="/deals.xml"'), '首页优惠模块没有已核实优惠 RSS（/deals.xml）入口');
+  assert(hdBody.includes(`已核实全部 ${nv} 条`), `首页优惠入口没写「已核实全部 ${nv} 条」`);
   assert(hdBody.includes('href="/deals/?view=featured"'), '首页优惠入口没指向精选视图');
   assert(!hdBody.includes(`${live.length} 条优惠`), `首页优惠模块还在用在库总数 ${live.length} 当卖点`);
   const hdRows = [...hdBody.matchAll(/class="hd-row"[^>]*data-deal="(\d+)"[^>]*data-verified-at="([^"]+)"/g)];
@@ -2627,6 +2655,37 @@ checkAsync('优惠库（v3.48 / 数据年龄 v3.49）', async () => {
     assert(desc.includes(x.conditions), `${x.title} 的 feed 描述里没有条件`);
     assert(/<pubDate>[^<]+<\/pubDate>/.test(it), `${x.title} 的 feed 条目缺 pubDate`);
   }
+
+  // 9b) 已核实优惠 RSS（v3.66）：只收 verifiedDeals() 口径、且不推「合并」条目——
+  //     同一来源页录两遍时订阅端不该收到两条一样的；GUID 带「id + 核实时间」，
+  //     待核实一条不许混进来。这份订阅的全部价值就是「收到的都核过」。
+  const dealsFeed = readFileSync(join(root, 'deals.xml'), 'utf8');
+  assert(dealsFeed.includes('<title>ToolHub · 已核实优惠</title>'), 'deals.xml 的频道标题不对');
+  const dfExpected = verifiedCount - live.filter((x) => x.verification === 'verified' && x.dupOf != null).length;
+  const dfItems = [...dealsFeed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
+  assert(
+    dfItems.length === dfExpected,
+    `deals.xml 条目 ${dfItems.length} 条，应为已核实 ${verifiedCount} 条去掉合并条目 = ${dfExpected} 条`
+  );
+  for (const it of dfItems) {
+    const guid = unesc((it.match(/<guid[^>]*>([^<]+)<\/guid>/) || [])[1] || '');
+    const m = guid.match(/#d(\d+)-(.+)$/);
+    assert(m, `deals.xml 的 GUID 没带「id + 核实时间」：${guid || '（缺）'}`);
+    const x = data.deals.find((d) => String(d.id) === m[1]);
+    assert(x, `deals.xml 里出现数据中没有的 id=${m[1]}`);
+    assert(x.verification === 'verified' && x.dupOf == null, `deals.xml 混进了待核实 / 合并条目 id=${m[1]}`);
+    assert(m[2] === x.lastVerifiedAt, `deals.xml 里 id=${m[1]} 的 GUID 没带最后一次核实时间`);
+    assert(it.includes('/deals/?view=verified'), `id=${m[1]} 的条目链接没指向已核实视图`);
+    const dfDesc = unesc((it.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || '');
+    assert(dfDesc.includes(x.conditions), `deals.xml 里 id=${m[1]} 的描述没有条件`);
+    assert(/<pubDate>[^<]+<\/pubDate>/.test(it), `deals.xml 里 id=${m[1]} 缺 pubDate`);
+  }
+  // 页面要把这份订阅说出来：正文有链接、头部有 alternate（全站模板都带，读首页确认）。
+  assert(html.includes('href="/deals.xml"'), '优惠页正文没有 /deals.xml 订阅链接');
+  assert(
+    readFileSync(join(root, 'index.html'), 'utf8').includes('<link rel="alternate" type="application/rss+xml" title="ToolHub · 已核实优惠" href="/deals.xml" />'),
+    '首页头部没有 deals.xml 的 alternate 声明——阅读器发现不了这份订阅'
+  );
 
   return `${live.length} 条在页（已核实 ${nv} / 待核实 ${np}）· 高风险 ${risky} 条 · 数据 ${data.deals.length} 条`;
 });

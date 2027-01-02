@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "today": "2027-01-01",
+  "today": "2027-01-02",
   "quota": {
     "guides": 1,
     "deals": 1,
@@ -8,15 +8,15 @@
   },
   "week": {
     "index": 0,
-    "start": "2026-12-26",
-    "end": "2027-01-01",
-    "label": "2026-12-26 ~ 2027-01-01",
+    "start": "2026-12-27",
+    "end": "2027-01-02",
+    "label": "2026-12-27 ~ 2027-01-02",
     "guides": 4,
     "deals": 22,
     "dealSessions": 3,
     "resources": 3,
     "resourceItems": 26,
-    "changelog": 6,
+    "changelog": 7,
     "done": {
       "guides": true,
       "deals": true,
@@ -27,15 +27,15 @@
   "weeks": [
     {
       "index": 0,
-      "start": "2026-12-26",
-      "end": "2027-01-01",
-      "label": "2026-12-26 ~ 2027-01-01",
+      "start": "2026-12-27",
+      "end": "2027-01-02",
+      "label": "2026-12-27 ~ 2027-01-02",
       "guides": 4,
       "deals": 22,
       "dealSessions": 3,
       "resources": 3,
       "resourceItems": 26,
-      "changelog": 6,
+      "changelog": 7,
       "done": {
         "guides": true,
         "deals": true,
@@ -45,15 +45,15 @@
     },
     {
       "index": 1,
-      "start": "2026-12-19",
-      "end": "2026-12-25",
-      "label": "2026-12-19 ~ 2026-12-25",
-      "guides": 3,
-      "deals": 11,
-      "dealSessions": 3,
+      "start": "2026-12-20",
+      "end": "2026-12-26",
+      "label": "2026-12-20 ~ 2026-12-26",
+      "guides": 2,
+      "deals": 10,
+      "dealSessions": 2,
       "resources": 5,
       "resourceItems": 38,
-      "changelog": 4,
+      "changelog": 3,
       "done": {
         "guides": true,
         "deals": true,
@@ -63,17 +63,17 @@
     },
     {
       "index": 2,
-      "start": "2026-12-12",
-      "end": "2026-12-18",
-      "label": "2026-12-12 ~ 2026-12-18",
-      "guides": 0,
-      "deals": 3,
-      "dealSessions": 1,
+      "start": "2026-12-13",
+      "end": "2026-12-19",
+      "label": "2026-12-13 ~ 2026-12-19",
+      "guides": 1,
+      "deals": 4,
+      "dealSessions": 2,
       "resources": 0,
       "resourceItems": 0,
-      "changelog": 7,
+      "changelog": 8,
       "done": {
-        "guides": false,
+        "guides": true,
         "deals": true,
         "resources": false
       },
@@ -81,9 +81,9 @@
     },
     {
       "index": 3,
-      "start": "2026-12-05",
-      "end": "2026-12-11",
-      "label": "2026-12-05 ~ 2026-12-11",
+      "start": "2026-12-06",
+      "end": "2026-12-12",
+      "label": "2026-12-06 ~ 2026-12-12",
       "guides": 3,
       "deals": 2,
       "dealSessions": 2,
@@ -98,7 +98,7 @@
       "complete": false
     }
   ],
-  "lastActivity": "2027-01-01",
+  "lastActivity": "2027-01-02",
   "liveDeals": 206,
   "verified": 38,
   "streams": {
@@ -278,6 +278,17 @@
     ],
     "changelog": [
       {
+        "version": "v3.66",
+        "date": "2027-01-02",
+        "items": [
+          "已核实视图上线（deals.js 新增 verifiedDeals 与第四个视图标签）：「已核实精选」是愿意推荐的子集（非加密银行、非入金交易、已开始），新视图是「愿意担保核过」的完整货架——全部人工核过、未过期；标「合并」的重复来源条目也照常列出（带合并说明），条数与页头「已核实」计数严格一致，不让读者自己猜差在哪。核过但没进精选的条目（比如核过条件的银行开户奖励）有了独立入口，不再混在一百多条待核实里稀释「已核实」这个信任层。视图条 URL /deals/?view=verified，非法值仍回退精选。",
+          "新独立订阅 deals.xml：只收人工核过的条目且不推「合并」条目（同一来源页录两遍时订阅端不该收到两条一样的），GUID 带「id + 核实时间」——同一条重新核过订阅端才会当新内容；条目链接指向已核实视图。全站头部加 <link rel=alternate> 声明，优惠页正文补订阅说明。feed.xml（全站时间线）不变，仍按 lastVerifiedAt 带最多 5 条精选。",
+          "「全部在库」视图顺序降权：高风险条目（加密 / 银行 / 需入金 / 需交易）排到非高风险之后——只是排序不是隐藏，条数一条不少，要专看它们仍有「高风险」标签。视图提示文案同步改为「含待核实；要先看条件的排在后面」。",
+          "首页优惠模块入口升级：「全部 N 条已核实」入口从 ?view=all&ver=verified 筛选态改指独立已核实视图；链接行新增「已核实全部 N 条」与「已核实优惠 RSS →」（deals.xml），原 feed.xml 全站订阅仍在页脚与头部。",
+          "断言跟进（verify 仍 105 项，优惠检查块内新增五组）：已核实视图纯净（每条 verified 且非 dupOf，条数与数据对账）、全部在库条数不变且高风险必排在非高风险之后、视图切换条含已核实标签、deals.xml 条目数与已核实视图严格一致（两处筛选必须同源）且逐条 GUID / 链接 / 条件 / pubDate 齐全、首页头部与优惠页正文必须带 deals.xml；spa-render-test 加 ?view=verified 直达两条断言。"
+        ]
+      },
+      {
         "version": "v3.65",
         "date": "2027-01-01",
         "items": [
@@ -297,15 +308,6 @@
           "按实测改写教程：第 3 步的 JSON 配置在 args 里补上 \"--read-only\"，并说明不带它时 8 个写工具会一起列给模型；第 2 步的「能力」拆成「加 --read-only：读文件、列目录、搜索文件名」与「默认还带 8 个写工具」；第 5 步第 3 个测试从「应该没有这个工具，或者被拒绝」改成「加了 --read-only 应直接报没有 delete_file，工具还列得出来就是配置缺参数」；第 7 步「写/删文件」改为默认就带写工具、第一周把 --read-only 留着；导语、tagline、前置条件同步（包 2.6.0 声明 Node ≥ 24，本机 Node 22.23.4 实测可跑）；lastChecked → 2026-12-31。",
           "新实验 mcp-fs-readonly（scripts/tutorial-lab.mjs 第 8 个实验）：把包装到系统临时目录（首次约 30 秒，需联网一次），分别以默认与 --read-only 两种配置各启动一次，走真实的 stdio JSON-RPC（initialize → tools/list → tools/call），实际调 delete_file / write_file / list_directory（目录内）与 read_text_file（目录外），按磁盘上文件是否被删、被写判定结果；同时从 npm 注册表取版本、发布日期与解包体积（2.6.0 发布于 2026-12-25、解包 347,432 B、历史上共 31 个版本）。",
           "断言与产物：scripts/verify.mjs 加「MCP 只读配置与实测一致（v3.64）」（verify 103 → 104 项）——ai-mcp-first 必须挂 mcp-fs-readonly、配置必须保留 \"--read-only\"、实测必须记录默认有写工具且 write_file 写入成功 / --read-only 0 个可写且未写入、静态页含 --read-only；guides.json 只动 ai-mcp-first 一篇；tutorial-lab.json 重写（8 个实验，day 2026-12-31）；docs/CONTENT-DEBT.md 重生成（教程已实测 10 / 30，未实测 20 篇 · mid 7）；首屏 86,086 B / 9 请求（较 v3.63 −41 B，全在文档层：首页更新流「教程实测 2 → 3 篇」「9/30 → 10/30」、路线「实测 0/4 → 1/4」、精选卡换成 ai-mcp-first 后文案略短；样式 11,500 / 脚本 17,238 / 启动数据 43,812 不变），余 12,218 B，上限未动。"
-        ]
-      },
-      {
-        "version": "v3.63",
-        "date": "2026-12-31",
-        "items": [
-          "外链证据收口（5 周欠账）：2026-11-30、12-07、12-14、12-21、12-28 五个周一的链接巡检分支 chore/evidence-<日期> 都推上去了，但 PR 一条也没建出来（仓库没开「Allow GitHub Actions to create and approve pull requests」，查 pulls?state=all 无一条 head 是 chore/evidence-*），tools/directory.json 的 evidence.link.at 一直停在 2026-11-24（另 cline 一条 manual 停在 11-05）——37 天，已过 14 天警告线，距 probe/probe-ci 的 45 天失败线只差 8 天（2027-01-08）。取 12-28 那周巡检分支（12-28 探活 70/70 全部成功）合入：70 条 evidence.link 刷成 at 2026-12-28 / method probe-ci / by ci-schedule，70 个工具详情页的「证据」行同步重建（每页 1 行日期），构建期 24 条「已 37 天未探活」警告归零；evidence.boundary 一个字段没动（探活证明不了隐私边界）。",
-          "修复断掉的回写路径（.github/workflows/links.yml）：回写步骤从「推 chore/evidence-<日期> 分支 + gh pr create 等人工复核」改成「sync-evidence → build-pages.mjs https://toolhub.bot.cd 重建静态页 → 提交 → git pull --rebase origin main → 直推 main」。原因就是上面那条：PR 路径跑了五周一次都没通，证据因此长期躺平；死链仍由前一步开 issue，回写只写探活成功的条目。同时去掉用不上的 pull-requests: write 权限，加 concurrency（同组 links-evidence，不并发，避免两次巡检互相覆盖 directory.json）；.gitignore 补上 health-report.json / health-report.md / audit-report.json（巡检与体检的本地输出，配合 git add -A 不误提交）。",
-          "资料与断言：ROADMAP-2.0.md 在「自动保鲜」那节补 v3.63 修订说明；scripts/sync-evidence.mjs 头部注释同步；scripts/verify.mjs 加「外链巡检工作流直推证据到 main（v3.63）」——links.yml 必须调 sync-evidence.mjs、不得再出现 gh pr create、必须带重建静态页与 git push origin HEAD:main（防回归；verify 102 → 103 项）。远端 8 个过期的 chore/evidence-* 分支（11-09 起共 8 个，含 5 周未开的）一并删除。"
         ]
       }
     ]

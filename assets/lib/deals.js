@@ -194,10 +194,23 @@ export function featuredDeals(data, now = Date.now()) {
   );
 }
 
-/** 三个视图。顺序即页面上按钮的顺序，文案只此一份（静态页与 SPA 共用）。 */
+/**
+ * 已核实视图（v3.66）。精选是「愿意推荐」的子集——非加密银行、非入金交易、已经开始；
+ * 这一视图是「愿意担保核过」的完整货架：全部人工核过、未过期。合并条目也照常列出
+ * （带「合并」说明行）——条数必须与页头「已核实」计数一致，否则页头说 17、货架只有 15，
+ * 读者又要自己猜差在哪。加密 / 银行 / 需入金里也有核过条件的条目，它们进精选不合适，
+ * 但「核过」这个事实值得有独立入口——带着各自的风险框看，而不是混在一百多条待核实里，
+ * 让「已核实」这个唯一的信任层被稀释。
+ */
+export function verifiedDeals(data, now = Date.now()) {
+  return sortDeals(liveDeals(data, now).filter((x) => x.verification === 'verified'));
+}
+
+/** 四个视图。顺序即页面上按钮的顺序，文案只此一份（静态页与 SPA 共用）。 */
 export const DEAL_VIEWS = [
   { id: 'featured', label: '已核实精选', url: '/deals/', hint: FEATURED_RULE },
-  { id: 'all', label: '全部在库', url: '/deals/?view=all', hint: '未过期的全部条目，含待核实' },
+  { id: 'verified', label: '已核实', url: '/deals/?view=verified', hint: '全部人工核过的在库条目（含标「合并」的重复来源条目）' },
+  { id: 'all', label: '全部在库', url: '/deals/?view=all', hint: '未过期的全部条目，含待核实；要先看条件的排在后面' },
   { id: 'risk', label: '高风险', url: '/deals/?view=risk', hint: '加密 / 银行 / 需入金 / 需交易' },
 ];
 
@@ -214,7 +227,14 @@ export const DEALS_PAGE_SIZE = 40;
 
 /** 某个视图的条目（已排序）。纯函数：页面、筛选器、测试三处共用同一套规则。 */
 export function viewDeals(data, view, now = Date.now()) {
-  if (view === 'all') return sortDeals(liveDeals(data, now));
+  if (view === 'verified') return verifiedDeals(data, now);
+  if (view === 'all') {
+    // v3.66：全部在库里把「要先看条件的」排到后面——顺序降权，不是隐藏。
+    // 一条高风险条目都不删，「全部在库」的条数也一条不少，只是不让它们占默认排序的前排；
+    // 要专看它们的，右边第四个标签就是「高风险」。
+    const sorted = sortDeals(liveDeals(data, now));
+    return [...sorted.filter((x) => !isRisk(x)), ...sorted.filter(isRisk)];
+  }
   if (view === 'risk') return sortDeals(liveDeals(data, now).filter(isRisk));
   return featuredDeals(data, now);
 }
@@ -334,6 +354,7 @@ export function featNoteHTML(data, now = Date.now()) {
 export function viewTabs(data, now) {
   const counts = {
     featured: featuredDeals(data, now).length,
+    verified: verifiedDeals(data, now).length,
     all: liveDeals(data, now).length,
     risk: liveDeals(data, now).filter(isRisk).length,
   };
@@ -372,7 +393,9 @@ export function dealsBody(data, now = Date.now()) {
     `<p>「已核实」是聚合源对这条做过核对；「待核实」只表示它进了库、还没核。词是原样保留的，没有合并，也没有四舍五入。` +
     `「已核实精选」在这之上又多三道筛子：类别不能是先出钱或有金融风险的那几类、不能要求入金或交易、不能还没开始——` +
     `同一来源页被录了两遍的条目只保留一条（其余标「合并」并指回保留的 id），不重复计入精选。` +
-    `所以精选是 ${feat.length} 条，已核实是 ${live.filter((x) => x.verification === 'verified').length} 条，两者不是一回事。</p>` +
+    `所以精选是 ${feat.length} 条，已核实是 ${live.filter((x) => x.verification === 'verified').length} 条，两者不是一回事。` +
+    `核过但没进精选的（比如核过条件的银行开户奖励）在<a href="/deals/?view=verified">「已核实」视图</a>里，带着各自的风险框看；` +
+    `只收已核实条目的 RSS 单独一份：<a href="/deals.xml">/deals.xml</a>，新核过一条它就多一条。</p>` +
     `<h2>过期与天数按哪一天算</h2>` +
     `<p>页面上的「还剩几天」「数据更新几天前」和过期下架都按你打开页面时的当前日期算（+08:00）：` +
     `静态 HTML 里的是构建当天的快照，启用脚本后会按当下重算，跨过零点后页面里的过期条目会自动撤下。</p>` +
@@ -595,7 +618,7 @@ export async function mountDeals(box) {
   let now = Date.now();
   const all = sortDeals(liveDeals(data, now));
   const qs = new URLSearchParams(location.search);
-  // 视图来自 URL（?view=featured|all|risk），非法值回退精选：
+  // 视图来自 URL（?view=featured|verified|all|risk），非法值回退精选：
   // 地址栏能被手改，页面不能因此白屏，也不能把「全部」当成默认。
   const want = qs.get('view');
   // v3.54：站内搜索点进来时带 ?q=&ver=，初始就落在筛选态（而不是词丢了只显示全量列表）。

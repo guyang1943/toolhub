@@ -1,7 +1,7 @@
 {
   "freshDays": 30,
-  "today": "2027-01-01",
-  "updated": "2027-01-01",
+  "today": "2027-01-02",
+  "updated": "2027-01-02",
   "hot": [
     "图片压缩",
     "PDF",
@@ -25,7 +25,7 @@
     {
       "zh": "本周更新 · 教程实测 4 篇 · 优惠巡检 22 条 · 资源复核 3 项",
       "en": "This week · 4 guide lab tests · 22 deals re-verified · 3 resource collections checked",
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "href": "/now/",
       "spa": true
     },

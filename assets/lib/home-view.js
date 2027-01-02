@@ -138,13 +138,14 @@ function deals(d) {
     `<div class="hd" data-verified="${c.dealsVerified || 0}" data-featured="${c.dealsFeatured || 0}" data-live="${c.dealsLive || 0}" data-pending="${c.dealsPending || 0}" data-risk="${c.dealsRisk || 0}" data-updated="${at(upd)}">` +
     `<div class="m-shead"><h2 class="m-h">${bi('span', '省钱之前，先核实', 'Verify before you save')}</h2>` +
     `<em data-zh="只放已核实精选；每条写清条件、期限与核实日期" data-en="Only verified picks — terms, deadline and verification date on each">只放已核实精选；每条写清条件、期限与核实日期</em>` +
-    `<a class="m-more" href="/deals/?view=all&amp;ver=verified" data-spa data-zh="全部 ${c.dealsVerified} 条已核实 →" data-en="All ${c.dealsVerified} verified →">全部 ${c.dealsVerified} 条已核实 →</a></div>` +
+    `<a class="m-more" href="/deals/?view=verified" data-spa data-zh="全部 ${c.dealsVerified} 条已核实 →" data-en="All ${c.dealsVerified} verified →">全部 ${c.dealsVerified} 条已核实 →</a></div>` +
     (list ? `<div class="hd-list">${list}</div>` : `<p class="hd-none" data-zh="这一批没有符合条件的已核实精选，去优惠库看全部。" data-en="No verified picks right now — see the full deal library.">这一批没有符合条件的已核实精选，去优惠库看全部。</p>`) +
     `<div class="hd-links">` +
     `<a href="/deals/?view=featured" data-spa data-zh="已核实精选 ${c.dealsFeatured} 条" data-en="Verified picks (${c.dealsFeatured})">已核实精选 ${c.dealsFeatured} 条</a>` +
+    `<a href="/deals/?view=verified" data-spa data-zh="已核实全部 ${c.dealsVerified} 条" data-en="All verified (${c.dealsVerified})">已核实全部 ${c.dealsVerified} 条</a>` +
     `<a href="/deals/?view=all" data-spa data-zh="全部在库 ${c.dealsLive} 条" data-en="All live (${c.dealsLive})">全部在库 ${c.dealsLive} 条</a>` +
     `<a href="/deals/?view=risk" data-spa data-zh="高风险 ${c.dealsRisk} 条" data-en="High risk (${c.dealsRisk})">高风险 ${c.dealsRisk} 条</a>` +
-    `<a href="/feed.xml" data-zh="RSS 订阅 →" data-en="RSS feed →">RSS 订阅 →</a>` +
+    `<a href="/deals.xml" data-zh="已核实优惠 RSS →" data-en="Verified deals RSS →">已核实优惠 RSS →</a>` +
     `</div>` +
     `<p class="hd-note" data-zh="只展示人工核过来源与条件的条目；待核实 ${c.dealsPending} 条不进首页。核实超过 30 天会标「可能已变」，过期自动撤下；数据更新于 ${upd}。" data-en="Only manually checked entries appear here; ${c.dealsPending} unverified entries stay off the home page. Older than 30 days is marked as possibly changed; expired entries are dropped. Data updated ${upd}.">只展示人工核过来源与条件的条目；待核实 ${c.dealsPending} 条不进首页。核实超过 30 天会标「可能已变」，过期自动撤下；数据更新于 ${upd}。</p>` +
     `</div>`

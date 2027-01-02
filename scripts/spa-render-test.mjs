@@ -680,6 +680,13 @@ await waitFor(() => (document.getElementById('page-body').innerHTML || '').inclu
   await sleep(900);
   const riskN = dealsMod.liveDeals(data, Date.now()).filter(dealsMod.isRisk).length;
   check('?view=risk 直达高风险', resRows() === Math.min(PAGE, riskN), `${resRows()} 行 / 高风险 ${riskN}`);
+  // v3.66：已核实视图直达——「愿意担保核过」的完整货架，条数 = verified && !dupOf。
+  const verN = dealsMod.verifiedDeals(data, Date.now()).length;
+  location.search = '?view=verified';
+  routeFn && routeFn();
+  await sleep(900);
+  check('?view=verified 直达已核实', resRows() === Math.min(PAGE, verN), `${resRows()} 行 / 已核实 ${verN}`);
+  check('?view=verified 计数行写明视图名', (document.getElementById('dl-countline').innerHTML || '').includes('已核实'), '计数行没写视图名');
   location.search = '?view=bogus';
   routeFn && routeFn();
   await sleep(900);

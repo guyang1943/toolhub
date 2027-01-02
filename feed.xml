@@ -7,6 +7,13 @@
     <language>zh-CN</language>
     <atom:link href="https://toolhub.bot.cd/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>更新日志 v3.66 · 2027-01-02</title>
+      <link>https://toolhub.bot.cd/changelog/#v3.66</link>
+      <guid>https://toolhub.bot.cd/changelog/#v3.66</guid>
+      <description>已核实视图上线（deals.js 新增 verifiedDeals 与第四个视图标签）：「已核实精选」是愿意推荐的子集（非加密银行、非入金交易、已开始），新视图是「愿意担保核过」的完整货架——全部人工核过、未过期；标「合并」的重复来源条目也照常列出（带合并说明），条数与页头「已核实」计数严格一致，不让读者自己猜差在哪。核过但没进精选的条目（比如核过条件的银行开户奖励）有了独立入口，不再混在一百多条待核实里稀释「已核实」这个信任层。视图条 URL /deals/?view=verified，非法值仍回退精选。</description>
+      <pubDate>Sat, 02 Jan 2027 00:00:00 GMT</pubDate>
+    </item>
+    <item>
       <title>更新日志 v3.65 · 2027-01-01</title>
       <link>https://toolhub.bot.cd/changelog/#v3.65</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.65</guid>
@@ -67,13 +74,6 @@
       <link>https://toolhub.bot.cd/changelog/#v3.62</link>
       <guid>https://toolhub.bot.cd/changelog/#v3.62</guid>
       <description>优惠已核实层巡检（年末）：超过 14 天未复核的 5 条已核实优惠逐条重读官方页与条款。Claude Team 科学家计划（id 83）官方条款 PDF 仍在：优惠价 Standard $0 / Premium $15 每席每月，优惠期为注册日或计划上线日（2026-08-27）较晚者起 12 个月，期满按标准价自动续订；补全资格（认可大学/非营利研究机构 PI，营利公司、CRO、产业研发不符合，1–25 席、每实验室 1 个 Plan）与连续 90 天无合格使用可提前终止优惠价。Community BT $300（id 59）Q4 活动 10-01 至 12-31，补全达标条件（90 天内 15 笔合格 Visa 借记卡 POS 消费 + 合计 $500 合格直接存款，账户开立满 90 天；BankOn Checking 不参与），成本类型从 unknown 改为 deposit、地区改为美国、标题补空格。Fidelity Bank 最高 $600（id 254）12-31 前用促销码 FBRA600 开户，补齐此前写「未完整列明」的 $250 储蓄奖励条件（30 天内开立个人储蓄账户并维持 $1,000 最低日余额 60 天），$350 支票奖励条件按官方页重写。中信银行国际 inMotion 推荐计划（id 276）2026 Q4 推荐计划 10-01 至 12-31（HKT），补全新客定义（开户当月前 12 个月未持该行账户或信用卡，私人银行新客不参与）、被推荐人须为香港居民并持香港永久性居民身份证、须在 inMotion 提交申请时填入推荐码、最高 HK$2,900 的五项构成（FX 交易 / MOTION 存款 / 多币种借记卡 / PAYROLLplus 各 HK$100 + 总资产增长最高 HK$2,500，最多 10 位）。Binance Alpha 第二轮 ZEST 空投（id 52）领取窗口按公告日 2026-11-19 起 24 小时内，早已截止，设 endAt 2026-11-20 下架。</description>
-      <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>更新日志 v3.61 · 2026-12-31</title>
-      <link>https://toolhub.bot.cd/changelog/#v3.61</link>
-      <guid>https://toolhub.bot.cd/changelog/#v3.61</guid>
-      <description>每周精选第 2 期上线（2026-12-31）：主题「用量越大越贵的五件事，自己装一份」——Immich（替 Google 相册 / iCloud 照片，官方最低 6GB 内存、建议 8GB）、Home Assistant（替各家智能家居 App 与云服务，Apache-2.0）、DocuSeal（替 DocuSign / PandaDoc 电子签）、Plane（替 Jira / Linear / Trello / ClickUp）、Plausible CE（替 Google Analytics；社区版不含漏斗、用户旅程、SSO、站点 API）。每条写清替掉谁、代价、适合谁、不适合谁，授权与部署要求逐条核对 GitHub 仓库与官方文档；picks.updated 2026-11-29 → 2026-12-31。第 1 期（11-29）在 12-29 后已超过 30 天：不补这一期，/picks/ 会在栏目台账里掉进「停更」、首页「本期精选」的每周精选卡与更新流条目也会自动撤下；补上后三处都随数据日期自动恢复，没有手改产物。</description>
       <pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate>
     </item>
     <item>

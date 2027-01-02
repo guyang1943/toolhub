@@ -36,6 +36,7 @@ import {
   dealsValidate,
   liveDeals,
   featuredDeals,
+  verifiedDeals,
   DEAL_CATEGORIES,
   DEAL_COSTS,
   fmtDate,
@@ -1811,6 +1812,44 @@ ${items}
 </rss>
 `;
   writeFileSync(join(root, 'feed.xml'), feed, 'utf8');
+}
+
+// 3.9b) 已核实优惠 RSS（v3.66）。feed.xml 是全站时间线，优惠只占前几条；
+// 订阅优惠的人要的是「新核过一条就推一条」——单独一份，只收人工核过的在库条目。
+// 收录口径与页面上的「已核实」视图完全同源：verifiedDeals()（verified + 未过期 + 合并条目不重复），
+// 这里不许再写第二套筛选规则——两套规则迟早筛出两个数字。
+{
+  const rfcDate = (d) => new Date(d + 'T00:00:00Z').toUTCString();
+  // RSS 不推「合并」条目：同一来源页被录了两遍时，订阅端不该收到两条一样的。
+  // 页面视图列全（条数对账页头「已核实」），订阅只推保留的那条——差异是刻意的，各自有注释。
+  const verified = verifiedDeals(DEALS, DEALS_NOW).filter((x) => x.dupOf == null);
+  const items = verified
+    .sort((a, b) => Date.parse(b.lastVerifiedAt) - Date.parse(a.lastVerifiedAt))
+    .map((x) => {
+      const when = x.endAt ? `截止 ${fmtDate(x.endAt)}` : x.startAt ? `${fmtDate(x.startAt)} 起` : '未注截止（长期或未公布）';
+      const meta = `${DEAL_CAT_LABEL[x.category] || x.category} · ${DEAL_COST_LABEL[x.costType] || x.costType} · ${when}`;
+      return `    <item>
+      <title>已核实优惠 · ${escapeXml(x.title)}</title>
+      <link>${BASE}/deals/?view=verified</link>
+      <guid isPermaLink="false">${escapeXml(`${BASE}/deals/#d${x.id}-${x.lastVerifiedAt}`)}</guid>
+      <description>${escapeXml(`${meta}。条件：${x.conditions}　（${x.sourceName}）`)}</description>
+      <pubDate>${rfcDate(fmtDate(x.lastVerifiedAt))}</pubDate>
+    </item>`;
+    })
+    .join('\n');
+  const dealsFeed = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>ToolHub · 已核实优惠</title>
+    <link>${BASE}/deals/?view=verified</link>
+    <description>只收人工核过来源与条件的优惠条目：新核过一条就多一条。待核实的条目不进这份订阅——要核过才算数。</description>
+    <language>zh-CN</language>
+    <atom:link href="${BASE}/deals.xml" rel="self" type="application/rss+xml" />
+${items}
+  </channel>
+</rss>
+`;
+  writeFileSync(join(root, 'deals.xml'), dealsFeed, 'utf8');
 }
 
 function escapeXml(str) {
